@@ -1,0 +1,17 @@
+{
+  "novedades": [
+    {
+      "fecha": "2026-12-15",
+      "titulo": "Primera versión",
+      "texto": "Torneos de Lichess en juego y finalizados, partidas en vivo, tablero con lectura para VoiceOver y TalkBack, variantes propias, exportación en PGN, tus propias bases de datos en carpetas, comentarios y valoraciones, motor de análisis, reloj de ajedrez y cronómetro de posiciones."
+    }
+  ],
+  "clases": {
+    "texto": "Esta sección está en preparación.",
+    "profesores": []
+  },
+  "desarrollador": {
+    "correo": "",
+    "apoyo": ""
+  }
+}

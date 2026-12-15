@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1522">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Torneos">
+<title>Torneos en vivo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div id="aviso" class="soloLector" role="status" aria-live="polite"></div>
+<header class="barra">
+  <button id="btnMenu" class="icono" type="button" aria-label="Menú" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <button id="btnAtras" class="icono" type="button" aria-label="Volver" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <h1 id="titulo" tabindex="-1">Torneos</h1>
+  <button id="btnLeer" class="destacado" type="button" hidden>Leer posición</button>
+</header>
+<main id="vista"></main>
+<dialog id="menu" aria-labelledby="menuTitulo">
+  <div class="cabDialogo"><h2 id="menuTitulo">Menú</h2><button type="button" class="icono" data-cerrar aria-label="Cerrar menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <nav aria-label="Secciones">
+    <a href="#/">Torneos</a>
+    <a href="#/bases">Mis bases</a>
+    <a href="#/analisis">Mis análisis</a>
+    <a href="#/reloj">Reloj de ajedrez</a>
+    <a href="#/crono">Cronómetro de posiciones</a>
+    <a href="#/novedades">Novedades</a>
+    <a href="#/clases">Clases</a>
+    <a href="#/ajustes">Ajustes</a>
+    <a href="#/acerca">Acerca de</a>
+  </nav>
+</dialog>
+<dialog id="dlg" aria-labelledby="dlgTitulo"></dialog>
+<script src="lib/chess.js"></script>
+<script src="nucleo.js"></script>
+<script src="piezas.js"></script>
+<script src="sonido.js"></script>
+<script src="motor.js"></script>
+<script src="app.js"></script>
+<script src="partida.js"></script>
+<script src="vistas.js"></script>
+<script src="bases.js"></script>
+</body>
+</html>

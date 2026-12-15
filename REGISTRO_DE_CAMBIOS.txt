@@ -1,0 +1,19 @@
+REGISTRO DE CAMBIOS - Torneos en vivo (aplicación web instalable). Solo para Claude.
+
+V1 (15/12/2026). Primera versión.
+- Tecnología: página web instalable (PWA), sin compilación. JavaScript simple en archivos sueltos:
+  nucleo.js (lectura fonética, árbol de partida, PGN; se prueba con Node), app.js (ajustes, avisos, rutas, ventanas, Lichess),
+  partida.js (visor), vistas.js (torneos, partida de Lichess, mis análisis, reloj, cronómetro, ajustes, textos),
+  bases.js (carpetas y bases en IndexedDB), sonido.js (receta de madera del programa de escritorio), motor.js (Stockfish 17.1 lite, un hilo),
+  piezas.js (cburnett, generado desde PiezasVectoriales.cs), lib/chess.js (chess.js 1.4.0 empaquetado), sw.js (red primero, caché de reserva).
+- Lichess (comprobado el 15/12/2026, todo con CORS abierto): /api/broadcast/top (+?page=N), /api/broadcast/{torneo},
+  /api/broadcast/-/-/{ronda}, /api/study/{ronda}/{partida}.pgn, /api/broadcast/round/{ronda}.pgn, /api/broadcast/{torneo}.pgn,
+  /api/broadcast/search?q=. La clasificación (/broadcast/{torneo}/players) NO tiene CORS: no se usa.
+- En directo: cada 5 s se pide la ronda; si cambió la partida, se pide su PGN y se sincroniza la línea oficial.
+  Lo movido por el usuario queda como variante. Partida terminada abre en la posición inicial; en juego, en la actual.
+- contenido.json: novedades, clases y datos del desarrollador (correo y enlace de apoyo, vacíos hasta que Daniel los dé).
+- Pruebas (carpeta de herramientas, fuera del repositorio): núcleo con Node; aplicación con Playwright en iPhone 13 simulado,
+  datos de Lichess simulados y axe-core sin fallos en inicio, torneo, partida, ventanas, base, reloj, cronómetro, ajustes y menú.
+- Sin comprobar: VoiceOver real (lo prueba Daniel), TalkBack en un Android real, motor en iPhone real.
+- Pendiente pedido por Daniel: nombre definitivo, contenido de Clases, correo de contacto, enlace de apoyo,
+  guardar una partida de torneo dentro de una base propia, modo clase, precisión de cada bando.

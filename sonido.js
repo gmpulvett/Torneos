@@ -1,0 +1,94 @@
+// Sonidos: la pieza de madera que se posa (la misma receta del programa de escritorio) y los avisos del reloj.
+(function () {
+  'use strict';
+  const F = 44100;
+  let ctx = null; const hechos = {};
+
+  function azarDe(semilla) { let a = semilla >>> 0; return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+  function tonos(onda, desde, lista, tono, fuerza, azar) {
+    const inicio = Math.floor(desde * F);
+    for (const [f, a, apagado] of lista) {
+      let angulo = azar() * 0.6;
+      const largo = Math.min(onda.length - inicio, Math.floor(apagado * 7 * F));
+      for (let i = 0; i < largo; i++) {
+        const t = i / F;
+        angulo += (2 * Math.PI * f * tono) / F;
+        onda[inicio + i] += Math.sin(angulo) * a * fuerza * Math.min(1, t / 0.001) * Math.exp(-t / apagado);
+      }
+    }
+  }
+  function ruido(onda, desde, fuerza, apagado, desdeHz, hastaHz, azar) {
+    const inicio = Math.floor(desde * F), largo = Math.min(onda.length - inicio, Math.floor(apagado * 8 * F));
+    const kA = 1 - Math.exp((-2 * Math.PI * hastaHz) / F), kG = 1 - Math.exp((-2 * Math.PI * desdeHz) / F);
+    let bajo = 0, bajo2 = 0, muyBajo = 0;
+    for (let i = 0; i < largo; i++) {
+      const t = i / F, blanco = azar() * 2 - 1;
+      bajo += kA * (blanco - bajo); bajo2 += kA * (bajo - bajo2); muyBajo += kG * (bajo2 - muyBajo);
+      onda[inicio + i] += (bajo2 - muyBajo) * fuerza * 3 * Math.min(1, t / 0.0004) * Math.exp(-t / apagado);
+    }
+  }
+  function posar(onda, desde, tono, fuerza, azar) {
+    tonos(onda, desde, [[118, 0.55, 0.03], [176, 0.8, 0.028], [243, 0.9, 0.024], [310, 0.7, 0.021], [402, 0.6, 0.017], [515, 0.5, 0.014],
+      [640, 0.45, 0.012], [810, 0.45, 0.01], [1050, 0.36, 0.0075], [1400, 0.22, 0.0055], [1900, 0.1, 0.004]], tono, fuerza, azar);
+    ruido(onda, desde, fuerza * 0.5, 0.007, 150, 1100, azar);
+    ruido(onda, desde, fuerza * 0.14, 0.0018, 1000, 3500, azar);
+  }
+  function choque(onda, desde, tono, fuerza, azar) {
+    tonos(onda, desde, [[480, 0.45, 0.012], [690, 0.75, 0.011], [930, 0.8, 0.009], [1280, 0.6, 0.007], [1750, 0.35, 0.005], [2300, 0.16, 0.0035]], tono, fuerza, azar);
+    ruido(onda, desde, fuerza * 0.45, 0.0045, 500, 2400, azar);
+    ruido(onda, desde, fuerza * 0.1, 0.0013, 2000, 6000, azar);
+    posar(onda, desde + 0.016, tono * 0.94, fuerza * 0.8, azar);
+  }
+  function rematar(onda, pico) {
+    let max = 0; for (const v of onda) max = Math.max(max, Math.abs(v));
+    const escala = max > 0 ? pico / max : 0, cola = (F * 12) / 1000, n = onda.length;
+    const s = new Float32Array(n);
+    for (let i = 0; i < n; i++) s[i] = onda[i] * escala * Math.min(1, (n - i) / cola);
+    return s;
+  }
+  // tipo: 'jugada', 'captura' o 'enroque'. toma: de 0 a 3, cambia un poco el tono para que no suene siempre igual.
+  function crearPieza(tipo, toma) {
+    const tono = [1.0, 0.972, 1.031, 0.988][toma % 4], fuerza = [1.0, 0.93, 0.96, 0.89][toma % 4];
+    const azar = azarDe(1509 + toma * 31 + tipo.length * 7);
+    const onda = new Float64Array(Math.floor(F * (tipo === 'enroque' ? 0.34 : 0.19)));
+    if (tipo === 'captura') choque(onda, 0, tono, fuerza, azar);
+    else if (tipo === 'enroque') { posar(onda, 0, tono * 0.97, 0.95 * fuerza, azar); posar(onda, 0.15, tono * 1.06, 0.82 * fuerza, azar); }
+    else posar(onda, 0, tono, fuerza, azar);
+    return rematar(onda, (tipo === 'captura' ? 0.97 : 0.9) * fuerza);
+  }
+  // Avisos del reloj: dos notas al empezar; una nota grave y larga al caer la bandera.
+  function crearAviso(notas) {
+    const total = notas.reduce((m, n) => Math.max(m, n[1] + n[2]), 0), onda = new Float64Array(Math.floor(F * total));
+    for (const [hz, desde, dura] of notas) {
+      const ini = Math.floor(desde * F), largo = Math.floor(dura * F);
+      for (let i = 0; i < largo; i++) {
+        const t = i / F, env = Math.min(1, t / 0.01) * Math.min(1, (dura - t) / 0.06);
+        onda[ini + i] += (Math.sin(2 * Math.PI * hz * t) + 0.3 * Math.sin(4 * Math.PI * hz * t)) * env;
+      }
+    }
+    return rematar(onda, 0.8);
+  }
+
+  function contexto() {
+    if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+  function tocar(clave, fabricar) {
+    const c = contexto(); if (!c) return;
+    try {
+      if (!hechos[clave]) { const m = fabricar(); const b = c.createBuffer(1, m.length, F); b.getChannelData(0).set(m); hechos[clave] = b; }
+      const s = c.createBufferSource(); s.buffer = hechos[clave]; s.connect(c.destination); s.start();
+    } catch (e) { /* sin sonido: la app sigue */ }
+  }
+  let toma = 0;
+  window.Sonido = {
+    /** Se llama en el primer toque: los móviles no dejan sonar nada antes. */
+    despertar: contexto,
+    pieza(tipo) { toma = (toma + 1) % 4; tocar(tipo + toma, () => crearPieza(tipo, toma)); },
+    inicio() { tocar('inicio', () => crearAviso([[660, 0, 0.12], [880, 0.14, 0.2]])); },
+    bandera() { tocar('bandera', () => crearAviso([[330, 0, 0.25], [220, 0.25, 0.7]])); },
+    fin() { tocar('fin', () => crearAviso([[880, 0, 0.15], [880, 0.22, 0.15], [660, 0.44, 0.5]])); },
+  };
+})();
