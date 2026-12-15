@@ -110,3 +110,13 @@ V6 (15/12/2026, 19:50). Prueba de Daniel de la V5 (19:42): relojes parados, torn
 - Pendiente conocido: ir A → B → A hacia delante confunde la pila de Volver (app.js navegar lo toma como vuelta atrás).
 - sw.js: caché torneos-v6; ?v=6.
 - Pruebas: reloj con Lichess simulado que contesta atrasado (baja segundo a segundo), foco al entrar y al volver, sin peticiones al volver, sin errores de consola.
+
+V7 (15/12/2026, 20:05). Prueba de Daniel de la V6 (19:58)
+- Reloj leído parado («9 minutos 6 segundos» una y otra vez, y de golpe 6 minutos): fallo de la V5. El nombre del botón no se actualizaba mientras el foco estaba en él, y en iPhone
+  el foco se queda en el reloj aunque VoiceOver pase a otra cosa (no hay blur). Quitada esa condición: el aria-label va siempre al segundo.
+- Primera jugada movida pero no dicha: en la primera pulsación el botón pasa a mudo (cambia su aria-label) y VoiceOver lo repasa, comiéndose el aviso. La jugada de esa primera
+  pulsación se dice 450 ms más tarde (P.esperaExtra). Hipótesis SIN COMPROBAR en iPhone real.
+- Datos de la partida: se abre desde el menú y su botón es «Volver» («Volver al menú de la partida»), que reabre el menú con el foco en «Datos de la partida» (A.ventana, quinto
+  parámetro «volver»; abrirMenu(enfocar)).
+- sw.js: caché torneos-v7; ?v=7.
+- Pruebas: reloj leído al día con el foco encima, primera jugada dicha, vuelta al menú y cierre, sin errores de consola.

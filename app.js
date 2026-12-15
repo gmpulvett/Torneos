@@ -75,12 +75,14 @@
   dlg.addEventListener('close', () => { if (cierresPropios > 0) { cierresPropios--; return; } const f = alCerrarDlg; alCerrarDlg = null; if (f) f(); });
   function cerrarVentana() { if (!dlg.open) return; const f = alCerrarDlg; alCerrarDlg = null; cierresPropios++; dlg.close(); if (f) f(); }
   /** Abre una ventana con título y contenido. Devuelve la función que la cierra. */
-  function ventana(titulo, contenido, alCerrar, clase) {
+  function ventana(titulo, contenido, alCerrar, clase, volver) {
     cerrarVentana();
     alCerrarDlg = alCerrar || null; dlg.className = clase || '';
     dlg.replaceChildren(
       el('div', { class: 'cabDialogo' }, el('h2', { id: 'dlgTitulo', tabindex: '-1', text: titulo }),
-        el('button', { type: 'button', class: 'icono', 'aria-label': 'Cerrar', onclick: cerrarVentana }, iconoCerrar())),
+        // Una ventana abierta desde un menú no se «cierra»: se vuelve al menú. El botón lo dice y lo enseña.
+        volver ? el('button', { type: 'button', class: 'icono conTexto', 'aria-label': volver, onclick: cerrarVentana }, icono('anterior'), el('span', { 'aria-hidden': 'true', text: 'Volver' }))
+          : el('button', { type: 'button', class: 'icono', 'aria-label': 'Cerrar', onclick: cerrarVentana }, iconoCerrar())),
       ...[].concat(contenido).flat().filter((x) => x != null && x !== false));
     dlg.showModal(); $('#dlgTitulo').focus();
     return cerrarVentana;

@@ -266,3 +266,5 @@ dialog button { background: var(--capa2); }
 #dlg.datos h3 { margin: 16px 0 6px; font-size: .8rem; color: var(--suave); letter-spacing: .08em; text-transform: uppercase; }
 #dlg.datos .columna { gap: 4px; }
 #dlg.datos a { color: var(--acento, #F6C356); }
+/* Botón «Volver» de una ventana abierta desde un menú */
+.cabDialogo button.conTexto { width: auto; border-radius: 12px; padding: 0 12px 0 6px; display: flex; align-items: center; gap: 2px; font-size: .95rem; }

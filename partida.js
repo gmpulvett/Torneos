@@ -29,7 +29,8 @@
      */
     const MUDO = '\u00A0', mudos = [];
     function botonMudo(dibujo, texto, accion) {
-      const b = boton(dibujo, texto, texto, () => { callar(); accion(); });
+      // En la primera pulsación el botón acaba de quedarse sin nombre y el lector lo repasa un instante: la jugada se dice un poco después, para que no se la coma.
+      const b = boton(dibujo, texto, texto, () => { P.esperaExtra = b.getAttribute('aria-label') === MUDO ? 0 : 450; callar(); accion(); P.esperaExtra = 0; });
       let vuelve = null;
       function hablar() { clearTimeout(vuelve); vuelve = null; if (b.getAttribute('aria-label') !== texto) { b.setAttribute('aria-label', texto); b.removeAttribute('aria-roledescription'); } }
       function callar() {
@@ -74,7 +75,7 @@
       const apellidos = coma > 0 ? nombre.slice(0, coma).trim() : nombre, dePila = coma > 0 ? nombre.slice(coma + 1).trim() : '';
       const cortos = [j.titulo, j.elo, j.fed].filter((x) => x && x !== '?');
       const dicho = [bando + ': ' + nombre, j.titulo && j.titulo !== '?' ? A.tituloDicho(j.titulo) : '', j.elo && j.elo !== '?' ? 'Elo ' + j.elo : '', j.fed ? A.paisDicho(j.fed) : ''].filter(Boolean).join('. ') + '.';
-      const reloj = el('button', { type: 'button', class: 'reloj', hidden: true, onblur: () => pintarRelojes(), onclick: () => {
+      const reloj = el('button', { type: 'button', class: 'reloj', hidden: true, onclick: () => {
         const r = cfg.relojes ? cfg.relojes(P.nodo) : null;
         if (r && r[color] != null) A.decir(bando + ': ' + A.relojDicho(r[color]) + '.');
       } }, el('span', { 'aria-hidden': 'true' }));
@@ -93,10 +94,10 @@
         if (b.hidden === hay) b.hidden = !hay;
         if (!hay) continue;
         // Lo que se dice: «Blancas: 34 minutos 12 segundos». Nada más: ni «reloj de las» ni «corriendo».
-        // Mientras el lector está parado encima del reloj no se le cambia el nombre, para que no lo repita solo; el toque dice el tiempo de ese instante.
+        // El nombre va siempre al segundo, también con el lector parado encima: al volver a pasar por el reloj dice el tiempo de ese instante.
         const corre = r.corre === c, cara = A.reloj(r[c]), dicho = J[c].rotulo + ': ' + A.relojDicho(r[c]);
         if (b.firstChild.textContent !== cara) b.firstChild.textContent = cara;
-        if (b.getAttribute('aria-label') !== dicho && (document.activeElement !== b || !b.hasAttribute('aria-label'))) b.setAttribute('aria-label', dicho);
+        if (b.getAttribute('aria-label') !== dicho) b.setAttribute('aria-label', dicho);
         if (b.classList.contains('corre') !== corre) b.classList.toggle('corre', corre);
       }
     }
@@ -281,7 +282,7 @@
         // Jugada hecha a mano en el tablero: el lector está sobre la casilla de llegada, que acaba de cambiar, y la volvería a leer.
         // Se le lleva a la línea de la jugada, que dice justo eso y nada más.
         if (op.aMano && conDedo) setTimeout(() => { if (estado.isConnected) estado.focus({ preventScroll: true }); }, espera);
-        else A.decir((op.prefijo || '') + textoDe(P.nodo), { ya: true, espera });
+        else A.decir((op.prefijo || '') + textoDe(P.nodo), { ya: true, espera: espera + (P.esperaExtra || 0) });
       }
       if (P.motor) window.Motor.analizar(P.nodo.fen);
     }
@@ -435,17 +436,19 @@
 
     // ----- Menú de la partida (arriba a la derecha) -----
     function verDatos() {
+      // Se abre desde el menú de la partida y, al salir, se vuelve a ese menú, sobre la misma opción.
+      const alSalir = () => setTimeout(() => { if (raiz.isConnected && !document.querySelector('#dlg[open]')) abrirMenu('Datos de la partida'); }, 0);
       const fila = ([k, v]) => el('p', null, el('span', { class: 'nota', text: k + ': ' }), v);
       const vale = (x) => x && x[1] != null && x[1] !== '';
       let d = cfg.datos ? cfg.datos() : [];
       // Lista simple (bases propias) o por apartados (retransmisiones): Blancas, Negras, Partida y Torneo.
       if (d.length && !d[0].titulo) d = [{ titulo: '', filas: d }];
       const cajas = d.map((ap) => ({ ap, caja: el('div', { class: 'columna' }, ap.filas.filter(vale).map(fila)) })).filter((x) => x.caja.firstChild || x.ap.fide);
-      A.ventana('Datos de la partida', cajas.length ? cajas.map((x) => [x.ap.titulo ? el('h3', { text: x.ap.titulo }) : null, x.caja]) : [el('p', { class: 'nota', text: 'Esta partida no trae más datos.' })], null, 'datos');
+      A.ventana('Datos de la partida', cajas.length ? cajas.map((x) => [x.ap.titulo ? el('h3', { text: x.ap.titulo }) : null, x.caja]) : [el('p', { class: 'nota', text: 'Esta partida no trae más datos.' })], alSalir, 'datos', 'Volver al menú de la partida');
       // La ficha de la FIDE llega después y se añade en silencio a su jugador.
       for (const x of cajas) if (x.ap.fide && cfg.datosFide) cfg.datosFide(x.ap.fide).then((fs) => { if (x.caja.isConnected) x.caja.append(...fs.filter(vale).map((f) => fila([f[0], String(f[1])]))); }).catch(() => {});
     }
-    function abrirMenu() {
+    function abrirMenu(enfocar) {
       const cerrarY = (f) => () => { A.cerrarVentana(); f(); };
       const orden = (texto, f, clase, apagado) => el('button', { type: 'button', class: clase || '', text: texto, disabled: !!apagado, onclick: cerrarY(f) });
       // Ajuste rápido: un solo botón que dice su estado y lo cambia con un toque, sin cerrar el menú.
@@ -467,6 +470,7 @@
           cfg.propia ? rapido('cuadroVar', 'Cuadro para elegir la variante') : null,
           orden('Todos los ajustes', () => A.ir('ajustes'))),
       ].flat(), null, 'hoja');
+      if (typeof enfocar === 'string') { const b = [...document.querySelectorAll('#dlg button')].find((x) => x.textContent === enfocar); if (b) b.focus(); }
     }
 
     // ----- Arranque -----
