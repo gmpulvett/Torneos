@@ -71,8 +71,14 @@
   }
 
   function contexto() {
-    if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); }
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    if (!ctx) {
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+      // En iPhone, sin esto el sonido de la página se calla con el interruptor lateral de silencio.
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* navegador sin esa opción */ }
+      ctx = new C();
+    }
+    // 'interrupted' es propio de iPhone: tras una llamada o al volver a la aplicación.
+    if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* se reintenta en el siguiente toque */ } }
     return ctx;
   }
   function tocar(clave, fabricar) {

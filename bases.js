@@ -62,7 +62,7 @@
   R.bases = async function (args, sigue) {
     const id = args[0] ? +args[0] : 0, aqui = id ? await nodo(id) : null;
     if (id && !aqui) { A.reemplazar('bases'); return; }
-    A.titulo(aqui ? aqui.nombre : 'Mis bases');
+    A.titulo(aqui ? aqui.nombre : 'Mis bases de datos');
     const lista = el('ul', { class: 'lista' }), nota = el('p', { class: 'nota', role: 'status' });
     async function crear(tipo) {
       const nombre = await A.pedirTexto(tipo === 'carpeta' ? 'Nueva carpeta' : 'Nueva base de datos', 'Nombre', '');
@@ -111,7 +111,9 @@
     if (!b) { A.reemplazar('bases'); return; }
     A.titulo(b.nombre);
     const lista = el('ul', { class: 'lista' }), nota = el('p', { class: 'nota', role: 'status' }), mas = el('div');
-    const bOrden = el('button', { type: 'button', text: 'Más recientes primero', 'aria-pressed': String(!!porFecha[id]), onclick: () => { porFecha[id] = !porFecha[id]; bOrden.setAttribute('aria-pressed', String(porFecha[id])); pintar(); A.decir(porFecha[id] ? 'Ordenadas de la más reciente a la más antigua.' : 'En el orden original de la base.'); } });
+    const pintarOrden = () => { bOrden.textContent = porFecha[id] ? 'Volver al orden original' : 'Ordenar de la más reciente a la más antigua'; bOrden.classList.toggle('activo', !!porFecha[id]); };
+    const bOrden = el('button', { type: 'button', onclick: () => { porFecha[id] = !porFecha[id]; pintarOrden(); pintar(); A.decir(porFecha[id] ? 'Ordenadas de la más reciente a la más antigua.' : 'En el orden original de la base.'); } });
+    pintarOrden();
     let todas = [];
     function tarjeta(p, pos) {
       return el('li', null, el('button', { type: 'button', class: 'tarjeta', onclick: () => A.ir('juego/' + p.id),

@@ -17,3 +17,20 @@ V1 (15/12/2026). Primera versión.
 - Sin comprobar: VoiceOver real (lo prueba Daniel), TalkBack en un Android real, motor en iPhone real.
 - Pendiente pedido por Daniel: nombre definitivo, contenido de Clases, correo de contacto, enlace de apoyo,
   guardar una partida de torneo dentro de una base propia, modo clase, precisión de cada bando.
+
+V2 (15/12/2026). Ajustes pedidos por Daniel tras su primera prueba con VoiceOver.
+- Lecturas: sin aria-pressed ni aria-current en toda la app (VoiceOver decía «seleccionado» e «ítem actual»). El estado va dentro del
+  nombre: «…, activado/desactivado» (alternar) y «…, verificado/no verificado» (elegir una). App.conEstado y App.conMarca.
+- Jugadas: se dice solo número y jugada («1, Eva cuatro»), sin «blancas/negras» (Nucleo.decirTurno). Leer posición: cada pieza con su casilla.
+- Sonido: suena al pasar a cualquier jugada. sonido.js pide navigator.audioSession.type = 'playback' (iPhone: sin eso calla con el
+  interruptor de silencio) y se despierta en cada click/touchend (VoiceOver activa con click). SIN COMPROBAR en iPhone real.
+- Ajustes generales: #/ajustes (apartados) > #/ajustes/{apartado} > #/ajustes/{apartado}/{ajuste} (lista de una sola marca). Tabla APARTADOS en vistas.js.
+  Quitados: voz propia, deslizador de tamaño (ahora tamTab: max, grande, mediano, pequeno; --esc), profundidad.
+- Motor: go infinite (sin tope), dice su nombre (id name), memoria Hash 16/32/64, de 1 a 4 jugadas, un botón por jugada («Uno, …»),
+  descansa con la pantalla oculta. Hilos NO se ofrece: el motor empaquetado es de un hilo (varios hilos exigen otra compilación y
+  aislamiento de origen, que GitHub Pages no da sin un truco de service worker).
+- Torneos: secciones En juego, Finalizados, Próximos; quitadas «Partidas en vivo» y «Todos». Partidas del torneo con «en juego» o el resultado.
+- Menú: «Clases» solo aparece si contenido.json trae profesores. Volver va primero (arriba a la izquierda); en la partida se oculta el menú.
+- Reproducir: botón propio bajo las flechas; velocidad en Preferencias (1, 2, 3, 5 u 8 s por jugada; 3 por defecto).
+- Colores nuevos (tinta de medianoche y oro; claro de papel cálido). sw.js: caché torneos-v2; index.html pide los archivos con ?v=2.
+- Pruebas: Playwright con iPhone 13 simulado y axe-core sin fallos (regla label-content-name-mismatch desactivada: es de control por voz).

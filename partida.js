@@ -20,20 +20,24 @@
     const estado = el('p', { class: 'estado' });
     const comentario = el('p', { class: 'comentario', hidden: true });
     const bInicio = el('button', { type: 'button', text: 'Inicio', onclick: () => irA(P.arbol.raiz) });
-    const bAnt = el('button', { type: 'button', text: 'Anterior', onclick: () => { if (P.nodo.padre) irA(P.nodo.padre); } });
+    const bAnt = el('button', { type: 'button', text: 'Anterior', onclick: () => { if (P.nodo.padre) irA(P.nodo.padre); else A.decir('Es la posición inicial.'); } });
     const bSig = el('button', { type: 'button', text: 'Siguiente', onclick: () => { const s = N.siguiente(P.nodo); if (s) irA(s, { adelante: true }); else A.decir('Es la última jugada.'); } });
     const bFin = el('button', { type: 'button', text: 'Final', onclick: () => { const u = N.ultimoOficial(P.arbol); irA(u !== P.arbol.raiz && enLineaOficial(P.nodo) ? u : N.finalDeLinea(P.nodo)); } });
     const continuaciones = el('div', { class: 'fila', hidden: true });
-    const bRepro = el('button', { type: 'button', text: 'Reproducir', 'aria-pressed': 'false', onclick: alternarRepro });
+    const bRepro = el('button', { type: 'button', class: 'repro', text: 'Reproducir la partida', onclick: alternarRepro });
     const bGirar = el('button', { type: 'button', text: 'Girar tablero', onclick: () => { P.orient = P.orient === 'w' ? 'b' : 'w'; crearCasillas(); pintar(); A.decir(P.orient === 'w' ? 'Blancas abajo.' : 'Negras abajo.'); } });
-    const bMotor = el('button', { type: 'button', text: 'Motor', 'aria-pressed': 'false', onclick: alternarMotor });
+    const bMotor = el('button', { type: 'button', text: A.conEstado('Motor', false), onclick: alternarMotor });
     const bAnotar = el('button', { type: 'button', text: 'Anotar', onclick: anotar });
     const bCompartir = el('button', { type: 'button', text: 'Compartir PGN', onclick: () => cfg.compartir && cfg.compartir() });
-    const acciones = el('div', { class: 'acciones' }, bRepro, bGirar, bMotor, bAnotar, bCompartir, cfg.extras || []);
+    const acciones = el('div', { class: 'acciones' }, bMotor, bGirar, bAnotar, bCompartir, cfg.extras || []);
     const jugadas = el('div', { class: 'jugadas' });
-    const sugerida = el('button', { type: 'button', class: 'sugerida', hidden: true, onclick: jugarSugerida });
+    // Motor: una línea con su nombre y un botón por cada jugada que propone (doble toque: la juega en el tablero).
+    const motorInfo = el('p', { class: 'nota' });
+    const NUMEROS = ['Uno', 'Dos', 'Tres', 'Cuatro'];
+    const bLineas = NUMEROS.map((x, i) => el('button', { type: 'button', hidden: true, onclick: () => jugarSugerida(i) }));
+    const sugerida = el('section', { class: 'sugerida', 'aria-label': 'Jugadas del motor', hidden: true }, motorInfo, el('div', { class: 'lineasMotor' }, bLineas));
     const panel = el('div', { class: 'panel' }, estado, comentario,
-      el('div', { class: 'nav', role: 'group', 'aria-label': 'Moverse por la partida' }, bInicio, bAnt, bSig, bFin),
+      el('div', { class: 'nav' }, bInicio, bAnt, bSig, bFin), bRepro,
       continuaciones, acciones, el('h2', { text: 'Jugadas' }), jugadas, sugerida);
     const raiz = el('section', { class: 'partida', 'aria-label': 'Partida' }, zona, panel);
 
@@ -163,7 +167,7 @@
       marcarActual();
     }
     function marcarActual() {
-      for (const [id, b] of P.botones) { if (id === P.nodo.id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
+      for (const [id, b] of P.botones) b.classList.toggle('actual', id === P.nodo.id);
     }
 
     function pintar() { pintarTablero(); pintarJugadores(); pintarEstado(); marcarActual(); pintarMotor(); }
@@ -173,58 +177,64 @@
       P.nodo = nodo; P.sel = null; P.destinos = [];
       if (!P.arbol.porId.has(nodo.id)) P.nodo = P.arbol.raiz;
       P.lineas = []; pintar();
-      if (aj.sonido && op.adelante && nodo.padre) window.Sonido.pieza(nodo.san.startsWith('O-O') ? 'enroque' : nodo.captured ? 'captura' : 'jugada');
+      // Suena siempre que se pasa a una jugada: hacia delante, hacia atrás o tocándola en la lista.
+      if (aj.sonido && !op.callado && P.nodo.padre) window.Sonido.pieza(P.nodo.san.startsWith('O-O') ? 'enroque' : P.nodo.captured ? 'captura' : 'jugada');
       if (!op.callado) A.decir((op.prefijo || '') + textoDe(P.nodo));
       if (P.motor) window.Motor.analizar(P.nodo.fen);
     }
 
     // ----- Reproducción -----
-    function detenerRepro() { if (P.repro) { clearInterval(P.repro); P.repro = null; bRepro.setAttribute('aria-pressed', 'false'); bRepro.textContent = 'Reproducir'; } }
+    function detenerRepro() { if (P.repro) { clearInterval(P.repro); P.repro = null; bRepro.classList.remove('activo'); bRepro.textContent = 'Reproducir la partida'; } }
     function alternarRepro() {
       if (P.repro) { detenerRepro(); A.decir('Reproducción en pausa.'); return; }
       if (!N.siguiente(P.nodo)) { A.decir('Es la última jugada.'); return; }
-      bRepro.setAttribute('aria-pressed', 'true'); bRepro.textContent = 'Pausar';
-      P.repro = setInterval(() => { const s = N.siguiente(P.nodo); if (s) irA(s, { adelante: true }); else detenerRepro(); }, aj.velRepro * 1000);
+      bRepro.classList.add('activo'); bRepro.textContent = 'Pausar la reproducción';
+      const paso = () => { const s = N.siguiente(P.nodo); if (s) irA(s, { adelante: true }); if (!s || !N.siguiente(s)) detenerRepro(); };
+      P.repro = setInterval(paso, aj.velRepro * 1000);
     }
 
     // ----- Motor -----
     let ultimaPintura = 0, pinturaPendiente = null;
     function alternarMotor() {
-      if (P.motor) { P.motor = false; window.Motor.apagar(); P.lineas = []; pintarMotor(); A.decir('Motor apagado.'); }
+      if (P.motor) { P.motor = false; window.Motor.apagar(); P.lineas = []; pintarMotor(); A.decir('Motor desactivado.'); }
       else {
         P.motor = true;
+        let dicho = false;
         window.Motor.encender((ls, fen) => {
           if (fen !== P.nodo.fen) return; P.lineas = ls;
           const falta = 700 - (Date.now() - ultimaPintura);
           if (falta <= 0) { ultimaPintura = Date.now(); pintarMotor(); }
           else if (!pinturaPendiente) pinturaPendiente = setTimeout(() => { pinturaPendiente = null; ultimaPintura = Date.now(); pintarMotor(); }, falta);
-        }, () => { P.motor = false; pintarMotor(); A.decir('El motor no ha podido arrancar en este dispositivo.'); });
-        window.Motor.analizar(P.nodo.fen); pintarMotor(); A.decir('Motor encendido. La jugada sugerida está al final de la pantalla.');
+        }, () => { P.motor = false; pintarMotor(); A.decir('El motor no ha podido arrancar en este dispositivo.'); },
+        (nombre) => { pintarMotor(); if (!dicho) { dicho = true; A.decir('Motor activado: ' + nombre + '. Sus jugadas están al final de la pantalla.'); } });
+        window.Motor.analizar(P.nodo.fen); pintarMotor();
       }
-      bMotor.setAttribute('aria-pressed', String(P.motor));
     }
+    // Con la pantalla apagada o la aplicación en segundo plano el motor descansa, para no gastar batería.
+    const alOcultar = () => { if (!P.motor) return; if (document.hidden) window.Motor.descansar(); else window.Motor.analizar(P.nodo.fen); };
+    document.addEventListener('visibilitychange', alOcultar);
     function jugadaDeLinea(l) { try { const u = l.pv[0]; return new N.Chess(P.nodo.fen).move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); } catch (e) { return null; } }
     function valorDicho(l) {
       if (l.mate != null) return 'mate en ' + Math.abs(l.mate) + (l.mate > 0 ? ' para las blancas' : ' para las negras');
       return (l.cp >= 0 ? 'más ' : 'menos ') + Math.abs(l.cp / 100).toFixed(2).replace('.', ' coma ');
     }
     function pintarMotor() {
-      zona.classList.toggle('conBarra', P.motor); barra.hidden = !P.motor; sugerida.hidden = !P.motor; document.body.classList.toggle('conSugerida', P.motor);
+      bMotor.textContent = A.conEstado('Motor', P.motor); bMotor.classList.toggle('activo', P.motor);
+      zona.classList.toggle('conBarra', P.motor); barra.hidden = !P.motor; sugerida.hidden = !P.motor;
       const fl = tab.querySelector('#flechas'); if (fl) fl.replaceChildren();
       if (!P.motor) return;
-      const ls = P.lineas.filter((l) => l.fen === P.nodo.fen), l1 = ls[0];
+      const ls = P.lineas.filter((l) => l.fen === P.nodo.fen), l1 = ls[0], nombre = window.Motor.nombre() || 'Motor';
       barra.firstChild.style.height = Math.round(window.Motor.barra(l1) * 100) + '%';
-      if (!l1) { sugerida.textContent = 'Motor: calculando…'; sugerida.setAttribute('aria-label', 'Motor calculando.'); sugerida.disabled = true; return; }
-      const partes = [], dichas = [];
-      ls.slice(0, aj.lineas).forEach((l, i) => {
-        const m = jugadaDeLinea(l); if (!m) return;
-        partes.push(el('span', null, i === 0 ? el('b', { text: 'Sugerida: ' }) : ' · ' + (i + 1) + '.ª: ', N.sanVisible(m.san) + ' (' + window.Motor.texto(l) + ')'));
-        dichas.push((i === 0 ? 'Jugada sugerida: ' : 'Línea ' + (i + 1) + ': ') + N.decirJugada(m, aj.fonetico) + ', ' + valorDicho(l));
+      motorInfo.textContent = nombre + (l1 ? ' · profundidad ' + l1.prof : ' · calculando…');
+      let vistas = 0;
+      bLineas.forEach((b, i) => {
+        const l = i < aj.lineas ? ls[i] : null, m = l && jugadaDeLinea(l);
+        b.hidden = !m; if (!m) return; vistas++;
+        b.replaceChildren(el('b', { text: (i + 1) + ' ' }), N.sanVisible(m.san), el('span', { class: 'val', text: window.Motor.texto(l) }));
+        b.setAttribute('aria-label', NUMEROS[i] + ', ' + N.decirJugada(m, aj.fonetico) + ', ' + valorDicho(l));
         if (aj.flechas && i < 2 && fl) flecha(fl, m.from, m.to, i === 0 ? '#2FB866' : '#E9C33B');
       });
-      partes.push(el('span', { class: 'nota', text: ' · prof. ' + l1.prof }));
-      sugerida.replaceChildren(...partes); sugerida.disabled = false;
-      sugerida.setAttribute('aria-label', dichas.join('. ') + '. Profundidad ' + l1.prof + '.');
+      sugerida.classList.toggle('una', vistas < 2);
     }
     function centro(c) { const x = 'abcdefgh'.indexOf(c[0]), y = 8 - +c[1]; return P.orient === 'w' ? [x + 0.5, y + 0.5] : [7.5 - x, 7.5 - y]; }
     function flecha(svg, de, a, color) {
@@ -235,8 +245,8 @@
       p.setAttribute('points', [[x2, y2], [fx - Math.sin(ang) * w, fy + Math.cos(ang) * w], [fx + Math.sin(ang) * w, fy - Math.cos(ang) * w]].map((q) => q.join(',')).join(' '));
       p.setAttribute('fill', color); p.setAttribute('opacity', '0.9'); svg.append(l, p);
     }
-    function jugarSugerida() {
-      const l = P.lineas.find((x) => x.fen === P.nodo.fen), m = l && jugadaDeLinea(l); if (!m) return;
+    function jugarSugerida(i) {
+      const l = P.lineas.filter((x) => x.fen === P.nodo.fen)[i], m = l && jugadaDeLinea(l); if (!m) return;
       const h = N.agregar(P.arbol, P.nodo, m.san, { mio: true });
       if (h) { reconstruir(); irA(h, { adelante: true }); if (cfg.alEditar) cfg.alEditar(); }
     }
@@ -261,7 +271,7 @@
       } else if (que === 'nagJ' || que === 'nagP') {
         const grupo = que === 'nagJ' ? 'j' : 'p';
         const lista = Object.keys(N.NAGS).map(Number).filter((g) => N.NAGS[g][2] === grupo)
-          .map((g) => ({ texto: N.NAGS[g][0] + '  ' + N.NAGS[g][1], valor: g, marcada: n.nags.includes(g) }));
+          .map((g) => ({ texto: N.NAGS[g][0] + '  ' + N.NAGS[g][1], dicho: N.NAGS[g][1], valor: g, marcada: n.nags.includes(g) }));
         const g = await A.elegir(que === 'nagJ' ? 'Valoración de la jugada' : 'Valoración de la posición', lista, 'Elige la que ya está marcada para quitarla.');
         if (g == null) return;
         A.decir(N.ponerNag(n, g) ? 'Puesto: ' + N.NAGS[g][1] + '.' : 'Quitado: ' + N.NAGS[g][1] + '.');
@@ -277,13 +287,13 @@
 
     // ----- Arranque -----
     crearCasillas(); reconstruir(); pintar();
-    A.btnLeer.hidden = false;
+    A.btnLeer.hidden = false; A.$('#btnMenu').hidden = true; // en la partida, arriba solo quedan Volver y Leer posición
     A.btnLeer.onclick = () => A.decir(N.describirPosicion(P.nodo.fen, aj.fonetico));
     const tic = setInterval(() => { if (cfg.enVivo && cfg.enVivo() && !document.hidden) pintarJugadores(); }, 1000);
 
     return {
       raiz, P, irA, reconstruir, pintar, pintarJugadores,
-      destruir() { document.body.classList.remove('conSugerida'); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
+      destruir() { document.removeEventListener('visibilitychange', alOcultar); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
     };
   };
 })();

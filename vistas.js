@@ -31,7 +31,7 @@
   function estadoDeRonda(r) {
     if (!r) return ['', ''];
     const n = A.nombreRonda(r.name);
-    if (r.ongoing) return ['En directo', n + ', en directo ahora'];
+    if (r.ongoing) return ['Partidas en vivo', n + ', con partidas en vivo'];
     if (r.finished) return ['', n + ', terminada'];
     if (r.startsAt && r.startsAt > Date.now()) return ['', n + ', empieza el ' + A.fechaYHora(r.startsAt)];
     return ['', n + ', pendiente de empezar'];
@@ -40,68 +40,57 @@
     const r = t.round, abrir = r && !r.ongoing && t.roundToLink ? t.roundToLink : r, [insignia, frase] = estadoDeRonda(r);
     const info = t.tour.info || {}, detalle = [info.location, info.tc].filter(Boolean).join(' · ');
     return el('li', null, el('button', {
-      type: 'button', class: 'tarjeta', onclick: () => A.ir('torneo/' + t.tour.id + (abrir ? '/' + abrir.id : '')),
+      type: 'button', class: 'tarjeta' + (insignia ? ' viva' : ''), onclick: () => A.ir('torneo/' + t.tour.id + (abrir ? '/' + abrir.id : '')),
       'aria-label': t.tour.name + '. ' + frase + (detalle ? '. ' + detalle : ''),
     }, insignia ? el('span', { class: 'insignia', text: insignia }) : null, el('strong', { text: t.tour.name }),
     el('span', { class: 'sub', text: frase }), detalle ? el('span', { class: 'sub', text: detalle }) : null));
   }
   function nombreCorto(j) { return (j.title ? j.title + ' ' : '') + j.name + (j.rating ? ' (' + j.rating + ')' : ''); }
-  function estadoDePartida(g) { return g.status === '*' ? 'En juego' : g.status || ''; }
-  function tarjetaPartida(g, rid, torneo) {
+  const RESULTADO = { '1-0': 'ganan blancas', '0-1': 'ganan negras', '½-½': 'tablas', '1/2-1/2': 'tablas' };
+  /** Estado de una partida de la lista: «en juego» o el resultado, directamente. */
+  function estadoDePartida(g) { return g.status === '*' ? 'en juego' : RESULTADO[g.status] || 'sin empezar'; }
+  function tarjetaPartida(g, rid) {
     const b = g.players || [], w = b[0] || { name: 'Blancas' }, n = b[1] || { name: 'Negras' };
     const boton = el('button', { type: 'button', class: 'tarjeta', 'data-id': g.id, onclick: () => A.ir('partida/' + rid + '/' + g.id) });
-    pintarTarjetaPartida(boton, g, w, n, torneo);
+    pintarTarjetaPartida(boton, g, w, n);
     return el('li', null, boton);
   }
-  function pintarTarjetaPartida(boton, g, w, n, torneo) {
-    const vivo = g.status === '*';
-    boton.setAttribute('aria-label', w.name + (w.rating ? ', ' + w.rating : '') + ', contra ' + n.name + (n.rating ? ', ' + n.rating : '') + '. ' +
-      (vivo ? 'En juego' : 'Resultado: ' + A.resultadoDicho(g.status)) + (torneo ? '. ' + torneo : ''));
+  function pintarTarjetaPartida(boton, g, w, n) {
+    const vivo = g.status === '*', estado = estadoDePartida(g);
+    const dicho = w.name + (w.rating ? ', ' + w.rating : '') + ', contra ' + n.name + (n.rating ? ', ' + n.rating : '') + '. ' + estado[0].toUpperCase() + estado.slice(1) + '.';
+    if (boton.getAttribute('aria-label') === dicho) return;
+    boton.setAttribute('aria-label', dicho); boton.classList.toggle('viva', vivo);
     boton.replaceChildren(el('strong', { text: nombreCorto(w) + ' – ' + nombreCorto(n) }),
-      el('span', { class: 'sub' }, vivo ? el('span', { class: 'insignia', text: 'En juego' }) : estadoDePartida(g), torneo ? ' · ' + torneo : ''));
+      el('span', { class: vivo ? 'insignia' : 'sub', text: vivo ? 'En juego' : g.status && RESULTADO[g.status] ? g.status + ' · ' + estado : estado }));
   }
 
   R.inicio = async function (args, sigue) {
     A.titulo('Torneos');
     const lista = el('ul', { class: 'lista' }), nota = el('p', { class: 'nota', role: 'status' }), mas = el('div');
-    const nombres = [['juego', 'Torneos en juego'], ['vivo', 'Partidas en vivo'], ['fin', 'Finalizados'], ['todos', 'Todos']];
-    const botones = nombres.map(([k, t]) => el('button', { type: 'button', text: t, 'aria-pressed': String(k === pestana), onclick: () => { pestana = k; botones.forEach((b, i) => b.setAttribute('aria-pressed', String(nombres[i][0] === k))); mostrar(); } }));
-    const campo = el('input', { type: 'search', id: 'buscar', placeholder: 'Nombre del torneo', autocomplete: 'off', enterkeyhint: 'search' });
-    const form = el('form', { role: 'search', class: 'fila', onsubmit: (e) => { e.preventDefault(); buscar(campo.value.trim()); } },
-      el('label', { for: 'buscar', class: 'soloLector', text: 'Buscar torneo' }), campo, el('button', { type: 'submit', text: 'Buscar', style: 'flex:0 0 auto' }));
-    A.poner(form, el('div', { class: 'pestanas', role: 'group', 'aria-label': 'Qué ver' }, botones), nota, lista, mas);
+    // Las secciones, de izquierda a derecha. Las partidas se ven al entrar en un torneo.
+    const nombres = [['juego', 'Torneos en juego'], ['fin', 'Finalizados'], ['prox', 'Próximos torneos']];
+    if (!nombres.some((x) => x[0] === pestana)) pestana = 'juego';
+    const marcar = (k) => botones.forEach((b, i) => { const si = nombres[i][0] === k; b.classList.toggle('activo', si); b.setAttribute('aria-label', nombres[i][1] + (si ? ', sección abierta' : '')); });
+    const CORTO = { juego: 'En juego', fin: 'Finalizados', prox: 'Próximos' };
+    const botones = nombres.map(([k]) => el('button', { type: 'button', text: CORTO[k], onclick: () => { pestana = k; marcar(k); mostrar(true); } }));
+    marcar(pestana);
+    const campo = el('input', { type: 'search', id: 'buscar', placeholder: 'Buscar un torneo por su nombre', 'aria-label': 'Buscar un torneo por su nombre', autocomplete: 'off', enterkeyhint: 'search' });
+    const form = el('form', { role: 'search', class: 'buscador', onsubmit: (e) => { e.preventDefault(); buscar(campo.value.trim()); } }, campo, el('button', { type: 'submit', text: 'Buscar' }));
+    A.poner(el('div', { class: 'secciones' }, botones), form, nota, lista, mas);
     let pedido = 0;
 
-    async function mostrar() {
+    async function mostrar(avisar) {
       const p = ++pedido, vale = () => sigue() && p === pedido;
       lista.replaceChildren(); mas.replaceChildren(); nota.textContent = 'Cargando…';
       try {
-        if (pestana === 'vivo') {
-          const t = await cargarTop(); if (!vale()) return;
-          const vivos = t.active.filter((a) => a.round && a.round.ongoing).slice(0, 10), res = [];
-          for (let i = 0; i < vivos.length; i++) {
-            nota.textContent = 'Buscando partidas en vivo: torneo ' + (i + 1) + ' de ' + vivos.length + '…';
-            try {
-              const rd = await A.pedir('/api/broadcast/-/-/' + vivos[i].round.id, 'json');
-              for (const g of rd.games || []) if (g.status === '*' && g.players && g.players.length === 2 && g.lastMove) res.push({ g, rid: vivos[i].round.id, torneo: vivos[i].tour.name });
-            } catch (e) { if (e.tipo === 'espera' || e.tipo === 'red') throw e; }
-            if (!vale()) return;
-          }
-          const media = (x) => ((x.g.players[0].rating || 0) + (x.g.players[1].rating || 0)) / 2;
-          res.sort((a, b) => media(b) - media(a));
-          const orden = conPrioridad(res, (x) => x.g.players.some((j) => j.fed === aj.pais)).slice(0, 80);
-          lista.replaceChildren(...orden.map((x) => tarjetaPartida(x.g, x.rid, x.torneo)));
-          nota.textContent = orden.length ? orden.length + ' partidas en juego, ordenadas por Elo.' : 'Ahora mismo no hay partidas en juego.';
-          return;
-        }
         const t = await cargarTop(); if (!vale()) return;
-        let items = [];
-        if (pestana === 'juego') items = conPrioridad(t.active, torneoDelPais);
-        else if (pestana === 'fin') items = t.past.currentPageResults;
-        else items = conPrioridad(t.active, torneoDelPais).concat(t.upcoming || [], t.past.currentPageResults);
+        const items = pestana === 'juego' ? conPrioridad(t.active || [], torneoDelPais) : pestana === 'fin' ? t.past.currentPageResults : t.upcoming || [];
         lista.replaceChildren(...items.map(tarjetaTorneo));
-        nota.textContent = items.length + ' torneos.';
-        if (pestana !== 'juego' && t.past.nextPage) ponerMas(t.past.nextPage);
+        const vivos = items.filter((x) => x.round && x.round.ongoing).length;
+        const frase = !items.length ? (pestana === 'prox' ? 'Lichess no anuncia ahora ningún torneo próximo.' : 'No hay torneos en esta sección.')
+          : items.length + (items.length === 1 ? ' torneo' : ' torneos') + (pestana === 'juego' ? ', ' + vivos + ' con partidas en vivo ahora.' : '.');
+        nota.textContent = frase; if (avisar) A.decir(frase);
+        if (pestana === 'fin' && t.past.nextPage) ponerMas(t.past.nextPage);
       } catch (e) { if (vale()) nota.textContent = A.mensajeDeError(e); }
     }
     function ponerMas(pagina) {
@@ -116,17 +105,18 @@
       } }));
     }
     async function buscar(q) {
-      if (!q) { mostrar(); return; }
+      if (!q) { marcar(pestana); mostrar(true); return; }
       const p = ++pedido; lista.replaceChildren(); mas.replaceChildren(); nota.textContent = 'Buscando…';
-      botones.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      marcar(null);
       try {
         const r = await A.pedir('/api/broadcast/search?q=' + encodeURIComponent(q), 'json'); if (!sigue() || p !== pedido) return;
         const items = (r.currentPageResults || []).filter((x) => x && x.tour);
         lista.replaceChildren(...items.map(tarjetaTorneo));
-        nota.textContent = items.length ? items.length + ' torneos encontrados.' : 'No hay torneos con ese nombre.';
+        nota.textContent = items.length ? items.length + (items.length === 1 ? ' torneo encontrado.' : ' torneos encontrados.') : 'No hay torneos con ese nombre.';
+        A.decir(nota.textContent);
       } catch (e) { nota.textContent = A.mensajeDeError(e); }
     }
-    await mostrar();
+    await mostrar(false);
   };
 
   R.torneo = async function (args, sigue) {
@@ -175,7 +165,7 @@
       otros.length ? el('div', { class: 'fila fija' }, el('span', { class: 'nota', text: 'Otros grupos:' }), otros.map((t) => el('button', { type: 'button', text: t.name, onclick: () => A.ir('torneo/' + t.id) }))) : null,
       el('div', { class: 'fila' }, el('div', null, el('label', { for: 'ronda', text: 'Ronda' }), sel),
         el('button', { type: 'button', text: 'Descargar PGN', style: 'align-self:end;flex:0 0 auto', onclick: bajar })),
-      estado, lista);
+      el('h3', { text: 'Partidas' }), estado, lista);
     pintarLista(true);
     const t = setInterval(async () => {
       if (document.hidden || !(rd.round && (rd.round.ongoing || (!rd.round.finished && rd.round.startsAt && rd.round.startsAt < Date.now() + 600000)))) return;
@@ -232,7 +222,7 @@
     A.poner(sinRed ? el('p', { class: 'nota', role: 'status', text: 'Sin conexión: se muestra lo que tenías guardado de esta partida.' }) : null,
       el('h2', { class: 'soloLector', text: tituloPartida + (L.vivo ? ', en directo' : '') }), v.raiz);
     A.titulo(tituloPartida);
-    A.decir(L.vivo ? 'Partida en directo. ' + (s.ultimo.padre ? 'Última jugada: ' + N.decirTurno(s.ultimo) + ', ' + N.decirJugada(s.ultimo, aj.fonetico) + '.' : 'Todavía no hay jugadas.')
+    A.decir(L.vivo ? 'Partida en juego. ' + (s.ultimo.padre ? 'Última jugada: ' + N.decirTurno(s.ultimo) + ', ' + N.decirJugada(s.ultimo, aj.fonetico) + '.' : 'Todavía no hay jugadas.')
       : 'Partida terminada, ' + A.resultadoDicho(L.tags.Result) + '. Posición inicial.');
 
     let ocupado = false;
@@ -372,36 +362,89 @@
     return () => { clearInterval(tic); pantallaDespierta(false); };
   };
 
-  // ---------- Ajustes ----------
-  R.ajustes = async function () {
-    A.titulo('Ajustes');
-    const si = (k, t) => { const id = 'aj_' + k; return el('div', { class: 'ajuste' }, el('label', { for: id, text: t }), el('input', { id, type: 'checkbox', role: 'switch', checked: aj[k], onchange: (e) => A.ponerAjuste(k, e.target.checked) })); };
-    const lista = (k, t, ops, num) => { const id = 'aj_' + k, s = el('select', { id, onchange: () => A.ponerAjuste(k, num ? +s.value : s.value) }, ops.map(([v, n]) => el('option', { value: v, text: n }))); s.value = aj[k]; return el('div', { class: 'ajuste' }, el('label', { for: id, text: t }), s); };
-    const TABLEROS = [['madera', 'Madera', '#C9A06A', '#66422A'], ['azul', 'Azul de medianoche', '#8EA4BD', '#274F80'], ['verde', 'Verde clásico', '#EEEED2', '#769656'], ['gris', 'Gris', '#DADADA', '#6E6E6E']];
-    const muestras = TABLEROS.map(([v, n, a, b]) => el('button', { type: 'button', 'aria-pressed': String(aj.tablero === v), 'aria-label': 'Tablero ' + n, onclick: () => { A.ponerAjuste('tablero', v); muestras.forEach((m, i) => m.setAttribute('aria-pressed', String(TABLEROS[i][0] === v))); A.decir('Tablero ' + n + '.'); } },
-      el('span', { class: 'm', style: '--a:' + a + ';--b:' + b }), n));
-    const bloque = (t, ...h) => el('section', { class: 'bloque' }, el('h3', { text: t }), h);
-    A.poner(el('h2', { text: 'Ajustes generales' }),
-      bloque('Tablero', el('div', { class: 'muestras', role: 'group', 'aria-label': 'Color del tablero' }, muestras),
-        el('div', { class: 'ajuste' }, el('label', { for: 'aj_tam', text: 'Tamaño del tablero' }), el('input', { id: 'aj_tam', type: 'range', min: 30, max: 80, step: 5, value: aj.tam, 'aria-valuetext': aj.tam + ' por ciento del alto de la pantalla', oninput: (e) => { A.ponerAjuste('tam', +e.target.value); e.target.setAttribute('aria-valuetext', e.target.value + ' por ciento del alto de la pantalla'); } })),
-        si('coords', 'Letras y números en el borde'), si('sonido', 'Sonido de la pieza al caer')),
-      bloque('Lectura', si('fonetico', 'Lenguaje fonético: Ana, Bela, César, David, Eva, Félix, Gustavo, Héctor'), si('leerComentarios', 'Leer los comentarios al pasar las jugadas'),
-        si('vozPropia', 'Voz propia de la aplicación (para usarla sin lector de pantalla)'),
-        lista('velVoz', 'Velocidad de la voz propia', [[0.7, 'Lenta'], [1, 'Normal'], [1.3, 'Rápida'], [1.6, 'Muy rápida'], [2, 'La más rápida']], true)),
-      bloque('Motor', el('p', { class: 'nota', text: 'El motor se enciende y se apaga con el botón Motor de cada partida. Siempre empieza apagado.' }),
-        lista('lineas', 'Líneas que muestra', [[1, 'Una'], [2, 'Dos'], [3, 'Tres']], true),
-        lista('prof', 'Profundidad', [[16, '16, rápida'], [20, '20'], [22, '22'], [26, '26, lenta'], [30, '30, muy lenta']], true),
-        si('flechas', 'Flecha verde para la jugada del motor y amarilla para la segunda')),
-      bloque('Preferencias', lista('tema', 'Fondo', [['oscuro', 'Oscuro'], ['claro', 'Claro']]),
-        lista('pais', 'País de preferencia', [['', 'Ninguno']].concat(PAISES.map((p) => [p[0], p[1]]))),
-        lista('velRepro', 'Velocidad de reproducción', [[0.7, 'Muy rápida'], [1, 'Rápida'], [1.5, 'Normal'], [2.5, 'Lenta'], [4, 'Muy lenta']], true),
-        si('irReal', 'En directo, ir a la posición real cuando llega una jugada')),
-      bloque('Compartir', si('compPreguntar', 'Preguntar cada vez con qué se comparte'), si('compAnalisis', 'Por defecto, con mis análisis'), si('compTiempos', 'Por defecto, con los tiempos del reloj')));
+  // ---------- Ajustes generales ----------
+  // Un apartado por pantalla. Dos clases de ajuste: de activar y desactivar (un toque lo cambia)
+  // y de elegir una opción entre varias (se entra y se marca una; las demás quedan sin marcar).
+  const TABLEROS = { madera: ['#C9A06A', '#66422A'], azul: ['#8EA4BD', '#274F80'], verde: ['#EEEED2', '#769656'], gris: ['#DADADA', '#6E6E6E'] };
+  const APARTADOS = [
+    ['tablero', 'Tablero', [
+      { k: 'tablero', t: 'Tipo de tablero', ops: [['madera', 'Madera'], ['azul', 'Azul de medianoche'], ['verde', 'Verde clásico'], ['gris', 'Gris']] },
+      { k: 'tamTab', t: 'Tamaño del tablero', ops: [['max', 'Máximo'], ['grande', 'Grande'], ['mediano', 'Mediano'], ['pequeno', 'Pequeño']] },
+      { k: 'coords', t: 'Letras y números en el borde del tablero' },
+      { k: 'sonido', t: 'Sonido de la pieza al caer' }]],
+    ['lectura', 'Lectura', [
+      { k: 'fonetico', t: 'Lenguaje con el que se lee la jugada', ops: [[false, 'Lenguaje normal'], [true, 'Lenguaje fonético']] },
+      { k: 'leerComentarios', t: 'Leer los comentarios al pasar las jugadas' }]],
+    ['motor', 'Motor', [
+      { k: 'lineas', t: 'Jugadas que muestra el motor', ops: [[1, 'Una jugada'], [2, 'Dos jugadas'], [3, 'Tres jugadas'], [4, 'Cuatro jugadas']] },
+      { k: 'hash', t: 'Memoria del motor', ops: [[16, '16 megas'], [32, '32 megas'], [64, '64 megas']] },
+      { k: 'flechas', t: 'Flecha verde para la primera jugada del motor y amarilla para la segunda' }],
+    'El motor es Stockfish 17.1. Se activa con el botón Motor de cada partida y siempre empieza desactivado. No tiene tope de profundidad: cuanto más tiempo lo dejes en una posición, más profundiza.'],
+    ['preferencias', 'Preferencias', [
+      { k: 'tema', t: 'Fondo de la aplicación', ops: [['oscuro', 'Oscuro'], ['claro', 'Claro']] },
+      { k: 'pais', t: 'País de preferencia', ops: [['', 'Ninguno']].concat(PAISES.map((p) => [p[0], p[1]])) },
+      { k: 'velRepro', t: 'Velocidad de reproducción', ops: [[1, 'Una jugada cada segundo'], [2, 'Una jugada cada 2 segundos'], [3, 'Una jugada cada 3 segundos'], [5, 'Una jugada cada 5 segundos'], [8, 'Una jugada cada 8 segundos']] },
+      { k: 'irReal', t: 'En directo, ir a la posición real cuando llega una jugada' }]],
+    ['compartir', 'Compartir', [
+      { k: 'compPreguntar', t: 'Preguntar cada vez con qué se comparte' },
+      { k: 'compAnalisis', t: 'Compartir con mis análisis' },
+      { k: 'compTiempos', t: 'Compartir con los tiempos del reloj' }]],
+  ];
+  const nombreDeOpcion = (a) => { const o = a.ops.find((x) => x[0] === aj[a.k]); return o ? o[1] : ''; };
+  let ultimoAjuste = '';
+
+  R.ajustes = async function (args) {
+    const ap = APARTADOS.find((x) => x[0] === args[0]);
+    if (!ap) {
+      A.titulo('Ajustes generales');
+      const filas = APARTADOS.map(([clave, nombre, lista]) => el('li', null, el('button', { type: 'button', class: 'tarjeta', 'data-k': clave, 'aria-label': 'Ajustes de ' + nombre.toLowerCase(), onclick: () => { ultimoAjuste = clave; A.ir('ajustes/' + clave); } },
+        el('strong', { text: nombre }), el('span', { class: 'sub', 'aria-hidden': 'true', text: lista.map((x) => x.t.split(/[:,]/)[0]).join(' · ') }))));
+      A.poner(el('ul', { class: 'lista' }, filas));
+      A.foco = A.vista.querySelector('[data-k="' + ultimoAjuste + '"]');
+      return;
+    }
+    const [clave, nombre, lista, nota] = ap, a = lista.find((x) => x.k === args[1] && x.ops);
+    if (!a) {
+      A.titulo('Ajustes de ' + nombre.toLowerCase());
+      const filas = lista.map((x) => {
+        const b = el('button', { type: 'button', class: 'tarjeta ajusteFila', 'data-k': x.k });
+        const pintar = () => {
+          if (x.ops) { b.replaceChildren(el('strong', { text: x.t }), el('span', { class: 'valor', text: nombreDeOpcion(x) })); b.setAttribute('aria-label', x.t + ': ' + nombreDeOpcion(x)); }
+          else { b.replaceChildren(el('strong', { text: x.t }), el('span', { class: 'valor' + (aj[x.k] ? ' si' : ''), text: aj[x.k] ? 'Activado' : 'Desactivado' })); b.setAttribute('aria-label', A.conEstado(x.t, aj[x.k])); }
+        };
+        b.addEventListener('click', () => {
+          ultimoAjuste = x.k;
+          if (x.ops) { A.ir('ajustes/' + clave + '/' + x.k); return; }
+          A.ponerAjuste(x.k, !aj[x.k]); pintar(); A.decir(aj[x.k] ? 'Activado.' : 'Desactivado.');
+        });
+        pintar(); return el('li', null, b);
+      });
+      A.poner(nota ? el('p', { class: 'nota', text: nota }) : null, el('ul', { class: 'lista' }, filas));
+      A.foco = A.vista.querySelector('[data-k="' + ultimoAjuste + '"]');
+      return;
+    }
+    // Lista de opciones: una sola queda marcada.
+    A.titulo(a.t);
+    const botones = a.ops.map(([v, n]) => {
+      const col = a.k === 'tablero' ? TABLEROS[v] : null;
+      return el('button', { type: 'button', class: 'tarjeta opcionFila', onclick: () => {
+        if (aj[a.k] === v) return;
+        A.ponerAjuste(a.k, v); pintar(); A.decir(A.conMarca(n, true) + '.');
+      } }, col ? el('span', { class: 'm', 'aria-hidden': 'true', style: '--a:' + col[0] + ';--b:' + col[1] }) : null, el('strong', { text: n }), el('span', { class: 'marca', 'aria-hidden': 'true', text: '✓' }));
+    });
+    function pintar() { a.ops.forEach(([v, n], i) => { const si = aj[a.k] === v; botones[i].classList.toggle('activo', si); botones[i].setAttribute('aria-label', A.conMarca(n, si)); }); }
+    pintar();
+    A.poner(a.k === 'tamTab' ? el('p', { class: 'nota', text: 'Máximo ocupa todo el ancho de la pantalla. Los demás tamaños dejan más sitio a las jugadas.' }) : null,
+      el('ul', { class: 'lista' }, botones.map((b) => el('li', null, b))));
+    A.foco = botones[a.ops.findIndex((x) => x[0] === aj[a.k])] || null;
   };
 
   // ---------- Páginas de texto ----------
   let contenido = null;
   async function cargarContenido() { if (!contenido) { try { contenido = await (await fetch('contenido.json', { cache: 'no-cache' })).json(); } catch (e) { contenido = {}; } } return contenido; }
+  // La sección de clases solo aparece en el menú cuando tiene contenido.
+  function hayClases(c) { return !!(c && c.clases && c.clases.profesores && c.clases.profesores.length); }
+  cargarContenido().then((c) => { const e = A.$('#enlaceClases'); if (e) e.hidden = !hayClases(c); });
   R.novedades = async function (args, sigue) {
     A.titulo('Novedades'); const c = await cargarContenido(); if (!sigue()) return;
     const n = c.novedades || [];
@@ -409,6 +452,7 @@
   };
   R.clases = async function (args, sigue) {
     A.titulo('Clases'); const c = await cargarContenido(); if (!sigue()) return;
+    if (!hayClases(c)) { A.reemplazar(''); return; }
     const k = c.clases || {};
     A.poner(el('p', { text: k.texto || 'Esta sección está en preparación.' }),
       (k.profesores || []).map((p) => el('article', { class: 'bloque' }, el('h2', { text: p.nombre }), p.texto ? el('p', { text: p.texto }) : null,

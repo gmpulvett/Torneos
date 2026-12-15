@@ -8,7 +8,6 @@
   const COL = { a: 'Ana', b: 'Bela', c: 'César', d: 'David', e: 'Eva', f: 'Félix', g: 'Gustavo', h: 'Héctor' };
   const NUM = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho'];
   const PIEZA = { k: 'rey', q: 'dama', r: 'torre', b: 'alfil', n: 'caballo', p: 'peón' };
-  const PLURAL = { k: 'reyes', q: 'damas', r: 'torres', b: 'alfiles', n: 'caballos', p: 'peones' };
   const LETRA_ES = { K: 'R', Q: 'D', R: 'T', B: 'A', N: 'C' };
 
   function casilla(c, fon) { return fon ? COL[c[0]] + ' ' + NUM[+c[1]] : c[0] + ' ' + c[1]; }
@@ -38,8 +37,8 @@
     return t + cola;
   }
 
-  /** Número y bando: «12, blancas». */
-  function decirTurno(nodo) { return nodo.num + ', ' + (nodo.color === 'w' ? 'blancas' : 'negras'); }
+  /** Solo el número de la jugada: por el número ya se sabe quién mueve. */
+  function decirTurno(nodo) { return String(nodo.num); }
 
   /** La jugada como se ve en pantalla, en notación española. */
   function sanVisible(san) { return san.replace(/[KQRBN]/g, (l) => LETRA_ES[l]); }
@@ -66,12 +65,10 @@
         const cs = todas.filter((p) => p.color === color && p.tipo === tipo).map((p) => p.casilla)
           .sort((x, y) => (x[0] === y[0] ? x[1] - y[1] : x[0] < y[0] ? -1 : 1));
         if (!cs.length) continue;
-        const dichas = cs.map((c) => casilla(c, fon));
-        const lista = dichas.length > 1 ? dichas.slice(0, -1).join(', ') + ' y ' + dichas[dichas.length - 1] : dichas[0];
-        const nombre = cs.length > 1 ? PLURAL[tipo] : PIEZA[tipo];
-        frases.push(nombre[0].toUpperCase() + nombre.slice(1) + ' ' + lista);
+        // Cada pieza con su casilla, sin agrupar: «torre César dos, torre César seis».
+        for (const c of cs) frases.push(PIEZA[tipo] + ' ' + casilla(c, fon));
       }
-      partes.push((color === 'w' ? 'Blancas: ' : 'Negras: ') + frases.join('. ') + '.');
+      partes.push((color === 'w' ? 'Blancas: ' : 'Negras: ') + frases.join(', ') + '.');
     }
     partes.push(fen.split(' ')[1] === 'w' ? 'Juegan las blancas.' : 'Juegan las negras.');
     return partes.join(' ');

@@ -23,35 +23,42 @@
 
   // ---------- Ajustes ----------
   const DEFECTO = {
-    fonetico: true, leerComentarios: true, vozPropia: false, velVoz: 1,
-    tablero: 'madera', tam: 50, coords: true, sonido: true, tema: 'oscuro',
-    lineas: 2, prof: 22, flechas: false,
-    pais: '', velRepro: 1.5, irReal: true,
+    fonetico: true, leerComentarios: true,
+    tablero: 'madera', tamTab: 'max', coords: true, sonido: true, tema: 'oscuro',
+    lineas: 2, hash: 16, flechas: false,
+    pais: '', velRepro: 3, irReal: true,
     compPreguntar: true, compAnalisis: false, compTiempos: false,
   };
   function leer(clave, defecto) { try { const t = localStorage.getItem(clave); return t ? JSON.parse(t) : defecto; } catch (e) { return defecto; } }
   function guardar(clave, valor) { try { localStorage.setItem(clave, JSON.stringify(valor)); return true; } catch (e) { return false; } }
+  const TAMANOS = { max: 1, grande: 0.86, mediano: 0.72, pequeno: 0.58 };
   const aj = Object.assign({}, DEFECTO, leer('tv.ajustes', {}));
+  // Ajustes de versiones anteriores que ya no existen o han cambiado de valores.
+  for (const k of Object.keys(aj)) if (!(k in DEFECTO)) delete aj[k];
+  if (!TAMANOS[aj.tamTab]) aj.tamTab = DEFECTO.tamTab;
+  if (![1, 2, 3, 5, 8].includes(aj.velRepro)) aj.velRepro = DEFECTO.velRepro;
+  if (![1, 2, 3, 4].includes(aj.lineas)) aj.lineas = DEFECTO.lineas;
+  if (![16, 32, 64].includes(aj.hash)) aj.hash = DEFECTO.hash;
   function aplicarAjustes() {
     const r = document.documentElement;
     if (aj.tema === 'claro') r.dataset.tema = 'claro'; else delete r.dataset.tema;
     if (aj.tablero === 'madera') delete r.dataset.tablero; else r.dataset.tablero = aj.tablero;
-    r.style.setProperty('--tam', aj.tam);
-    const m = $('meta[name="theme-color"]'); if (m) m.content = aj.tema === 'claro' ? '#F3F5F9' : '#0E1522';
-    window.Motor.ajustar({ multipv: aj.lineas, profundidad: aj.prof });
+    r.style.setProperty('--esc', TAMANOS[aj.tamTab]);
+    const m = $('meta[name="theme-color"]'); if (m) m.content = aj.tema === 'claro' ? '#F5F2EC' : '#0A0F1E';
+    window.Motor.ajustar({ multipv: aj.lineas, hash: aj.hash });
   }
   function ponerAjuste(k, v) { aj[k] = v; guardar('tv.ajustes', aj); aplicarAjustes(); }
 
   // ---------- Avisos ----------
   let relojAviso = null;
-  /** Lo dice el lector de pantalla (y la voz propia de la app, si está activada). */
+  /** Lo dice el lector de pantalla del móvil (VoiceOver o TalkBack), con su propia voz. */
   function decir(texto) {
     const a = $('#aviso'); a.textContent = ''; clearTimeout(relojAviso);
     relojAviso = setTimeout(() => { a.textContent = texto; }, 80);
-    if (aj.vozPropia && window.speechSynthesis) {
-      try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texto); u.lang = 'es-ES'; u.rate = aj.velVoz; speechSynthesis.speak(u); } catch (e) { /* sin voz */ }
-    }
   }
+  /** Nombre de una opción con su estado dentro, para que el lector lo diga una sola vez y sin palabras de más. */
+  const conMarca = (texto, si) => texto + (si ? ', verificado' : ', no verificado');
+  const conEstado = (texto, si) => texto + (si ? ', activado' : ', desactivado');
 
   // ---------- Ventanas ----------
   const dlg = $('#dlg');
@@ -80,7 +87,7 @@
       let dado = false;
       const cerrar = ventana(titulo, [nota ? el('p', { class: 'nota', text: nota }) : null,
         el('div', { class: 'columna' }, opciones.map((o) => el('button', {
-          type: 'button', class: o.clase || '', text: o.texto, 'aria-pressed': o.marcada ? 'true' : null,
+          type: 'button', class: (o.clase || '') + (o.marcada ? ' activo' : ''), text: o.texto, 'aria-label': o.marcada == null ? null : conMarca(o.dicho || o.texto, o.marcada),
           onclick: () => { dado = true; cerrar(); res(o.valor); },
         })))], () => { if (!dado) res(null); });
     });
@@ -132,12 +139,12 @@
         el('button', { type: 'button', text: 'Copiar el texto', onclick: () => { navigator.clipboard.writeText(texto).then(() => { cerrar(); decir('Copiado.'); }, () => decir('No se pudo copiar.')); } }))]);
     };
     if (!aj.compPreguntar || cfg.sinOpciones) { preparar(); return; }
-    const ca = el('input', { type: 'checkbox', id: 'opAnalisis', checked: op.analisis }), ct = el('input', { type: 'checkbox', id: 'opTiempos', checked: op.tiempos });
-    ventana(cfg.titulo, [
-      cfg.conAnalisis ? el('div', { class: 'opcion' }, ca, el('label', { for: 'opAnalisis', text: 'Con mis análisis y comentarios' })) : null,
-      el('div', { class: 'opcion' }, ct, el('label', { for: 'opTiempos', text: 'Con los tiempos del reloj' })),
-      el('button', { type: 'button', class: 'destacado', text: 'Continuar', onclick: () => { op.analisis = !!cfg.conAnalisis && ca.checked; op.tiempos = ct.checked; preparar(); } }),
-    ]);
+    // Cada opción es un solo botón que dice su estado y lo cambia con un toque.
+    const alternador = (k, t) => { const b = el('button', { type: 'button', onclick: () => { op[k] = !op[k]; pintar(); decir(op[k] ? 'Activado.' : 'Desactivado.'); } }); const pintar = () => { b.textContent = conEstado(t, op[k]); b.classList.toggle('activo', op[k]); }; pintar(); return b; };
+    ventana(cfg.titulo, [el('div', { class: 'columna' },
+      cfg.conAnalisis ? alternador('analisis', 'Con mis análisis y comentarios') : null,
+      alternador('tiempos', 'Con los tiempos del reloj'),
+      el('button', { type: 'button', class: 'destacado', text: 'Continuar', onclick: preparar }))]);
   }
 
   // ---------- Lichess ----------
@@ -183,8 +190,8 @@
     const ruta = rutas[nombre] || rutas.inicio, t = ++turno, sigue = () => t === turno;
     if (salir) { try { salir(); } catch (e) { /* nada */ } salir = null; }
     if (menu.open) menu.close(); cerrarVentana();
-    btnLeer.hidden = true; btnLeer.onclick = null; btnAtras.hidden = nombre === 'inicio';
-    for (const a of menu.querySelectorAll('nav a')) { if (a.getAttribute('href') === '#/' + (nombre === 'inicio' ? '' : nombre)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+    btnLeer.hidden = true; btnLeer.onclick = null; btnAtras.hidden = nombre === 'inicio'; $('#btnMenu').hidden = false;
+    for (const a of menu.querySelectorAll('nav a')) a.classList.toggle('aqui', a.getAttribute('href') === '#/' + (nombre === 'inicio' ? '' : nombre));
     vista.replaceChildren(); window.scrollTo(0, 0);
     try {
       const s = await ruta(partes.slice(1), sigue);
@@ -194,13 +201,13 @@
       vista.replaceChildren(el('p', { class: 'error', role: 'alert', text: mensajeDeError(e) }),
         el('button', { type: 'button', text: 'Reintentar', onclick: navegar }));
     }
-    if (sigue()) h1.focus({ preventScroll: true });
+    if (sigue()) { const f = App.foco; App.foco = null; if (f && f.isConnected) f.focus(); else h1.focus({ preventScroll: true }); }
   }
   btnAtras.addEventListener('click', () => { if (pila.length > 1) history.back(); else ir(''); });
-  $('#btnMenu').addEventListener('click', () => { menu.showModal(); });
+  $('#btnMenu').addEventListener('click', () => { menu.showModal(); $('#menuTitulo').focus(); });
   menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('[data-cerrar]')) menu.close(); else if (e.target.closest('a')) menu.close(); });
-  document.addEventListener('pointerdown', () => window.Sonido.despertar(), { once: true });
-  document.addEventListener('keydown', () => window.Sonido.despertar(), { once: true });
+  // El sonido solo puede arrancar dentro de un toque. Con VoiceOver el doble toque llega como «click», así que se escuchan todos.
+  for (const tipo of ['click', 'touchend', 'pointerup', 'keydown']) document.addEventListener(tipo, () => window.Sonido.despertar(), { capture: true, passive: true });
 
   function arrancar() {
     aplicarAjustes();
@@ -226,8 +233,9 @@
     return p.join(' ');
   }
 
-  window.App = {
-    N, $, el, aj, DEFECTO, ponerAjuste, leer, guardar, decir, ventana, elegir, pedirTexto, confirmar, compartir, descargar,
+  const App = window.App = {
+    foco: null,
+    N, $, el, aj, DEFECTO, ponerAjuste, conMarca, conEstado, leer, guardar, decir, ventana, elegir, pedirTexto, confirmar, compartir, descargar,
     pedir, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer,
     fechaYHora, soloFecha, resultadoDicho, reloj, relojDicho,
   };
