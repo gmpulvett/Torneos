@@ -97,3 +97,16 @@ V5 (15/12/2026, noche). Críticas de Daniel del chat «Críticas a la app de aje
 - Icono sobrio: silueta de caballo en oro sobre azul tinta, base y punto rojo de «en directo». Sin gafas ni tableta.
 - sw.js: caché torneos-v5 (con aperturas.js); index.html y manifest con ?v=5.
 - Pruebas: Playwright (iPhone 13 simulado, Lichess simulado): relojes, botones mudos, datos, apertura traducida, sin desbordes ni errores de consola.
+
+V6 (15/12/2026, 19:50). Prueba de Daniel de la V5 (19:42): relojes parados, torneo que tarda en cargar con el lector «pillado», golpe de la pieza a veces más bajo
+- Relojes en directo (vistas.js fijarCaida, L.cae): antes el reloj se recalculaba en cada actualización; si Lichess contestaba con un dato atrasado o sin thinkTime, volvía atrás cada
+  pocos segundos y parecía parado. Ahora se fija el instante en que se acabaría el tiempo y el reloj corre hacia él; con la misma posición, una actualización solo puede adelantarlo.
+  Se mira cuatro veces por segundo (partida.js tic 250 ms). Actualización de la partida cada 3 s (antes 5).
+- Carga del torneo (R.torneo): torneo y ronda pedidos a la vez; A.pedirReciente (app.js) reutiliza lo pedido hace poco (torneo 60 s, ronda 8 s; partida 4 s). Volver de una partida
+  a su torneo no pide nada a la red.
+- Foco del lector (app.js navegar): al cambiar de pantalla va al título en el acto. Al entrar en un torneo se dice «nombre, ronda, N partidas». Al volver atrás se cae sobre la partida
+  o el torneo del que se viene (ultimaPartida, ultimoTorneo, A.foco). El estado de la ronda (role=status) solo se reescribe si cambia.
+- Golpe de la pieza más bajo a ratos: sonido sin tocar. Causa probable: «Atenuación de audio» de VoiceOver. Pendiente de que Daniel la desactive y diga.
+- Pendiente conocido: ir A → B → A hacia delante confunde la pila de Volver (app.js navegar lo toma como vuelta atrás).
+- sw.js: caché torneos-v6; ?v=6.
+- Pruebas: reloj con Lichess simulado que contesta atrasado (baja segundo a segundo), foco al entrar y al volver, sin peticiones al volver, sin errores de consola.

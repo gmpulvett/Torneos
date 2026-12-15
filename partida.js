@@ -477,7 +477,8 @@
     A.btnLeer.onclick = () => A.decir(N.describirPosicion(P.nodo.fen, aj.fonetico));
     A.btnPartida.onclick = abrirMenu;
     document.documentElement.classList.add('enPartida');
-    const tic = setInterval(() => { if (vivo() && !document.hidden) pintarRelojes(); }, 1000);
+    // Cuatro miradas por segundo: el reloj cambia en cuanto cambia el segundo, sin saltos ni segundos repetidos.
+    const tic = setInterval(() => { if (vivo() && !document.hidden) pintarRelojes(); }, 250);
 
     return {
       raiz, P, irA, reconstruir, pintar,

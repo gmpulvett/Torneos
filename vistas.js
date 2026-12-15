@@ -34,6 +34,8 @@
 
   // ---------- Torneos ----------
   let top = null, topHora = 0, pestana = 'juego';
+  // Lo último que se abrió, para caer encima de ello al volver atrás, y los nombres ya vistos, para decirlos sin esperar a la red.
+  let ultimoTorneo = null, ultimaPartida = null; const nombresDeTorneo = new Map();
   async function cargarTop() {
     if (top && Date.now() - topHora < 30000) return top;
     top = await A.pedir('/api/broadcast/top', 'json'); topHora = Date.now(); return top;
@@ -50,7 +52,8 @@
     const r = t.round, abrir = r && !r.ongoing && t.roundToLink ? t.roundToLink : r, [insignia, frase] = estadoDeRonda(r);
     const info = t.tour.info || {}, detalle = [info.location, info.tc].filter(Boolean).join(' · ');
     return el('li', null, el('button', {
-      type: 'button', class: 'tarjeta' + (insignia ? ' viva' : ''), onclick: () => A.ir('torneo/' + t.tour.id + (abrir ? '/' + abrir.id : '')),
+      type: 'button', class: 'tarjeta' + (insignia ? ' viva' : ''), 'data-t': t.tour.id,
+      onclick: () => { ultimoTorneo = t.tour.id; nombresDeTorneo.set(t.tour.id, t.tour.name); A.ir('torneo/' + t.tour.id + (abrir ? '/' + abrir.id : '')); },
       'aria-label': t.tour.name + '. ' + frase + (detalle ? '. ' + detalle : ''),
     }, insignia ? el('span', { class: 'insignia', text: insignia }) : null, el('strong', { text: t.tour.name }),
     el('span', { class: 'sub', text: frase }), detalle ? el('span', { class: 'sub', text: detalle }) : null));
@@ -61,7 +64,7 @@
   function estadoDePartida(g) { return g.status === '*' ? 'en juego' : RESULTADO[g.status] || 'sin empezar'; }
   function tarjetaPartida(g, rid) {
     const b = g.players || [], w = b[0] || { name: 'Blancas' }, n = b[1] || { name: 'Negras' };
-    const boton = el('button', { type: 'button', class: 'tarjeta', 'data-id': g.id, onclick: () => A.ir('partida/' + rid + '/' + g.id) });
+    const boton = el('button', { type: 'button', class: 'tarjeta', 'data-id': g.id, onclick: () => { ultimaPartida = g.id; A.ir('partida/' + rid + '/' + g.id); } });
     pintarTarjetaPartida(boton, g, w, n);
     return el('li', null, boton);
   }
@@ -128,6 +131,8 @@
     }
     marcar();
     await mostrar(false);
+    // Al volver de un torneo, el lector cae sobre ese torneo, no al principio de la pantalla.
+    if (ultimoTorneo) { A.foco = lista.querySelector('[data-t="' + ultimoTorneo + '"]'); ultimoTorneo = null; }
   };
 
   // ---------- Exportar una ronda o un torneo ----------
@@ -160,12 +165,16 @@
   const torneoTerminado = (rondas) => rondas.length > 0 && rondas.every((r) => r.finished);
 
   R.torneo = async function (args, sigue) {
-    A.titulo('Torneo'); A.cargando('Cargando torneo…');
-    const d = await A.pedir('/api/broadcast/' + args[0], 'json'); if (!sigue()) return;
+    A.titulo(nombresDeTorneo.get(args[0]) || 'Torneo'); A.cargando('Cargando torneo…');
+    // El torneo y su ronda se piden a la vez, no uno detrás de otro; y si se acaban de ver, no se vuelven a pedir.
+    const rutaRonda = (id) => '/api/broadcast/-/-/' + id;
+    const pTorneo = A.pedirReciente('/api/broadcast/' + args[0], 'json', 60000), pRonda = args[1] ? A.pedirReciente(rutaRonda(args[1]), 'json', 8000) : null;
+    if (pRonda) pRonda.catch(() => {});
+    const d = await pTorneo; if (!sigue()) return;
     const rondas = d.rounds || [], rid = args[1] || d.defaultRoundId || (rondas[0] && rondas[0].id);
-    A.titulo(d.tour.name);
+    A.titulo(d.tour.name); nombresDeTorneo.set(d.tour.id, d.tour.name);
     if (!rid) { A.poner(el('h2', { text: d.tour.name }), el('p', { class: 'nota', text: 'Este torneo todavía no tiene rondas.' })); return; }
-    let rd = await A.pedir('/api/broadcast/-/-/' + rid, 'json'); if (!sigue()) return;
+    let rd = await (pRonda || A.pedirReciente(rutaRonda(rid), 'json', 8000)); if (!sigue()) return;
     const info = d.tour.info || {};
     // Los datos del torneo, en una sola frase: una parada del lector en vez de ocho.
     const resumen = [info.format, info.tc, info.location, d.tour.dates && d.tour.dates.length ? d.tour.dates.map(A.soloFecha).join(' a ') : ''].filter(Boolean).join(' · ');
@@ -177,7 +186,9 @@
     const otros = d.group && d.group.tours ? d.group.tours.filter((t) => t.id !== d.tour.id) : [];
     function pintarLista(primera) {
       const games = rd.games || [];
-      estado.textContent = estadoDeRonda(rd.round)[1] + '. ' + (games.length ? games.length + (games.length === 1 ? ' partida.' : ' partidas.') : 'Todavía no hay partidas.');
+      // Solo se toca si cambia: si no, el lector lo repetiría en cada actualización.
+      const frase = estadoDeRonda(rd.round)[1] + '. ' + (games.length ? games.length + (games.length === 1 ? ' partida.' : ' partidas.') : 'Todavía no hay partidas.');
+      if (estado.textContent !== frase) estado.textContent = frase;
       // Las mesas, en el mismo orden que en la página de Lichess: la primera arriba.
       if (primera) { lista.replaceChildren(...games.map((g) => tarjetaPartida(g, rid))); return; }
       for (const g of games) { const b = lista.querySelector('[data-id="' + g.id + '"]'); if (b) pintarTarjetaPartida(b, g, g.players[0] || { name: 'Blancas' }, g.players[1] || { name: 'Negras' }); else lista.append(tarjetaPartida(g, rid)); }
@@ -200,9 +211,12 @@
         el('button', { type: 'button', text: 'Exportar PGN', onclick: exportar })),
       lista);
     pintarLista(true);
+    // Al volver de una partida, el lector cae sobre esa partida. Al entrar, se dice ya qué hay, sin tener que buscarlo.
+    const vuelta = ultimaPartida && lista.querySelector('[data-id="' + ultimaPartida + '"]'); ultimaPartida = null;
+    if (vuelta) A.foco = vuelta; else A.decir(d.tour.name + '. ' + estado.textContent);
     const t = setInterval(async () => {
       if (document.hidden || !(rd.round && (rd.round.ongoing || (!rd.round.finished && rd.round.startsAt && rd.round.startsAt < Date.now() + 600000)))) return;
-      try { const n = await A.pedir('/api/broadcast/-/-/' + rid, 'json'); if (sigue()) { rd = n; pintarLista(false); } } catch (e) { /* se reintenta en la próxima vuelta */ }
+      try { const n = await A.pedir(rutaRonda(rid), 'json'); A.anotarReciente(rutaRonda(rid), n); if (sigue()) { rd = n; pintarLista(false); } } catch (e) { /* se reintenta en la próxima vuelta */ }
     }, 15000);
     return () => clearInterval(t);
   };
@@ -214,7 +228,7 @@
     A.titulo('Partida'); A.cargando('Cargando partida…');
     const guardado = analisisGuardados()[clave];
     let rd = null, pgn = null, sinRed = false;
-    try { [rd, pgn] = await Promise.all([A.pedir('/api/broadcast/-/-/' + rid, 'json'), A.pedir('/api/study/' + rid + '/' + gid + '.pgn', 'pgn')]); }
+    try { [rd, pgn] = await Promise.all([A.pedirReciente('/api/broadcast/-/-/' + rid, 'json', 4000), A.pedir('/api/study/' + rid + '/' + gid + '.pgn', 'pgn')]); }
     catch (e) { if (!guardado) throw e; sinRed = true; }
     if (!sigue()) return;
     const arbol = N.nuevoArbol();
@@ -224,6 +238,20 @@
     let s = N.sincronizarOficial(arbol, sinRed ? guardado.pgn : pgn, opSinc()); L.tags = s.tags;
     if (guardado && !sinRed) { const g = N.leerPGN(guardado.pgn); N.fusionar(arbol, g.arbol.raiz, arbol.raiz, { mio: true }); }
     L.vivo = !sinRed && !!L.g && L.g.status === '*';
+    /**
+     * Cuándo se le acabaría el tiempo al que piensa. Lichess da su reloj y cuánto lleva pensando; con eso se fija un instante y el reloj corre solo hacia él.
+     * Mientras la posición no cambia, una actualización nueva solo puede adelantar ese instante, nunca atrasarlo: así el reloj no se para ni vuelve atrás
+     * cuando Lichess contesta con un dato de hace unos segundos.
+     */
+    function fijarCaida() {
+      const g = L.g; if (!g || !g.players) { L.cae = 0; return; }
+      const fen = String(g.fen || '').split(' '), turno = fen[1] === 'w' || fen[1] === 'b' ? fen[1] : N.ultimoOficial(arbol).fen.split(' ')[1];
+      const p = g.players[turno === 'w' ? 0 : 1], clave = g.fen + '|' + g.lastMove;
+      if (!p || p.clock == null) { L.cae = 0; L.claveCae = clave; return; }
+      const cae = Date.now() + (p.clock / 100 - (g.thinkTime || 0)) * 1000;
+      if (clave !== L.claveCae || !L.cae) { L.cae = cae; L.claveCae = clave; } else L.cae = Math.min(L.cae, cae);
+    }
+    fijarCaida();
     const tituloPartida = (L.tags.White || 'Blancas') + ' – ' + (L.tags.Black || 'Negras');
     const mesas = () => (!sinRed && rd && rd.games) || [], mesa = () => mesas().findIndex((x) => x.id === gid);
     const jug = (i, c) => { const p = L.g && L.g.players && L.g.players[i]; return p ? { nombre: p.name, titulo: p.title, elo: p.rating, fed: p.fed } : { nombre: L.tags[c], titulo: L.tags[c + 'Title'], elo: L.tags[c + 'Elo'] }; };
@@ -234,9 +262,11 @@
       relojes(nodo) {
         const r = { w: null, b: null, corre: null };
         if (L.vivo && nodo === N.ultimoOficial(arbol) && L.g && L.g.players) {
-          const turno = nodo.fen.split(' ')[1], gastado = (L.g.thinkTime || 0) + (Date.now() - L.llegada) / 1000;
-          ['w', 'b'].forEach((c, i) => { const k = L.g.players[i].clock; if (k != null) r[c] = k / 100 - (c === turno && nodo.padre ? gastado : 0); });
-          r.corre = nodo.padre ? turno : null; return r;
+          const turno = nodo.fen.split(' ')[1];
+          ['w', 'b'].forEach((c, i) => { const k = L.g.players[i].clock; if (k != null) r[c] = k / 100; });
+          // El reloj del que piensa baja segundo a segundo hacia el instante en que se le acabaría el tiempo (L.cae), que no se mueve entre una actualización y otra.
+          if (nodo.padre && r[turno] != null && L.cae) { r[turno] = Math.max(0, (L.cae - Date.now()) / 1000); r.corre = turno; }
+          return r;
         }
         for (let n = nodo; n.padre && (r.w == null || r.b == null); n = n.padre) if (n.clk != null && r[n.color] == null) r[n.color] = n.clk;
         return r.w == null && r.b == null ? null : r;
@@ -309,7 +339,7 @@
         const n = await A.pedir('/api/broadcast/-/-/' + rid, 'json'); if (!sigue()) return;
         const g2 = (n.games || []).find((x) => x.id === gid); if (!g2) return;
         const cambio = !L.g || g2.fen !== L.g.fen || g2.lastMove !== L.g.lastMove || g2.status !== L.g.status;
-        L.g = g2; L.llegada = Date.now();
+        L.g = g2; L.llegada = Date.now(); fijarCaida();
         if (cambio) {
           const texto = await A.pedir('/api/study/' + rid + '/' + gid + '.pgn', 'pgn'); if (!sigue()) return;
           const estabaAlFinal = v.P.nodo === N.ultimoOficial(arbol);
@@ -325,7 +355,7 @@
           v.pintar();
         }
       } catch (e) { /* se reintenta en la próxima vuelta */ } finally { ocupado = false; }
-    }, 5000);
+    }, 3000);
     return () => { clearInterval(sondeo); clearTimeout(relojGuardar); v.destruir(); };
   };
 

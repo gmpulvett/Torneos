@@ -195,6 +195,21 @@
     if (!r.ok) throw new ErrorDeDatos('servidor');
     return tipo === 'json' ? r.json() : r.text();
   }
+  /**
+   * Lo mismo, pero si se ha pedido hace menos de «ms» se da lo que ya se tenía, sin esperar a la red.
+   * Es lo que hace que volver de una partida a su torneo, o entrar en un torneo recién visto, sea inmediato.
+   */
+  const recientes = new Map();
+  function pedirReciente(ruta, tipo, ms) {
+    const r = recientes.get(ruta);
+    if (r && Date.now() - r.hora < ms) return r.promesa;
+    const promesa = pedir(ruta, tipo); recientes.set(ruta, { hora: Date.now(), promesa });
+    promesa.catch(() => { if (recientes.get(ruta) && recientes.get(ruta).promesa === promesa) recientes.delete(ruta); });
+    if (recientes.size > 40) recientes.delete(recientes.keys().next().value);
+    return promesa;
+  }
+  /** Guarda como recién pedido algo que acaba de llegar por otro camino (la actualización periódica). */
+  function anotarReciente(ruta, dato) { recientes.set(ruta, { hora: Date.now(), promesa: Promise.resolve(dato) }); }
   function mensajeDeError(e) {
     const t = e && e.tipo;
     if (t === 'red') return 'No hay conexión con Lichess. Revisa tu conexión a internet.';
@@ -231,6 +246,8 @@
     btnPAnt.hidden = true; btnPAnt.onclick = null; btnPSig.hidden = true; btnPSig.onclick = null;
     for (const a of menu.querySelectorAll('nav a')) a.classList.toggle('aqui', a.getAttribute('href') === '#/' + (nombre === 'inicio' ? '' : nombre));
     vista.replaceChildren(); window.scrollTo(0, 0);
+    // El lector se queda sin sitio cuando desaparece lo que tenía delante: se le lleva ya al título, sin esperar a que lleguen los datos.
+    if (!menuTras) h1.focus({ preventScroll: true });
     try {
       const s = await ruta(partes.slice(1), sigue);
       if (sigue()) salir = typeof s === 'function' ? s : null; else if (typeof s === 'function') s();
@@ -243,7 +260,7 @@
     // Al volver de una sección del menú se cae otra vez en el menú, sobre esa misma sección.
     if (menuTras) { const k = menuTras; menuTras = null; abrirMenu(k); return; }
     const sel = App.focoSel, f = App.foco || (sel && document.querySelector(sel)); App.foco = null; App.focoSel = null;
-    if (f && f.isConnected) f.focus({ preventScroll: true }); else h1.focus({ preventScroll: true });
+    if (f && f.isConnected) f.focus({ preventScroll: true }); else if (document.activeElement !== h1) h1.focus({ preventScroll: true });
   }
   // Las secciones que se abren desde el menú principal: su botón Volver devuelve al menú.
   const DEL_MENU = ['bases', 'analisis', 'reloj', 'crono', 'clases', 'ajustes', 'ayuda', 'novedades', 'acerca'];
@@ -306,7 +323,7 @@
     foco: null, focoSel: null, tituloDicho, paisDicho,
     N, $, el, icono, aj, DEFECTO, ponerAjuste, conMarca, conEstado, leer, guardar, decir, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
     vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },
-    pedir, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPartida, btnPAnt, btnPSig,
+    pedir, pedirReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPartida, btnPAnt, btnPSig,
     fechaYHora, soloFecha, resultadoDicho, reloj, relojDicho,
   };
 })();
