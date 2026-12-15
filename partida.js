@@ -21,11 +21,33 @@
     // Va fija abajo y nunca cambia: ni de sitio, ni de nombres, ni de estado.
     // Así el lector de pantalla no tiene motivo para volver a decir el nombre del botón cada vez que se pasa una jugada.
     const boton = (dibujo, texto, dicho, accion) => el('button', { type: 'button', 'aria-label': dicho, onclick: accion }, A.icono(dibujo), el('span', { 'aria-hidden': 'true', text: texto }));
-    const bInicio = boton('inicio', 'Inicio', 'Inicio', () => { if (P.nodo.padre) irA(P.arbol.raiz); else A.decir('Es la posición inicial.'); });
-    const bAnt = boton('anterior', 'Anterior', 'Anterior', () => { if (P.nodo.padre) irA(P.nodo.padre); else A.decir('Es la posición inicial.'); });
-    const bSig = boton('siguiente', 'Siguiente', 'Siguiente', adelante);
+    /**
+     * Botón que se pulsa muchas veces seguidas (Siguiente, Anterior, Inicio, Final).
+     * El lector dice su nombre al llegar a él. Desde la primera pulsación se queda sin nombre y sin la palabra «botón»:
+     * así, si el lector lo vuelve a leer (al tocarlo otra vez con el dedo, o porque la pantalla ha cambiado), no hay nada que decir
+     * y solo se oyen la pieza y la jugada. Recupera el nombre al salir de él, o a los ocho segundos de no pulsarlo.
+     */
+    const MUDO = '\u00A0', mudos = [];
+    function botonMudo(dibujo, texto, accion) {
+      const b = boton(dibujo, texto, texto, () => { callar(); accion(); });
+      let vuelve = null;
+      function hablar() { clearTimeout(vuelve); vuelve = null; if (b.getAttribute('aria-label') !== texto) { b.setAttribute('aria-label', texto); b.removeAttribute('aria-roledescription'); } }
+      function callar() {
+        for (const otro of mudos) if (otro !== hablar) otro();
+        if (b.getAttribute('aria-label') !== MUDO) { b.setAttribute('aria-label', MUDO); b.setAttribute('aria-roledescription', MUDO); }
+        clearTimeout(vuelve); vuelve = setTimeout(hablar, 8000);
+      }
+      b.addEventListener('blur', hablar); mudos.push(hablar);
+      return b;
+    }
+    // Al llevar el lector a cualquier otra cosa de la pantalla, los botones recuperan su nombre.
+    const alEnfocarOtro = (e) => { if (!nav.contains(e.target)) for (const h of mudos) h(); };
+    document.addEventListener('focusin', alEnfocarOtro);
+    const bInicio = botonMudo('inicio', 'Inicio', () => { if (P.nodo.padre) irA(P.arbol.raiz); else A.decir('Es la posición inicial.'); });
+    const bAnt = botonMudo('anterior', 'Anterior', () => { if (P.nodo.padre) irA(P.nodo.padre); else A.decir('Es la posición inicial.'); });
+    const bSig = botonMudo('siguiente', 'Siguiente', () => adelante());
     // «Final» lleva siempre a donde va la partida: en una partida en juego, a la posición actual.
-    const bFin = boton('final', 'Final', 'Final', () => {
+    const bFin = botonMudo('final', 'Final', () => {
       const u = N.ultimoOficial(P.arbol), f = vivo() || (u !== P.arbol.raiz && enLineaOficial(P.nodo)) ? u : N.finalDeLinea(P.nodo);
       if (f !== P.nodo) irA(f); else A.decir('Es la última jugada.');
     });
@@ -52,33 +74,29 @@
       const apellidos = coma > 0 ? nombre.slice(0, coma).trim() : nombre, dePila = coma > 0 ? nombre.slice(coma + 1).trim() : '';
       const cortos = [j.titulo, j.elo, j.fed].filter((x) => x && x !== '?');
       const dicho = [bando + ': ' + nombre, j.titulo && j.titulo !== '?' ? A.tituloDicho(j.titulo) : '', j.elo && j.elo !== '?' ? 'Elo ' + j.elo : '', j.fed ? A.paisDicho(j.fed) : ''].filter(Boolean).join('. ') + '.';
-      const reloj = el('button', { type: 'button', class: 'reloj', hidden: true, onclick: () => {
+      const reloj = el('button', { type: 'button', class: 'reloj', hidden: true, onblur: () => pintarRelojes(), onclick: () => {
         const r = cfg.relojes ? cfg.relojes(P.nodo) : null;
-        if (r && r[color] != null) A.decir(bando + ': ' + A.relojDicho(r[color]) + (r.corre === color ? ', y corriendo.' : '.'));
+        if (r && r[color] != null) A.decir(bando + ': ' + A.relojDicho(r[color]) + '.');
       } }, el('span', { 'aria-hidden': 'true' }));
       const caja = el('div', { class: 'jug ' + (color === 'w' ? 'blancas' : 'negras') },
         el('p', { class: 'quien' }, el('span', { class: 'ficha', 'aria-hidden': 'true' }), el('span', { class: 'nombre', 'aria-hidden': 'true', text: apellidos }),
           dePila ? el('span', { class: 'datos pila', 'aria-hidden': 'true', text: dePila }) : null,
           cortos.length ? el('span', { class: 'datos', 'aria-hidden': 'true', text: cortos.join(' · ') }) : null, el('span', { class: 'soloLector', text: dicho })), reloj);
-      return { caja, reloj, bando: bando.toLowerCase() };
+      return { caja, reloj, rotulo: bando };
     }
     const J = { w: cajaJugador('w'), b: cajaJugador('b') };
     const marcador = el('div', { class: 'marcador', role: 'group', 'aria-label': 'Jugadores' }, J.w.caja, J.b.caja);
-    /** El tiempo que se dice al llegar al reloj: redondeado, para no cambiar el nombre del botón cada segundo. El toque dice el tiempo exacto. */
-    function tiempoRedondo(s) {
-      s = Math.max(0, Math.floor(s));
-      if (s >= 60) return A.relojDicho(s - (s % 60));
-      return s >= 10 ? 'menos de un minuto, ' + (s - (s % 10)) + ' segundos' : 'menos de 10 segundos';
-    }
     function pintarRelojes() {
       const r = cfg.relojes ? cfg.relojes(P.nodo) : null;
       for (const c of ['w', 'b']) {
         const b = J[c].reloj, hay = !!(r && r[c] != null);
         if (b.hidden === hay) b.hidden = !hay;
         if (!hay) continue;
-        const corre = r.corre === c, cara = A.reloj(r[c]), dicho = 'Reloj de las ' + J[c].bando + (corre ? ', corriendo' : '') + ': ' + tiempoRedondo(r[c]);
+        // Lo que se dice: «Blancas: 34 minutos 12 segundos». Nada más: ni «reloj de las» ni «corriendo».
+        // Mientras el lector está parado encima del reloj no se le cambia el nombre, para que no lo repita solo; el toque dice el tiempo de ese instante.
+        const corre = r.corre === c, cara = A.reloj(r[c]), dicho = J[c].rotulo + ': ' + A.relojDicho(r[c]);
         if (b.firstChild.textContent !== cara) b.firstChild.textContent = cara;
-        if (b.getAttribute('aria-label') !== dicho) b.setAttribute('aria-label', dicho);
+        if (b.getAttribute('aria-label') !== dicho && (document.activeElement !== b || !b.hasAttribute('aria-label'))) b.setAttribute('aria-label', dicho);
         if (b.classList.contains('corre') !== corre) b.classList.toggle('corre', corre);
       }
     }
@@ -361,8 +379,8 @@
           // En pantalla, la línea entera que quepa. Al oído, las jugadas completas elegidas en Ajustes: seis son seis de cada bando.
           const l = i < aj.lineas ? ls[i] : null, todas = l ? N.lineaDeMotor(P.nodo.fen, l.pv, 24) : [], js = todas.slice(0, aj.largoLinea * 2), m = js[0];
           b.hidden = !m; if (!m) return;
-          // «Sigue» es una pausa para el oído: solo la dice el lector, nunca se ve.
-          const dicho = NUMEROS[i] + ', ' + N.decirJugada(m, aj.fonetico) + ', ' + valorDicho(l) + (js.length > 1 ? '. Sigue: ' + js.slice(1).map((x) => N.decirJugada(x, aj.fonetico)).join(', ') : '') + '.';
+          // La línea se dice seguida: número, jugada, valoración y las jugadas que vienen después. Sin la palabra «sigue».
+          const dicho = NUMEROS[i] + ', ' + N.decirJugada(m, aj.fonetico) + ', ' + valorDicho(l) + (js.length > 1 ? ', ' + js.slice(1).map((x) => N.decirJugada(x, aj.fonetico)).join(', ') : '') + '.';
           const visto = N.sanVisible(m.san) + ' ' + window.Motor.texto(l) + ' ' + (todas.length > 1 ? N.textoDeLinea(todas.slice(1)) : '');
           if (b.getAttribute('aria-label') !== dicho) b.setAttribute('aria-label', dicho);
           if (b.dataset.visto !== visto) {
@@ -417,8 +435,15 @@
 
     // ----- Menú de la partida (arriba a la derecha) -----
     function verDatos() {
-      const filas = (cfg.datos ? cfg.datos() : []).filter((x) => x && x[1]);
-      A.ventana('Datos de la partida', [filas.length ? el('div', { class: 'columna' }, filas.map(([k, v]) => el('p', null, el('span', { class: 'nota', text: k + ': ' }), v))) : el('p', { class: 'nota', text: 'Esta partida no trae más datos.' })]);
+      const fila = ([k, v]) => el('p', null, el('span', { class: 'nota', text: k + ': ' }), v);
+      const vale = (x) => x && x[1] != null && x[1] !== '';
+      let d = cfg.datos ? cfg.datos() : [];
+      // Lista simple (bases propias) o por apartados (retransmisiones): Blancas, Negras, Partida y Torneo.
+      if (d.length && !d[0].titulo) d = [{ titulo: '', filas: d }];
+      const cajas = d.map((ap) => ({ ap, caja: el('div', { class: 'columna' }, ap.filas.filter(vale).map(fila)) })).filter((x) => x.caja.firstChild || x.ap.fide);
+      A.ventana('Datos de la partida', cajas.length ? cajas.map((x) => [x.ap.titulo ? el('h3', { text: x.ap.titulo }) : null, x.caja]) : [el('p', { class: 'nota', text: 'Esta partida no trae más datos.' })], null, 'datos');
+      // La ficha de la FIDE llega después y se añade en silencio a su jugador.
+      for (const x of cajas) if (x.ap.fide && cfg.datosFide) cfg.datosFide(x.ap.fide).then((fs) => { if (x.caja.isConnected) x.caja.append(...fs.filter(vale).map((f) => fila([f[0], String(f[1])]))); }).catch(() => {});
     }
     function abrirMenu() {
       const cerrarY = (f) => () => { A.cerrarVentana(); f(); };
@@ -456,7 +481,7 @@
 
     return {
       raiz, P, irA, reconstruir, pintar,
-      destruir() { document.documentElement.classList.remove('enPartida'); document.removeEventListener('visibilitychange', alOcultar); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
+      destruir() { document.documentElement.classList.remove('enPartida'); document.removeEventListener('focusin', alEnfocarOtro); document.removeEventListener('visibilitychange', alOcultar); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
     };
   };
 })();

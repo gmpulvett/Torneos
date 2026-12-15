@@ -19,6 +19,7 @@
       "titulo": "Moverse por una partida",
       "texto": [
         "Abajo del todo hay una barra fija con seis botones: Inicio, Anterior, Siguiente, Final, Reproducir y Motor.",
+        "Inicio, Anterior, Siguiente y Final dicen su nombre cuando llegas a ellos. Mientras los pulsas seguido se quedan callados, para que solo se oigan la pieza y la jugada.",
         "Al pasar una jugada suena la pieza y el lector dice la jugada. El número se dice solo en la jugada de las blancas.",
         "Reproducir pasa las jugadas solo. Su velocidad se elige en Ajustes generales, Preferencias.",
         "En una partida en directo, si estás repasando jugadas y llega una nueva, se te avisa y el tablero no se mueve. El botón Final te lleva a la posición actual."
@@ -29,7 +30,8 @@
       "texto": [
         "El botón Leer posición está arriba a la derecha. Dice dónde está cada pieza, primero las blancas y después las negras, y a quién le toca jugar. Puedes pulsarlo las veces que quieras.",
         "Encima del tablero están los dos jugadores: las blancas a la izquierda y las negras a la derecha. De cada uno se dice el nombre, el título, el Elo y el país.",
-        "Debajo de cada nombre está su reloj. Al tocarlo dos veces dice el tiempo exacto que le queda."
+        "Debajo de cada nombre está su reloj. El lector dice el bando y el tiempo, con minutos y segundos. Al tocarlo dos veces dice el tiempo de ese instante.",
+        "En el menú de la partida, Datos de la partida reúne todo lo que se sabe de cada jugador, de la partida y del torneo."
       ]
     },
     {
@@ -43,7 +45,7 @@
       "titulo": "El motor de análisis",
       "texto": [
         "El motor es Stockfish 19 y siempre empieza desactivado. Se activa y se desactiva con el botón Motor de la barra de abajo.",
-        "Sus jugadas aparecen debajo del tablero, numeradas. De cada una se dice la jugada, la valoración y cómo sigue la línea. Al tocar una dos veces, se juega en el tablero como variante tuya.",
+        "Sus jugadas aparecen debajo del tablero, numeradas. De cada una se dice la jugada, la valoración y las jugadas que vienen después. Al tocar una dos veces, se juega en el tablero como variante tuya.",
         "En Ajustes generales, Motor, eliges cuántas jugadas propone, cuántas jugadas de cada línea dice el lector y si quieres flechas en el tablero."
       ]
     },

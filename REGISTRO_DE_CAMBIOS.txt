@@ -82,3 +82,18 @@ V4 (15/12/2026). Apuntes de Daniel de las 17:14 a 18:39. Nombre nuevo: «Direct 
 - Pruebas: 72 comprobaciones con Playwright (Chromium, iPhone 13 simulado, Lichess simulado, compartir simulado) y axe-core, sin fallos; capturas en vertical, apaisado y tableta revisadas.
 - NO hecho, a propósito: formulario de reportes y correos de usuarios (hace falta decidir dónde se guardan, gratis; y texto de privacidad). Nombre «Direct Chess»: una búsqueda rápida no mostró
   ninguna app con ese nombre exacto; no es una comprobación completa de las tiendas.
+
+V5 (15/12/2026, noche). Críticas de Daniel del chat «Críticas a la app de ajedrez»
+- Relojes (partida.js pintarRelojes): el botón dice «Blancas: 34 minutos 12 segundos» / «Negras: …», con segundos, sin «Reloj de las» ni «corriendo».
+  Se actualiza cada segundo salvo con el foco en el propio reloj; al salir se pone al día (onblur). El toque dice el tiempo del instante.
+- Botones Inicio, Anterior, Siguiente y Final (botonMudo): desde la primera pulsación quedan con aria-label y aria-roledescription de un espacio duro (U+00A0), para que si VoiceOver
+  los relee (primer toque del doble toque, o cambio de pantalla) no haya nada que decir. Recuperan el nombre al perder el foco, al enfocar algo fuera de la barra o a los 8 s sin pulsar.
+  SIN COMPROBAR con VoiceOver real: si dijera «botón», probar role="text" en el estado mudo.
+- Líneas del motor: quitada la palabra «Sigue» de lo que se dice.
+- Datos de la partida (vistas.js cfg.datos, partida.js verDatos): apartados Blancas, Negras, Partida y Torneo. Todo sale de Lichess: ronda (/api/broadcast/-/-/id), PGN y, por el número
+  FIDE del jugador, /api/fide/player/{id} (cfg.datosFide: año de nacimiento y Elo clásico, rápido y blitz). Solo se muestra lo que viene; si la ficha FIDE falla, no sale nada de ella.
+- Aperturas en español (aperturas.js, nuevo): reglas de traducción (ENTEROS, CABEZAS, GRUPOS, PALABRAS). Lo que no se sabe traducir con certeza se corta ahí; si no, familia por ECO.
+- Ventana de datos: overflow-wrap, sin textos cortados.
+- Icono sobrio: silueta de caballo en oro sobre azul tinta, base y punto rojo de «en directo». Sin gafas ni tableta.
+- sw.js: caché torneos-v5 (con aperturas.js); index.html y manifest con ?v=5.
+- Pruebas: Playwright (iPhone 13 simulado, Lichess simulado): relojes, botones mudos, datos, apertura traducida, sin desbordes ni errores de consola.

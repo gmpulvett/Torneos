@@ -260,3 +260,9 @@ dialog button { background: var(--capa2); }
   .jugadas { max-height: 60dvh; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Datos de la partida: apartados, y ningún texto cortado por la derecha */
+#dlg p, #dlg a { overflow-wrap: anywhere; }
+#dlg.datos h3 { margin: 16px 0 6px; font-size: .8rem; color: var(--suave); letter-spacing: .08em; text-transform: uppercase; }
+#dlg.datos .columna { gap: 4px; }
+#dlg.datos a { color: var(--acento, #F6C356); }

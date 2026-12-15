@@ -1,56 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Icono de Direct Chess: silueta de caballo en oro sobre azul tinta, con el punto de «en directo». Sobrio, sin contornos ni adornos. -->
   <defs>
-    <radialGradient id="fondo" cx="38%" cy="30%" r="85%">
-      <stop offset="0" stop-color="#24376E"/><stop offset=".55" stop-color="#121C3D"/><stop offset="1" stop-color="#080C1A"/>
-    </radialGradient>
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16213F"/><stop offset="1" stop-color="#0A0F1E"/>
+    </linearGradient>
     <linearGradient id="oro" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFE9A6"/><stop offset=".5" stop-color="#F6C356"/><stop offset="1" stop-color="#D9912A"/>
+      <stop offset="0" stop-color="#F4CF7A"/><stop offset="1" stop-color="#D9A441"/>
     </linearGradient>
-    <linearGradient id="cristal" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#DDF3FF" stop-opacity=".95"/><stop offset="1" stop-color="#7FC4F5" stop-opacity=".55"/>
-    </linearGradient>
-    <linearGradient id="marco" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3A4566"/><stop offset="1" stop-color="#1A2138"/>
-    </linearGradient>
-    <filter id="sombra" x="-20%" y="-20%" width="140%" height="150%">
-      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000" flood-opacity=".45"/>
-    </filter>
   </defs>
   <rect width="512" height="512" fill="url(#fondo)"/>
-  <g transform="translate(256 262) scale(.92) translate(-262 -262)">
-  <!-- Caballo (cburnett), mirando a la derecha -->
-  <g transform="translate(404,36) scale(-8.9,8.9)" fill="url(#oro)" stroke="#201503" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" filter="url(#sombra)">
-    <path d="M 22 10 c 10.5 1 16.5 8 16 29 H 15 c 0 -9 10 -6.5 8 -21"/>
-    <path d="M 24 18 c 0.38 2.91 -5.55 7.37 -8 9 c -3 2 -2.82 4.34 -5 4 c -1.042 -0.94 1.41 -3.04 0 -3 c -1 0 0.19 1.23 -1 2 c -1 0 -4.003 1 -4 -4 c 0 -2 6 -12 6 -12 s 1.89 -1.9 2 -3.5 c -0.73 -0.994 -0.5 -2 -0.5 -3 c 1 -1 3 2.5 3 2.5 h 2 s 0.78 -1.992 2.5 -3 c 1 0 1 3 1 3"/>
-    <path d="M 9.5 25.5 a 0.5 0.5 0 1 1 -1 0 a 0.5 0.5 0 1 1 1 0 z" fill="#201503" stroke-width=".8"/>
+  <!-- Caballo (silueta de cburnett), mirando a la derecha -->
+  <g transform="translate(480,58) scale(-8.6,8.6)" fill="url(#oro)" stroke="url(#oro)" stroke-width="1.2" stroke-linejoin="round">
+    <path d="M 22 10 c 10.5 1 16.5 8 16 29 H 15 c 0 -9 10 -6.5 8 -21 Z"/>
+    <path d="M 24 18 c 0.38 2.91 -5.55 7.37 -8 9 c -3 2 -2.82 4.34 -5 4 c -1.042 -0.94 1.41 -3.04 0 -3 c -1 0 0.19 1.23 -1 2 c -1 0 -4.003 1 -4 -4 c 0 -2 6 -12 6 -12 s 1.89 -1.9 2 -3.5 c -0.73 -0.994 -0.5 -2 -0.5 -3 c 1 -1 3 2.5 3 2.5 h 2 s 0.78 -1.992 2.5 -3 c 1 0 1 3 1 3 Z"/>
   </g>
-  <!-- Gafas -->
-  <g fill="none" stroke-linecap="round">
-    <path d="M 245 158 L 196 138" stroke="#F3F5FB" stroke-width="14"/>
-    <path d="M 245 158 L 196 138" stroke="#141D40" stroke-width="8"/>
-  </g>
-  <circle cx="330" cy="188" r="23" fill="url(#cristal)" stroke="#F3F5FB" stroke-width="13"/>
-  <circle cx="330" cy="188" r="23" fill="none" stroke="#141D40" stroke-width="7.500"/>
-  <circle cx="276" cy="172" r="33" fill="url(#cristal)" stroke="#F3F5FB" stroke-width="14"/>
-  <circle cx="276" cy="172" r="33" fill="none" stroke="#141D40" stroke-width="8.500"/>
-  <circle cx="281" cy="175" r="8.500" fill="#201503"/>
-  <circle cx="284" cy="171.500" r="2.600" fill="#fff"/>
-  <path d="M 256 158 q 9 -12 24 -10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
-  <!-- Tableta con el tablero en directo -->
-  <g transform="rotate(-9 380 388)" filter="url(#sombra)">
-    <rect x="286" y="312" width="190" height="152" rx="16" fill="url(#marco)" stroke="#0B0F1E" stroke-width="3"/>
-    <g transform="translate(323,330)">
-      <rect width="116" height="116" rx="4" fill="#E9CFA0"/>
-      <g fill="#7A4E2D">
-        <rect x="29" y="0" width="29" height="29"/><rect x="87" y="0" width="29" height="29" />
-        <rect x="0" y="29" width="29" height="29"/><rect x="58" y="29" width="29" height="29"/>
-        <rect x="29" y="58" width="29" height="29"/><rect x="87" y="58" width="29" height="29"/>
-        <rect x="0" y="87" width="29" height="29"/><rect x="58" y="87" width="29" height="29"/>
-      </g>
-      <circle cx="72.500" cy="43.500" r="9" fill="#14161C"/><circle cx="43.500" cy="72.500" r="9" fill="#FFFDF5" stroke="#14161C" stroke-width="2"/>
-    </g>
-    <circle cx="304" cy="388" r="5" fill="#0B0F1E"/>
-    <circle cx="458" cy="330" r="8" fill="#FF5A4A"/><circle cx="458" cy="330" r="13" fill="none" stroke="#FF5A4A" stroke-width="2.500" opacity=".55"/>
-  </g>
-  </g>
+  <!-- Base -->
+  <rect x="136" y="408" width="236" height="20" rx="10" fill="url(#oro)"/>
+  <!-- En directo -->
+  <circle cx="416" cy="116" r="26" fill="#FF5A4A"/>
 </svg>

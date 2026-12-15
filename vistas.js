@@ -263,11 +263,33 @@
         if (que) exportarDeTorneo(rd.tour, rondas, rid, que);
       },
       guardar() { A.Bases.guardar(N.escribirPGN(arbol, L.tags, { mios: true, lichess: true, tiempos: true }), tituloPartida); },
+      // Todo lo que Lichess da de la partida, de cada jugador y del torneo. Solo datos reales: lo que no viene, no sale.
       datos() {
-        const t = L.tags, jg = (c) => [t[c + 'Title'], t[c], t[c + 'Elo'] ? '(' + t[c + 'Elo'] + ')' : ''].filter(Boolean).join(' ');
-        return [['Blancas', jg('White')], ['Negras', jg('Black')], ['Resultado', L.vivo ? 'en juego' : A.resultadoDicho(t.Result)],
-          ['Torneo', (rd && rd.tour && rd.tour.name) || t.Event], ['Ronda', rd && rd.round ? A.nombreRonda(rd.round.name) : t.Round], ['Fecha', (t.Date || '').replace(/\.\?\?/g, '').replace(/^\?+$/, '')],
-          ['Apertura', [t.ECO, t.Opening].filter(Boolean).join(' · ')], ['Ritmo', t.TimeControl]];
+        const t = L.tags, limpio = (x) => (x != null && !/^\?*$/.test(String(x).trim()) && String(x).trim() !== '-' ? String(x).trim() : '');
+        const info = (rd && rd.tour && rd.tour.info) || {}, gs = mesas(), k = mesa(), rel = cfg.relojes(v.P.nodo);
+        const mayus = (x) => (x ? x.charAt(0).toUpperCase() + x.slice(1) : '');
+        const jugador = (i, c, bando) => {
+          const p = (L.g && L.g.players && L.g.players[i]) || {}, titulo = limpio(p.title || t[c + 'Title']), fed = limpio(p.fed || t[c + 'Fed']);
+          return { titulo: bando, fide: limpio(p.fideId || t[c + 'FideId']), filas: [['Nombre', limpio(p.name || t[c])], ['Título', titulo ? mayus(A.tituloDicho(titulo)) + ' (' + titulo + ')' : ''],
+            ['Elo en este torneo', limpio(p.rating || t[c + 'Elo'])], ['País', fed ? A.paisDicho(fed) + ' (' + fed + ')' : ''], ['Equipo', limpio(p.team || t[c + 'Team'])],
+            ['Tiempo en el reloj', rel && rel[c === 'White' ? 'w' : 'b'] != null ? A.relojDicho(rel[c === 'White' ? 'w' : 'b']) : ''], ['Número FIDE', limpio(p.fideId || t[c + 'FideId'])]] };
+        };
+        const ultima = N.ultimoOficial(arbol), eco = limpio(t.ECO), apertura = window.Aperturas.nombre(eco, limpio(t.Opening));
+        const enlace = (url, texto) => (limpio(url) && /^https?:\/\//.test(url) ? el('a', { href: url, target: '_blank', rel: 'noopener', text: texto }) : '');
+        return [jugador(0, 'White', 'Blancas'), jugador(1, 'Black', 'Negras'),
+          { titulo: 'Partida', filas: [['Resultado', L.vivo ? 'en juego' : A.resultadoDicho(t.Result)], ['Cómo terminó', limpio(t.Termination)],
+            ['Mesa', k >= 0 ? (k + 1) + ' de ' + gs.length : limpio(t.Board)], ['Jugadas hechas', ultima.padre ? String(ultima.num) : ''],
+            ['Apertura', [eco, apertura].filter(Boolean).join(' · ')], ['Fecha', limpio((t.Date || '').replace(/\.\?\?/g, '')).split('.').reverse().join('/')]] },
+          { titulo: 'Torneo', filas: [['Nombre', (rd && rd.tour && rd.tour.name) || limpio(t.Event)], ['Lugar', limpio(info.location) || limpio(t.Site)], ['Ritmo de juego', limpio(info.tc) || limpio(t.TimeControl)],
+            ['Formato', limpio(info.format)], ['Jugadores destacados', limpio(info.players)],
+            ['Fechas', rd && rd.tour && rd.tour.dates && rd.tour.dates.length ? rd.tour.dates.map(A.soloFecha).join(' a ') : ''],
+            ['Ronda', rd && rd.round ? A.nombreRonda(rd.round.name) : limpio(t.Round)], ['Comienzo de la ronda', rd && rd.round && rd.round.startsAt ? A.fechaYHora(rd.round.startsAt) + ' (tu hora)' : ''],
+            ['Clasificación oficial', enlace(info.standings, 'Abrir la clasificación oficial')], ['Página del torneo', enlace(info.website, 'Abrir la página oficial del torneo')]] }];
+      },
+      // La ficha de la FIDE de cada jugador (año de nacimiento y sus tres Elos), cuando Lichess tiene su número FIDE.
+      async datosFide(id) {
+        const f = await A.pedir('/api/fide/player/' + encodeURIComponent(id), 'json');
+        return [['Año de nacimiento', f.year], ['Elo FIDE clásico', f.standard], ['Elo FIDE rápido', f.rapid], ['Elo FIDE blitz', f.blitz]];
       },
     };
     let rondas = null;
