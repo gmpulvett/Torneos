@@ -39,6 +39,28 @@
 
   /** Solo el número de la jugada: por el número ya se sabe quién mueve. */
   function decirTurno(nodo) { return String(nodo.num); }
+  /** Como se dice una jugada al pasarla: el número solo delante de la de las blancas («uno, Eva cuatro»; «César cinco»). */
+  function decirConNumero(nodo, fon) { return (nodo.color === 'w' ? nodo.num + ', ' : '') + decirJugada(nodo, fon); }
+  /** Valoración de Lichess de una jugada («0.35», «-1.2», «#5», «#-3»), como se ve y como se dice. */
+  function evalVisible(ev) { if (ev == null) return ''; if (ev[0] === '#') return (ev[1] === '-' ? '-M' : 'M') + ev.replace(/[#-]/g, ''); const v = parseFloat(ev); return (v > 0 ? '+' : '') + v.toFixed(2); }
+  function evalDicha(ev) {
+    if (ev == null) return '';
+    if (ev[0] === '#') return 'mate en ' + ev.replace(/[#-]/g, '') + (ev[1] === '-' ? ' para las negras' : ' para las blancas');
+    const v = parseFloat(ev); return (v >= 0 ? 'más ' : 'menos ') + Math.abs(v).toFixed(2).replace('.', ' coma ');
+  }
+  /** Convierte la línea de un motor (e2e4 e7e5…) en jugadas listas para verse y decirse. Como mucho «tope» jugadas. */
+  function lineaDeMotor(fen, pv, tope) {
+    const ch = new Chess(fen), lista = [];
+    for (const u of pv.slice(0, tope)) {
+      const num = +ch.fen().split(' ')[5] || 1; let m;
+      try { m = ch.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); } catch (e) { break; }
+      if (!m) break;
+      lista.push({ san: m.san, color: m.color, num, from: m.from, to: m.to, piece: m.piece, captured: m.captured, promotion: m.promotion, flags: m.flags });
+    }
+    return lista;
+  }
+  /** «1. e4 e5 2. Cf3» a partir de una lista de jugadas seguidas. */
+  function textoDeLinea(lista) { return lista.map((m, i) => (m.color === 'w' ? m.num + '. ' : i === 0 ? m.num + '... ' : '') + sanVisible(m.san)).join(' '); }
 
   /** La jugada como se ve en pantalla, en notación española. */
   function sanVisible(san) { return san.replace(/[KQRBN]/g, (l) => LETRA_ES[l]); }
@@ -78,7 +100,7 @@
 
   // ---------- Árbol ----------
   function nuevoArbol(fen) {
-    const raiz = { id: 0, san: null, fen: fen || FEN_INICIAL, padre: null, hijos: [], ply: 0, coment: '' };
+    const raiz = { id: 0, san: null, fen: fen || FEN_INICIAL, padre: null, hijos: [], ply: 0, coment: '', comLi: '' };
     return { raiz, sig: 1, porId: new Map([[0, raiz]]) };
   }
 
@@ -95,12 +117,12 @@
       h = {
         id: arbol.sig++, san: m.san, fen: ch.fen(), padre, hijos: [], ply,
         color: m.color, num, from: m.from, to: m.to, piece: m.piece, captured: m.captured,
-        promotion: m.promotion, flags: m.flags, oficial: false, mio: false, clk: null, coment: '', antes: '', nags: [],
+        promotion: m.promotion, flags: m.flags, oficial: false, mio: false, deLichess: false, clk: null, ev: null, coment: '', comLi: '', antes: '', nags: [],
       };
       arbol.porId.set(h.id, h);
       padre.hijos.push(h);
     }
-    if (marcas) { if (marcas.oficial) h.oficial = true; if (marcas.mio && !h.oficial) h.mio = true; }
+    if (marcas) { if (marcas.oficial) h.oficial = true; if (marcas.mio && !h.oficial) h.mio = true; if (marcas.deLichess && !h.oficial && !h.mio) h.deLichess = true; }
     return h;
   }
 
@@ -117,7 +139,11 @@
   function ultimoOficial(arbol) { let n = arbol.raiz, h; while ((h = n.hijos.find((x) => x.oficial))) n = h; return n; }
   function finalDeLinea(nodo) { let n = nodo, h; while ((h = siguiente(n))) n = h; return n; }
   function camino(nodo) { const c = []; for (let n = nodo; n.padre; n = n.padre) c.unshift(n); return c; }
-  function tieneMias(arbol) { for (const n of arbol.porId.values()) if (n.mio) return true; return false; }
+  /** ¿Hay algo del usuario? Variantes que ha movido, comentarios o valoraciones que ha puesto. */
+  function tieneMias(arbol) { for (const n of arbol.porId.values()) if (n.mio || n.coment || n.antes || (n.nags && n.nags.length) || (n.padre && !n.oficial && !n.deLichess && n !== siguiente(n.padre))) return true; return false; }
+  /** ¿Hay análisis de Lichess? Sus variantes, sus comentarios o sus valoraciones. */
+  function tieneLichess(arbol) { for (const n of arbol.porId.values()) if (n.deLichess || n.comLi || n.ev != null) return true; return false; }
+  function tieneTiempos(arbol) { for (const n of arbol.porId.values()) if (n.clk != null) return true; return false; }
 
   // ---------- Valoraciones ----------
   const SIGNO_A_NAG = { '!': 1, '?': 2, '!!': 3, '??': 4, '!?': 5, '?!': 6 };
@@ -173,6 +199,8 @@
         if (saltar) continue;
         const clk = /\[%clk\s+([\d:.]+)\]/.exec(com);
         if (clk && actual.padre) actual.clk = relojASegundos(clk[1]);
+        const ev = /\[%eval\s+(#?-?[\d.]+)/.exec(com);
+        if (ev && actual.padre) actual.ev = ev[1];
         const limpio = com.replace(/\[%[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
         if (!limpio) continue;
         // Al empezar una variante, el comentario va delante de su primera jugada; al empezar la partida, es la introducción.
@@ -213,6 +241,7 @@
     for (const c of src.hijos) {
       const h = agregar(arbol, dst, c.san, marcas);
       if (!h) continue;
+      if (marcas && marcas.deLichess) { const t = [c.antes, c.coment].filter(Boolean).join(' '); if (t && !h.comLi) h.comLi = t; if (c.ev != null) h.ev = c.ev; fusionar(arbol, c, h, marcas); continue; }
       if (c.coment && !h.coment) h.coment = c.coment;
       if (c.antes && !h.antes) h.antes = c.antes;
       if (c.nags.length && !h.nags.length) h.nags = c.nags.slice();
@@ -225,21 +254,29 @@
    * Pone al día la línea oficial con el PGN recién llegado. Lo que el usuario movió por su cuenta se queda
    * como variante. Devuelve la última jugada oficial y las que son nuevas.
    */
-  function sincronizarOficial(arbol, pgn) {
+  function sincronizarOficial(arbol, pgn, op) {
+    op = op || {};
     const leido = leerPGN(pgn), antes = new Set();
     for (const x of arbol.porId.values()) if (x.oficial) { antes.add(x.id); x.oficial = false; }
     let n = arbol.raiz, t = leido.arbol.raiz; const nuevas = [];
     if (t.fen !== n.fen && arbol.porId.size === 1) n.fen = t.fen;
+    if (op.propio && t.coment) n.coment = t.coment;
     while (t.hijos[0]) {
       const tp = t; t = t.hijos[0];
       const h = agregar(arbol, n, t.san);
       if (!h) break;
       h.oficial = true; h.mio = false;
       if (t.clk != null) h.clk = t.clk;
-      if (t.coment) h.coment = t.coment;
+      if (t.ev != null && (op.propio || op.lichess || op.valoraciones)) h.ev = t.ev;
+      // Lo que no es la partida misma. De una retransmisión es el análisis de Lichess y solo entra si se pide; de un análisis guardado, es del usuario.
+      if (op.propio) { if (t.coment) h.coment = t.coment; if (t.antes) h.antes = t.antes; if (t.nags.length) h.nags = t.nags.slice(); }
+      else if (op.lichess && t.coment) h.comLi = t.coment;
       n.hijos = [h].concat(n.hijos.filter((x) => x !== h));
       if (!antes.has(h.id)) nuevas.push(h);
-      for (const lateral of tp.hijos.slice(1)) { const r = agregar(arbol, n, lateral.san); if (r) fusionar(arbol, lateral, r); }
+      if (op.propio || op.lichess) for (const lateral of tp.hijos.slice(1)) {
+        const marcas = op.propio ? { mio: true } : { deLichess: true }, r = agregar(arbol, n, lateral.san, marcas);
+        if (r) { if (!op.propio) { if (lateral.coment) r.comLi = lateral.coment; if (lateral.ev != null) r.ev = lateral.ev; } else { if (lateral.coment) r.coment = lateral.coment; if (lateral.antes) r.antes = lateral.antes; if (lateral.nags.length) r.nags = lateral.nags.slice(); } fusionar(arbol, lateral, r, marcas); }
+      }
       n = h;
     }
     return { tags: leido.tags, ultimo: n, nuevas, errores: leido.errores };
@@ -247,45 +284,106 @@
 
   const ORDEN_TAGS = ['Event', 'Site', 'Date', 'Round', 'White', 'Black', 'Result'];
 
-  /** Escribe la partida. analisis: con variantes y comentarios. tiempos: con los relojes. */
+  /**
+   * Escribe la partida. Lo que se incluye, cada cosa por separado:
+   *   mios: variantes, comentarios y valoraciones del usuario. lichess: variantes, comentarios y valoraciones de Lichess. tiempos: los relojes.
+   *   analisis: atajo para mios y lichess a la vez.
+   */
   function escribirPGN(arbol, tags, op) {
-    op = op || {};
+    op = Object.assign({}, op || {});
+    if (op.analisis) { op.mios = true; op.lichess = true; }
     const t = Object.assign({ Event: '?', Site: '?', Date: '????.??.??', Round: '?', White: '?', Black: '?', Result: '*' }, tags);
     if (arbol.raiz.fen !== FEN_INICIAL) { t.SetUp = '1'; t.FEN = arbol.raiz.fen; }
     const claves = ORDEN_TAGS.concat(Object.keys(t).filter((k) => !ORDEN_TAGS.includes(k)));
     const cab = claves.map((k) => '[' + k + ' "' + String(t[k]).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"]').join('\n');
     const piezas = [];
+    // Cada jugada es de la partida, de Lichess o del usuario (en una base propia, todo es del usuario).
+    const entra = (x) => x.oficial || (x.deLichess && !x.mio ? !!op.lichess : !!op.mios);
     const hayOficial = arbol.raiz.hijos.some((h) => h.oficial);
-    const sig = (x) => (op.analisis || !hayOficial ? siguiente(x) : x.hijos.find((h) => h.oficial) || null);
+    // En una base propia la línea principal es siempre la primera; en una retransmisión, la partida y, si se piden, las jugadas añadidas al final.
+    const sig = (x) => x.hijos.find((h) => h.oficial) || (hayOficial ? x.hijos.find(entra) : x.hijos[0]) || null;
+    const limpio = (c) => c.replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
     function comentario(nodo) {
       const p = [];
+      if (op.lichess && nodo.ev != null) p.push('[%eval ' + nodo.ev + ']');
       if (op.tiempos && nodo.clk != null) p.push('[%clk ' + segundosAReloj(nodo.clk) + ']');
-      if (op.analisis && nodo.coment) p.push(nodo.coment.replace(/[{}]/g, ''));
+      if (op.lichess && nodo.comLi) p.push(limpio(nodo.comLi));
+      if (op.mios && nodo.coment) p.push(limpio(nodo.coment));
       return p.length ? '{ ' + p.join(' ') + ' }' : '';
     }
     function linea(nodo, forzarNumero) {
       let n = nodo, forzar = forzarNumero;
       while (n) {
-        if (op.analisis && n.antes) { piezas.push('{ ' + n.antes.replace(/[{}]/g, '') + ' }'); forzar = true; }
+        if (op.mios && n.antes) { piezas.push('{ ' + limpio(n.antes) + ' }'); forzar = true; }
         if (n.color === 'w') piezas.push(n.num + '.'); else if (forzar) piezas.push(n.num + '...');
         piezas.push(n.san);
-        if (op.analisis) for (const g of n.nags) piezas.push('$' + g);
+        if (op.mios) for (const g of n.nags) piezas.push('$' + g);
         const com = comentario(n); if (com) piezas.push(com);
         forzar = !!com;
-        if (op.analisis && n === siguiente(n.padre)) {
-          for (const v of n.padre.hijos) if (v !== n) { piezas.push('('); linea(v, true); piezas.push(')'); forzar = true; }
+        if (n === sig(n.padre)) {
+          for (const v of n.padre.hijos) if (v !== n && entra(v)) { piezas.push('('); linea(v, true); piezas.push(')'); forzar = true; }
         }
         n = sig(n);
       }
     }
     const primero = sig(arbol.raiz);
-    if (op.analisis && arbol.raiz.coment) piezas.push('{ ' + arbol.raiz.coment.replace(/[{}]/g, '') + ' }');
+    const intro = [op.lichess && arbol.raiz.comLi ? limpio(arbol.raiz.comLi) : '', op.mios && arbol.raiz.coment ? limpio(arbol.raiz.coment) : ''].filter(Boolean).join(' ');
+    if (intro) piezas.push('{ ' + intro + ' }');
     if (primero) linea(primero, true);
     piezas.push(t.Result);
     const filas = []; let fila = '';
     for (const p of piezas) { if (fila && (fila + ' ' + p).length > 80) { filas.push(fila); fila = p; } else fila = fila ? fila + ' ' + p : p; }
     if (fila) filas.push(fila);
     return cab + '\n\n' + filas.join('\n').replace(/\( /g, '(').replace(/ \)/g, ')') + '\n';
+  }
+
+  /**
+   * Recorre el texto de uno o muchos PGN sin interpretar las jugadas (sirve para rondas y torneos enteros).
+   * Devuelve qué trae (tiempos, análisis) y el texto dejando solo lo pedido: op.tiempos, op.analisis.
+   * Las cabeceras no se tocan. Todo comentario queda cerrado con su llave.
+   */
+  function filtrarPGN(texto, op) {
+    op = op || {};
+    const hay = { tiempos: false, analisis: false }, salida = [];
+    let cuerpo = [];
+    function volcar() {
+      if (!cuerpo.length) return;
+      const t = cuerpo.join('\n'), n = t.length; cuerpo = [];
+      let i = 0, hondo = 0, r = '';
+      while (i < n) {
+        const c = t[i];
+        if (c === '{') {
+          let fin = t.indexOf('}', i); if (fin < 0) fin = n;
+          const com = t.slice(i + 1, fin); i = fin + 1;
+          const clk = /\[%clk\s+[^\]]*\]/.exec(com), ev = /\[%eval\s+[^\]]*\]/.exec(com), resto = com.replace(/\[%[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
+          if (clk) hay.tiempos = true; if (ev || resto) hay.analisis = true;
+          if (hondo && !op.analisis) continue;
+          const p = [];
+          if (op.analisis && ev) p.push(ev[0]); if (op.tiempos && clk) p.push(clk[0]); if (op.analisis && resto) p.push(resto);
+          if (p.length) r += '{ ' + p.join(' ') + ' }';
+          continue;
+        }
+        if (c === '(') { hay.analisis = true; hondo++; i++; if (op.analisis) r += c; continue; }
+        if (c === ')') { if (hondo) hondo--; i++; if (op.analisis) r += c; continue; }
+        if (hondo && !op.analisis) { i++; continue; }
+        if (c === '$') { let j = i + 1; while (j < n && /\d/.test(t[j])) j++; hay.analisis = true; if (op.analisis) r += t.slice(i, j); i = j; continue; }
+        r += c; i++;
+      }
+      // Sin variantes, los «12...» que quedan sueltos tras quitar un comentario sobran; se dejan los espacios limpios.
+      if (!op.analisis) r = r.replace(/(\s)\d+\.\.\.\s+/g, '$1');
+      const palabras = r.split(/\s+/).filter(Boolean), filas = []; let fila = '';
+      // Los comentarios se reparten por palabras: cada fila queda por debajo de 80 letras.
+      for (const p of palabras) { if (fila && (fila + ' ' + p).length > 80) { filas.push(fila); fila = p; } else fila = fila ? fila + ' ' + p : p; }
+      if (fila) filas.push(fila);
+      salida.push(filas.join('\n'), '');
+    }
+    for (const fila of texto.replace(/^﻿/, '').replace(/\r\n?/g, '\n').split('\n')) {
+      if (/^\[\w+\s+"/.test(fila)) { if (cuerpo.length) volcar(); salida.push(fila); }
+      else if (!fila.trim()) { if (cuerpo.length) cuerpo.push(''); else if (salida.length && salida[salida.length - 1] !== '') salida.push(''); }
+      else cuerpo.push(fila);
+    }
+    volcar();
+    return { hay, texto: salida.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n' };
   }
 
   /** Quita de un PGN los relojes y las valoraciones de Lichess. */
@@ -312,7 +410,7 @@
   }
 
   const api = {
-    FEN_INICIAL, COL, NUM, PIEZA, casilla, decirJugada, decirTurno, sanVisible, piezasDe, describirPosicion, nombrePieza,
+    FEN_INICIAL, COL, NUM, PIEZA, casilla, decirJugada, decirTurno, decirConNumero, evalVisible, evalDicha, lineaDeMotor, textoDeLinea, tieneLichess, tieneTiempos, filtrarPGN, sanVisible, piezasDe, describirPosicion, nombrePieza,
     NAGS, signosVisibles, signosDichos, ponerNag, promover, partirPGN, leerTexto,
     nuevoArbol, agregar, borrarRama, siguiente, ultimoOficial, finalDeLinea, camino, tieneMias,
     leerEtiquetas, leerPGN, fusionar, sincronizarOficial, escribirPGN, quitarTiempos, nombreDeArchivo,

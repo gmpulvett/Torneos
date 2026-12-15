@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-15",
+      "titulo": "Versión 3",
+      "texto": "Barra para moverse por la partida fija abajo, menú propio de cada partida arriba a la derecha, tablero de lado a lado y modo de solo tablero, motor Stockfish 19 con líneas que siguen varias jugadas, exportación que solo pregunta por lo que la partida tiene, guardar partidas de torneos en tus bases, búsqueda por código ECO, rondas con su fecha y torneos con partidas en vivo siempre arriba."
+    },
+    {
+      "fecha": "2026-12-15",
       "titulo": "Primera versión",
       "texto": "Torneos de Lichess en juego y finalizados, partidas en vivo, tablero con lectura para VoiceOver y TalkBack, variantes propias, exportación en PGN, tus propias bases de datos en carpetas, comentarios y valoraciones, motor de análisis, reloj de ajedrez y cronómetro de posiciones."
     }

@@ -34,3 +34,22 @@ V2 (15/12/2026). Ajustes pedidos por Daniel tras su primera prueba con VoiceOver
 - Reproducir: botón propio bajo las flechas; velocidad en Preferencias (1, 2, 3, 5 u 8 s por jugada; 3 por defecto).
 - Colores nuevos (tinta de medianoche y oro; claro de papel cálido). sw.js: caché torneos-v2; index.html pide los archivos con ?v=2.
 - Pruebas: Playwright con iPhone 13 simulado y axe-core sin fallos (regla label-content-name-mismatch desactivada: es de control por voz).
+
+V3 (15/12/2026). Apuntes de Daniel de las 16:05 a 16:39 y decisiones de las 16:40.
+- Partida: barra fija abajo (.navPartida: Inicio, Anterior, Siguiente, Final, Reproducir, Motor), primera en el orden de lectura. NUNCA se toca al pasar jugadas
+  (sin disabled, sin cambios de nombre ni de sitio): es el intento de que VoiceOver no repita «siguiente». SIN COMPROBAR con VoiceOver real.
+  Cabecera: Volver, Menú principal, título, Leer posición (icono) y Menú de la partida (#btnPartida, ventana .hoja por la derecha).
+  Menú de la partida: exportar, guardar en mis bases, anotar, datos, solo tablero, girar, ajustes rápidos, otras partidas. Motor fuera, Anotar dentro (decisión de Daniel).
+- Lectura: N.decirConNumero: número solo en la jugada de las blancas.
+- Sonido (sonido.js): toque de silencio para desbloquear, espera a resume(), remedio del interruptor de silencio (audioSession o etiqueta de audio muda),
+  timbre reforzado por encima de 450 Hz en móviles. Vibración: navigator.vibrate o interruptor del sistema en iPhone (iOS 17.4+). Ajustes, Tablero, «Probar el sonido».
+  SIN COMPROBAR en iPhone real.
+- Lichess: variantes y comentarios de su análisis solo si aj.lichess (nodo.deLichess, nodo.comLi); valoraciones [%eval] en nodo.ev si aj.verEvals. Los dos desactivados.
+- Exportar (A.exportar): preparar() devuelve hay { mios, lichess, tiempos } y generar(op). Pregunta solo por lo que hay. Rondas y torneos: N.filtrarPGN (texto, sin interpretar jugadas).
+- En directo: quitado aj.irReal. Al final se sigue la partida; repasando, «Nueva jugada» y botón «Ir a la posición actual» (decisión de Daniel).
+- Motor: Stockfish 19 lite de un hilo (paquete npm stockfish 19.0.2, 1,8 MB). Líneas con continuación (aj.largoLinea 4/6/8/10, 6 por defecto). El panel ya no flota.
+- Torneos: en vivo arriba, luego orden de Lichess; país desde el tercero. Buscar es la cuarta sección. Torneo: datos en una frase, «Ver rondas anteriores» con fechas, Exportar PGN.
+- Mis bases: ficha con eco; búsqueda por ECO (prefijo) si la base lo trae; A.Bases.guardar (recorrer carpetas, base nueva).
+- Tablero Máximo de lado a lado; «Ver solo el tablero» (aj.soloTablero) con «Mostrar notación».
+- Pruebas (herramientas fuera del repositorio): núcleo con Node; 76 comprobaciones con Playwright (Chromium, iPhone 13 simulado, Lichess simulado) y axe-core sin fallos.
+  NO probado con Lichess real ni con WebKit. Clasificación oficial: sigue sin poder leerse (sin CORS), no se pone.

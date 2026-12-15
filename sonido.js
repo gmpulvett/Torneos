@@ -2,7 +2,9 @@
 (function () {
   'use strict';
   const F = 44100;
-  let ctx = null; const hechos = {};
+  let ctx = null, despierto = false, mudo = null; const hechos = {};
+  const esApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const esMovil = esApple || /Android/.test(navigator.userAgent);
 
   function azarDe(semilla) { let a = semilla >>> 0; return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
@@ -40,6 +42,11 @@
     ruido(onda, desde, fuerza * 0.1, 0.0013, 2000, 6000, azar);
     posar(onda, desde + 0.016, tono * 0.94, fuerza * 0.8, azar);
   }
+  /** El altavoz de un móvil apenas reproduce los graves: se refuerza la parte media y aguda para que el golpe se oiga. */
+  function aclarar(onda, cuanto) {
+    const k = 1 - Math.exp((-2 * Math.PI * 450) / F); let bajo = 0;
+    for (let i = 0; i < onda.length; i++) { bajo += k * (onda[i] - bajo); onda[i] += (onda[i] - bajo) * cuanto; }
+  }
   function rematar(onda, pico) {
     let max = 0; for (const v of onda) max = Math.max(max, Math.abs(v));
     const escala = max > 0 ? pico / max : 0, cola = (F * 12) / 1000, n = onda.length;
@@ -55,7 +62,8 @@
     if (tipo === 'captura') choque(onda, 0, tono, fuerza, azar);
     else if (tipo === 'enroque') { posar(onda, 0, tono * 0.97, 0.95 * fuerza, azar); posar(onda, 0.15, tono * 1.06, 0.82 * fuerza, azar); }
     else posar(onda, 0, tono, fuerza, azar);
-    return rematar(onda, (tipo === 'captura' ? 0.97 : 0.9) * fuerza);
+    if (esMovil) aclarar(onda, 1.6);
+    return rematar(onda, esMovil ? 0.98 : (tipo === 'captura' ? 0.97 : 0.9) * fuerza);
   }
   // Avisos del reloj: dos notas al empezar; una nota grave y larga al caer la bandera.
   function crearAviso(notas) {
@@ -70,28 +78,76 @@
     return rematar(onda, 0.8);
   }
 
+  /** Un archivo de sonido de medio segundo de silencio, para la etiqueta de audio de abajo. */
+  function silencio() {
+    const n = 4000, b = new DataView(new ArrayBuffer(44 + n)), t = (o, x) => { for (let i = 0; i < x.length; i++) b.setUint8(o + i, x.charCodeAt(i)); };
+    t(0, 'RIFF'); b.setUint32(4, 36 + n, true); t(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+    b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); t(36, 'data'); b.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);
+    return URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' }));
+  }
+  /**
+   * iPhone y iPad callan los sonidos de una página cuando el interruptor lateral está en silencio.
+   * Dos remedios: decirle al sistema que esto es reproducción (iPhone recientes) y, donde eso no existe,
+   * mantener una etiqueta de audio en silencio, que pone al sistema en ese mismo modo.
+   */
+  function saltarSilencio() {
+    if (!esApple) return;
+    try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (e) { /* se prueba el otro remedio */ }
+    try {
+      if (!mudo) { mudo = new Audio(silencio()); mudo.loop = true; mudo.setAttribute('playsinline', ''); mudo.setAttribute('aria-hidden', 'true'); }
+      if (mudo.paused && !document.hidden) { const p = mudo.play(); if (p && p.catch) p.catch(() => {}); }
+    } catch (e) { /* sin remedio en este navegador */ }
+  }
+  document.addEventListener('visibilitychange', () => { if (mudo && document.hidden) mudo.pause(); });
+
   function contexto() {
     if (!ctx) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-      // En iPhone, sin esto el sonido de la página se calla con el interruptor lateral de silencio.
-      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* navegador sin esa opción */ }
+      saltarSilencio();
       ctx = new C();
     }
     // 'interrupted' es propio de iPhone: tras una llamada o al volver a la aplicación.
     if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* se reintenta en el siguiente toque */ } }
     return ctx;
   }
+  /** Dentro de un toque: arranca el sonido. La primera vez toca un instante de silencio, que es lo que de verdad lo desbloquea en iPhone. */
+  function despertar() {
+    const c = contexto(); if (!c) return null;
+    saltarSilencio();
+    if (!despierto) { try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); despierto = true; } catch (e) { /* se reintenta */ } }
+    return c;
+  }
+  function sonar(c, clave) { const s = c.createBufferSource(); s.buffer = hechos[clave]; s.connect(c.destination); s.start(0); }
   function tocar(clave, fabricar) {
     const c = contexto(); if (!c) return;
     try {
       if (!hechos[clave]) { const m = fabricar(); const b = c.createBuffer(1, m.length, F); b.getChannelData(0).set(m); hechos[clave] = b; }
-      const s = c.createBufferSource(); s.buffer = hechos[clave]; s.connect(c.destination); s.start();
+      // Si el sonido todavía está arrancando, se espera a que arranque en vez de perder el golpe.
+      if (c.state === 'running') sonar(c, clave);
+      else { const p = c.resume(); if (p && p.then) p.then(() => sonar(c, clave), () => {}); else sonar(c, clave); }
     } catch (e) { /* sin sonido: la app sigue */ }
+  }
+  // ----- Vibración -----
+  // Android vibra con su función de siempre. iPhone no la tiene: desde iOS 17.4 un interruptor del sistema da un toque al cambiar, y eso es lo que se usa.
+  let palanca = null;
+  function vibrar() {
+    try {
+      if (navigator.vibrate) { navigator.vibrate(12); return; }
+      if (!esApple) return;
+      if (!palanca) {
+        palanca = document.createElement('label'); palanca.setAttribute('aria-hidden', 'true'); palanca.style.display = 'none';
+        const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; palanca.append(i); document.head.append(palanca);
+      }
+      palanca.click();
+    } catch (e) { /* sin vibración */ }
   }
   let toma = 0;
   window.Sonido = {
     /** Se llama en el primer toque: los móviles no dejan sonar nada antes. */
-    despertar: contexto,
+    despertar, vibrar,
+    /** Para la prueba de Ajustes: en qué estado está el sonido de este dispositivo. */
+    estado() { const c = contexto(); return !c ? 'sin' : c.state; },
     pieza(tipo) { toma = (toma + 1) % 4; tocar(tipo + toma, () => crearPieza(tipo, toma)); },
     inicio() { tocar('inicio', () => crearAviso([[660, 0, 0.12], [880, 0.14, 0.2]])); },
     bandera() { tocar('bandera', () => crearAviso([[330, 0, 0.25], [220, 0.25, 0.7]])); },

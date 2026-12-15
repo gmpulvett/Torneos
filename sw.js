@@ -1,5 +1,5 @@
 // Guarda la aplicación para que abra sin conexión. Los datos de Lichess no se guardan: siempre van a la red.
-const CACHE = 'torneos-v2';
+const CACHE = 'torneos-v3';
 const ARCHIVOS = ['./', 'index.html', 'estilos.css', 'app.js', 'partida.js', 'vistas.js', 'bases.js', 'nucleo.js', 'piezas.js', 'sonido.js', 'motor.js', 'lib/chess.js',
   'contenido.json', 'manifest.webmanifest', 'iconos/icono-192.png', 'iconos/icono-180.png', 'iconos/icono-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())); });

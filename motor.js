@@ -38,7 +38,7 @@
       alCambiar = aviso; alNombre = conNombre || null;
       if (w) { if (nombre && alNombre) alNombre(nombre); return; }
       try {
-        w = new Worker('motor/stockfish-17.1-lite-single-03e3232.js');
+        w = new Worker('motor/stockfish-19-lite-single.js');
         w.onmessage = alMensaje;
         w.onerror = function () { window.Motor.apagar(); if (alFallar) alFallar(); };
         enviar('uci');

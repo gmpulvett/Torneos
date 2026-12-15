@@ -17,6 +17,16 @@
     const cabeza = lista.slice(0, 2), resto = lista.slice(2);
     return cabeza.concat(resto.filter(esDelPais), resto.filter((x) => !esDelPais(x)));
   }
+  const enVivo = (t) => !!(t.round && t.round.ongoing);
+  /**
+   * Torneos en juego: los que tienen partidas en vivo ahora, siempre arriba. Dentro de cada grupo se respeta el orden de importancia
+   * que da Lichess (el de los torneos más fuertes primero) y, pasados los dos primeros, suben los del país de preferencia.
+   */
+  function ordenEnJuego(lista) {
+    const vivos = lista.filter(enVivo), resto = lista.filter((t) => !enVivo(t));
+    if (!vivos.length) return conPrioridad(resto, torneoDelPais);
+    return conPrioridad(vivos, torneoDelPais).concat(aj.pais ? resto.filter(torneoDelPais).concat(resto.filter((t) => !torneoDelPais(t))) : resto);
+  }
   function torneoDelPais(t) {
     const p = PAISES.find((x) => x[0] === aj.pais), lugar = ((t.tour.info && t.tour.info.location) || '').toLowerCase();
     return !!p && p[2].split('|').some((n) => lugar.includes(n));
@@ -66,29 +76,30 @@
 
   R.inicio = async function (args, sigue) {
     A.titulo('Torneos');
-    const lista = el('ul', { class: 'lista' }), nota = el('p', { class: 'nota', role: 'status' }), mas = el('div');
+    const lista = el('ul', { class: 'lista' }), nota = el('p', { class: 'nota', role: 'status' }), mas = el('div'), cab = el('h2', { class: 'cabSeccion' });
     // Las secciones, de izquierda a derecha. Las partidas se ven al entrar en un torneo.
-    const nombres = [['juego', 'Torneos en juego'], ['fin', 'Finalizados'], ['prox', 'Próximos torneos']];
+    const nombres = [['juego', 'En juego', 'Torneos en juego'], ['fin', 'Finalizados', 'Torneos finalizados'], ['prox', 'Próximos', 'Próximos torneos'], ['buscar', 'Buscar', 'Buscar un torneo']];
     if (!nombres.some((x) => x[0] === pestana)) pestana = 'juego';
-    const marcar = (k) => botones.forEach((b, i) => { const si = nombres[i][0] === k; b.classList.toggle('activo', si); b.setAttribute('aria-label', nombres[i][1] + (si ? ', sección abierta' : '')); });
-    const CORTO = { juego: 'En juego', fin: 'Finalizados', prox: 'Próximos' };
-    const botones = nombres.map(([k]) => el('button', { type: 'button', text: CORTO[k], onclick: () => { pestana = k; marcar(k); mostrar(true); } }));
-    marcar(pestana);
-    const campo = el('input', { type: 'search', id: 'buscar', placeholder: 'Buscar un torneo por su nombre', 'aria-label': 'Buscar un torneo por su nombre', autocomplete: 'off', enterkeyhint: 'search' });
-    const form = el('form', { role: 'search', class: 'buscador', onsubmit: (e) => { e.preventDefault(); buscar(campo.value.trim()); } }, campo, el('button', { type: 'submit', text: 'Buscar' }));
-    A.poner(el('div', { class: 'secciones' }, botones), form, nota, lista, mas);
+    const marcar = () => botones.forEach((b, i) => { const si = nombres[i][0] === pestana; b.classList.toggle('activo', si); b.setAttribute('aria-label', nombres[i][2] + (si ? ', sección abierta' : '')); });
+    const botones = nombres.map(([k, corto]) => el('button', { type: 'button', text: corto, onclick: () => { pestana = k; marcar(); mostrar(true); } }));
+    const campo = el('input', { type: 'search', id: 'buscar', placeholder: 'Nombre del torneo', 'aria-label': 'Nombre del torneo', autocomplete: 'off', enterkeyhint: 'search' });
+    const form = el('form', { role: 'search', class: 'buscador', hidden: true, onsubmit: (e) => { e.preventDefault(); buscar(campo.value.trim()); } }, campo, el('button', { type: 'submit', class: 'destacado', text: 'Buscar' }));
+    A.poner(el('div', { class: 'secciones' }, botones), cab, form, nota, lista, mas);
     let pedido = 0;
 
     async function mostrar(avisar) {
       const p = ++pedido, vale = () => sigue() && p === pedido;
-      lista.replaceChildren(); mas.replaceChildren(); nota.textContent = 'Cargando…';
+      cab.textContent = nombres.find((x) => x[0] === pestana)[2];
+      lista.replaceChildren(); mas.replaceChildren(); form.hidden = pestana !== 'buscar';
+      if (pestana === 'buscar') { nota.textContent = 'Escribe el nombre, o parte del nombre, y pulsa Buscar.'; if (avisar) A.decir(nota.textContent); return; }
+      nota.textContent = 'Cargando…';
       try {
         const t = await cargarTop(); if (!vale()) return;
-        const items = pestana === 'juego' ? conPrioridad(t.active || [], torneoDelPais) : pestana === 'fin' ? t.past.currentPageResults : t.upcoming || [];
+        const items = pestana === 'juego' ? ordenEnJuego(t.active || []) : pestana === 'fin' ? t.past.currentPageResults : t.upcoming || [];
         lista.replaceChildren(...items.map(tarjetaTorneo));
-        const vivos = items.filter((x) => x.round && x.round.ongoing).length;
+        const vivos = items.filter(enVivo).length;
         const frase = !items.length ? (pestana === 'prox' ? 'Lichess no anuncia ahora ningún torneo próximo.' : 'No hay torneos en esta sección.')
-          : items.length + (items.length === 1 ? ' torneo' : ' torneos') + (pestana === 'juego' ? ', ' + vivos + ' con partidas en vivo ahora.' : '.');
+          : items.length + (items.length === 1 ? ' torneo' : ' torneos') + (pestana === 'juego' ? ', ' + (vivos ? vivos + ' con partidas en vivo ahora; son los primeros de la lista.' : 'ninguno con partidas en vivo ahora.') : '.');
         nota.textContent = frase; if (avisar) A.decir(frase);
         if (pestana === 'fin' && t.past.nextPage) ponerMas(t.past.nextPage);
       } catch (e) { if (vale()) nota.textContent = A.mensajeDeError(e); }
@@ -105,67 +116,89 @@
       } }));
     }
     async function buscar(q) {
-      if (!q) { marcar(pestana); mostrar(true); return; }
-      const p = ++pedido; lista.replaceChildren(); mas.replaceChildren(); nota.textContent = 'Buscando…';
-      marcar(null);
+      if (!q) { A.decir('Escribe primero el nombre del torneo.'); return; }
+      const p = ++pedido; lista.replaceChildren(); nota.textContent = 'Buscando…';
       try {
         const r = await A.pedir('/api/broadcast/search?q=' + encodeURIComponent(q), 'json'); if (!sigue() || p !== pedido) return;
         const items = (r.currentPageResults || []).filter((x) => x && x.tour);
         lista.replaceChildren(...items.map(tarjetaTorneo));
         nota.textContent = items.length ? items.length + (items.length === 1 ? ' torneo encontrado.' : ' torneos encontrados.') : 'No hay torneos con ese nombre.';
         A.decir(nota.textContent);
-      } catch (e) { nota.textContent = A.mensajeDeError(e); }
+      } catch (e) { if (sigue() && p === pedido) { nota.textContent = A.mensajeDeError(e); A.decir(nota.textContent); } }
     }
+    marcar();
     await mostrar(false);
   };
+
+  // ---------- Exportar una ronda o un torneo ----------
+  /** Cuándo se jugó o se juega una ronda, dicho en una frase corta. */
+  function fechaDeRonda(r) {
+    if (r.ongoing) return 'en juego ahora';
+    if (r.finished) return r.startsAt ? 'jugada el ' + A.soloFecha(r.startsAt) : 'terminada';
+    return r.startsAt ? 'empieza el ' + A.fechaYHora(r.startsAt) : 'pendiente de empezar';
+  }
+  /** que: 'ronda', 'hasta' (el torneo hasta esa ronda) o 'todo'. Pide las partidas a Lichess y pregunta solo por lo que traen. */
+  function exportarDeTorneo(tour, rondas, rid, que) {
+    const i = rondas.findIndex((r) => r.id === rid), ronda = rondas[i] || { name: 'ronda' };
+    A.exportar({
+      titulo: 'Exportar PGN', varias: true,
+      nombre: N.nombreDeArchivo(tour.name + (que === 'ronda' ? ' ' + A.nombreRonda(ronda.name) : que === 'hasta' ? ' hasta ' + A.nombreRonda(ronda.name) : '')),
+      preparar: async () => {
+        let texto;
+        if (que === 'ronda') texto = await A.pedir('/api/broadcast/round/' + rid + '.pgn', 'pgn');
+        else if (que === 'todo') texto = await A.pedir('/api/broadcast/' + tour.id + '.pgn', 'pgn');
+        else {
+          const partes = [];
+          for (const r of rondas.slice(0, i + 1)) { partes.push((await A.pedir('/api/broadcast/round/' + r.id + '.pgn', 'pgn')).trim()); await new Promise((ok) => setTimeout(ok, 500)); }
+          texto = partes.filter(Boolean).join('\n\n') + '\n';
+        }
+        const hay = N.filtrarPGN(texto, {}).hay;
+        return { hay: { lichess: hay.analisis, tiempos: hay.tiempos }, generar: (op) => N.filtrarPGN(texto, { analisis: op.lichess, tiempos: op.tiempos }).texto };
+      },
+    });
+  }
+  const torneoTerminado = (rondas) => rondas.length > 0 && rondas.every((r) => r.finished);
 
   R.torneo = async function (args, sigue) {
     A.titulo('Torneo'); A.cargando('Cargando torneo…');
     const d = await A.pedir('/api/broadcast/' + args[0], 'json'); if (!sigue()) return;
     const rondas = d.rounds || [], rid = args[1] || d.defaultRoundId || (rondas[0] && rondas[0].id);
+    A.titulo(d.tour.name);
     if (!rid) { A.poner(el('h2', { text: d.tour.name }), el('p', { class: 'nota', text: 'Este torneo todavía no tiene rondas.' })); return; }
     let rd = await A.pedir('/api/broadcast/-/-/' + rid, 'json'); if (!sigue()) return;
-    const info = d.tour.info || {}, filas = [];
-    for (const [k, t] of [['format', 'Formato'], ['tc', 'Ritmo'], ['location', 'Lugar'], ['players', 'Destacados']]) if (info[k]) filas.push(el('dt', { text: t }), el('dd', { text: info[k] }));
-    if (d.tour.dates && d.tour.dates.length) filas.push(el('dt', { text: 'Fechas' }), el('dd', { text: d.tour.dates.map(A.soloFecha).join(' a ') }));
-    const sel = el('select', { id: 'ronda', onchange: () => A.reemplazar('torneo/' + d.tour.id + '/' + sel.value) },
-      rondas.map((r) => el('option', { value: r.id, text: A.nombreRonda(r.name) + (r.ongoing ? ' (en directo)' : r.finished ? '' : ' (pendiente)') })));
-    sel.value = rid;
+    const info = d.tour.info || {};
+    // Los datos del torneo, en una sola frase: una parada del lector en vez de ocho.
+    const resumen = [info.format, info.tc, info.location, d.tour.dates && d.tour.dates.length ? d.tour.dates.map(A.soloFecha).join(' a ') : ''].filter(Boolean).join(' · ');
+    const i = rondas.findIndex((r) => r.id === rid), esta = rondas[i] || rd.round;
+    const haEmpezado = (r) => r.ongoing || r.finished || (r.startsAt && r.startsAt <= Date.now());
+    const hayPosteriores = rondas.slice(i + 1).some(haEmpezado);
+    const cabRonda = el('h3', { class: 'cabRonda', text: A.nombreRonda(esta.name) });
     const estado = el('p', { class: 'nota', role: 'status' }), lista = el('ul', { class: 'lista' });
     const otros = d.group && d.group.tours ? d.group.tours.filter((t) => t.id !== d.tour.id) : [];
     function pintarLista(primera) {
       const games = rd.games || [];
-      estado.textContent = estadoDeRonda(rd.round)[1] + '. ' + (games.length ? games.length + ' partidas.' : 'Todavía no hay partidas.');
+      estado.textContent = estadoDeRonda(rd.round)[1] + '. ' + (games.length ? games.length + (games.length === 1 ? ' partida.' : ' partidas.') : 'Todavía no hay partidas.');
+      // Las mesas, en el mismo orden que en la página de Lichess: la primera arriba.
       if (primera) { lista.replaceChildren(...games.map((g) => tarjetaPartida(g, rid))); return; }
       for (const g of games) { const b = lista.querySelector('[data-id="' + g.id + '"]'); if (b) pintarTarjetaPartida(b, g, g.players[0] || { name: 'Blancas' }, g.players[1] || { name: 'Negras' }); else lista.append(tarjetaPartida(g, rid)); }
     }
-    async function bajar() {
-      const i = rondas.findIndex((r) => r.id === rid), que = await A.elegir('Descargar PGN', [
-        { texto: 'Esta ronda', valor: 'ronda' }, { texto: 'El torneo hasta esta ronda', valor: 'hasta' }, { texto: 'El torneo completo', valor: 'todo' }]);
-      if (!que) return;
-      const rondaAct = rondas[i] || rd.round;
-      A.compartir({
-        titulo: 'Descargar PGN',
-        nombre: N.nombreDeArchivo(d.tour.name + (que === 'ronda' ? ' ' + A.nombreRonda(rondaAct.name) : que === 'hasta' ? ' hasta ' + A.nombreRonda(rondaAct.name) : '')),
-        generar: async (op) => {
-          let texto;
-          if (que === 'ronda') texto = await A.pedir('/api/broadcast/round/' + rid + '.pgn', 'pgn');
-          else if (que === 'todo') texto = await A.pedir('/api/broadcast/' + d.tour.id + '.pgn', 'pgn');
-          else {
-            const partes = [];
-            for (const r of rondas.slice(0, i + 1)) { partes.push((await A.pedir('/api/broadcast/round/' + r.id + '.pgn', 'pgn')).trim()); await new Promise((ok) => setTimeout(ok, 500)); }
-            texto = partes.filter(Boolean).join('\n\n') + '\n';
-          }
-          return op.tiempos ? texto : N.quitarTiempos(texto);
-        },
-      });
+    async function verRondas() {
+      const r = await A.elegir('Rondas', rondas.map((x) => ({ texto: A.nombreRonda(x.name) + ' · ' + fechaDeRonda(x), dicho: A.nombreRonda(x.name) + ', ' + fechaDeRonda(x), valor: x.id, marcada: x.id === rid })));
+      if (r && r !== rid) A.reemplazar('torneo/' + d.tour.id + '/' + r);
+    }
+    async function exportar() {
+      const que = await A.elegir('Exportar PGN', [{ texto: 'Esta ronda', valor: 'ronda' }, i > 0 ? { texto: 'El torneo hasta esta ronda', valor: 'hasta' } : null,
+        torneoTerminado(rondas) ? { texto: 'El torneo completo', valor: 'todo' } : null]);
+      if (que) exportarDeTorneo(d.tour, rondas, rid, que);
     }
     A.poner(el('h2', { text: d.tour.name }),
-      filas.length ? el('dl', { class: 'datos' }, filas) : null,
+      resumen ? el('p', { class: 'nota', text: resumen }) : null,
       otros.length ? el('div', { class: 'fila fija' }, el('span', { class: 'nota', text: 'Otros grupos:' }), otros.map((t) => el('button', { type: 'button', text: t.name, onclick: () => A.ir('torneo/' + t.id) }))) : null,
-      el('div', { class: 'fila' }, el('div', null, el('label', { for: 'ronda', text: 'Ronda' }), sel),
-        el('button', { type: 'button', text: 'Descargar PGN', style: 'align-self:end;flex:0 0 auto', onclick: bajar })),
-      el('h3', { text: 'Partidas' }), estado, lista);
+      cabRonda, estado,
+      el('div', { class: 'fila' },
+        rondas.length > 1 ? el('button', { type: 'button', text: hayPosteriores ? 'Ver todas las rondas' : 'Ver rondas anteriores', onclick: verRondas }) : null,
+        el('button', { type: 'button', text: 'Exportar PGN', onclick: exportar })),
+      lista);
     pintarLista(true);
     const t = setInterval(async () => {
       if (document.hidden || !(rd.round && (rd.round.ongoing || (!rd.round.finished && rd.round.startsAt && rd.round.startsAt < Date.now() + 600000)))) return;
@@ -186,7 +219,9 @@
     if (!sigue()) return;
     const arbol = N.nuevoArbol();
     const L = { g: rd ? (rd.games || []).find((x) => x.id === gid) || null : null, llegada: Date.now(), tags: {}, vivo: false };
-    let s = N.sincronizarOficial(arbol, sinRed ? guardado.pgn : pgn); L.tags = s.tags;
+    // El análisis de Lichess (variantes, comentarios y valoraciones) solo entra si se ha pedido en Ajustes.
+    const opSinc = () => (sinRed ? { propio: true } : { lichess: aj.lichess, valoraciones: aj.verEvals });
+    let s = N.sincronizarOficial(arbol, sinRed ? guardado.pgn : pgn, opSinc()); L.tags = s.tags;
     if (guardado && !sinRed) { const g = N.leerPGN(guardado.pgn); N.fusionar(arbol, g.arbol.raiz, arbol.raiz, { mio: true }); }
     L.vivo = !sinRed && !!L.g && L.g.status === '*';
     const tituloPartida = (L.tags.White || 'Blancas') + ' – ' + (L.tags.Black || 'Negras');
@@ -209,20 +244,42 @@
         clearTimeout(relojGuardar);
         relojGuardar = setTimeout(() => {
           const todos = analisisGuardados();
-          todos[clave] = { titulo: tituloPartida, torneo: (rd && rd.tour && rd.tour.name) || (guardado && guardado.torneo) || '', fecha: Date.now(), pgn: N.escribirPGN(arbol, L.tags, { analisis: true, tiempos: true }) };
+          todos[clave] = { titulo: tituloPartida, torneo: (rd && rd.tour && rd.tour.name) || (guardado && guardado.torneo) || '', fecha: Date.now(), pgn: N.escribirPGN(arbol, L.tags, { mios: true, tiempos: true }) };
           if (!A.guardar('tv.analisis', todos)) A.decir('No queda sitio en el dispositivo para guardar este análisis.');
         }, 600);
       },
-      compartir() {
-        A.compartir({ titulo: 'Compartir PGN', conAnalisis: true, nombre: N.nombreDeArchivo(tituloPartida),
-          generar: async (op) => N.escribirPGN(arbol, L.tags, op) });
+      async exportar() {
+        const esta = () => A.exportar({ titulo: 'Exportar PGN', nombre: N.nombreDeArchivo(tituloPartida), preparar: async () => ({
+          hay: { mios: N.tieneMias(arbol), lichess: N.tieneLichess(arbol), tiempos: N.tieneTiempos(arbol) }, generar: (op) => N.escribirPGN(arbol, L.tags, op) }) });
+        if (sinRed || !rd || !rd.tour) { esta(); return; }
+        // Para ofrecer la ronda y el torneo hace falta la lista de rondas; si Lichess no la da ahora, queda solo esta partida.
+        if (!rondas) { try { rondas = (await A.pedir('/api/broadcast/' + rd.tour.id, 'json')).rounds || []; } catch (e) { rondas = null; } if (!sigue()) return; }
+        if (!rondas) { esta(); return; }
+        const i = rondas.findIndex((r) => r.id === rid);
+        const que = await A.elegir('Exportar PGN', [{ texto: 'Esta partida', valor: 'partida' }, { texto: 'Toda la ronda', valor: 'ronda' },
+          i > 0 ? { texto: 'El torneo hasta esta ronda', valor: 'hasta' } : null, torneoTerminado(rondas) ? { texto: 'El torneo completo', valor: 'todo' } : null]);
+        if (que === 'partida') esta(); else if (que) exportarDeTorneo(rd.tour, rondas, rid, que);
+      },
+      guardar() { A.Bases.guardar(N.escribirPGN(arbol, L.tags, { mios: true, lichess: true, tiempos: true }), tituloPartida); },
+      datos() {
+        const t = L.tags, jg = (c) => [t[c + 'Title'], t[c], t[c + 'Elo'] ? '(' + t[c + 'Elo'] + ')' : ''].filter(Boolean).join(' ');
+        return [['Blancas', jg('White')], ['Negras', jg('Black')], ['Resultado', L.vivo ? 'en juego' : A.resultadoDicho(t.Result)],
+          ['Torneo', (rd && rd.tour && rd.tour.name) || t.Event], ['Ronda', rd && rd.round ? A.nombreRonda(rd.round.name) : t.Round], ['Fecha', (t.Date || '').replace(/\.\?\?/g, '').replace(/^\?+$/, '')],
+          ['Apertura', [t.ECO, t.Opening].filter(Boolean).join(' · ')], ['Ritmo', t.TimeControl]];
+      },
+      menu() {
+        const gs = (rd && rd.games) || [], k = gs.findIndex((x) => x.id === gid), otra = (g) => () => A.reemplazar('partida/' + rid + '/' + g.id);
+        const nombre = (g) => (g.players && g.players[0] && g.players[1] ? ': ' + g.players[0].name + ' contra ' + g.players[1].name : '');
+        return sinRed || k < 0 ? [] : [k > 0 ? { texto: 'Partida anterior de la ronda' + nombre(gs[k - 1]), accion: otra(gs[k - 1]) } : null,
+          k < gs.length - 1 ? { texto: 'Partida siguiente de la ronda' + nombre(gs[k + 1]), accion: otra(gs[k + 1]) } : null];
       },
     };
+    let rondas = null;
     const v = A.visor(cfg);
     A.poner(sinRed ? el('p', { class: 'nota', role: 'status', text: 'Sin conexión: se muestra lo que tenías guardado de esta partida.' }) : null,
       el('h2', { class: 'soloLector', text: tituloPartida + (L.vivo ? ', en directo' : '') }), v.raiz);
     A.titulo(tituloPartida);
-    A.decir(L.vivo ? 'Partida en juego. ' + (s.ultimo.padre ? 'Última jugada: ' + N.decirTurno(s.ultimo) + ', ' + N.decirJugada(s.ultimo, aj.fonetico) + '.' : 'Todavía no hay jugadas.')
+    A.decir(L.vivo ? 'Partida en juego. ' + (s.ultimo.padre ? 'Última jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.' : 'Todavía no hay jugadas.')
       : 'Partida terminada, ' + A.resultadoDicho(L.tags.Result) + '. Posición inicial.');
 
     let ocupado = false;
@@ -237,11 +294,13 @@
         if (cambio) {
           const texto = await A.pedir('/api/study/' + rid + '/' + gid + '.pgn', 'pgn'); if (!sigue()) return;
           const estabaAlFinal = v.P.nodo === N.ultimoOficial(arbol);
-          s = N.sincronizarOficial(arbol, texto); Object.assign(L.tags, s.tags);
+          s = N.sincronizarOficial(arbol, texto, opSinc()); Object.assign(L.tags, s.tags);
           v.reconstruir();
           if (s.nuevas.length) {
-            if (aj.irReal || estabaAlFinal) v.irA(s.ultimo, { adelante: true, prefijo: 'Jugada nueva: ' });
-            else { if (aj.sonido) window.Sonido.pieza('jugada'); A.decir('Jugada nueva en la partida: ' + N.decirTurno(s.ultimo) + ', ' + N.decirJugada(s.ultimo, aj.fonetico) + '.'); }
+            // Si se está en la última jugada, el tablero sigue la partida. Si se están repasando jugadas, no se mueve:
+            // se avisa y queda a la vista el botón «Ir a la posición actual».
+            if (estabaAlFinal) v.irA(s.ultimo, { adelante: true, prefijo: 'Nueva jugada: ' });
+            else { if (aj.sonido) window.Sonido.pieza('jugada'); A.decir('Nueva jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.'); }
           }
           if (g2.status !== '*') { L.vivo = false; L.tags.Result = g2.status.replace('½-½', '1/2-1/2'); setTimeout(() => A.decir('Partida terminada: ' + A.resultadoDicho(g2.status) + '.'), 2500); }
           v.pintar();
@@ -366,29 +425,44 @@
   // Un apartado por pantalla. Dos clases de ajuste: de activar y desactivar (un toque lo cambia)
   // y de elegir una opción entre varias (se entra y se marca una; las demás quedan sin marcar).
   const TABLEROS = { madera: ['#C9A06A', '#66422A'], azul: ['#8EA4BD', '#274F80'], verde: ['#EEEED2', '#769656'], gris: ['#DADADA', '#6E6E6E'] };
+  const ESTADO_SONIDO = { running: 'en marcha', suspended: 'detenido por el sistema', interrupted: 'interrumpido por el sistema', closed: 'cerrado', sin: 'este navegador no deja sonar' };
+  function probarSonido() {
+    window.Sonido.despertar(); window.Sonido.pieza('jugada'); window.Sonido.vibrar();
+    // Se dice un poco después, para que la voz no tape el golpe.
+    setTimeout(() => A.decir('Ha sonado una pieza. Estado del sonido: ' + (ESTADO_SONIDO[window.Sonido.estado()] || window.Sonido.estado()) + '. Si no la has oído, sube el volumen del teléfono con sus botones mientras suena algo.'), 900);
+  }
   const APARTADOS = [
     ['tablero', 'Tablero', [
       { k: 'tablero', t: 'Tipo de tablero', ops: [['madera', 'Madera'], ['azul', 'Azul de medianoche'], ['verde', 'Verde clásico'], ['gris', 'Gris']] },
       { k: 'tamTab', t: 'Tamaño del tablero', ops: [['max', 'Máximo'], ['grande', 'Grande'], ['mediano', 'Mediano'], ['pequeno', 'Pequeño']] },
-      { k: 'coords', t: 'Letras y números en el borde del tablero' },
-      { k: 'sonido', t: 'Sonido de la pieza al caer' }]],
+      { k: 'coords', t: 'Letras y números en el borde' },
+      { k: 'sonido', t: 'Sonido de la pieza al caer' },
+      { k: 'vibracion', t: 'Vibración al mover la pieza' },
+      { t: 'Probar el sonido de la pieza', accion: probarSonido }]],
     ['lectura', 'Lectura', [
       { k: 'fonetico', t: 'Lenguaje con el que se lee la jugada', ops: [[false, 'Lenguaje normal'], [true, 'Lenguaje fonético']] },
       { k: 'leerComentarios', t: 'Leer los comentarios al pasar las jugadas' }]],
     ['motor', 'Motor', [
-      { k: 'lineas', t: 'Jugadas que muestra el motor', ops: [[1, 'Una jugada'], [2, 'Dos jugadas'], [3, 'Tres jugadas'], [4, 'Cuatro jugadas']] },
+      { k: 'lineas', t: 'Jugadas que propone el motor', ops: [[1, 'Una jugada'], [2, 'Dos jugadas'], [3, 'Tres jugadas'], [4, 'Cuatro jugadas']] },
+      { k: 'largoLinea', t: 'Hasta dónde sigue cada línea', ops: [[4, 'Cuatro jugadas'], [6, 'Seis jugadas'], [8, 'Ocho jugadas'], [10, 'Diez jugadas']] },
       { k: 'hash', t: 'Memoria del motor', ops: [[16, '16 megas'], [32, '32 megas'], [64, '64 megas']] },
-      { k: 'flechas', t: 'Flecha verde para la primera jugada del motor y amarilla para la segunda' }],
-    'El motor es Stockfish 17.1. Se activa con el botón Motor de cada partida y siempre empieza desactivado. No tiene tope de profundidad: cuanto más tiempo lo dejes en una posición, más profundiza.'],
+      { k: 'flechas', t: 'Flechas del motor en el tablero' }],
+    'El motor es Stockfish 19, en su versión ligera para móviles. Se activa con el botón Motor de cada partida y siempre empieza desactivado. No tiene tope de profundidad: cuanto más tiempo lo dejes en una posición, más profundiza. Las flechas son verde para la primera jugada y amarilla para la segunda.'],
+    ['lichess', 'Análisis de Lichess', [
+      { k: 'lichess', t: 'Traer el análisis de Lichess' },
+      { k: 'verEvals', t: 'Valoración de Lichess en cada jugada' }],
+    'Lichess analiza con su motor muchas partidas terminadas y les añade variantes y comentarios en cada jugada. Desactivado, las partidas se ven limpias, solo con sus jugadas. El cambio se nota al abrir la siguiente partida.'],
     ['preferencias', 'Preferencias', [
       { k: 'tema', t: 'Fondo de la aplicación', ops: [['oscuro', 'Oscuro'], ['claro', 'Claro']] },
       { k: 'pais', t: 'País de preferencia', ops: [['', 'Ninguno']].concat(PAISES.map((p) => [p[0], p[1]])) },
-      { k: 'velRepro', t: 'Velocidad de reproducción', ops: [[1, 'Una jugada cada segundo'], [2, 'Una jugada cada 2 segundos'], [3, 'Una jugada cada 3 segundos'], [5, 'Una jugada cada 5 segundos'], [8, 'Una jugada cada 8 segundos']] },
-      { k: 'irReal', t: 'En directo, ir a la posición real cuando llega una jugada' }]],
-    ['compartir', 'Compartir', [
-      { k: 'compPreguntar', t: 'Preguntar cada vez con qué se comparte' },
-      { k: 'compAnalisis', t: 'Compartir con mis análisis' },
-      { k: 'compTiempos', t: 'Compartir con los tiempos del reloj' }]],
+      { k: 'velRepro', t: 'Velocidad de la reproducción automática', ops: [[1, 'Una jugada cada segundo'], [2, 'Una jugada cada 2 segundos'], [3, 'Una jugada cada 3 segundos'], [5, 'Una jugada cada 5 segundos'], [8, 'Una jugada cada 8 segundos']] }],
+    'La velocidad solo cuenta para el botón Reproducir. Con Siguiente y Anterior la jugada sale al instante.'],
+    ['compartir', 'Exportar y compartir', [
+      { k: 'compPreguntar', t: 'Preguntar qué incluir cada vez' },
+      { k: 'compAnalisis', t: 'Incluir mis análisis' },
+      { k: 'compLichess', t: 'Incluir el análisis de Lichess' },
+      { k: 'compTiempos', t: 'Incluir los tiempos del reloj' }],
+    'Al exportar solo se pregunta por lo que la partida tiene de verdad. Los tres últimos ajustes valen cuando se desactiva la pregunta.'],
   ];
   const nombreDeOpcion = (a) => { const o = a.ops.find((x) => x[0] === aj[a.k]); return o ? o[1] : ''; };
   let ultimoAjuste = '';
@@ -398,7 +472,7 @@
     if (!ap) {
       A.titulo('Ajustes generales');
       const filas = APARTADOS.map(([clave, nombre, lista]) => el('li', null, el('button', { type: 'button', class: 'tarjeta', 'data-k': clave, 'aria-label': 'Ajustes de ' + nombre.toLowerCase(), onclick: () => { ultimoAjuste = clave; A.ir('ajustes/' + clave); } },
-        el('strong', { text: nombre }), el('span', { class: 'sub', 'aria-hidden': 'true', text: lista.map((x) => x.t.split(/[:,]/)[0]).join(' · ') }))));
+        el('strong', { text: nombre }), el('span', { class: 'sub', 'aria-hidden': 'true', text: lista.filter((x) => x.k).map((x) => x.t.split(/[:,]/)[0]).join(' · ') }))));
       A.poner(el('ul', { class: 'lista' }, filas));
       A.foco = A.vista.querySelector('[data-k="' + ultimoAjuste + '"]');
       return;
@@ -407,6 +481,7 @@
     if (!a) {
       A.titulo('Ajustes de ' + nombre.toLowerCase());
       const filas = lista.map((x) => {
+        if (x.accion) return el('li', null, el('button', { type: 'button', class: 'tarjeta ajusteFila', text: x.t, onclick: x.accion }));
         const b = el('button', { type: 'button', class: 'tarjeta ajusteFila', 'data-k': x.k });
         const pintar = () => {
           if (x.ops) { b.replaceChildren(el('strong', { text: x.t }), el('span', { class: 'valor', text: nombreDeOpcion(x) })); b.setAttribute('aria-label', x.t + ': ' + nombreDeOpcion(x)); }
@@ -434,7 +509,7 @@
     });
     function pintar() { a.ops.forEach(([v, n], i) => { const si = aj[a.k] === v; botones[i].classList.toggle('activo', si); botones[i].setAttribute('aria-label', A.conMarca(n, si)); }); }
     pintar();
-    A.poner(a.k === 'tamTab' ? el('p', { class: 'nota', text: 'Máximo ocupa todo el ancho de la pantalla. Los demás tamaños dejan más sitio a las jugadas.' }) : null,
+    A.poner(a.k === 'tamTab' ? el('p', { class: 'nota', text: 'Máximo ocupa la pantalla de lado a lado. Los demás tamaños dejan más sitio a las jugadas. Para ver solo el tablero, sin notación, usa «Ver solo el tablero» en el menú de la partida.' }) : null,
       el('ul', { class: 'lista' }, botones.map((b) => el('li', null, b))));
     A.foco = botones[a.ops.findIndex((x) => x[0] === aj[a.k])] || null;
   };
@@ -467,7 +542,7 @@
         d.apoyo && /^https:\/\//.test(d.apoyo) ? el('p', null, el('a', { href: d.apoyo, target: '_blank', rel: 'noopener', text: 'Apoyar el proyecto' })) : null),
       el('section', { class: 'bloque' }, el('h2', { text: 'Datos y licencias' }),
         el('p', { text: 'Las retransmisiones vienen de Lichess, que publica sus datos de forma abierta.' }),
-        el('p', null, 'El motor de análisis es Stockfish, software libre con licencia GPL versión 3. Su código fuente está en ', el('a', { href: 'https://github.com/nmrugg/stockfish.js', target: '_blank', rel: 'noopener', text: 'github.com/nmrugg/stockfish.js' }), '.'),
+        el('p', null, 'El motor de análisis es Stockfish 19, software libre con licencia GPL versión 3. Su código fuente está en ', el('a', { href: 'https://github.com/nmrugg/stockfish.js', target: '_blank', rel: 'noopener', text: 'github.com/nmrugg/stockfish.js' }), '.'),
         el('p', { text: 'Las reglas del juego usan chess.js, de Jeff Hlywa, con licencia BSD. Las piezas son el juego «cburnett», de Colin M. L. Burnett, con licencia libre.' })));
   };
 })();

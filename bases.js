@@ -26,7 +26,7 @@
 
   function fichaDe(pgn, base, orden) {
     const corte = pgn.search(/\n\s*\n/), t = N.leerEtiquetas(corte < 0 ? pgn : pgn.slice(0, corte));
-    return { base, orden, blancas: t.White || '?', negras: t.Black || '?', resultado: t.Result || '*', fecha: t.Date || '', evento: t.Event || '', pgn };
+    return { base, orden, blancas: t.White || '?', negras: t.Black || '?', resultado: t.Result || '*', fecha: t.Date || '', evento: t.Event || '', eco: (t.ECO || '').toUpperCase().replace(/^\?+$/, ''), pgn };
   }
   /** Guarda las partidas de un archivo en una base, por tandas, y va diciendo cuántas lleva. */
   async function importar(base, archivos, progreso) {
@@ -57,6 +57,42 @@
     });
   }
   function fechaClave(f) { return (f || '').replace(/\?/g, '0'); }
+  /** El código ECO de una partida guardada (las guardadas antes de la versión 3 no lo tienen apuntado: se lee de su PGN). */
+  function ecoDe(p) { if (p.eco == null) { const m = /^\[ECO\s+"([^"]*)"\]/m.exec(p.pgn); p.eco = m ? m[1].toUpperCase().replace(/^\?+$/, '') : ''; } return p.eco; }
+
+  // ---------- Guardar una partida de fuera (de un torneo) en una base ----------
+  /**
+   * Se recorren las carpetas hasta dar con la base: al tocar una carpeta se entra en ella; al tocar una base, se pregunta y se guarda.
+   * En cualquier carpeta se puede guardar la partida como una base nueva.
+   */
+  async function guardarEnBases(pgn, titulo) {
+    let id = 0;
+    for (;;) {
+      const aqui = id ? await nodo(id) : null;
+      const hs = (await hijosDe(id)).sort((a, b) => (a.tipo === b.tipo ? a.creado - b.creado : a.tipo === 'carpeta' ? -1 : 1));
+      const que = await A.elegir('Guardar en mis bases', [
+        ...hs.map((n) => ({ texto: (n.tipo === 'carpeta' ? 'Carpeta: ' : 'Base de datos: ') + n.nombre, valor: n })),
+        { texto: 'Guardar aquí como base de datos nueva', valor: 'nueva', clase: 'destacado' },
+        aqui ? { texto: 'Volver a la carpeta anterior', valor: 'subir' } : null,
+        { texto: 'Cancelar', valor: 'cancelar' }],
+      'Estás en: ' + (aqui ? aqui.nombre : 'Mis bases de datos') + '. ' + (hs.length ? 'Elige una base de datos, o entra en una carpeta.' : 'Aquí no hay nada todavía.'));
+      if (que == null || que === 'cancelar') return;
+      if (que === 'subir') { id = aqui.padre || 0; continue; }
+      let base = que;
+      if (que === 'nueva') {
+        const nombre = await A.pedirTexto('Base de datos nueva', 'Nombre', titulo); if (!nombre) continue;
+        base = { id: await pet((await alm('nodos', 'readwrite')).add({ padre: id, tipo: 'base', nombre, creado: Date.now() })), nombre, tipo: 'base' };
+      } else if (que.tipo === 'carpeta') { id = que.id; continue; }
+      else if (!(await A.elegir('Guardar la partida', [{ texto: 'Guardar', valor: true, clase: 'destacado' }, { texto: 'Cancelar', valor: false }], titulo + ' se guarda en la base de datos «' + base.nombre + '».'))) continue;
+      try {
+        const orden = (await partidasDe(base.id)).reduce((m, p) => Math.max(m, p.orden), 0) + 1;
+        await pet((await alm('partidas', 'readwrite')).add(fichaDe(pgn, base.id, orden)));
+        A.decir('Partida guardada en ' + base.nombre + '.');
+      } catch (e) { A.decir('No se pudo guardar: no queda sitio en el dispositivo.'); }
+      return;
+    }
+  }
+  A.Bases = { guardar: guardarEnBases };
 
   // ---------- Carpetas ----------
   R.bases = async function (args, sigue) {
@@ -114,17 +150,29 @@
     const pintarOrden = () => { bOrden.textContent = porFecha[id] ? 'Volver al orden original' : 'Ordenar de la más reciente a la más antigua'; bOrden.classList.toggle('activo', !!porFecha[id]); };
     const bOrden = el('button', { type: 'button', onclick: () => { porFecha[id] = !porFecha[id]; pintarOrden(); pintar(); A.decir(porFecha[id] ? 'Ordenadas de la más reciente a la más antigua.' : 'En el orden original de la base.'); } });
     pintarOrden();
-    let todas = [];
+    let todas = [], filtroEco = '';
+    // Búsqueda por código ECO: solo aparece si las partidas de la base lo traen.
+    const campoEco = el('input', { type: 'search', id: 'eco', placeholder: 'Por ejemplo B90, o solo B9', 'aria-label': 'Código ECO de la apertura, por ejemplo B90, o solo B9', autocomplete: 'off', autocapitalize: 'characters', enterkeyhint: 'search' });
+    const bQuitar = el('button', { type: 'button', text: 'Ver todas', hidden: true, onclick: () => { campoEco.value = ''; filtroEco = ''; pintar().then(() => A.decir(nota.textContent)); } });
+    const formEco = el('form', { role: 'search', class: 'buscador', hidden: true, onsubmit: (e) => {
+      e.preventDefault(); const v = campoEco.value.trim().toUpperCase();
+      if (v && !/^[A-E]\d{0,2}$/.test(v)) { A.decir('Un código ECO es una letra de la A a la E y hasta dos cifras, por ejemplo B90.'); return; }
+      filtroEco = v; pintar().then(() => A.decir(nota.textContent));
+    } }, campoEco, el('button', { type: 'submit', text: 'Buscar por ECO' }), bQuitar);
     function tarjeta(p, pos) {
       return el('li', null, el('button', { type: 'button', class: 'tarjeta', onclick: () => A.ir('juego/' + p.id),
-        'aria-label': pos + '. ' + p.blancas + ' contra ' + p.negras + '. ' + (p.resultado === '*' ? 'Sin resultado' : A.resultadoDicho(p.resultado)) + (p.fecha ? '. ' + p.fecha.replace(/\.\?\?/g, '') : '') + (p.evento && p.evento !== '?' ? '. ' + p.evento : '') },
+        'aria-label': pos + '. ' + p.blancas + ' contra ' + p.negras + '. ' + (p.resultado === '*' ? 'Sin resultado' : A.resultadoDicho(p.resultado)) + (p.fecha ? '. ' + p.fecha.replace(/\.\?\?/g, '') : '') + (p.evento && p.evento !== '?' ? '. ' + p.evento : '') + (ecoDe(p) ? '. ' + ecoDe(p).split('').join(' ') : '') },
       el('strong', { text: pos + '. ' + p.blancas + ' – ' + p.negras }),
-      el('span', { class: 'sub', text: [p.resultado, p.fecha.replace(/\.\?\?/g, ''), p.evento !== '?' ? p.evento : ''].filter(Boolean).join(' · ') })));
+      el('span', { class: 'sub', text: [p.resultado, p.fecha.replace(/\.\?\?/g, ''), p.evento !== '?' ? p.evento : '', ecoDe(p)].filter(Boolean).join(' · ') })));
     }
     async function pintar() {
       todas = (await partidasDe(id)).sort((x, y) => x.orden - y.orden); if (!sigue()) return;
-      const vista = porFecha[id] ? todas.map((p, i) => [p, i]).sort((x, y) => (fechaClave(y[0].fecha) < fechaClave(x[0].fecha) ? -1 : fechaClave(y[0].fecha) > fechaClave(x[0].fecha) ? 1 : x[1] - y[1])).map((x) => x[0]) : todas;
-      nota.textContent = todas.length ? todas.length + (todas.length === 1 ? ' partida.' : ' partidas.') : 'La base está vacía. Añade partidas de un PGN o crea una partida nueva.';
+      formEco.hidden = !todas.some((p) => ecoDe(p)); bQuitar.hidden = !filtroEco;
+      const elegidas = filtroEco ? todas.filter((p) => ecoDe(p).startsWith(filtroEco)) : todas;
+      const vista = porFecha[id] ? elegidas.map((p, i) => [p, i]).sort((x, y) => (fechaClave(y[0].fecha) < fechaClave(x[0].fecha) ? -1 : fechaClave(y[0].fecha) > fechaClave(x[0].fecha) ? 1 : x[1] - y[1])).map((x) => x[0]) : elegidas;
+      nota.textContent = !todas.length ? 'La base está vacía. Añade partidas de un PGN o crea una partida nueva.'
+        : filtroEco ? (elegidas.length ? elegidas.length + (elegidas.length === 1 ? ' partida' : ' partidas') + ' con el código ' + filtroEco + ', de ' + todas.length + '.' : 'Ninguna partida con el código ' + filtroEco + '.')
+        : todas.length + (todas.length === 1 ? ' partida.' : ' partidas.');
       let hasta = 0; lista.replaceChildren();
       const tanda = () => {
         const trozo = vista.slice(hasta, hasta + 200).map((p, i) => tarjeta(p, hasta + i + 1)); lista.append(...trozo); hasta += trozo.length;
@@ -140,11 +188,11 @@
       } }),
       el('button', { type: 'button', text: 'Partida nueva', onclick: async () => {
         const orden = todas.reduce((m, p) => Math.max(m, p.orden), 0) + 1, hoy = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
-        const pgn = N.escribirPGN(N.nuevoArbol(), { Event: 'Análisis', Date: hoy, White: 'Análisis', Black: '?' }, { analisis: true });
+        const pgn = N.escribirPGN(N.nuevoArbol(), { Event: 'Análisis', Date: hoy, White: 'Análisis', Black: '?' }, { mios: true });
         A.ir('juego/' + (await pet((await alm('partidas', 'readwrite')).add(fichaDe(pgn, id, orden)))));
       } }),
-      el('button', { type: 'button', text: 'Compartir la base', onclick: () => A.compartir({ titulo: 'Compartir la base', sinOpciones: true, nombre: N.nombreDeArchivo(b.nombre), generar: async () => todas.map((p) => p.pgn.trim()).join('\n\n') + '\n' }) })),
-    nota, lista, mas);
+      el('button', { type: 'button', text: 'Exportar la base', onclick: () => A.exportar({ titulo: 'Exportar la base', nombre: N.nombreDeArchivo(b.nombre), preparar: async () => ({ hay: {}, generar: () => todas.map((p) => p.pgn.trim()).join('\n\n') + '\n' }) }) })),
+    formEco, nota, lista, mas);
     await pintar();
   };
 
@@ -158,19 +206,27 @@
     const vecinas = (await pet((await alm('partidas')).index('base').getAll(p.base))).sort((x, y) => x.orden - y.orden).map((x) => x.id), pos = vecinas.indexOf(id);
     if (!sigue()) return;
     let relojGuardar = null;
-    const guardarYa = async () => { clearTimeout(relojGuardar); relojGuardar = null; Object.assign(p, fichaDe(N.escribirPGN(arbol, tags, { analisis: true, tiempos: true }), p.base, p.orden)); await pet((await alm('partidas', 'readwrite')).put(p)); };
-    const vecina = (d, texto) => el('button', { type: 'button', text: texto, disabled: !vecinas[pos + d], onclick: async () => { if (relojGuardar) await guardarYa(); A.reemplazar('juego/' + vecinas[pos + d]); } });
+    const guardarYa = async () => { clearTimeout(relojGuardar); relojGuardar = null; Object.assign(p, fichaDe(N.escribirPGN(arbol, tags, { mios: true, tiempos: true }), p.base, p.orden)); await pet((await alm('partidas', 'readwrite')).put(p)); };
+    const irAVecina = (d) => async () => { if (relojGuardar) await guardarYa(); A.reemplazar('juego/' + vecinas[pos + d]); };
     const v = A.visor({
       arbol, tags, nodo: arbol.raiz,
       jugadores: { w: { nombre: tags.White, titulo: tags.WhiteTitle, elo: tags.WhiteElo }, b: { nombre: tags.Black, titulo: tags.BlackTitle, elo: tags.BlackElo } },
       relojes(n) { const r = { w: null, b: null, corre: null }; for (let x = n; x.padre && (r.w == null || r.b == null); x = x.padre) if (x.clk != null && r[x.color] == null) r[x.color] = x.clk; return r.w == null && r.b == null ? null : r; },
       alEditar() { clearTimeout(relojGuardar); relojGuardar = setTimeout(() => guardarYa().catch(() => A.decir('No se pudo guardar el cambio.')), 700); },
-      compartir() { A.compartir({ titulo: 'Compartir PGN', conAnalisis: true, nombre: N.nombreDeArchivo(tituloPartida), generar: async (op) => N.escribirPGN(arbol, tags, op) }); },
-      extras: [vecina(-1, 'Partida anterior'), vecina(1, 'Partida siguiente'),
-        el('button', { type: 'button', class: 'peligro', text: 'Borrar la partida', onclick: async () => {
-          if (!(await A.confirmar('Borrar la partida', 'Se borra «' + tituloPartida + '» de la base. No se puede deshacer.', 'Borrar'))) return;
-          clearTimeout(relojGuardar); relojGuardar = null; await pet((await alm('partidas', 'readwrite')).delete(id)); A.decir('Partida borrada.'); A.reemplazar('base/' + p.base);
-        } })],
+      exportar() { A.exportar({ titulo: 'Exportar PGN', nombre: N.nombreDeArchivo(tituloPartida), preparar: async () => ({ hay: { mios: N.tieneMias(arbol), tiempos: N.tieneTiempos(arbol) }, generar: (op) => N.escribirPGN(arbol, tags, op) }) }); },
+      datos() {
+        const jg = (c) => [tags[c + 'Title'], tags[c], tags[c + 'Elo'] ? '(' + tags[c + 'Elo'] + ')' : ''].filter((x) => x && x !== '?').join(' ');
+        const limpio = (x) => (x && !/^\?+$/.test(x) ? x : '');
+        return [['Blancas', jg('White')], ['Negras', jg('Black')], ['Resultado', tags.Result && tags.Result !== '*' ? A.resultadoDicho(tags.Result) : ''], ['Torneo', limpio(tags.Event)], ['Lugar', limpio(tags.Site)],
+          ['Ronda', limpio(tags.Round)], ['Fecha', limpio((tags.Date || '').replace(/\.\?\?/g, ''))], ['Apertura', [limpio(tags.ECO), limpio(tags.Opening)].filter(Boolean).join(' · ')], ['Comentarista', limpio(tags.Annotator)]];
+      },
+      menu() {
+        return [{ texto: 'Partida anterior de la base', accion: irAVecina(-1), desactivado: !vecinas[pos - 1] }, { texto: 'Partida siguiente de la base', accion: irAVecina(1), desactivado: !vecinas[pos + 1] },
+          { texto: 'Borrar la partida', clase: 'peligro', accion: async () => {
+            if (!(await A.confirmar('Borrar la partida', 'Se borra «' + tituloPartida + '» de la base. No se puede deshacer.', 'Borrar'))) return;
+            clearTimeout(relojGuardar); relojGuardar = null; await pet((await alm('partidas', 'readwrite')).delete(id)); A.decir('Partida borrada.'); A.reemplazar('base/' + p.base);
+          } }];
+      },
     });
     const datos = [tags.Event && tags.Event !== '?' ? tags.Event : '', (tags.Date || '').replace(/\.\?\?/g, '').replace(/^\?+$/, ''), tags.Result && tags.Result !== '*' ? tags.Result : ''].filter(Boolean).join(' · ');
     A.poner(datos ? el('p', { class: 'nota', text: datos }) : null,

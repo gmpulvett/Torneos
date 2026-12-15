@@ -24,10 +24,10 @@
   // ---------- Ajustes ----------
   const DEFECTO = {
     fonetico: true, leerComentarios: true,
-    tablero: 'madera', tamTab: 'max', coords: true, sonido: true, tema: 'oscuro',
-    lineas: 2, hash: 16, flechas: false,
-    pais: '', velRepro: 3, irReal: true,
-    compPreguntar: true, compAnalisis: false, compTiempos: false,
+    tablero: 'madera', tamTab: 'max', coords: true, sonido: true, vibracion: true, soloTablero: false, tema: 'oscuro',
+    lineas: 2, largoLinea: 6, hash: 16, flechas: false,
+    pais: '', velRepro: 3, lichess: false, verEvals: false,
+    compPreguntar: true, compAnalisis: false, compLichess: false, compTiempos: false,
   };
   function leer(clave, defecto) { try { const t = localStorage.getItem(clave); return t ? JSON.parse(t) : defecto; } catch (e) { return defecto; } }
   function guardar(clave, valor) { try { localStorage.setItem(clave, JSON.stringify(valor)); return true; } catch (e) { return false; } }
@@ -39,12 +39,13 @@
   if (![1, 2, 3, 5, 8].includes(aj.velRepro)) aj.velRepro = DEFECTO.velRepro;
   if (![1, 2, 3, 4].includes(aj.lineas)) aj.lineas = DEFECTO.lineas;
   if (![16, 32, 64].includes(aj.hash)) aj.hash = DEFECTO.hash;
+  if (![4, 6, 8, 10].includes(aj.largoLinea)) aj.largoLinea = DEFECTO.largoLinea;
   function aplicarAjustes() {
     const r = document.documentElement;
     if (aj.tema === 'claro') r.dataset.tema = 'claro'; else delete r.dataset.tema;
     if (aj.tablero === 'madera') delete r.dataset.tablero; else r.dataset.tablero = aj.tablero;
-    r.style.setProperty('--esc', TAMANOS[aj.tamTab]);
-    const m = $('meta[name="theme-color"]'); if (m) m.content = aj.tema === 'claro' ? '#F5F2EC' : '#0A0F1E';
+    r.style.setProperty('--esc', TAMANOS[aj.tamTab]); r.dataset.tam = aj.tamTab;
+    const m = $('meta[name="theme-color"]'); if (m) m.content = aj.tema === 'claro' ? '#F4F1EA' : '#0B1020';
     window.Motor.ajustar({ multipv: aj.lineas, hash: aj.hash });
   }
   function ponerAjuste(k, v) { aj[k] = v; guardar('tv.ajustes', aj); aplicarAjustes(); }
@@ -67,15 +68,25 @@
   dlg.addEventListener('close', () => { if (cierresPropios > 0) { cierresPropios--; return; } const f = alCerrarDlg; alCerrarDlg = null; if (f) f(); });
   function cerrarVentana() { if (!dlg.open) return; const f = alCerrarDlg; alCerrarDlg = null; cierresPropios++; dlg.close(); if (f) f(); }
   /** Abre una ventana con título y contenido. Devuelve la función que la cierra. */
-  function ventana(titulo, contenido, alCerrar) {
+  function ventana(titulo, contenido, alCerrar, clase) {
     cerrarVentana();
-    alCerrarDlg = alCerrar || null;
+    alCerrarDlg = alCerrar || null; dlg.className = clase || '';
     dlg.replaceChildren(
       el('div', { class: 'cabDialogo' }, el('h2', { id: 'dlgTitulo', tabindex: '-1', text: titulo }),
         el('button', { type: 'button', class: 'icono', 'aria-label': 'Cerrar', onclick: cerrarVentana }, iconoCerrar())),
       ...[].concat(contenido));
     dlg.showModal(); $('#dlgTitulo').focus();
     return cerrarVentana;
+  }
+  const TRAZOS = {
+    inicio: 'M18 5l-7 7 7 7M7 5v14', anterior: 'M15 5l-7 7 7 7', siguiente: 'M9 5l7 7-7 7', final: 'M6 5l7 7-7 7M17 5v14',
+    reproducir: 'M8 5l11 7-11 7z', pausa: 'M8 5v14M16 5v14',
+    motor: 'M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3M7 6h10a1 1 0 011 1v10a1 1 0 01-1 1H7a1 1 0 01-1-1V7a1 1 0 011-1zM10 10h4v4h-4z',
+  };
+  /** Dibujo de un botón. Siempre oculto para el lector de pantalla: el botón lleva su nombre aparte. */
+  function icono(nombre) {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', TRAZOS[nombre]); s.append(p); return s;
   }
   function iconoCerrar() {
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
@@ -86,7 +97,7 @@
     return new Promise((res) => {
       let dado = false;
       const cerrar = ventana(titulo, [nota ? el('p', { class: 'nota', text: nota }) : null,
-        el('div', { class: 'columna' }, opciones.map((o) => el('button', {
+        el('div', { class: 'columna' }, opciones.filter(Boolean).map((o) => el('button', {
           type: 'button', class: (o.clase || '') + (o.marcada ? ' activo' : ''), text: o.texto, 'aria-label': o.marcada == null ? null : conMarca(o.dicho || o.texto, o.marcada),
           onclick: () => { dado = true; cerrar(); res(o.valor); },
         })))], () => { if (!dado) res(null); });
@@ -123,28 +134,38 @@
     return null;
   }
   /**
-   * Ventana de compartir. generar(op) devuelve el PGN (puede tardar). conAnalisis: si se ofrece «con mis análisis».
-   * Primero las opciones (salvo que en Ajustes se pida no preguntar) y después compartir, descargar o copiar.
+   * Exportar o compartir un PGN. cfg: { titulo, nombre, varias, preparar() }.
+   * preparar() consigue las partidas y devuelve { hay: { mios, lichess, tiempos }, generar(op) }.
+   * Solo se pregunta por lo que de verdad hay: si no hay nada que elegir, el archivo sale directo.
    */
-  function compartir(cfg) {
-    const op = { analisis: !!cfg.conAnalisis && aj.compAnalisis, tiempos: aj.compTiempos };
-    const preparar = async () => {
-      ventana(cfg.titulo, [el('p', { text: 'Preparando el archivo…' })]);
-      let texto;
-      try { texto = await cfg.generar(op); } catch (e) { ventana(cfg.titulo, [el('p', { class: 'error', text: mensajeDeError(e) })]); return; }
-      const f = archivoCompartible(cfg.nombre, texto);
-      const cerrar = ventana(cfg.titulo, [el('p', { class: 'nota', text: 'Archivo listo: ' + cfg.nombre }), el('div', { class: 'columna' },
-        f ? el('button', { type: 'button', class: 'destacado', text: 'Compartir', onclick: () => { navigator.share({ files: [f], title: cfg.nombre }).then(cerrar, () => {}); } }) : null,
-        el('button', { type: 'button', class: f ? '' : 'destacado', text: 'Descargar el archivo', onclick: () => { descargar(cfg.nombre, texto); cerrar(); decir('Descarga iniciada.'); } }),
-        el('button', { type: 'button', text: 'Copiar el texto', onclick: () => { navigator.clipboard.writeText(texto).then(() => { cerrar(); decir('Copiado.'); }, () => decir('No se pudo copiar.')); } }))]);
-    };
-    if (!aj.compPreguntar || cfg.sinOpciones) { preparar(); return; }
-    // Cada opción es un solo botón que dice su estado y lo cambia con un toque.
-    const alternador = (k, t) => { const b = el('button', { type: 'button', onclick: () => { op[k] = !op[k]; pintar(); decir(op[k] ? 'Activado.' : 'Desactivado.'); } }); const pintar = () => { b.textContent = conEstado(t, op[k]); b.classList.toggle('activo', op[k]); }; pintar(); return b; };
-    ventana(cfg.titulo, [el('div', { class: 'columna' },
-      cfg.conAnalisis ? alternador('analisis', 'Con mis análisis y comentarios') : null,
-      alternador('tiempos', 'Con los tiempos del reloj'),
-      el('button', { type: 'button', class: 'destacado', text: 'Continuar', onclick: preparar }))]);
+  async function exportar(cfg) {
+    ventana(cfg.titulo, [el('p', { text: 'Preparando el archivo…' })]);
+    let f;
+    try { f = await cfg.preparar(); } catch (e) { ventana(cfg.titulo, [el('p', { class: 'error', role: 'alert', text: mensajeDeError(e) })]); return; }
+    const hay = f.hay || {}, op = { mios: !!hay.mios && aj.compAnalisis, lichess: !!hay.lichess && aj.compLichess, tiempos: !!hay.tiempos && aj.compTiempos };
+    if (aj.compPreguntar) {
+      if (hay.mios || hay.lichess) {
+        const r = await elegir('¿Qué análisis incluir?', [
+          hay.lichess ? { texto: 'Con el análisis de Lichess', valor: 'l' } : null,
+          hay.mios ? { texto: hay.lichess ? 'Solo con mis análisis' : 'Con mis análisis', valor: 'm' } : null,
+          hay.mios && hay.lichess ? { texto: 'Con mis análisis y el de Lichess', valor: 'ml' } : null,
+          { texto: cfg.varias ? 'Solo las partidas, sin análisis' : 'Solo la partida, sin análisis', valor: '' }]);
+        if (r == null) return;
+        op.mios = r.includes('m'); op.lichess = r.includes('l');
+      }
+      if (hay.tiempos) {
+        const r = await elegir('Tiempos del reloj', [{ texto: 'Con los tiempos del reloj', valor: 1 }, { texto: 'Sin los tiempos del reloj', valor: 0 }]);
+        if (r == null) return;
+        op.tiempos = !!r;
+      }
+    }
+    let texto;
+    try { texto = f.generar(op); } catch (e) { ventana(cfg.titulo, [el('p', { class: 'error', role: 'alert', text: mensajeDeError(e) })]); return; }
+    const archivo = archivoCompartible(cfg.nombre, texto);
+    const cerrar = ventana(cfg.titulo, [el('p', { class: 'nota', text: 'Archivo listo: ' + cfg.nombre }), el('div', { class: 'columna' },
+      archivo ? el('button', { type: 'button', class: 'destacado', text: 'Compartir', onclick: () => { navigator.share({ files: [archivo], title: cfg.nombre }).then(cerrar, () => {}); } }) : null,
+      el('button', { type: 'button', class: archivo ? '' : 'destacado', text: 'Descargar el archivo', onclick: () => { descargar(cfg.nombre, texto); cerrar(); decir('Descarga iniciada.'); } }),
+      el('button', { type: 'button', text: 'Copiar el texto', onclick: () => { navigator.clipboard.writeText(texto).then(() => { cerrar(); decir('Copiado.'); }, () => decir('No se pudo copiar.')); } }))]);
   }
 
   // ---------- Lichess ----------
@@ -172,7 +193,7 @@
   // ---------- Rutas ----------
   const rutas = {}, pila = [];
   let turno = 0, salir = null;
-  const vista = $('#vista'), h1 = $('#titulo'), btnAtras = $('#btnAtras'), btnLeer = $('#btnLeer'), menu = $('#menu');
+  const vista = $('#vista'), h1 = $('#titulo'), btnAtras = $('#btnAtras'), btnLeer = $('#btnLeer'), btnPartida = $('#btnPartida'), menu = $('#menu');
   function titulo(t) { h1.textContent = t; document.title = t + ' · Torneos en vivo'; }
   /** Pone el contenido de la pantalla (se saltan los huecos). */
   function poner(...hs) { vista.replaceChildren(...hs.flat().filter((x) => x != null && x !== false)); }
@@ -190,7 +211,7 @@
     const ruta = rutas[nombre] || rutas.inicio, t = ++turno, sigue = () => t === turno;
     if (salir) { try { salir(); } catch (e) { /* nada */ } salir = null; }
     if (menu.open) menu.close(); cerrarVentana();
-    btnLeer.hidden = true; btnLeer.onclick = null; btnAtras.hidden = nombre === 'inicio'; $('#btnMenu').hidden = false;
+    btnLeer.hidden = true; btnLeer.onclick = null; btnPartida.hidden = true; btnPartida.onclick = null; btnAtras.hidden = nombre === 'inicio';
     for (const a of menu.querySelectorAll('nav a')) a.classList.toggle('aqui', a.getAttribute('href') === '#/' + (nombre === 'inicio' ? '' : nombre));
     vista.replaceChildren(); window.scrollTo(0, 0);
     try {
@@ -235,8 +256,9 @@
 
   const App = window.App = {
     foco: null,
-    N, $, el, aj, DEFECTO, ponerAjuste, conMarca, conEstado, leer, guardar, decir, ventana, elegir, pedirTexto, confirmar, compartir, descargar,
-    pedir, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer,
+    N, $, el, icono, aj, DEFECTO, ponerAjuste, conMarca, conEstado, leer, guardar, decir, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
+    vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },
+    pedir, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPartida,
     fechaYHora, soloFecha, resultadoDicho, reloj, relojDicho,
   };
 })();
