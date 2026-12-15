@@ -5,24 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1020">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Torneos">
-<title>Torneos en vivo</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/icono-192.png">
-<link rel="apple-touch-icon" href="iconos/icono-180.png">
-<link rel="stylesheet" href="estilos.css?v=3">
+<meta name="apple-mobile-web-app-title" content="Direct Chess">
+<title>Direct Chess</title>
+<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="icon" href="iconos/icono-192.png?v=4">
+<link rel="apple-touch-icon" href="iconos/icono-180.png?v=4">
+<link rel="stylesheet" href="estilos.css?v=4">
 </head>
 <body>
 <div id="aviso" class="soloLector" role="status" aria-live="polite"></div>
+<div id="avisoYa" class="soloLector" aria-live="assertive" aria-atomic="true"></div>
 <header class="barra">
-  <button id="btnAtras" class="icono" type="button" aria-label="Volver" hidden>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  <button id="btnAtras" class="icono conTexto" type="button" aria-label="Volver" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span aria-hidden="true">Volver</span>
   </button>
   <button id="btnMenu" class="icono" type="button" aria-label="Menú principal">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
   </button>
+  <button id="bPartidaAnt" class="icono" type="button" aria-label="Partida anterior" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>
+  </button>
   <h1 id="titulo" tabindex="-1">Torneos</h1>
+  <button id="bPartidaSig" class="icono" type="button" aria-label="Partida siguiente" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+  </button>
   <button id="btnLeer" class="icono realce" type="button" aria-label="Leer posición" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>
   </button>
@@ -32,28 +40,30 @@
 </header>
 <main id="vista"></main>
 <dialog id="menu" aria-labelledby="menuTitulo">
-  <div class="cabDialogo"><h2 id="menuTitulo" tabindex="-1">Menú principal</h2><button type="button" class="icono" data-cerrar aria-label="Cerrar menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <h2 id="menuTitulo" tabindex="-1">Menú principal</h2>
   <nav aria-label="Secciones">
     <a href="#/">Torneos</a>
     <a href="#/bases">Mis bases de datos</a>
     <a href="#/analisis">Mis análisis</a>
     <a href="#/reloj">Reloj de ajedrez</a>
     <a href="#/crono">Cronómetro de posiciones</a>
-    <a href="#/novedades">Novedades</a>
     <a href="#/clases" id="enlaceClases" hidden>Clases</a>
     <a href="#/ajustes">Ajustes generales</a>
-    <a href="#/acerca">Acerca de</a>
+    <a href="#/ayuda">Ayuda</a>
+    <a href="#/novedades">Novedades</a>
+    <a href="#/acerca">Información</a>
   </nav>
+  <button type="button" data-cerrar>Cerrar el menú</button>
 </dialog>
 <dialog id="dlg" aria-labelledby="dlgTitulo"></dialog>
-<script src="lib/chess.js?v=3"></script>
-<script src="nucleo.js?v=3"></script>
-<script src="piezas.js?v=3"></script>
-<script src="sonido.js?v=3"></script>
-<script src="motor.js?v=3"></script>
-<script src="app.js?v=3"></script>
-<script src="partida.js?v=3"></script>
-<script src="vistas.js?v=3"></script>
-<script src="bases.js?v=3"></script>
+<script src="lib/chess.js?v=4"></script>
+<script src="nucleo.js?v=4"></script>
+<script src="piezas.js?v=4"></script>
+<script src="sonido.js?v=4"></script>
+<script src="motor.js?v=4"></script>
+<script src="app.js?v=4"></script>
+<script src="partida.js?v=4"></script>
+<script src="vistas.js?v=4"></script>
+<script src="bases.js?v=4"></script>
 </body>
 </html>

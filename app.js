@@ -23,11 +23,11 @@
 
   // ---------- Ajustes ----------
   const DEFECTO = {
-    fonetico: true, leerComentarios: true,
-    tablero: 'madera', tamTab: 'max', coords: true, sonido: true, vibracion: true, soloTablero: false, tema: 'oscuro',
+    fonetico: true, leerComentarios: true, cuadroVar: true,
+    tablero: 'madera', tamTab: 'max', coords: true, destinos: true, sonido: true, vibracion: true, soloTablero: false, tema: 'oscuro',
     lineas: 2, largoLinea: 6, hash: 16, flechas: false,
     pais: '', velRepro: 3, lichess: false, verEvals: false,
-    compPreguntar: true, compAnalisis: false, compLichess: false, compTiempos: false,
+    compLichess: false, compTiempos: false,
   };
   function leer(clave, defecto) { try { const t = localStorage.getItem(clave); return t ? JSON.parse(t) : defecto; } catch (e) { return defecto; } }
   function guardar(clave, valor) { try { localStorage.setItem(clave, JSON.stringify(valor)); return true; } catch (e) { return false; } }
@@ -51,11 +51,18 @@
   function ponerAjuste(k, v) { aj[k] = v; guardar('tv.ajustes', aj); aplicarAjustes(); }
 
   // ---------- Avisos ----------
-  let relojAviso = null;
-  /** Lo dice el lector de pantalla del móvil (VoiceOver o TalkBack), con su propia voz. */
-  function decir(texto) {
-    const a = $('#aviso'); a.textContent = ''; clearTimeout(relojAviso);
-    relojAviso = setTimeout(() => { a.textContent = texto; }, 80);
+  let relojAviso = null, vuelta = 0;
+  /**
+   * Lo dice el lector de pantalla del móvil (VoiceOver o TalkBack), con su propia voz.
+   * op.ya: corta lo que el lector esté diciendo (para las jugadas: que nada tape la jugada).
+   * op.espera: milisegundos antes de decirlo (para que el golpe de la pieza suene limpio antes de la voz).
+   * Cada aviso entra como un elemento nuevo: así el lector lo dice aunque el texto sea el mismo de antes.
+   */
+  function decir(texto, op) {
+    op = op || {};
+    const cortes = $('#avisoYa'), calma = $('#aviso');
+    clearTimeout(relojAviso); cortes.replaceChildren(); calma.replaceChildren();
+    relojAviso = setTimeout(() => { vuelta++; (op.ya ? cortes : calma).replaceChildren(el('p', { text: texto + (vuelta % 2 ? '\u00A0' : '') })); }, op.espera != null ? op.espera : 80);
   }
   /** Nombre de una opción con su estado dentro, para que el lector lo diga una sola vez y sin palabras de más. */
   const conMarca = (texto, si) => texto + (si ? ', verificado' : ', no verificado');
@@ -74,7 +81,7 @@
     dlg.replaceChildren(
       el('div', { class: 'cabDialogo' }, el('h2', { id: 'dlgTitulo', tabindex: '-1', text: titulo }),
         el('button', { type: 'button', class: 'icono', 'aria-label': 'Cerrar', onclick: cerrarVentana }, iconoCerrar())),
-      ...[].concat(contenido));
+      ...[].concat(contenido).flat().filter((x) => x != null && x !== false));
     dlg.showModal(); $('#dlgTitulo').focus();
     return cerrarVentana;
   }
@@ -98,7 +105,7 @@
       let dado = false;
       const cerrar = ventana(titulo, [nota ? el('p', { class: 'nota', text: nota }) : null,
         el('div', { class: 'columna' }, opciones.filter(Boolean).map((o) => el('button', {
-          type: 'button', class: (o.clase || '') + (o.marcada ? ' activo' : ''), text: o.texto, 'aria-label': o.marcada == null ? null : conMarca(o.dicho || o.texto, o.marcada),
+          type: 'button', class: (o.clase || '') + (o.marcada ? ' activo' : ''), text: o.texto, 'aria-label': o.marcada == null ? o.dicho || null : conMarca(o.dicho || o.texto, o.marcada),
           onclick: () => { dado = true; cerrar(); res(o.valor); },
         })))], () => { if (!dado) res(null); });
     });
@@ -136,35 +143,42 @@
   /**
    * Exportar o compartir un PGN. cfg: { titulo, nombre, varias, preparar() }.
    * preparar() consigue las partidas y devuelve { hay: { mios, lichess, tiempos }, generar(op) }.
-   * Solo se pregunta por lo que de verdad hay: si no hay nada que elegir, el archivo sale directo.
+   * Lo normal es que no se pregunte nada y se abra directamente el menú de compartir del teléfono:
+   *  - los tiempos del reloj y el análisis de Lichess solo se ofrecen si están activados en Ajustes (vienen desactivados);
+   *  - si el usuario ha añadido algo suyo a la partida, se pregunta si la quiere con sus análisis o solo la partida original.
    */
   async function exportar(cfg) {
-    ventana(cfg.titulo, [el('p', { text: 'Preparando el archivo…' })]);
+    const lento = setTimeout(() => ventana(cfg.titulo, [el('p', { role: 'status', text: 'Preparando el archivo…' })]), 500);
     let f;
-    try { f = await cfg.preparar(); } catch (e) { ventana(cfg.titulo, [el('p', { class: 'error', role: 'alert', text: mensajeDeError(e) })]); return; }
-    const hay = f.hay || {}, op = { mios: !!hay.mios && aj.compAnalisis, lichess: !!hay.lichess && aj.compLichess, tiempos: !!hay.tiempos && aj.compTiempos };
-    if (aj.compPreguntar) {
-      if (hay.mios || hay.lichess) {
-        const r = await elegir('¿Qué análisis incluir?', [
-          hay.lichess ? { texto: 'Con el análisis de Lichess', valor: 'l' } : null,
-          hay.mios ? { texto: hay.lichess ? 'Solo con mis análisis' : 'Con mis análisis', valor: 'm' } : null,
-          hay.mios && hay.lichess ? { texto: 'Con mis análisis y el de Lichess', valor: 'ml' } : null,
-          { texto: cfg.varias ? 'Solo las partidas, sin análisis' : 'Solo la partida, sin análisis', valor: '' }]);
-        if (r == null) return;
-        op.mios = r.includes('m'); op.lichess = r.includes('l');
-      }
-      if (hay.tiempos) {
-        const r = await elegir('Tiempos del reloj', [{ texto: 'Con los tiempos del reloj', valor: 1 }, { texto: 'Sin los tiempos del reloj', valor: 0 }]);
-        if (r == null) return;
-        op.tiempos = !!r;
-      }
+    try { f = await cfg.preparar(); } catch (e) { clearTimeout(lento); ventana(cfg.titulo, [el('p', { class: 'error', role: 'alert', text: mensajeDeError(e) })]); return; }
+    clearTimeout(lento); cerrarVentana();
+    const hay = f.hay || {}, op = { mios: false, lichess: false, tiempos: false };
+    if (hay.mios) {
+      const r = await elegir(cfg.titulo, [{ texto: 'Con mis análisis', valor: 1 }, { texto: cfg.varias ? 'Solo las partidas originales' : 'Solo la partida original', valor: 0 }]);
+      if (r == null) return; op.mios = !!r;
+    }
+    if (hay.lichess && aj.compLichess) {
+      const r = await elegir('Análisis de Lichess', [{ texto: 'Con el análisis de Lichess', valor: 1 }, { texto: 'Sin el análisis de Lichess', valor: 0 }]);
+      if (r == null) return; op.lichess = !!r;
+    }
+    if (hay.tiempos && aj.compTiempos) {
+      const r = await elegir('Tiempos del reloj', [{ texto: 'Con los tiempos del reloj', valor: 1 }, { texto: 'Sin los tiempos del reloj', valor: 0 }]);
+      if (r == null) return; op.tiempos = !!r;
     }
     let texto;
     try { texto = f.generar(op); } catch (e) { ventana(cfg.titulo, [el('p', { class: 'error', role: 'alert', text: mensajeDeError(e) })]); return; }
     const archivo = archivoCompartible(cfg.nombre, texto);
+    if (archivo) {
+      // Directo al menú de compartir del teléfono. Si el teléfono exige un toque más (pasa cuando hubo que esperar a Lichess), queda un solo botón.
+      try { await navigator.share({ files: [archivo], title: cfg.nombre }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+      const cerrar = ventana(cfg.titulo, [el('p', { class: 'nota', text: 'Archivo listo: ' + cfg.nombre }),
+        el('div', { class: 'columna' }, el('button', { type: 'button', class: 'destacado', text: 'Compartir', onclick: () => { navigator.share({ files: [archivo], title: cfg.nombre }).then(cerrar, () => {}); } }))]);
+      return;
+    }
+    // Sin menú de compartir (un ordenador): el archivo se descarga o se copia.
     const cerrar = ventana(cfg.titulo, [el('p', { class: 'nota', text: 'Archivo listo: ' + cfg.nombre }), el('div', { class: 'columna' },
-      archivo ? el('button', { type: 'button', class: 'destacado', text: 'Compartir', onclick: () => { navigator.share({ files: [archivo], title: cfg.nombre }).then(cerrar, () => {}); } }) : null,
-      el('button', { type: 'button', class: archivo ? '' : 'destacado', text: 'Descargar el archivo', onclick: () => { descargar(cfg.nombre, texto); cerrar(); decir('Descarga iniciada.'); } }),
+      el('button', { type: 'button', class: 'destacado', text: 'Descargar el archivo', onclick: () => { descargar(cfg.nombre, texto); cerrar(); decir('Descarga iniciada.'); } }),
       el('button', { type: 'button', text: 'Copiar el texto', onclick: () => { navigator.clipboard.writeText(texto).then(() => { cerrar(); decir('Copiado.'); }, () => decir('No se pudo copiar.')); } }))]);
   }
 
@@ -194,7 +208,9 @@
   const rutas = {}, pila = [];
   let turno = 0, salir = null;
   const vista = $('#vista'), h1 = $('#titulo'), btnAtras = $('#btnAtras'), btnLeer = $('#btnLeer'), btnPartida = $('#btnPartida'), menu = $('#menu');
-  function titulo(t) { h1.textContent = t; document.title = t + ' · Torneos en vivo'; }
+  const btnPAnt = $('#bPartidaAnt'), btnPSig = $('#bPartidaSig');
+  /** corto: lo que cabe en la barra de arriba cuando el título entero no cabe. */
+  function titulo(t, corto) { h1.textContent = corto || t; document.title = t + ' · Direct Chess'; }
   /** Pone el contenido de la pantalla (se saltan los huecos). */
   function poner(...hs) { vista.replaceChildren(...hs.flat().filter((x) => x != null && x !== false)); }
   /** Los nombres de ronda de Lichess vienen en inglés. */
@@ -212,6 +228,7 @@
     if (salir) { try { salir(); } catch (e) { /* nada */ } salir = null; }
     if (menu.open) menu.close(); cerrarVentana();
     btnLeer.hidden = true; btnLeer.onclick = null; btnPartida.hidden = true; btnPartida.onclick = null; btnAtras.hidden = nombre === 'inicio';
+    btnPAnt.hidden = true; btnPAnt.onclick = null; btnPSig.hidden = true; btnPSig.onclick = null;
     for (const a of menu.querySelectorAll('nav a')) a.classList.toggle('aqui', a.getAttribute('href') === '#/' + (nombre === 'inicio' ? '' : nombre));
     vista.replaceChildren(); window.scrollTo(0, 0);
     try {
@@ -222,10 +239,26 @@
       vista.replaceChildren(el('p', { class: 'error', role: 'alert', text: mensajeDeError(e) }),
         el('button', { type: 'button', text: 'Reintentar', onclick: navegar }));
     }
-    if (sigue()) { const f = App.foco; App.foco = null; if (f && f.isConnected) f.focus(); else h1.focus({ preventScroll: true }); }
+    if (!sigue()) return;
+    // Al volver de una sección del menú se cae otra vez en el menú, sobre esa misma sección.
+    if (menuTras) { const k = menuTras; menuTras = null; abrirMenu(k); return; }
+    const sel = App.focoSel, f = App.foco || (sel && document.querySelector(sel)); App.foco = null; App.focoSel = null;
+    if (f && f.isConnected) f.focus({ preventScroll: true }); else h1.focus({ preventScroll: true });
   }
-  btnAtras.addEventListener('click', () => { if (pila.length > 1) history.back(); else ir(''); });
-  $('#btnMenu').addEventListener('click', () => { menu.showModal(); $('#menuTitulo').focus(); });
+  // Las secciones que se abren desde el menú principal: su botón Volver devuelve al menú.
+  const DEL_MENU = ['bases', 'analisis', 'reloj', 'crono', 'clases', 'ajustes', 'ayuda', 'novedades', 'acerca'];
+  let menuTras = null;
+  function abrirMenu(seccion) {
+    if (!menu.open) menu.showModal();
+    const a = seccion != null && menu.querySelector('nav a[href="#/' + seccion + '"]');
+    (a || $('#menuTitulo')).focus();
+  }
+  btnAtras.addEventListener('click', () => {
+    const aqui = location.hash.replace(/^#\/?/, '');
+    if (DEL_MENU.includes(aqui)) menuTras = aqui;
+    if (pila.length > 1) history.back(); else ir('');
+  });
+  $('#btnMenu').addEventListener('click', () => abrirMenu(null));
   menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('[data-cerrar]')) menu.close(); else if (e.target.closest('a')) menu.close(); });
   // El sonido solo puede arrancar dentro de un toque. Con VoiceOver el doble toque llega como «click», así que se escuchan todos.
   for (const tipo of ['click', 'touchend', 'pointerup', 'keydown']) document.addEventListener(tipo, () => window.Sonido.despertar(), { capture: true, passive: true });
@@ -254,11 +287,26 @@
     return p.join(' ');
   }
 
+  // Títulos y países, dichos con todas sus letras: «FM» y «ESP» sueltos no se entienden al oírlos.
+  const TITULOS = { GM: 'gran maestro', IM: 'maestro internacional', FM: 'maestro FIDE', CM: 'candidato a maestro', NM: 'maestro nacional',
+    WGM: 'gran maestra', WIM: 'maestra internacional', WFM: 'maestra FIDE', WCM: 'candidata a maestra', WNM: 'maestra nacional', BOT: 'programa' };
+  const FEDERACIONES = { ALB: 'Albania', ALG: 'Argelia', AND: 'Andorra', ARG: 'Argentina', ARM: 'Armenia', AUS: 'Australia', AUT: 'Austria', AZE: 'Azerbaiyán', BAN: 'Bangladés', BEL: 'Bélgica',
+    BIH: 'Bosnia y Herzegovina', BLR: 'Bielorrusia', BOL: 'Bolivia', BRA: 'Brasil', BUL: 'Bulgaria', CAN: 'Canadá', CHI: 'Chile', CHN: 'China', COL: 'Colombia', CRC: 'Costa Rica', CRO: 'Croacia',
+    CUB: 'Cuba', CZE: 'República Checa', DEN: 'Dinamarca', DOM: 'República Dominicana', ECU: 'Ecuador', EGY: 'Egipto', ENG: 'Inglaterra', ESA: 'El Salvador', ESP: 'España', EST: 'Estonia',
+    FID: 'FIDE', FIN: 'Finlandia', FRA: 'Francia', GEO: 'Georgia', GER: 'Alemania', GRE: 'Grecia', GUA: 'Guatemala', HON: 'Honduras', HUN: 'Hungría', INA: 'Indonesia', IND: 'India',
+    IRI: 'Irán', IRL: 'Irlanda', ISL: 'Islandia', ISR: 'Israel', ITA: 'Italia', JPN: 'Japón', KAZ: 'Kazajistán', KOR: 'Corea del Sur', LAT: 'Letonia', LTU: 'Lituania', LUX: 'Luxemburgo',
+    MAR: 'Marruecos', MDA: 'Moldavia', MEX: 'México', MGL: 'Mongolia', MNE: 'Montenegro', NCA: 'Nicaragua', NED: 'Países Bajos', NOR: 'Noruega', NZL: 'Nueva Zelanda', PAN: 'Panamá',
+    PAR: 'Paraguay', PER: 'Perú', PHI: 'Filipinas', POL: 'Polonia', POR: 'Portugal', PUR: 'Puerto Rico', ROU: 'Rumanía', RSA: 'Sudáfrica', RUS: 'Rusia', SCO: 'Escocia', SGP: 'Singapur',
+    SLO: 'Eslovenia', SRB: 'Serbia', SUI: 'Suiza', SVK: 'Eslovaquia', SWE: 'Suecia', TUR: 'Turquía', UAE: 'Emiratos Árabes Unidos', UKR: 'Ucrania', URU: 'Uruguay', USA: 'Estados Unidos',
+    UZB: 'Uzbekistán', VEN: 'Venezuela', VIE: 'Vietnam', WLS: 'Gales' };
+  const tituloDicho = (t) => TITULOS[String(t || '').toUpperCase()] || (t ? String(t).split('').join(' ') : '');
+  const paisDicho = (f) => FEDERACIONES[String(f || '').toUpperCase()] || (f ? String(f).split('').join(' ') : '');
+
   const App = window.App = {
-    foco: null,
+    foco: null, focoSel: null, tituloDicho, paisDicho,
     N, $, el, icono, aj, DEFECTO, ponerAjuste, conMarca, conEstado, leer, guardar, decir, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
     vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },
-    pedir, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPartida,
+    pedir, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPartida, btnPAnt, btnPSig,
     fechaYHora, soloFecha, resultadoDicho, reloj, relojDicho,
   };
 })();

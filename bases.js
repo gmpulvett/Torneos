@@ -202,18 +202,19 @@
     if (!p) { A.reemplazar('bases'); return; }
     const leida = N.leerPGN(p.pgn), arbol = leida.arbol, tags = leida.tags;
     const tituloPartida = p.blancas + ' – ' + p.negras;
-    A.titulo(tituloPartida);
     const vecinas = (await pet((await alm('partidas')).index('base').getAll(p.base))).sort((x, y) => x.orden - y.orden).map((x) => x.id), pos = vecinas.indexOf(id);
     if (!sigue()) return;
+    A.titulo(tituloPartida, 'Partida ' + (pos + 1) + ' de ' + vecinas.length);
     let relojGuardar = null;
     const guardarYa = async () => { clearTimeout(relojGuardar); relojGuardar = null; Object.assign(p, fichaDe(N.escribirPGN(arbol, tags, { mios: true, tiempos: true }), p.base, p.orden)); await pet((await alm('partidas', 'readwrite')).put(p)); };
     const irAVecina = (d) => async () => { if (relojGuardar) await guardarYa(); A.reemplazar('juego/' + vecinas[pos + d]); };
     const v = A.visor({
-      arbol, tags, nodo: arbol.raiz,
+      arbol, tags, nodo: arbol.raiz, propia: true,
+      vecinas() { return { pos, total: vecinas.length, de: 'de la base', ir: (d) => irAVecina(d)() }; },
       jugadores: { w: { nombre: tags.White, titulo: tags.WhiteTitle, elo: tags.WhiteElo }, b: { nombre: tags.Black, titulo: tags.BlackTitle, elo: tags.BlackElo } },
       relojes(n) { const r = { w: null, b: null, corre: null }; for (let x = n; x.padre && (r.w == null || r.b == null); x = x.padre) if (x.clk != null && r[x.color] == null) r[x.color] = x.clk; return r.w == null && r.b == null ? null : r; },
       alEditar() { clearTimeout(relojGuardar); relojGuardar = setTimeout(() => guardarYa().catch(() => A.decir('No se pudo guardar el cambio.')), 700); },
-      exportar() { A.exportar({ titulo: 'Exportar PGN', nombre: N.nombreDeArchivo(tituloPartida), preparar: async () => ({ hay: { mios: N.tieneMias(arbol), tiempos: N.tieneTiempos(arbol) }, generar: (op) => N.escribirPGN(arbol, tags, op) }) }); },
+      exportar() { A.exportar({ titulo: 'Compartir la partida', nombre: N.nombreDeArchivo(tituloPartida), preparar: async () => ({ hay: { mios: N.tieneMias(arbol), tiempos: N.tieneTiempos(arbol) }, generar: (op) => N.escribirPGN(arbol, tags, op) }) }); },
       datos() {
         const jg = (c) => [tags[c + 'Title'], tags[c], tags[c + 'Elo'] ? '(' + tags[c + 'Elo'] + ')' : ''].filter((x) => x && x !== '?').join(' ');
         const limpio = (x) => (x && !/^\?+$/.test(x) ? x : '');
@@ -221,8 +222,7 @@
           ['Ronda', limpio(tags.Round)], ['Fecha', limpio((tags.Date || '').replace(/\.\?\?/g, ''))], ['Apertura', [limpio(tags.ECO), limpio(tags.Opening)].filter(Boolean).join(' · ')], ['Comentarista', limpio(tags.Annotator)]];
       },
       menu() {
-        return [{ texto: 'Partida anterior de la base', accion: irAVecina(-1), desactivado: !vecinas[pos - 1] }, { texto: 'Partida siguiente de la base', accion: irAVecina(1), desactivado: !vecinas[pos + 1] },
-          { texto: 'Borrar la partida', clase: 'peligro', accion: async () => {
+        return [{ texto: 'Borrar la partida', clase: 'peligro', accion: async () => {
             if (!(await A.confirmar('Borrar la partida', 'Se borra «' + tituloPartida + '» de la base. No se puede deshacer.', 'Borrar'))) return;
             clearTimeout(relojGuardar); relojGuardar = null; await pet((await alm('partidas', 'readwrite')).delete(id)); A.decir('Partida borrada.'); A.reemplazar('base/' + p.base);
           } }];
@@ -231,7 +231,7 @@
     const datos = [tags.Event && tags.Event !== '?' ? tags.Event : '', (tags.Date || '').replace(/\.\?\?/g, '').replace(/^\?+$/, ''), tags.Result && tags.Result !== '*' ? tags.Result : ''].filter(Boolean).join(' · ');
     A.poner(datos ? el('p', { class: 'nota', text: datos }) : null,
       leida.errores.length ? el('p', { class: 'nota', role: 'status', text: 'Aviso: el archivo tiene jugadas que no son legales (' + leida.errores.slice(0, 3).join(', ') + '). Se muestra hasta donde la partida es correcta.' }) : null, v.raiz);
-    A.decir('Partida ' + (pos + 1) + ' de ' + vecinas.length + '. ' + (arbol.raiz.coment ? arbol.raiz.coment : 'Posición inicial.'));
+    A.decir(p.blancas + ' contra ' + p.negras + '. Partida ' + (pos + 1) + ' de ' + vecinas.length + '. ' + (arbol.raiz.coment ? arbol.raiz.coment : 'Posición inicial.'));
     return () => { if (relojGuardar) guardarYa().catch(() => {}); v.destruir(); };
   };
 

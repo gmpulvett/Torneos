@@ -63,6 +63,12 @@ label { display: block; font-weight: 600; margin-bottom: 6px; }
   background: color-mix(in srgb, var(--fondo) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid var(--linea);
 }
 .barra button.icono { background: transparent; }
+/* Volver lleva su palabra a la vista, salvo en la partida, donde no cabe. */
+.barra button.conTexto { width: auto; border-radius: 12px; padding: 0 10px 0 4px; display: flex; align-items: center; gap: 0; font-size: .95rem; }
+.enPartida .barra button.conTexto { width: 44px; padding: 0; border-radius: 50%; display: grid; }
+.enPartida .barra button.conTexto span { display: none; }
+.enPartida .barra button.icono, .enPartida .barra button.conTexto { width: 40px; }
+.enPartida .barra h1 { font-size: 1rem; text-align: center; padding-inline: 2px; }
 .barra button.icono:active { background: var(--capa2); }
 .barra button.realce { color: var(--acento); }
 .barra h1 { flex: 1; min-width: 0; font-size: 1.1rem; padding-inline: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; outline: none; }
@@ -117,30 +123,38 @@ ul.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .opcionFila .m { width: 56px; height: 28px; border-radius: 7px; flex: none; background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); border: 1px solid var(--linea); }
 
 /* Partida */
-.partida { display: flex; flex-direction: column; gap: 10px; }
+.partida {
+  --barraVal: 0px; --lado: calc(min(100vw - var(--barraVal), 100dvh - 292px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * var(--esc));
+  display: flex; flex-direction: column; gap: 10px;
+}
+.partida.conBarra { --barraVal: 18px; }
 .zona {
-  --barraVal: 0px; --lado: calc(min(100vw - var(--barraVal), 100dvh - 262px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * var(--esc));
   display: flex; flex-direction: column; gap: 6px; align-items: center;
   margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
 }
-.zona.conBarra { --barraVal: 18px; }
-.jugador { width: 100%; max-width: 100vw; padding-inline: 14px; display: flex; justify-content: space-between; gap: 10px; align-items: center; min-height: 30px; }
-.jugador .nombre { font-weight: 650; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.jugador .nombre small { color: var(--suave); font-weight: 500; }
-.jugador .nombre small.titulo { color: var(--acento); font-weight: 750; }
-.jugador .reloj { font-variant-numeric: tabular-nums; font-weight: 700; padding: 3px 10px; border-radius: 8px; background: var(--capa2); flex: none; }
-.jugador .reloj.corre { background: var(--acento); color: var(--sobreAcento); }
+/* Marcador: blancas a la izquierda, negras a la derecha, encima del tablero. */
+.marcador { width: 100%; max-width: 100vw; padding-inline: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.jug { min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 8px 10px; border-radius: 12px; background: var(--capa); border: 1px solid var(--linea); }
+.jug .quien { display: grid; grid-template-columns: auto 1fr; column-gap: 7px; align-items: start; min-width: 0; }
+.jug .ficha { width: 12px; height: 12px; border-radius: 50%; margin-top: 5px; background: #F7F7F2; border: 1.5px solid #8C93A8; }
+.jug.negras .ficha { background: #14161C; border-color: #8C93A8; }
+.jug .nombre { font-weight: 650; font-size: .95rem; line-height: 1.22; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jug .datos { grid-column: 2; color: var(--suave); font-size: .82rem; line-height: 1.25; font-variant-numeric: tabular-nums; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jug .reloj { margin-top: auto; min-height: 36px; padding: 3px 10px; border-radius: 9px; background: var(--capa2); border: 2px solid transparent; font-variant-numeric: tabular-nums; font-weight: 750; font-size: 1.05rem; text-align: left; }
+/* El reloj que corre se distingue por el color, por el borde y por la señal de delante. */
+.jug .reloj.corre { background: var(--acento); color: var(--sobreAcento); border-color: var(--texto); }
+.jug .reloj.corre span::before { content: "▶ "; font-size: .8em; }
 .filaTablero { display: flex; gap: 4px; }
 .barraVal { width: 14px; height: var(--lado); background: #20242B; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
 .barraVal i { display: block; background: #F4F4F0; transition: height .4s ease; }
-.zona.girado .barraVal { justify-content: flex-start; }
+.partida.girado .barraVal { justify-content: flex-start; }
 #tablero { position: relative; width: var(--lado); height: var(--lado); display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, .34); }
 :root[data-tam="max"] #tablero { border-radius: 0; }
 #tablero button { min-height: 0; padding: 0; border: 0; border-radius: 0; position: relative; background: var(--clara); display: block; }
 #tablero button.o { background: var(--oscura); }
 #tablero button:focus-visible { outline-offset: -4px; z-index: 2; }
 #tablero button svg { position: absolute; inset: 3%; width: 94%; height: 94%; }
-#tablero button.ultima::before { content: ""; position: absolute; inset: 0; background: rgba(255, 221, 64, .42); }
+#tablero button.ultima::before { content: ""; position: absolute; inset: 0; background: rgba(255, 221, 64, .3); }
 #tablero button.elegida::before { content: ""; position: absolute; inset: 0; background: rgba(70, 190, 120, .6); }
 #tablero button.destino::after { content: ""; position: absolute; left: 36%; top: 36%; width: 28%; height: 28%; border-radius: 50%; background: rgba(20, 30, 20, .38); }
 #tablero .coord { position: absolute; font-size: clamp(8px, calc(var(--lado) / 42), 13px); font-weight: 700; line-height: 1; pointer-events: none; color: var(--oscura); }
@@ -148,7 +162,8 @@ ul.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 #tablero .coord.n { left: 3px; top: 3px; } #tablero .coord.l { right: 3px; bottom: 2px; }
 #flechas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
 .panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.estado { font-weight: 700; font-size: 1.06rem; min-height: 1.5em; font-variant-numeric: tabular-nums; }
+.filaEstado { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.estado { font-weight: 700; font-size: 1.06rem; min-height: 1.5em; font-variant-numeric: tabular-nums; outline: none; }
 .comentario { background: var(--capa); border-left: 3px solid var(--acento); padding: 10px 12px; border-radius: 0 10px 10px 0; overflow-wrap: anywhere; }
 .continuaciones button { min-height: 42px; padding: 6px 12px; }
 .notacion { display: flex; flex-direction: column; gap: 8px; }
@@ -161,7 +176,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .jugadas .com { color: var(--suave); font-style: italic; }
 .jugadas .ev { color: var(--suave); font-size: .8em; font-variant-numeric: tabular-nums; }
 .soloEnSolo { display: none; }
-.partida.solo .soloEnSolo { display: block; }
+.partida.solo .soloEnSolo { display: block; width: 100%; min-height: 60px; font-size: 1.1rem; }
 .partida.solo .notacion, .partida.solo .comentario, .partida.solo .continuaciones { display: none !important; }
 /* Jugadas del motor: debajo del tablero, sin tapar nada. */
 .sugerida { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--radio); background: var(--capa); border: 1px solid var(--linea); }
@@ -170,7 +185,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .lineasMotor .cab { display: flex; align-items: baseline; gap: 9px; }
 .lineasMotor b { color: var(--acento); min-width: 1ch; }
 .lineasMotor .val { margin-left: auto; font-weight: 700; }
-.lineasMotor .sigue { color: var(--suave); font-weight: 400; font-size: .93rem; overflow-wrap: anywhere; }
+.lineasMotor .sigue { color: var(--suave); font-weight: 400; font-size: .93rem; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 /* Barra de moverse por la partida: fija abajo, siempre en el mismo sitio. */
 .navPartida {
   position: fixed; z-index: 18; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, 1fr);
@@ -202,7 +217,10 @@ dialog { border: 1px solid var(--linea); border-radius: 20px; box-shadow: 0 24px
 dialog::backdrop { background: rgba(4, 8, 16, .62); }
 dialog > * + * { margin-top: 12px; }
 dialog button { background: var(--capa2); }
-#menu { margin: 0; height: 100dvh; max-height: 100dvh; width: min(330px, 86vw); border-radius: 0 18px 18px 0; border-left: 0; padding-top: calc(16px + env(safe-area-inset-top, 0px)); }
+/* El menú principal ocupa media pantalla, a la izquierda: lo de detrás sigue a la vista. */
+#menu { margin: 0; height: 100dvh; max-height: 100dvh; width: clamp(186px, 50vw, 320px); border-radius: 0 18px 18px 0; border-left: 0; padding: calc(16px + env(safe-area-inset-top, 0px)) 10px calc(16px + env(safe-area-inset-bottom, 0px)); }
+#menu h2 { font-size: 1.05rem; padding: 0 8px; outline: none; }
+#menu > button { width: 100%; background: transparent; border-color: var(--linea); color: var(--suave); }
 /* El menú de la partida sale por la derecha; el general, por la izquierda. */
 #dlg.hoja { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(360px, 88vw); border-radius: 18px 0 0 18px; border-right: 0; padding-top: calc(16px + env(safe-area-inset-top, 0px)); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 #dlg.hoja h3 { margin-top: 18px; }
@@ -210,20 +228,24 @@ dialog button { background: var(--capa2); }
 .cabDialogo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .cabDialogo h2 { outline: none; }
 .cabDialogo button.icono { background: transparent; }
-#menu nav { display: flex; flex-direction: column; gap: 4px; }
-#menu nav a { display: flex; align-items: center; min-height: 50px; padding: 0 12px; border-radius: 12px; color: var(--texto); text-decoration: none; font-weight: 600; }
+#menu nav { display: flex; flex-direction: column; gap: 2px; }
+#menu nav a { display: flex; align-items: center; min-height: 50px; padding: 6px 8px; border-radius: 12px; color: var(--texto); text-decoration: none; font-weight: 600; font-size: .98rem; line-height: 1.2; }
 #menu nav a.aqui { background: var(--capa2); color: var(--acento); }
 .columna { display: flex; flex-direction: column; gap: 8px; }
 .columna > button { width: 100%; }
 
-/* Apaisado y tableta: tablero a la izquierda, jugadas a la derecha */
+/* Apaisado y tableta: tablero a la izquierda; a la derecha, los jugadores y, debajo, las jugadas */
 @media (orientation: landscape) and (min-width: 640px), (min-width: 900px) {
-  .partida { flex-direction: row; align-items: flex-start; gap: 16px; }
-  .zona { --lado: calc(min(100dvh - 216px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 58vw - var(--barraVal)) * var(--esc)); flex: none; margin-inline: 0; position: sticky; top: calc(66px + env(safe-area-inset-top, 0px)); }
-  .jugador { padding-inline: 2px; max-width: calc(var(--lado) + var(--barraVal) + 4px); }
+  .partida {
+    --lado: calc(min(100dvh - 170px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 58vw - var(--barraVal)) * var(--esc));
+    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "tablero marcador" "tablero panel"; align-items: start; gap: 10px 16px;
+  }
+  .zona { display: contents; }
+  .filaTablero { grid-area: tablero; position: sticky; top: calc(66px + env(safe-area-inset-top, 0px)); }
+  .marcador { grid-area: marcador; padding-inline: 0; max-width: none; }
+  .panel { grid-area: panel; }
   :root[data-tam="max"] #tablero { border-radius: 8px; }
-  .panel { flex: 1; min-width: 0; }
-  .jugadas { max-height: calc(100dvh - 300px); }
+  .jugadas { max-height: calc(100dvh - 330px); }
   .navPartida { grid-template-columns: repeat(6, minmax(0, 120px)); justify-content: center; }
 }
 /* Móvil girado: la barra de arriba deja de quedarse fija para que el tablero ocupe casi todo el alto. */
@@ -231,8 +253,10 @@ dialog button { background: var(--capa2); }
   :root { --altoNav: 52px; }
   .barra { position: static; }
   .navPartida button span { display: none; }
-  .zona { --lado: calc(min(100dvh - 148px - env(safe-area-inset-bottom, 0px), 56vw - var(--barraVal)) * var(--esc)); top: 4px; gap: 2px; }
+  .partida { --lado: calc(min(100dvh - 132px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 52vw - var(--barraVal)) * var(--esc)); }
+  .filaTablero { top: 4px; }
   .enPartida main { padding-top: 4px; }
+  .jug { padding: 5px 9px; gap: 3px; } .jug .reloj { min-height: 30px; font-size: .98rem; }
   .jugadas { max-height: 60dvh; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

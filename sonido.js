@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   const F = 44100;
-  let ctx = null, despierto = false, mudo = null; const hechos = {};
+  let ctx = null, despierto = false, mudo = null, sesionPuesta = false, hechos = {};
+  let marcaAudio = 0, marcaReloj = 0, rehechos = 0;
   const esApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const esMovil = esApple || /Android/.test(navigator.userAgent);
 
@@ -47,11 +48,12 @@
     const k = 1 - Math.exp((-2 * Math.PI * 450) / F); let bajo = 0;
     for (let i = 0; i < onda.length; i++) { bajo += k * (onda[i] - bajo); onda[i] += (onda[i] - bajo) * cuanto; }
   }
-  function rematar(onda, pico) {
+  /** empuje: en móviles el golpe se comprime para que suene más fuerte con el mismo tope (se oye aunque el lector esté hablando). */
+  function rematar(onda, pico, empuje) {
     let max = 0; for (const v of onda) max = Math.max(max, Math.abs(v));
-    const escala = max > 0 ? pico / max : 0, cola = (F * 12) / 1000, n = onda.length;
+    const escala = max > 0 ? 1 / max : 0, cola = (F * 12) / 1000, n = onda.length, techo = empuje ? Math.tanh(empuje) : 1;
     const s = new Float32Array(n);
-    for (let i = 0; i < n; i++) s[i] = onda[i] * escala * Math.min(1, (n - i) / cola);
+    for (let i = 0; i < n; i++) { const v = onda[i] * escala; s[i] = (empuje ? Math.tanh(v * empuje) / techo : v) * pico * Math.min(1, (n - i) / cola); }
     return s;
   }
   // tipo: 'jugada', 'captura' o 'enroque'. toma: de 0 a 3, cambia un poco el tono para que no suene siempre igual.
@@ -63,7 +65,7 @@
     else if (tipo === 'enroque') { posar(onda, 0, tono * 0.97, 0.95 * fuerza, azar); posar(onda, 0.15, tono * 1.06, 0.82 * fuerza, azar); }
     else posar(onda, 0, tono, fuerza, azar);
     if (esMovil) aclarar(onda, 1.6);
-    return rematar(onda, esMovil ? 0.98 : (tipo === 'captura' ? 0.97 : 0.9) * fuerza);
+    return rematar(onda, esMovil ? 0.98 : (tipo === 'captura' ? 0.97 : 0.9) * fuerza, esMovil ? 2.6 : 0);
   }
   // Avisos del reloj: dos notas al empezar; una nota grave y larga al caer la bandera.
   function crearAviso(notas) {
@@ -93,7 +95,8 @@
    */
   function saltarSilencio() {
     if (!esApple) return;
-    try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (e) { /* se prueba el otro remedio */ }
+    // Se pone UNA sola vez y antes de crear el sonido: repetirlo en cada toque reinicia el sonido del teléfono y lo deja mudo.
+    try { if (navigator.audioSession) { if (!sesionPuesta) { sesionPuesta = true; navigator.audioSession.type = 'playback'; } return; } } catch (e) { /* se prueba el otro remedio */ }
     try {
       if (!mudo) { mudo = new Audio(silencio()); mudo.loop = true; mudo.setAttribute('playsinline', ''); mudo.setAttribute('aria-hidden', 'true'); }
       if (mudo.paused && !document.hidden) { const p = mudo.play(); if (p && p.catch) p.catch(() => {}); }
@@ -101,6 +104,12 @@
   }
   document.addEventListener('visibilitychange', () => { if (mudo && document.hidden) mudo.pause(); });
 
+  /** En iPhone el sonido puede quedarse «en marcha» pero parado por dentro (su reloj no avanza). Entonces se tira y se hace otro. */
+  function atascado() {
+    if (!ctx || ctx.state !== 'running' || !marcaReloj) return false;
+    return performance.now() - marcaReloj > 600 && ctx.currentTime - marcaAudio < 0.05;
+  }
+  function rehacer() { try { ctx.close(); } catch (e) { /* ya cerrado */ } ctx = null; despierto = false; hechos = {}; marcaReloj = 0; rehechos++; }
   function contexto() {
     if (!ctx) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
@@ -113,8 +122,10 @@
   }
   /** Dentro de un toque: arranca el sonido. La primera vez toca un instante de silencio, que es lo que de verdad lo desbloquea en iPhone. */
   function despertar() {
+    if (atascado()) rehacer();
     const c = contexto(); if (!c) return null;
     saltarSilencio();
+    marcaAudio = c.currentTime; marcaReloj = performance.now();
     if (!despierto) { try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); despierto = true; } catch (e) { /* se reintenta */ } }
     return c;
   }
@@ -148,6 +159,8 @@
     despertar, vibrar,
     /** Para la prueba de Ajustes: en qué estado está el sonido de este dispositivo. */
     estado() { const c = contexto(); return !c ? 'sin' : c.state; },
+    /** Cuántas veces ha habido que rehacer el sonido por haberse quedado parado. */
+    rehechos() { return rehechos; },
     pieza(tipo) { toma = (toma + 1) % 4; tocar(tipo + toma, () => crearPieza(tipo, toma)); },
     inicio() { tocar('inicio', () => crearAviso([[660, 0, 0.12], [880, 0.14, 0.2]])); },
     bandera() { tocar('bandera', () => crearAviso([[330, 0, 0.25], [220, 0.25, 0.7]])); },

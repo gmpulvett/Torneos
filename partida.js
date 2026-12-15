@@ -4,34 +4,95 @@
   'use strict';
   const A = window.App, N = A.N, el = A.el, aj = A.aj;
   const SVG = 'http://www.w3.org/2000/svg';
+  // Con el dedo (móvil o tableta) el lector de pantalla sigue al foco; con teclado y ratón, no hace falta moverlo.
+  const conDedo = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 
   /**
    * cfg: { arbol, tags, nodo, jugadores: { w, b } con { nombre, titulo, elo, fed },
-   *        relojes(nodo) -> { w, b, corre } | null, enVivo() -> bool, alEditar(),
-   *        exportar(), guardar() (opcional), datos() -> [[nombre, valor]], menu() -> [{ texto, accion, clase, desactivado }] }
+   *        relojes(nodo) -> { w, b, corre } | null, enVivo() -> bool, alEditar(), propia (partida de una base del usuario),
+   *        vecinas() -> { pos, total, rotulo, de, ir(delta) } | null (las otras partidas de la ronda o de la base),
+   *        exportar(), exportarMas() (opcional), guardar() (opcional), datos() -> [[nombre, valor]], menu() -> [{ texto, accion, clase, desactivado }] }
    */
   A.visor = function (cfg) {
     const P = { arbol: cfg.arbol, nodo: cfg.nodo || cfg.arbol.raiz, orient: 'w', sel: null, destinos: [], repro: null, lineas: [], motor: false, botones: new Map(), cas: {} };
+    const vivo = () => !!(cfg.enVivo && cfg.enVivo());
 
-    // ----- Estructura -----
-    // La barra de moverse por la partida va fija abajo y nunca cambia: ni de sitio, ni de nombres, ni de estado.
-    // Así el lector de pantalla no vuelve a decir el nombre del botón cada vez que se pasa una jugada.
+    // ----- Barra de moverse por la partida -----
+    // Va fija abajo y nunca cambia: ni de sitio, ni de nombres, ni de estado.
+    // Así el lector de pantalla no tiene motivo para volver a decir el nombre del botón cada vez que se pasa una jugada.
     const boton = (dibujo, texto, dicho, accion) => el('button', { type: 'button', 'aria-label': dicho, onclick: accion }, A.icono(dibujo), el('span', { 'aria-hidden': 'true', text: texto }));
     const bInicio = boton('inicio', 'Inicio', 'Inicio', () => { if (P.nodo.padre) irA(P.arbol.raiz); else A.decir('Es la posición inicial.'); });
     const bAnt = boton('anterior', 'Anterior', 'Anterior', () => { if (P.nodo.padre) irA(P.nodo.padre); else A.decir('Es la posición inicial.'); });
-    const bSig = boton('siguiente', 'Siguiente', 'Siguiente', () => { const s = N.siguiente(P.nodo); if (s) irA(s, { adelante: true }); else A.decir('Es la última jugada.'); });
-    const bFin = boton('final', 'Final', 'Final', () => { const u = N.ultimoOficial(P.arbol), f = u !== P.arbol.raiz && enLineaOficial(P.nodo) ? u : N.finalDeLinea(P.nodo); if (f !== P.nodo) irA(f); else A.decir('Es la última jugada.'); });
+    const bSig = boton('siguiente', 'Siguiente', 'Siguiente', adelante);
+    // «Final» lleva siempre a donde va la partida: en una partida en juego, a la posición actual.
+    const bFin = boton('final', 'Final', 'Final', () => {
+      const u = N.ultimoOficial(P.arbol), f = vivo() || (u !== P.arbol.raiz && enLineaOficial(P.nodo)) ? u : N.finalDeLinea(P.nodo);
+      if (f !== P.nodo) irA(f); else A.decir('Es la última jugada.');
+    });
     const bRepro = boton('reproducir', 'Reproducir', 'Reproducir la partida', alternarRepro);
     const bMotor = boton('motor', 'Motor', A.conEstado('Motor', false), alternarMotor);
     const nav = el('nav', { class: 'navPartida', 'aria-label': 'Moverse por la partida' }, bInicio, bAnt, bSig, bFin, bRepro, bMotor);
 
-    const jArriba = el('div', { class: 'jugador' }), jAbajo = el('div', { class: 'jugador' });
+    // ----- Pasar a otra partida de la ronda o de la base, sin salir -----
+    const V = cfg.vecinas ? cfg.vecinas() : null;
+    function otraPartida(d) {
+      const v = cfg.vecinas(); if (!v) return;
+      if (d < 0 && v.pos <= 0) { A.decir('Es la primera partida ' + v.de + '.'); return; }
+      if (d > 0 && v.pos >= v.total - 1) { A.decir('Es la última partida ' + v.de + '.'); return; }
+      A.focoSel = d < 0 ? '#bPartidaAnt' : '#bPartidaSig'; v.ir(d);
+    }
+    // Los dos botones están arriba, a los lados del título («Mesa 2 de 12»): flecha hacia arriba, la anterior; hacia abajo, la siguiente, como en la lista.
+
+    // ----- Jugadores y relojes: blancas a la izquierda, negras a la derecha, encima del tablero -----
+    // Cada jugador son dos paradas del lector: quién es (con cada dato dicho con su nombre) y su reloj.
+    function cajaJugador(color) {
+      const j = (cfg.jugadores && cfg.jugadores[color]) || {}, bando = color === 'w' ? 'Blancas' : 'Negras';
+      const nombre = j.nombre && j.nombre !== '?' ? j.nombre : bando, coma = nombre.indexOf(',');
+      // «Apellidos, Nombre»: los apellidos arriba y el nombre debajo, para que no se corte ninguno.
+      const apellidos = coma > 0 ? nombre.slice(0, coma).trim() : nombre, dePila = coma > 0 ? nombre.slice(coma + 1).trim() : '';
+      const cortos = [j.titulo, j.elo, j.fed].filter((x) => x && x !== '?');
+      const dicho = [bando + ': ' + nombre, j.titulo && j.titulo !== '?' ? A.tituloDicho(j.titulo) : '', j.elo && j.elo !== '?' ? 'Elo ' + j.elo : '', j.fed ? A.paisDicho(j.fed) : ''].filter(Boolean).join('. ') + '.';
+      const reloj = el('button', { type: 'button', class: 'reloj', hidden: true, onclick: () => {
+        const r = cfg.relojes ? cfg.relojes(P.nodo) : null;
+        if (r && r[color] != null) A.decir(bando + ': ' + A.relojDicho(r[color]) + (r.corre === color ? ', y corriendo.' : '.'));
+      } }, el('span', { 'aria-hidden': 'true' }));
+      const caja = el('div', { class: 'jug ' + (color === 'w' ? 'blancas' : 'negras') },
+        el('p', { class: 'quien' }, el('span', { class: 'ficha', 'aria-hidden': 'true' }), el('span', { class: 'nombre', 'aria-hidden': 'true', text: apellidos }),
+          dePila ? el('span', { class: 'datos pila', 'aria-hidden': 'true', text: dePila }) : null,
+          cortos.length ? el('span', { class: 'datos', 'aria-hidden': 'true', text: cortos.join(' · ') }) : null, el('span', { class: 'soloLector', text: dicho })), reloj);
+      return { caja, reloj, bando: bando.toLowerCase() };
+    }
+    const J = { w: cajaJugador('w'), b: cajaJugador('b') };
+    const marcador = el('div', { class: 'marcador', role: 'group', 'aria-label': 'Jugadores' }, J.w.caja, J.b.caja);
+    /** El tiempo que se dice al llegar al reloj: redondeado, para no cambiar el nombre del botón cada segundo. El toque dice el tiempo exacto. */
+    function tiempoRedondo(s) {
+      s = Math.max(0, Math.floor(s));
+      if (s >= 60) return A.relojDicho(s - (s % 60));
+      return s >= 10 ? 'menos de un minuto, ' + (s - (s % 10)) + ' segundos' : 'menos de 10 segundos';
+    }
+    function pintarRelojes() {
+      const r = cfg.relojes ? cfg.relojes(P.nodo) : null;
+      for (const c of ['w', 'b']) {
+        const b = J[c].reloj, hay = !!(r && r[c] != null);
+        if (b.hidden === hay) b.hidden = !hay;
+        if (!hay) continue;
+        const corre = r.corre === c, cara = A.reloj(r[c]), dicho = 'Reloj de las ' + J[c].bando + (corre ? ', corriendo' : '') + ': ' + tiempoRedondo(r[c]);
+        if (b.firstChild.textContent !== cara) b.firstChild.textContent = cara;
+        if (b.getAttribute('aria-label') !== dicho) b.setAttribute('aria-label', dicho);
+        if (b.classList.contains('corre') !== corre) b.classList.toggle('corre', corre);
+      }
+    }
+
+    // ----- Tablero y panel -----
     const barra = el('div', { class: 'barraVal', 'aria-hidden': 'true', hidden: true }, el('i'));
     const tab = el('div', { id: 'tablero', role: 'group', 'aria-label': 'Tablero' });
-    const zona = el('div', { class: 'zona' }, jArriba, el('div', { class: 'filaTablero' }, barra, tab), jAbajo);
-    const estado = el('p', { class: 'estado' });
-    const bActual = el('button', { type: 'button', class: 'destacado', hidden: true, text: 'Ir a la posición actual', onclick: () => irA(N.ultimoOficial(P.arbol), { adelante: true }) });
-    const bNotacion = el('button', { type: 'button', class: 'soloEnSolo', text: 'Mostrar notación', onclick: alternarSolo });
+    const zona = el('div', { class: 'zona' }, marcador, el('div', { class: 'filaTablero' }, barra, tab));
+    const raiz = el('section', { class: 'partida', 'aria-label': 'Partida' });
+    // La jugada en la que se está: lo que se ve y, aparte, lo que dice el lector.
+    const estadoVisto = el('span', { 'aria-hidden': 'true' }), estadoDicho = el('span', { class: 'soloLector' });
+    const estado = el('p', { class: 'estado', tabindex: '-1' }, estadoVisto, estadoDicho);
+    const enDirecto = el('span', { class: 'insignia', 'aria-hidden': 'true', hidden: true, text: 'En directo' });
+    const bNotacion = el('button', { type: 'button', class: 'soloEnSolo destacado', text: 'Mostrar notación', onclick: alternarSolo });
     const comentario = el('p', { class: 'comentario', hidden: true });
     const continuaciones = el('div', { class: 'fila continuaciones', hidden: true });
     const jugadas = el('div', { class: 'jugadas' });
@@ -41,12 +102,11 @@
     const bLineas = NUMEROS.map((x, i) => el('button', { type: 'button', hidden: true, onclick: () => jugarSugerida(i) }));
     const sugerida = el('section', { class: 'sugerida', 'aria-label': 'Jugadas del motor', hidden: true }, motorInfo, el('div', { class: 'lineasMotor' }, bLineas));
     const notacion = el('div', { class: 'notacion' }, el('h2', { text: 'Jugadas' }), jugadas);
-    const panel = el('div', { class: 'panel' }, estado, bActual, bNotacion, comentario, continuaciones, sugerida, notacion);
-    const raiz = el('section', { class: 'partida', 'aria-label': 'Partida' }, nav, zona, panel);
+    const panel = el('div', { class: 'panel' }, el('div', { class: 'filaEstado' }, estado, enDirecto), bNotacion, comentario, continuaciones, sugerida, notacion);
+    raiz.append(nav, zona, panel);
 
     function enLineaOficial(n) { return !n.padre || n.oficial; }
 
-    // ----- Tablero -----
     function crearCasillas() {
       tab.replaceChildren(); P.cas = {};
       const filas = P.orient === 'w' ? [8, 7, 6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6, 7, 8];
@@ -61,7 +121,7 @@
         });
       });
       const s = document.createElementNS(SVG, 'svg'); s.id = 'flechas'; s.setAttribute('viewBox', '0 0 8 8'); s.setAttribute('aria-hidden', 'true');
-      tab.append(s); zona.classList.toggle('girado', P.orient === 'b');
+      tab.append(s); raiz.classList.toggle('girado', P.orient === 'b');
     }
     function pintarTablero() {
       const mapa = {}; for (const p of N.piezasDe(P.nodo.fen)) mapa[p.casilla] = p;
@@ -76,7 +136,7 @@
         if (b.getAttribute('aria-label') !== dicho) b.setAttribute('aria-label', dicho);
         b.classList.toggle('ultima', !!P.nodo.padre && (P.nodo.from === c || P.nodo.to === c));
         b.classList.toggle('elegida', elegida);
-        b.classList.toggle('destino', P.destinos.includes(c));
+        b.classList.toggle('destino', aj.destinos && P.destinos.includes(c));
       }
     }
     async function tocar(c) {
@@ -92,7 +152,7 @@
             if (!prom) return;
           }
           const h = N.agregar(P.arbol, P.nodo, { from: P.sel, to: c, promotion: prom }, { mio: true });
-          if (h) { detenerRepro(); reconstruir(); irA(h, { adelante: true }); if (cfg.alEditar) cfg.alEditar(); P.cas[c].focus(); }
+          if (h) { detenerRepro(); reconstruir(); irA(h, { adelante: true, aMano: true }); if (cfg.alEditar) cfg.alEditar(); }
           return;
         }
         if (!pieza || pieza.color !== ch.turn()) { A.decir('Jugada ilegal.'); return; }
@@ -112,21 +172,9 @@
       if (!aj.soloTablero && document.activeElement === document.body) A.$('#titulo').focus({ preventScroll: true });
     }
 
-    // ----- Jugadores y relojes -----
-    function pintarJugadores() {
-      const r = cfg.relojes ? cfg.relojes(P.nodo) : null;
-      const poner = (caja, color) => {
-        const j = (cfg.jugadores && cfg.jugadores[color]) || {};
-        const nombre = el('span', { class: 'nombre' }, j.titulo ? el('small', { class: 'titulo', text: j.titulo + ' ' }) : null, j.nombre || (color === 'w' ? 'Blancas' : 'Negras'),
-          j.elo ? el('small', { text: ' ' + j.elo }) : null, j.fed ? el('small', { text: ' ' + j.fed }) : null);
-        const t = r && r[color] != null ? el('span', { class: 'reloj' + (r.corre === color ? ' corre' : ''), text: A.reloj(r[color]), 'aria-label': 'Reloj: ' + A.relojDicho(r[color]) }) : null;
-        caja.replaceChildren(...[nombre, t].filter(Boolean));
-      };
-      poner(jArriba, P.orient === 'w' ? 'b' : 'w'); poner(jAbajo, P.orient);
-    }
-
     // ----- Textos -----
     const conPunto = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
+    const resultadoFinal = () => { const r = cfg.tags && cfg.tags.Result; return !vivo() && r && r !== '*' ? r : ''; };
     /** Lo que dice el lector al pasar a una jugada: el número solo en la de las blancas. */
     function textoDe(n) {
       if (!n.padre) return 'Posición inicial.' + (aj.leerComentarios && n.coment ? ' ' + n.coment : '');
@@ -143,19 +191,21 @@
     }
     function visible(n, completo) { return (n.color === 'w' ? n.num + '. ' : completo ? n.num + '... ' : '') + N.sanVisible(n.san) + N.signosVisibles(n); }
     function pintarEstado() {
-      const n = P.nodo, vivo = cfg.enVivo && cfg.enVivo(), ultimo = N.ultimoOficial(P.arbol);
+      const n = P.nodo, res = resultadoFinal(), alFinal = !N.siguiente(n);
       let t = n.padre ? visible(n, true) : 'Posición inicial';
       if (aj.verEvals && n.ev != null) t += '  ' + N.evalVisible(n.ev);
-      const res = cfg.tags && cfg.tags.Result;
-      if (vivo) t += n === ultimo ? ' · En directo' : ' · La partida sigue en juego';
-      else if (res && res !== '*' && !N.siguiente(n)) t += ' · ' + res.replace('1/2-1/2', '½-½');
-      if (estado.textContent !== t) estado.textContent = t;
-      bActual.hidden = !(vivo && n !== ultimo);
+      if (res && alFinal) t += ' · ' + res.replace('1/2-1/2', '½-½');
+      // Junto a la jugada no se dice «en directo»: no es un dato de la jugada. Que la partida está en juego se dice al abrirla.
+      const d = textoDe(n) + (res && alFinal ? ' Final de la partida: ' + A.resultadoDicho(res) + '.' : '');
+      if (estadoVisto.textContent !== t) estadoVisto.textContent = t;
+      if (estadoDicho.textContent !== d) estadoDicho.textContent = d;
+      if (enDirecto.hidden === vivo()) enDirecto.hidden = !vivo();
       const c = [n.antes, n.comLi, n.coment].filter(Boolean).join(' — ');
       comentario.hidden = !c; if (comentario.textContent !== c) comentario.textContent = c;
       continuaciones.hidden = n.hijos.length < 2;
       if (n.hijos.length > 1) continuaciones.replaceChildren(el('span', { class: 'nota', text: 'Continuaciones:' }),
-        n.hijos.map((h) => el('button', { type: 'button', text: N.sanVisible(h.san) + (h.oficial ? ' (partida)' : ''), 'aria-label': N.decirJugada(h, aj.fonetico) + (h.oficial ? ', la de la partida' : ''), onclick: () => irA(h, { adelante: true }) })));
+        ...n.hijos.map((h) => el('button', { type: 'button', text: N.sanVisible(h.san) + (h.oficial ? ' (partida)' : ''), 'aria-label': N.decirJugada(h, aj.fonetico) + (h.oficial ? ', la de la partida' : ''), onclick: () => irA(h, { adelante: true }) })));
+      else if (continuaciones.firstChild) continuaciones.replaceChildren();
     }
 
     // ----- Lista de jugadas -----
@@ -191,21 +241,51 @@
       else if (!b) jugadas.scrollTop = 0;
     }
 
-    function pintar() { pintarTablero(); pintarJugadores(); pintarEstado(); marcarActual(); pintarMotor(); }
+    function pintar() { pintarTablero(); pintarRelojes(); pintarEstado(); marcarActual(); pintarMotor(); }
 
+    /**
+     * Pasa a una jugada. El orden importa para el oído: primero el golpe de la pieza, solo; cuando ha terminado, la voz.
+     * Si suenan a la vez, el teléfono baja el golpe hasta no oírse y la voz arranca entrecortada.
+     * La jugada se dice cortando lo que el lector estuviera diciendo: nada debe tapar la jugada.
+     */
     function irA(nodo, op) {
       op = op || {};
       P.nodo = nodo; P.sel = null; P.destinos = [];
       if (!P.arbol.porId.has(nodo.id)) P.nodo = P.arbol.raiz;
       P.lineas = [];
-      // Primero el golpe de la pieza, sin esperar a nada; después la pantalla y la voz.
+      let espera = 80;
       if (!op.callado && P.nodo.padre) {
-        if (aj.sonido) window.Sonido.pieza(P.nodo.san.startsWith('O-O') ? 'enroque' : P.nodo.captured ? 'captura' : 'jugada');
+        if (aj.sonido) { const tipo = P.nodo.san.startsWith('O-O') ? 'enroque' : P.nodo.captured ? 'captura' : 'jugada'; window.Sonido.pieza(tipo); espera = tipo === 'enroque' ? 400 : 250; }
         A.vibrar();
       }
       pintar();
-      if (!op.callado) A.decir((op.prefijo || '') + textoDe(P.nodo));
+      if (!op.callado) {
+        // Jugada hecha a mano en el tablero: el lector está sobre la casilla de llegada, que acaba de cambiar, y la volvería a leer.
+        // Se le lleva a la línea de la jugada, que dice justo eso y nada más.
+        if (op.aMano && conDedo) setTimeout(() => { if (estado.isConnected) estado.focus({ preventScroll: true }); }, espera);
+        else A.decir((op.prefijo || '') + textoDe(P.nodo), { ya: true, espera });
+      }
       if (P.motor) window.Motor.analizar(P.nodo.fen);
+    }
+
+    // ----- Siguiente jugada y cuadro de variantes -----
+    const ORDINALES = ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
+    /** Unas pocas jugadas de una línea, como se ven, para reconocerla en el cuadro. */
+    function arranque(h) { const l = []; for (let n = h; n && l.length < 4; n = N.siguiente(n)) l.push(n); return N.textoDeLinea(l); }
+    async function adelante() {
+      const principal = N.siguiente(P.nodo);
+      if (!principal) { A.decir('Es la última jugada.'); return; }
+      // En las partidas de las bases propias, al llegar a una jugada con variantes sale un cuadro para elegir la línea:
+      // la principal primero y después línea uno, línea dos… en el orden en que están. Se puede quitar en Ajustes.
+      if (cfg.propia && aj.cuadroVar && P.nodo.hijos.length > 1) {
+        detenerRepro();
+        const orden = [principal].concat(P.nodo.hijos.filter((h) => h !== principal));
+        const nombre = (i) => (i === 0 ? 'Línea principal' : 'Línea ' + (ORDINALES[i - 1] || i));
+        const h = await A.elegir('Elegir variante', orden.map((x, i) => ({ texto: nombre(i) + ':  ' + arranque(x), dicho: nombre(i) + ': ' + N.decirJugada(x, aj.fonetico), valor: x })));
+        if (h && h.padre === P.nodo) { bSig.focus({ preventScroll: true }); irA(h, { adelante: true }); }
+        return;
+      }
+      irA(principal, { adelante: true });
     }
 
     // ----- Reproducción automática -----
@@ -220,6 +300,26 @@
       if (!N.siguiente(P.nodo)) { A.decir('Es la última jugada.'); return; }
       const paso = () => { const s = N.siguiente(P.nodo); if (s) irA(s, { adelante: true }); if (!s || !N.siguiente(s)) detenerRepro(); };
       P.repro = setInterval(paso, aj.velRepro * 1000); pintarRepro();
+    }
+
+    // ----- Flechas -----
+    function centro(c) { const x = 'abcdefgh'.indexOf(c[0]), y = 8 - +c[1]; return P.orient === 'w' ? [x + 0.5, y + 0.5] : [7.5 - x, 7.5 - y]; }
+    function flecha(svg, de, a, color, grosor, punta, opacidad) {
+      const [x1, y1] = centro(de), [x2, y2] = centro(a), ang = Math.atan2(y2 - y1, x2 - x1), largo = punta * 1.15, fx = x2 - Math.cos(ang) * largo, fy = y2 - Math.sin(ang) * largo;
+      const l = document.createElementNS(SVG, 'line'); l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', fx); l.setAttribute('y2', fy);
+      l.setAttribute('stroke', color); l.setAttribute('stroke-width', grosor); l.setAttribute('stroke-linecap', 'round'); l.setAttribute('opacity', opacidad);
+      const p = document.createElementNS(SVG, 'polygon');
+      p.setAttribute('points', [[x2, y2], [fx - Math.sin(ang) * punta, fy + Math.cos(ang) * punta], [fx + Math.sin(ang) * punta, fy - Math.cos(ang) * punta]].map((q) => q.join(',')).join(' '));
+      p.setAttribute('fill', color); p.setAttribute('opacity', opacidad); svg.append(l, p);
+    }
+    /** La última jugada lleva siempre una línea amarilla fina, de la casilla de salida a la de llegada. Las del motor, las dos en verde. */
+    function pintarFlechas(sugeridas) {
+      const fl = tab.querySelector('#flechas'); if (!fl) return;
+      const clave = P.orient + '|' + (P.nodo.padre ? P.nodo.from + P.nodo.to : '') + '|' + sugeridas.map((m) => m.from + m.to).join(',');
+      if (fl.dataset.clave === clave) return;
+      fl.dataset.clave = clave; fl.replaceChildren();
+      if (P.nodo.padre) flecha(fl, P.nodo.from, P.nodo.to, '#FFD21F', '0.07', 0.13, '0.95');
+      for (const m of sugeridas) flecha(fl, m.from, m.to, '#2FB866', '0.17', 0.26, '0.85');
     }
 
     // ----- Motor -----
@@ -250,33 +350,30 @@
       const dichoMotor = A.conEstado('Motor', P.motor);
       if (bMotor.getAttribute('aria-label') !== dichoMotor) bMotor.setAttribute('aria-label', dichoMotor);
       bMotor.classList.toggle('activo', P.motor);
-      zona.classList.toggle('conBarra', P.motor); barra.hidden = !P.motor; sugerida.hidden = !P.motor;
-      const fl = tab.querySelector('#flechas'); if (fl) fl.replaceChildren();
-      if (!P.motor) return;
-      const ls = P.lineas.filter((l) => l.fen === P.nodo.fen), l1 = ls[0], nombre = window.Motor.nombre() || 'Motor';
-      barra.firstChild.style.height = Math.round(window.Motor.barra(l1) * 100) + '%';
-      motorInfo.textContent = nombre + (l1 ? ' · profundidad ' + l1.prof : ' · calculando…');
-      bLineas.forEach((b, i) => {
-        // Cada línea sigue unas jugadas (las que se elijan en Ajustes), para que se entienda la idea.
-        const l = i < aj.lineas ? ls[i] : null, js = l ? N.lineaDeMotor(P.nodo.fen, l.pv, aj.largoLinea) : [], m = js[0];
-        b.hidden = !m; if (!m) return;
-        const dicho = NUMEROS[i] + ', ' + N.decirJugada(m, aj.fonetico) + ', ' + valorDicho(l) + (js.length > 1 ? '. Sigue: ' + js.slice(1).map((x) => N.decirJugada(x, aj.fonetico)).join(', ') : '') + '.';
-        if (b.getAttribute('aria-label') !== dicho) {
-          b.setAttribute('aria-label', dicho);
-          b.replaceChildren(el('span', { class: 'cab' }, el('b', { text: i + 1 }), el('strong', { text: N.sanVisible(m.san) }), el('span', { class: 'val', text: window.Motor.texto(l) })),
-            js.length > 1 ? el('span', { class: 'sigue', text: N.textoDeLinea(js.slice(1)) }) : null);
-        }
-        if (aj.flechas && i < 2 && fl) flecha(fl, m.from, m.to, i === 0 ? '#2FB866' : '#E9C33B');
-      });
-    }
-    function centro(c) { const x = 'abcdefgh'.indexOf(c[0]), y = 8 - +c[1]; return P.orient === 'w' ? [x + 0.5, y + 0.5] : [7.5 - x, 7.5 - y]; }
-    function flecha(svg, de, a, color) {
-      const [x1, y1] = centro(de), [x2, y2] = centro(a), ang = Math.atan2(y2 - y1, x2 - x1), fx = x2 - Math.cos(ang) * 0.3, fy = y2 - Math.sin(ang) * 0.3;
-      const l = document.createElementNS(SVG, 'line'); l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', fx); l.setAttribute('y2', fy);
-      l.setAttribute('stroke', color); l.setAttribute('stroke-width', '0.17'); l.setAttribute('stroke-linecap', 'round'); l.setAttribute('opacity', '0.85');
-      const p = document.createElementNS(SVG, 'polygon'), w = 0.26;
-      p.setAttribute('points', [[x2, y2], [fx - Math.sin(ang) * w, fy + Math.cos(ang) * w], [fx + Math.sin(ang) * w, fy - Math.cos(ang) * w]].map((q) => q.join(',')).join(' '));
-      p.setAttribute('fill', color); p.setAttribute('opacity', '0.9'); svg.append(l, p);
+      raiz.classList.toggle('conBarra', P.motor); barra.hidden = !P.motor; sugerida.hidden = !P.motor;
+      const sugeridas = [];
+      if (P.motor) {
+        const ls = P.lineas.filter((l) => l.fen === P.nodo.fen), l1 = ls[0], nombre = window.Motor.nombre() || 'Motor';
+        barra.firstChild.style.height = Math.round(window.Motor.barra(l1) * 100) + '%';
+        const info = nombre + (l1 ? ' · profundidad ' + l1.prof : ' · calculando…');
+        if (motorInfo.textContent !== info) motorInfo.textContent = info;
+        bLineas.forEach((b, i) => {
+          // En pantalla, la línea entera que quepa. Al oído, las jugadas completas elegidas en Ajustes: seis son seis de cada bando.
+          const l = i < aj.lineas ? ls[i] : null, todas = l ? N.lineaDeMotor(P.nodo.fen, l.pv, 24) : [], js = todas.slice(0, aj.largoLinea * 2), m = js[0];
+          b.hidden = !m; if (!m) return;
+          // «Sigue» es una pausa para el oído: solo la dice el lector, nunca se ve.
+          const dicho = NUMEROS[i] + ', ' + N.decirJugada(m, aj.fonetico) + ', ' + valorDicho(l) + (js.length > 1 ? '. Sigue: ' + js.slice(1).map((x) => N.decirJugada(x, aj.fonetico)).join(', ') : '') + '.';
+          const visto = N.sanVisible(m.san) + ' ' + window.Motor.texto(l) + ' ' + (todas.length > 1 ? N.textoDeLinea(todas.slice(1)) : '');
+          if (b.getAttribute('aria-label') !== dicho) b.setAttribute('aria-label', dicho);
+          if (b.dataset.visto !== visto) {
+            b.dataset.visto = visto;
+            b.replaceChildren(el('span', { class: 'cab' }, el('b', { text: i + 1 }), el('strong', { text: N.sanVisible(m.san) }), el('span', { class: 'val', text: window.Motor.texto(l) })),
+              todas.length > 1 ? el('span', { class: 'sigue', text: N.textoDeLinea(todas.slice(1)) }) : null);
+          }
+          if (aj.flechas && i < 2) sugeridas.push(m);
+        });
+      }
+      pintarFlechas(sugeridas);
     }
     function jugarSugerida(i) {
       const l = P.lineas.filter((x) => x.fen === P.nodo.fen)[i], m = l && N.lineaDeMotor(P.nodo.fen, l.pv, 1)[0]; if (!m) return;
@@ -335,13 +432,15 @@
       const grupo = (t, ...bs) => { const l = bs.flat().filter(Boolean); return l.length ? [el('h3', { text: t }), el('div', { class: 'columna' }, l)] : []; };
       const extras = (cfg.menu ? cfg.menu() : []).filter(Boolean);
       A.ventana('Menú de la partida', [
-        grupo('Partida', orden('Exportar o compartir el PGN', () => cfg.exportar && cfg.exportar()), cfg.guardar ? orden('Guardar en mis bases de datos', cfg.guardar) : null,
-          orden('Anotar esta jugada', anotar), orden('Datos de la partida', verDatos)),
+        grupo('Partida', orden('Compartir el PGN de esta partida', () => cfg.exportar && cfg.exportar()), cfg.exportarMas ? orden('Exportar la ronda o el torneo', cfg.exportarMas) : null,
+          cfg.guardar ? orden('Guardar en mis bases de datos', cfg.guardar) : null, orden('Anotar esta jugada', anotar), orden('Datos de la partida', verDatos),
+          extras.map((x) => orden(x.texto, x.accion, x.clase, x.desactivado))),
         grupo('Tablero', orden(aj.soloTablero ? 'Mostrar la notación' : 'Ver solo el tablero', alternarSolo), orden('Girar el tablero', girar)),
         grupo('Ajustes rápidos', rapido('sonido', 'Sonido de la pieza al caer'), rapido('vibracion', 'Vibración al mover la pieza'),
-          rapido('fonetico', 'Lenguaje fonético al leer las jugadas', () => { reconstruir(); pintar(); }), rapido('leerComentarios', 'Leer los comentarios al pasar las jugadas'),
+          rapido('fonetico', 'Lenguaje fonético al leer las jugadas', () => { reconstruir(); pintar(); }),
+          cfg.propia ? rapido('leerComentarios', 'Leer los comentarios de la partida', pintar) : null,
+          cfg.propia ? rapido('cuadroVar', 'Cuadro para elegir la variante') : null,
           orden('Todos los ajustes', () => A.ir('ajustes'))),
-        grupo('Otras partidas', extras.map((x) => orden(x.texto, x.accion, x.clase, x.desactivado))),
       ].flat(), null, 'hoja');
     }
 
@@ -349,13 +448,14 @@
     raiz.classList.toggle('solo', aj.soloTablero);
     crearCasillas(); reconstruir(); pintar();
     A.btnLeer.hidden = false; A.btnPartida.hidden = false;
+    if (V && V.total > 1) { A.btnPAnt.hidden = false; A.btnPSig.hidden = false; A.btnPAnt.onclick = () => otraPartida(-1); A.btnPSig.onclick = () => otraPartida(1); }
     A.btnLeer.onclick = () => A.decir(N.describirPosicion(P.nodo.fen, aj.fonetico));
     A.btnPartida.onclick = abrirMenu;
     document.documentElement.classList.add('enPartida');
-    const tic = setInterval(() => { if (cfg.enVivo && cfg.enVivo() && !document.hidden) pintarJugadores(); }, 1000);
+    const tic = setInterval(() => { if (vivo() && !document.hidden) pintarRelojes(); }, 1000);
 
     return {
-      raiz, P, irA, reconstruir, pintar, pintarJugadores,
+      raiz, P, irA, reconstruir, pintar,
       destruir() { document.documentElement.classList.remove('enPartida'); document.removeEventListener('visibilitychange', alOcultar); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
     };
   };

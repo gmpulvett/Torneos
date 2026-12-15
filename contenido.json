@@ -2,13 +2,90 @@
   "novedades": [
     {
       "fecha": "2026-12-15",
-      "titulo": "Versión 3",
-      "texto": "Barra para moverse por la partida fija abajo, menú propio de cada partida arriba a la derecha, tablero de lado a lado y modo de solo tablero, motor Stockfish 19 con líneas que siguen varias jugadas, exportación que solo pregunta por lo que la partida tiene, guardar partidas de torneos en tus bases, búsqueda por código ECO, rondas con su fecha y torneos con partidas en vivo siempre arriba."
+      "titulo": "Nace Direct Chess",
+      "texto": "Torneos de ajedrez en directo, con los datos de Lichess. Tablero que se oye y se toca con VoiceOver y TalkBack, motor de análisis, tus propias bases de datos en PGN, reloj de ajedrez y cronómetro de posiciones. Aquí se irá contando lo nuevo que llegue."
+    }
+  ],
+  "ayuda": [
+    {
+      "titulo": "Seguir un torneo en directo",
+      "texto": [
+        "La pantalla de Torneos tiene cuatro secciones: En juego, Finalizados, Próximos y Buscar. En la sección En juego, los torneos que tienen partidas en vivo en ese momento salen siempre los primeros.",
+        "Al entrar en un torneo ves las partidas de la ronda, mesa por mesa, con su estado: en juego o el resultado. Con «Ver rondas anteriores» pasas a otra ronda.",
+        "Una partida en juego se abre en la posición actual y se va poniendo al día sola. Una partida terminada se abre en la posición inicial."
+      ]
     },
     {
-      "fecha": "2026-12-15",
-      "titulo": "Primera versión",
-      "texto": "Torneos de Lichess en juego y finalizados, partidas en vivo, tablero con lectura para VoiceOver y TalkBack, variantes propias, exportación en PGN, tus propias bases de datos en carpetas, comentarios y valoraciones, motor de análisis, reloj de ajedrez y cronómetro de posiciones."
+      "titulo": "Moverse por una partida",
+      "texto": [
+        "Abajo del todo hay una barra fija con seis botones: Inicio, Anterior, Siguiente, Final, Reproducir y Motor.",
+        "Al pasar una jugada suena la pieza y el lector dice la jugada. El número se dice solo en la jugada de las blancas.",
+        "Reproducir pasa las jugadas solo. Su velocidad se elige en Ajustes generales, Preferencias.",
+        "En una partida en directo, si estás repasando jugadas y llega una nueva, se te avisa y el tablero no se mueve. El botón Final te lleva a la posición actual."
+      ]
+    },
+    {
+      "titulo": "Saber la posición, los jugadores y los relojes",
+      "texto": [
+        "El botón Leer posición está arriba a la derecha. Dice dónde está cada pieza, primero las blancas y después las negras, y a quién le toca jugar. Puedes pulsarlo las veces que quieras.",
+        "Encima del tablero están los dos jugadores: las blancas a la izquierda y las negras a la derecha. De cada uno se dice el nombre, el título, el Elo y el país.",
+        "Debajo de cada nombre está su reloj. Al tocarlo dos veces dice el tiempo exacto que le queda."
+      ]
+    },
+    {
+      "titulo": "Pasar a otra partida",
+      "texto": [
+        "Encima de los jugadores hay dos botones, Partida anterior y Partida siguiente, para pasar de una mesa a otra de la ronda sin salir de la partida.",
+        "En tus bases de datos, los mismos botones pasan a la partida anterior o a la siguiente de la base."
+      ]
+    },
+    {
+      "titulo": "El motor de análisis",
+      "texto": [
+        "El motor es Stockfish 19 y siempre empieza desactivado. Se activa y se desactiva con el botón Motor de la barra de abajo.",
+        "Sus jugadas aparecen debajo del tablero, numeradas. De cada una se dice la jugada, la valoración y cómo sigue la línea. Al tocar una dos veces, se juega en el tablero como variante tuya.",
+        "En Ajustes generales, Motor, eliges cuántas jugadas propone, cuántas jugadas de cada línea dice el lector y si quieres flechas en el tablero."
+      ]
+    },
+    {
+      "titulo": "Mover piezas y analizar por tu cuenta",
+      "texto": [
+        "Toca la pieza que quieres mover y después la casilla a la que va. Lo que muevas queda como una variante tuya, sin tocar la partida.",
+        "En el menú de la partida, arriba a la derecha, está Anotar esta jugada: comentarios, valoraciones, subir una variante a línea principal o borrarla.",
+        "Las partidas de torneos en las que has movido algo se guardan solas en Mis análisis."
+      ]
+    },
+    {
+      "titulo": "Compartir o guardar una partida",
+      "texto": [
+        "En el menú de la partida, arriba a la derecha, «Compartir el PGN de esta partida» abre directamente el menú de compartir del teléfono.",
+        "Si has añadido algo tuyo a la partida, antes se te pregunta si la quieres con tus análisis o solo la partida original.",
+        "«Exportar la ronda o el torneo» prepara un PGN con todas las partidas. «Guardar en mis bases de datos» la guarda en una de tus bases."
+      ]
+    },
+    {
+      "titulo": "Mis bases de datos",
+      "texto": [
+        "Puedes abrir archivos PGN del teléfono y ordenarlos en carpetas, con carpetas dentro de carpetas.",
+        "Dentro de una base, un botón ordena las partidas de la más reciente a la más antigua y, al pulsarlo otra vez, vuelve al orden original. También puedes buscar por código ECO.",
+        "Si una jugada tiene varias continuaciones, al pulsar Siguiente sale un cuadro para elegir la línea."
+      ]
+    },
+    {
+      "titulo": "Lenguaje, sonido y tablero",
+      "texto": [
+        "En Ajustes generales, Lectura, eliges si las jugadas se dicen en lenguaje normal o en lenguaje fonético: Ana, Bela, César, David, Eva, Félix, Gustavo y Héctor.",
+        "En Ajustes generales, Tablero, están el tipo y el tamaño del tablero, el sonido de la pieza, la vibración y un botón para probar el sonido.",
+        "En el menú de la partida, «Ver solo el tablero» esconde las jugadas para dejar el tablero lo más grande posible."
+      ]
+    },
+    {
+      "titulo": "Instalar la aplicación en el teléfono",
+      "texto": [
+        "En iPhone y iPad, abre la aplicación con Safari, pulsa Compartir y elige «Añadir a pantalla de inicio».",
+        "En Android, ábrela con Chrome, abre el menú del navegador y elige la opción de instalar la aplicación o añadirla a la pantalla de inicio.",
+        "Una vez instalada se abre como cualquier otra aplicación y se pone al día sola."
+      ]
     }
   ],
   "clases": {

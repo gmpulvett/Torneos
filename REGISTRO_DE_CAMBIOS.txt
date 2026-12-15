@@ -1,4 +1,4 @@
-REGISTRO DE CAMBIOS - Torneos en vivo (aplicación web instalable). Solo para Claude.
+REGISTRO DE CAMBIOS - Direct Chess (antes «Torneos en vivo»; aplicación web instalable). Solo para Claude.
 
 V1 (15/12/2026). Primera versión.
 - Tecnología: página web instalable (PWA), sin compilación. JavaScript simple en archivos sueltos:
@@ -53,3 +53,32 @@ V3 (15/12/2026). Apuntes de Daniel de las 16:05 a 16:39 y decisiones de las 16:4
 - Tablero Máximo de lado a lado; «Ver solo el tablero» (aj.soloTablero) con «Mostrar notación».
 - Pruebas (herramientas fuera del repositorio): núcleo con Node; 76 comprobaciones con Playwright (Chromium, iPhone 13 simulado, Lichess simulado) y axe-core sin fallos.
   NO probado con Lichess real ni con WebKit. Clasificación oficial: sigue sin poder leerse (sin CORS), no se pone.
+
+V4 (15/12/2026). Apuntes de Daniel de las 17:14 a 18:39. Nombre nuevo: «Direct Chess» (decidido por él). Icono nuevo: caballo dorado con gafas y tableta con tablero (iconos/icono.svg es el original).
+- Sonido (sonido.js). Sospecha principal de por qué sonaba una vez y nunca más: navigator.audioSession.type = 'playback' se asignaba en CADA toque (despertar -> saltarSilencio).
+  Ahora se asigna una sola vez. Además: si el contexto dice «running» pero su reloj no avanza (atascado), se cierra y se hace otro (rehacer; Sonido.rehechos()).
+  En móviles el golpe se comprime (tanh) para sonar más fuerte. SIN COMPROBAR en iPhone real.
+- Voz y golpe separados en el tiempo (partida.js irA): primero la pieza, y la jugada se dice 250 ms después (400 en el enroque). Motivo: sonando a la vez, VoiceOver baja el
+  sonido (atenuación de audio) y la voz arrancaba entrecortada en la reproducción automática. Las jugadas se dicen por #avisoYa (aria-live assertive): cortan lo que el lector diga.
+- A.decir(texto, { ya, espera }): dos regiones (#aviso educada, #avisoYa que corta). Cada aviso entra como un <p> nuevo: «Leer posición» se lee todas las veces.
+- «Siguiente» repetido: la barra sigue sin tocarse. Hipótesis sin comprobar: (a) lo causaba el reinicio del sonido en cada toque; (b) Daniel da el doble toque encima del propio botón,
+  y VoiceOver dice el nombre en el primer toque (eso no se puede evitar desde una web). Pendiente de su prueba.
+- Jugada a mano: se quitó P.cas[c].focus(). Con dedo (pointer: coarse) el foco va a la línea de la jugada (.estado, tabindex -1, con texto solo para el lector) y no hay aviso; con ratón, aviso normal.
+- Marcador encima del tablero (.marcador): blancas a la izquierda, negras a la derecha. Cada jugador: un párrafo con texto para el lector («Blancas: X. maestro FIDE. Elo 2405. España.»,
+  tablas TITULOS y FEDERACIONES en app.js) y su reloj como botón (nombre redondeado al minuto para no cambiar cada segundo; el toque dice el tiempo exacto). El reloj que corre lleva borde y «▶».
+- Otras partidas: botones #bPartidaAnt y #bPartidaSig en la barra de arriba, a los lados del título («Mesa 2 de 12», «Partida 3 de 40»). Sin dar la vuelta: en los extremos se dice que es la primera o la última.
+  cfg.vecinas() en vistas.js (mesas de la ronda) y bases.js. A.focoSel mantiene el foco en el botón al cambiar de partida.
+- Estado: sin «En directo» pegado a la jugada (insignia aparte, oculta al lector). Quitado «Ir a la posición actual»: «Final» va a la posición actual si la partida está en juego.
+- Flechas: las dos del motor en verde; línea amarilla fina de la última jugada, siempre (pintarFlechas). Ajuste aj.destinos (casillas de destino de la pieza tocada).
+- Motor: aj.largoLinea cuenta jugadas completas (x2 medias jugadas) para lo que se dice; en pantalla, hasta 24 medias jugadas en dos renglones. «Sigue» solo en aria-label.
+- Cuadro de variantes (aj.cuadroVar, activado): solo en partidas de bases propias (cfg.propia). Siguiente con varias continuaciones abre «Elegir variante»: Línea principal, Línea uno, Línea dos…
+- Exportar (A.exportar): sin «preguntar cada vez». Se pregunta por mis análisis solo si los hay; por Lichess y tiempos solo si están activados en Ajustes (compLichess, compTiempos) y la partida los trae.
+  Después, navigator.share directo; si el teléfono lo rechaza por falta de toque, ventana con un solo botón «Compartir». Descargar y copiar solo donde no hay menú de compartir.
+  Menú de la partida: «Compartir el PGN de esta partida» y «Exportar la ronda o el torneo» por separado. Corregido el texto «null» (ventana() filtraba mal los huecos).
+- Menú principal: media pantalla (clamp(186px, 50vw, 320px)). El botón Volver de una sección abierta desde el menú vuelve a abrir el menú sobre esa sección (DEL_MENU, menuTras). Volver lleva su palabra a la vista.
+  «Acerca de» ahora es «Información». Novedades sin números de versión. Sección nueva «Ayuda» (contenido.json, clave ayuda: diez temas; #/ayuda y #/ayuda/N).
+- Corregido de paso: las «Continuaciones» salían como «[object HTMLButtonElement]».
+- sw.js: caché torneos-v4; index.html pide los archivos con ?v=4.
+- Pruebas: 72 comprobaciones con Playwright (Chromium, iPhone 13 simulado, Lichess simulado, compartir simulado) y axe-core, sin fallos; capturas en vertical, apaisado y tableta revisadas.
+- NO hecho, a propósito: formulario de reportes y correos de usuarios (hace falta decidir dónde se guardan, gratis; y texto de privacidad). Nombre «Direct Chess»: una búsqueda rápida no mostró
+  ninguna app con ese nombre exacto; no es una comprobación completa de las tiendas.

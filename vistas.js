@@ -225,6 +225,7 @@
     if (guardado && !sinRed) { const g = N.leerPGN(guardado.pgn); N.fusionar(arbol, g.arbol.raiz, arbol.raiz, { mio: true }); }
     L.vivo = !sinRed && !!L.g && L.g.status === '*';
     const tituloPartida = (L.tags.White || 'Blancas') + ' – ' + (L.tags.Black || 'Negras');
+    const mesas = () => (!sinRed && rd && rd.games) || [], mesa = () => mesas().findIndex((x) => x.id === gid);
     const jug = (i, c) => { const p = L.g && L.g.players && L.g.players[i]; return p ? { nombre: p.name, titulo: p.title, elo: p.rating, fed: p.fed } : { nombre: L.tags[c], titulo: L.tags[c + 'Title'], elo: L.tags[c + 'Elo'] }; };
     let relojGuardar = null;
     const cfg = {
@@ -248,17 +249,18 @@
           if (!A.guardar('tv.analisis', todos)) A.decir('No queda sitio en el dispositivo para guardar este análisis.');
         }, 600);
       },
-      async exportar() {
-        const esta = () => A.exportar({ titulo: 'Exportar PGN', nombre: N.nombreDeArchivo(tituloPartida), preparar: async () => ({
+      // Las otras mesas de la ronda, para pasar de una partida a otra sin salir.
+      vecinas() { const gs = mesas(), k = mesa(); return k < 0 ? null : { pos: k, total: gs.length, de: 'de la ronda', ir: (d) => A.reemplazar('partida/' + rid + '/' + gs[k + d].id) }; },
+      exportar() {
+        A.exportar({ titulo: 'Compartir la partida', nombre: N.nombreDeArchivo(tituloPartida), preparar: async () => ({
           hay: { mios: N.tieneMias(arbol), lichess: N.tieneLichess(arbol), tiempos: N.tieneTiempos(arbol) }, generar: (op) => N.escribirPGN(arbol, L.tags, op) }) });
-        if (sinRed || !rd || !rd.tour) { esta(); return; }
-        // Para ofrecer la ronda y el torneo hace falta la lista de rondas; si Lichess no la da ahora, queda solo esta partida.
-        if (!rondas) { try { rondas = (await A.pedir('/api/broadcast/' + rd.tour.id, 'json')).rounds || []; } catch (e) { rondas = null; } if (!sigue()) return; }
-        if (!rondas) { esta(); return; }
+      },
+      exportarMas: sinRed || !rd || !rd.tour ? null : async () => {
+        if (!rondas) { try { rondas = (await A.pedir('/api/broadcast/' + rd.tour.id, 'json')).rounds || []; } catch (e) { A.decir(A.mensajeDeError(e)); return; } if (!sigue()) return; }
         const i = rondas.findIndex((r) => r.id === rid);
-        const que = await A.elegir('Exportar PGN', [{ texto: 'Esta partida', valor: 'partida' }, { texto: 'Toda la ronda', valor: 'ronda' },
+        const que = await A.elegir('Exportar PGN', [{ texto: 'Toda la ronda', valor: 'ronda' },
           i > 0 ? { texto: 'El torneo hasta esta ronda', valor: 'hasta' } : null, torneoTerminado(rondas) ? { texto: 'El torneo completo', valor: 'todo' } : null]);
-        if (que === 'partida') esta(); else if (que) exportarDeTorneo(rd.tour, rondas, rid, que);
+        if (que) exportarDeTorneo(rd.tour, rondas, rid, que);
       },
       guardar() { A.Bases.guardar(N.escribirPGN(arbol, L.tags, { mios: true, lichess: true, tiempos: true }), tituloPartida); },
       datos() {
@@ -267,20 +269,15 @@
           ['Torneo', (rd && rd.tour && rd.tour.name) || t.Event], ['Ronda', rd && rd.round ? A.nombreRonda(rd.round.name) : t.Round], ['Fecha', (t.Date || '').replace(/\.\?\?/g, '').replace(/^\?+$/, '')],
           ['Apertura', [t.ECO, t.Opening].filter(Boolean).join(' · ')], ['Ritmo', t.TimeControl]];
       },
-      menu() {
-        const gs = (rd && rd.games) || [], k = gs.findIndex((x) => x.id === gid), otra = (g) => () => A.reemplazar('partida/' + rid + '/' + g.id);
-        const nombre = (g) => (g.players && g.players[0] && g.players[1] ? ': ' + g.players[0].name + ' contra ' + g.players[1].name : '');
-        return sinRed || k < 0 ? [] : [k > 0 ? { texto: 'Partida anterior de la ronda' + nombre(gs[k - 1]), accion: otra(gs[k - 1]) } : null,
-          k < gs.length - 1 ? { texto: 'Partida siguiente de la ronda' + nombre(gs[k + 1]), accion: otra(gs[k + 1]) } : null];
-      },
     };
     let rondas = null;
     const v = A.visor(cfg);
     A.poner(sinRed ? el('p', { class: 'nota', role: 'status', text: 'Sin conexión: se muestra lo que tenías guardado de esta partida.' }) : null,
       el('h2', { class: 'soloLector', text: tituloPartida + (L.vivo ? ', en directo' : '') }), v.raiz);
-    A.titulo(tituloPartida);
-    A.decir(L.vivo ? 'Partida en juego. ' + (s.ultimo.padre ? 'Última jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.' : 'Todavía no hay jugadas.')
-      : 'Partida terminada, ' + A.resultadoDicho(L.tags.Result) + '. Posición inicial.');
+    // Arriba solo cabe algo corto: la mesa. Los nombres enteros van en el marcador, encima del tablero.
+    A.titulo(tituloPartida, mesa() >= 0 ? 'Mesa ' + (mesa() + 1) + ' de ' + mesas().length : 'Partida');
+    A.decir((L.tags.White || 'Blancas') + ' contra ' + (L.tags.Black || 'Negras') + '. ' + (L.vivo ? 'Partida en juego. ' + (s.ultimo.padre ? 'Última jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.' : 'Todavía no hay jugadas.')
+      : 'Partida terminada, ' + A.resultadoDicho(L.tags.Result) + '. Posición inicial.'));
 
     let ocupado = false;
     const sondeo = setInterval(async () => {
@@ -298,9 +295,9 @@
           v.reconstruir();
           if (s.nuevas.length) {
             // Si se está en la última jugada, el tablero sigue la partida. Si se están repasando jugadas, no se mueve:
-            // se avisa y queda a la vista el botón «Ir a la posición actual».
+            // se avisa de la jugada nueva y el botón «Final» lleva a ella cuando se quiera.
             if (estabaAlFinal) v.irA(s.ultimo, { adelante: true, prefijo: 'Nueva jugada: ' });
-            else { if (aj.sonido) window.Sonido.pieza('jugada'); A.decir('Nueva jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.'); }
+            else { if (aj.sonido) window.Sonido.pieza('jugada'); A.decir('Nueva jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.', { espera: 250 }); }
           }
           if (g2.status !== '*') { L.vivo = false; L.tags.Result = g2.status.replace('½-½', '1/2-1/2'); setTimeout(() => A.decir('Partida terminada: ' + A.resultadoDicho(g2.status) + '.'), 2500); }
           v.pintar();
@@ -429,25 +426,28 @@
   function probarSonido() {
     window.Sonido.despertar(); window.Sonido.pieza('jugada'); window.Sonido.vibrar();
     // Se dice un poco después, para que la voz no tape el golpe.
-    setTimeout(() => A.decir('Ha sonado una pieza. Estado del sonido: ' + (ESTADO_SONIDO[window.Sonido.estado()] || window.Sonido.estado()) + '. Si no la has oído, sube el volumen del teléfono con sus botones mientras suena algo.'), 900);
+    setTimeout(() => A.decir('Ha sonado una pieza. Estado del sonido: ' + (ESTADO_SONIDO[window.Sonido.estado()] || window.Sonido.estado()) + (window.Sonido.rehechos() ? ', rehecho ' + window.Sonido.rehechos() + (window.Sonido.rehechos() === 1 ? ' vez' : ' veces') : '') + '.'), 900);
   }
   const APARTADOS = [
     ['tablero', 'Tablero', [
       { k: 'tablero', t: 'Tipo de tablero', ops: [['madera', 'Madera'], ['azul', 'Azul de medianoche'], ['verde', 'Verde clásico'], ['gris', 'Gris']] },
       { k: 'tamTab', t: 'Tamaño del tablero', ops: [['max', 'Máximo'], ['grande', 'Grande'], ['mediano', 'Mediano'], ['pequeno', 'Pequeño']] },
       { k: 'coords', t: 'Letras y números en el borde' },
+      { k: 'destinos', t: 'Mostrar a dónde puede ir la pieza que tocas' },
       { k: 'sonido', t: 'Sonido de la pieza al caer' },
       { k: 'vibracion', t: 'Vibración al mover la pieza' },
       { t: 'Probar el sonido de la pieza', accion: probarSonido }]],
     ['lectura', 'Lectura', [
       { k: 'fonetico', t: 'Lenguaje con el que se lee la jugada', ops: [[false, 'Lenguaje normal'], [true, 'Lenguaje fonético']] },
-      { k: 'leerComentarios', t: 'Leer los comentarios al pasar las jugadas' }]],
+      { k: 'leerComentarios', t: 'Leer los comentarios de la partida' },
+      { k: 'cuadroVar', t: 'Cuadro para elegir la variante' }],
+    'Los comentarios son los textos que traen los libros y las partidas comentadas de tus bases de datos: activado, al pasar a una jugada el lector dice también su comentario. Las retransmisiones no traen comentarios. El cuadro de variantes sale en las partidas de tus bases cuando una jugada tiene varias continuaciones: la línea principal primero y después línea uno, línea dos y las demás.'],
     ['motor', 'Motor', [
       { k: 'lineas', t: 'Jugadas que propone el motor', ops: [[1, 'Una jugada'], [2, 'Dos jugadas'], [3, 'Tres jugadas'], [4, 'Cuatro jugadas']] },
-      { k: 'largoLinea', t: 'Hasta dónde sigue cada línea', ops: [[4, 'Cuatro jugadas'], [6, 'Seis jugadas'], [8, 'Ocho jugadas'], [10, 'Diez jugadas']] },
+      { k: 'largoLinea', t: 'Jugadas que el lector dice de cada línea', ops: [[4, 'Cuatro jugadas'], [6, 'Seis jugadas'], [8, 'Ocho jugadas'], [10, 'Diez jugadas']] },
       { k: 'hash', t: 'Memoria del motor', ops: [[16, '16 megas'], [32, '32 megas'], [64, '64 megas']] },
       { k: 'flechas', t: 'Flechas del motor en el tablero' }],
-    'El motor es Stockfish 19, en su versión ligera para móviles. Se activa con el botón Motor de cada partida y siempre empieza desactivado. No tiene tope de profundidad: cuanto más tiempo lo dejes en una posición, más profundiza. Las flechas son verde para la primera jugada y amarilla para la segunda.'],
+    'El motor es Stockfish 19, en su versión ligera para móviles. Se activa con el botón Motor de cada partida y siempre empieza desactivado. No tiene tope de profundidad: cuanto más tiempo lo dejes en una posición, más profundiza. Las jugadas de cada línea se cuentan completas: seis jugadas son seis de las blancas y seis de las negras. En pantalla se ve la línea entera que quepa. Las flechas del motor son verdes; la línea amarilla fina marca la última jugada de la partida.'],
     ['lichess', 'Análisis de Lichess', [
       { k: 'lichess', t: 'Traer el análisis de Lichess' },
       { k: 'verEvals', t: 'Valoración de Lichess en cada jugada' }],
@@ -458,11 +458,9 @@
       { k: 'velRepro', t: 'Velocidad de la reproducción automática', ops: [[1, 'Una jugada cada segundo'], [2, 'Una jugada cada 2 segundos'], [3, 'Una jugada cada 3 segundos'], [5, 'Una jugada cada 5 segundos'], [8, 'Una jugada cada 8 segundos']] }],
     'La velocidad solo cuenta para el botón Reproducir. Con Siguiente y Anterior la jugada sale al instante.'],
     ['compartir', 'Exportar y compartir', [
-      { k: 'compPreguntar', t: 'Preguntar qué incluir cada vez' },
-      { k: 'compAnalisis', t: 'Incluir mis análisis' },
-      { k: 'compLichess', t: 'Incluir el análisis de Lichess' },
-      { k: 'compTiempos', t: 'Incluir los tiempos del reloj' }],
-    'Al exportar solo se pregunta por lo que la partida tiene de verdad. Los tres últimos ajustes valen cuando se desactiva la pregunta.'],
+      { k: 'compTiempos', t: 'Ofrecer los tiempos del reloj al exportar' },
+      { k: 'compLichess', t: 'Ofrecer el análisis de Lichess al exportar' }],
+    'Con los dos desactivados, al compartir una partida se abre directamente el menú de compartir del teléfono, con la partida sola. Si activas alguno, al exportar se te pregunta si lo quieres incluir. Y si has añadido algo tuyo a la partida (jugadas, variantes o comentarios), se te pregunta siempre si la quieres con tus análisis o solo la partida original.'],
   ];
   const nombreDeOpcion = (a) => { const o = a.ops.find((x) => x[0] === aj[a.k]); return o ? o[1] : ''; };
   let ultimoAjuste = '';
@@ -523,7 +521,18 @@
   R.novedades = async function (args, sigue) {
     A.titulo('Novedades'); const c = await cargarContenido(); if (!sigue()) return;
     const n = c.novedades || [];
-    A.poner(n.length ? n.map((x) => el('article', { class: 'bloque' }, el('h2', { text: x.titulo }), el('p', { class: 'nota', text: x.fecha ? A.soloFecha(Date.parse(x.fecha)) : '' }), el('p', { text: x.texto }))) : el('p', { class: 'nota', text: 'Todavía no hay novedades.' }));
+    A.poner(n.length ? n.map((x) => el('article', { class: 'bloque' }, el('h2', { text: x.titulo }), x.fecha ? el('p', { class: 'nota', text: A.soloFecha(Date.parse(x.fecha)) }) : null, el('p', { text: x.texto }))) : el('p', { class: 'nota', text: 'Todavía no hay novedades.' }));
+  };
+  // Ayuda: una lista de preguntas; cada una abre su respuesta en una pantalla aparte, y Volver regresa a la lista.
+  let ultimaAyuda = -1;
+  R.ayuda = async function (args, sigue) {
+    const c = await cargarContenido(); if (!sigue()) return;
+    const temas = c.ayuda || [], t = args[0] != null && args[0] !== '' ? temas[+args[0]] : null;
+    if (t) { A.titulo(t.titulo); A.poner(el('article', { class: 'bloque' }, t.texto.map((x) => el('p', { text: x })))); return; }
+    A.titulo('Ayuda');
+    A.poner(temas.length ? el('ul', { class: 'lista' }, temas.map((x, i) => el('li', null, el('button', { type: 'button', class: 'tarjeta', 'data-k': i, onclick: () => { ultimaAyuda = i; A.ir('ayuda/' + i); } }, el('strong', { text: x.titulo })))))
+      : el('p', { class: 'nota', text: 'La ayuda no se ha podido cargar. Prueba con conexión a internet.' }));
+    A.foco = A.vista.querySelector('[data-k="' + ultimaAyuda + '"]');
   };
   R.clases = async function (args, sigue) {
     A.titulo('Clases'); const c = await cargarContenido(); if (!sigue()) return;
@@ -534,10 +543,10 @@
         p.enlace && /^https:\/\//.test(p.enlace) ? el('a', { href: p.enlace, target: '_blank', rel: 'noopener', text: p.textoEnlace || 'Más información' }) : null)));
   };
   R.acerca = async function (args, sigue) {
-    A.titulo('Acerca de'); const c = await cargarContenido(); if (!sigue()) return;
+    A.titulo('Información'); const c = await cargarContenido(); if (!sigue()) return;
     const d = c.desarrollador || {};
     A.poner(
-      el('section', { class: 'bloque' }, el('h2', { text: 'Torneos en vivo' }), el('p', { text: 'Aplicación gratuita para seguir torneos de ajedrez, pensada para usarse con lector de pantalla y también sin él.' }),
+      el('section', { class: 'bloque' }, el('h2', { text: 'Direct Chess' }), el('p', { text: 'Aplicación gratuita para seguir torneos de ajedrez en directo, pensada para usarse con lector de pantalla y también sin él.' }),
         d.correo ? el('p', null, 'Desarrollador. Contacto: ', el('a', { href: 'mailto:' + d.correo, text: d.correo })) : null,
         d.apoyo && /^https:\/\//.test(d.apoyo) ? el('p', null, el('a', { href: d.apoyo, target: '_blank', rel: 'noopener', text: 'Apoyar el proyecto' })) : null),
       el('section', { class: 'bloque' }, el('h2', { text: 'Datos y licencias' }),
