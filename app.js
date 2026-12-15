@@ -51,18 +51,24 @@
   function ponerAjuste(k, v) { aj[k] = v; guardar('tv.ajustes', aj); aplicarAjustes(); }
 
   // ---------- Avisos ----------
-  let relojAviso = null, vuelta = 0;
+  let relojYa = null, relojCalma = null, vuelta = 0;
+  const cortes = $('#avisoYa'), calma = $('#aviso');
   /**
    * Lo dice el lector de pantalla del móvil (VoiceOver o TalkBack), con su propia voz.
    * op.ya: corta lo que el lector esté diciendo (para las jugadas: que nada tape la jugada).
    * op.espera: milisegundos antes de decirlo (para que el golpe de la pieza suene limpio antes de la voz).
    * Cada aviso entra como un elemento nuevo: así el lector lo dice aunque el texto sea el mismo de antes.
+   * Son dos caminos separados: un aviso tranquilo nunca quita una jugada que está a punto de decirse; una jugada sí deja atrás el aviso tranquilo pendiente.
    */
   function decir(texto, op) {
     op = op || {};
-    const cortes = $('#avisoYa'), calma = $('#aviso');
-    clearTimeout(relojAviso); cortes.replaceChildren(); calma.replaceChildren();
-    relojAviso = setTimeout(() => { vuelta++; (op.ya ? cortes : calma).replaceChildren(el('p', { text: texto + (vuelta % 2 ? '\u00A0' : '') })); }, op.espera != null ? op.espera : 80);
+    const espera = op.espera != null ? op.espera : 80, p = () => el('p', { text: texto + (++vuelta % 2 ? '\u00A0' : '') });
+    clearTimeout(relojCalma); relojCalma = null;
+    if (calma.firstChild) calma.replaceChildren();
+    if (op.ya) {
+      clearTimeout(relojYa); if (cortes.firstChild) cortes.replaceChildren();
+      relojYa = setTimeout(() => { relojYa = null; cortes.replaceChildren(p()); }, espera);
+    } else relojCalma = setTimeout(() => { relojCalma = null; calma.replaceChildren(p()); }, espera);
   }
   /** Nombre de una opción con su estado dentro, para que el lector lo diga una sola vez y sin palabras de más. */
   const conMarca = (texto, si) => texto + (si ? ', verificado' : ', no verificado');
@@ -210,6 +216,7 @@
     if (recientes.size > 40) recientes.delete(recientes.keys().next().value);
     return promesa;
   }
+  function tieneReciente(ruta, ms) { const r = recientes.get(ruta); return !!r && Date.now() - r.hora < ms; }
   /** Guarda como recién pedido algo que acaba de llegar por otro camino (la actualización periódica). */
   function anotarReciente(ruta, dato) { recientes.set(ruta, { hora: Date.now(), promesa: Promise.resolve(dato) }); }
   function mensajeDeError(e) {
@@ -223,7 +230,9 @@
 
   // ---------- Rutas ----------
   const rutas = {}, pila = [];
-  let turno = 0, salir = null;
+  // sentido: 1, se avanza a una pantalla nueva; 0, se sustituye la actual; -1, se vuelve atrás. Lo fija quien navega; si no lo fija nadie (gesto de atrás del teléfono), se mira la pila.
+  let turno = 0, salir = null, sentido = null, sentidoHora = 0;
+  function fijarSentido(v) { sentido = v; sentidoHora = Date.now(); }
   const vista = $('#vista'), h1 = $('#titulo'), btnAtras = $('#btnAtras'), btnLeer = $('#btnLeer'), btnPartida = $('#btnPartida'), menu = $('#menu');
   const btnPAnt = $('#bPartidaAnt'), btnPSig = $('#bPartidaSig');
   /** corto: lo que cabe en la barra de arriba cuando el título entero no cabe. */
@@ -233,13 +242,20 @@
   /** Los nombres de ronda de Lichess vienen en inglés. */
   function nombreRonda(n) { return String(n || '').replace(/^Round\b/i, 'Ronda').replace(/^Game\b/i, 'Partida').replace(/^Day\b/i, 'Día').replace(/^Final\b/i, 'Final').replace(/^Quarter-?finals?\b/i, 'Cuartos de final').replace(/^Semi-?finals?\b/i, 'Semifinal').replace(/^Tie-?breaks?\b/i, 'Desempate'); }
   function cargando(t) { vista.replaceChildren(el('p', { class: 'nota', text: t || 'Cargando…' })); }
-  function ir(ruta) { location.hash = '#/' + ruta; }
+  function ir(ruta) { fijarSentido(1); location.hash = '#/' + ruta; }
   /** Cambia de pantalla sin dejar la anterior en el historial (para cambiar de ronda o de partida). */
-  function reemplazar(ruta) { if (pila.length) pila.pop(); location.replace('#/' + ruta); }
+  function reemplazar(ruta) { if (location.hash.replace(/^#\/?/, '') === ruta) return; fijarSentido(0); location.replace('#/' + ruta); }
 
   async function navegar() {
     const hash = location.hash.replace(/^#\/?/, '');
-    if (pila.length > 1 && pila[pila.length - 2] === hash) pila.pop(); else if (pila[pila.length - 1] !== hash) pila.push(hash);
+    // Un sentido fijado hace más de un segundo ya no vale: aquella navegación no llegó a ocurrir.
+    const sen = Date.now() - sentidoHora < 1000 ? sentido : null; sentido = null;
+    if (sen === 0 && pila.length) pila[pila.length - 1] = hash;
+    else if (sen === 1) { if (pila[pila.length - 1] !== hash) pila.push(hash); }
+    else if (sen === -1) { if (pila.length > 1) pila.pop(); pila[pila.length - 1] = hash; }
+    else if (pila.length > 1 && pila[pila.length - 2] === hash) pila.pop();
+    else if (pila[pila.length - 1] !== hash) pila.push(hash);
+    App.arriba = null;
     const partes = hash.split('/').map(decodeURIComponent), nombre = partes[0] || 'inicio';
     const ruta = rutas[nombre] || rutas.inicio, t = ++turno, sigue = () => t === turno;
     if (salir) { try { salir(); } catch (e) { /* nada */ } salir = null; }
@@ -272,18 +288,30 @@
     const a = seccion != null && menu.querySelector('nav a[href="#/' + seccion + '"]');
     (a || $('#menuTitulo')).focus();
   }
+  /**
+   * La pantalla de la que cuelga esta: adonde lleva «Volver» cuando no hay pantalla anterior en la pila. Pasa cuando el teléfono ha vuelto a cargar la aplicación
+   * por su cuenta (lo hace al tenerla un rato en segundo plano) o se ha abierto directamente por una partida. Cada pantalla puede decirlo (App.arriba); si no, se deduce de la ruta.
+   */
+  function pantallaDeArriba(aqui) {
+    if (App.arriba != null) return App.arriba;
+    const p = aqui.split('/');
+    if ((p[0] === 'ajustes' || p[0] === 'ayuda' || p[0] === 'bases') && p.length > 1) return p.slice(0, -1).join('/');
+    if (p[0] === 'base' || p[0] === 'juego') return 'bases';
+    return '';
+  }
   btnAtras.addEventListener('click', () => {
     const aqui = location.hash.replace(/^#\/?/, '');
     if (DEL_MENU.includes(aqui)) menuTras = aqui;
-    if (pila.length > 1) history.back(); else ir('');
+    if (pila.length > 1) { fijarSentido(-1); history.back(); } else reemplazar(pantallaDeArriba(aqui));
   });
   $('#btnMenu').addEventListener('click', () => abrirMenu(null));
-  menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('[data-cerrar]')) menu.close(); else if (e.target.closest('a')) menu.close(); });
+  menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('[data-cerrar]')) menu.close(); else if (e.target.closest('a')) { fijarSentido(1); menu.close(); } });
   // El sonido solo puede arrancar dentro de un toque. Con VoiceOver el doble toque llega como «click», así que se escuchan todos.
   for (const tipo of ['click', 'touchend', 'pointerup', 'keydown']) document.addEventListener(tipo, () => window.Sonido.despertar(), { capture: true, passive: true });
 
+  function medirBarra() { const b = $('header.barra'); if (b) document.documentElement.style.setProperty('--altoBarra', b.offsetHeight + 'px'); }
   function arrancar() {
-    aplicarAjustes();
+    aplicarAjustes(); medirBarra(); window.addEventListener('resize', medirBarra);
     window.addEventListener('hashchange', navegar);
     navegar();
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -322,10 +350,10 @@
   const paisDicho = (f) => FEDERACIONES[String(f || '').toUpperCase()] || (f ? String(f).split('').join(' ') : '');
 
   const App = window.App = {
-    foco: null, focoSel: null, tituloDicho, paisDicho,
+    foco: null, focoSel: null, arriba: null, tituloDicho, paisDicho,
     N, $, el, icono, aj, DEFECTO, ponerAjuste, conMarca, conEstado, leer, guardar, decir, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
     vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },
-    pedir, pedirReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPartida, btnPAnt, btnPSig,
+    pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPartida, btnPAnt, btnPSig,
     fechaYHora, soloFecha, resultadoDicho, reloj, relojDicho,
   };
 })();

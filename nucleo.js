@@ -104,23 +104,42 @@
     return { raiz, sig: 1, porId: new Map([[0, raiz]]) };
   }
 
+  /**
+   * Qué resulta de hacer una jugada en una posición. Es lo más caro de toda la aplicación (comprobar la jugada con las reglas),
+   * así que cada pareja de posición y jugada se calcula una sola vez: al volver a leer la misma partida (cada jugada nueva de una
+   * retransmisión trae la partida entera) no se repite nada.
+   */
+  const hechas = new Map();
+  function mover(fen, jugada) {
+    const clave = typeof jugada === 'string' ? fen + '|' + jugada : null;
+    if (clave) { const g = hechas.get(clave); if (g !== undefined) return g; }
+    let r = null;
+    try {
+      const ch = new Chess(fen), m = ch.move(jugada, { strict: false });
+      if (m) r = { san: m.san, fen: ch.fen(), color: m.color, from: m.from, to: m.to, piece: m.piece, captured: m.captured, promotion: m.promotion, flags: m.flags };
+    } catch (e) { r = null; }
+    if (hechas.size > 40000) hechas.clear();
+    if (clave) hechas.set(clave, r);
+    if (r) hechas.set(fen + '|' + r.san, r);
+    return r;
+  }
+
   /** Añade una jugada bajo «padre» (o devuelve la que ya estaba). jugada: SAN o { from, to, promotion }. */
   function agregar(arbol, padre, jugada, marcas) {
-    const ch = new Chess(padre.fen);
-    let m;
-    try { m = ch.move(jugada, { strict: false }); } catch (e) { return null; }
-    if (!m) return null;
-    let h = padre.hijos.find((x) => x.san === m.san);
+    let h = typeof jugada === 'string' ? padre.hijos.find((x) => x.san === jugada) : null;
     if (!h) {
-      const ply = padre.ply + 1, partesFen = padre.fen.split(' ');
-      const num = +partesFen[5] || 1;
-      h = {
-        id: arbol.sig++, san: m.san, fen: ch.fen(), padre, hijos: [], ply,
-        color: m.color, num, from: m.from, to: m.to, piece: m.piece, captured: m.captured,
-        promotion: m.promotion, flags: m.flags, oficial: false, mio: false, deLichess: false, clk: null, ev: null, coment: '', comLi: '', antes: '', nags: [],
-      };
-      arbol.porId.set(h.id, h);
-      padre.hijos.push(h);
+      const m = mover(padre.fen, jugada);
+      if (!m) return null;
+      h = padre.hijos.find((x) => x.san === m.san);
+      if (!h) {
+        h = {
+          id: arbol.sig++, san: m.san, fen: m.fen, padre, hijos: [], ply: padre.ply + 1,
+          color: m.color, num: +padre.fen.split(' ')[5] || 1, from: m.from, to: m.to, piece: m.piece, captured: m.captured,
+          promotion: m.promotion, flags: m.flags, oficial: false, mio: false, deLichess: false, clk: null, ev: null, coment: '', comLi: '', antes: '', nags: [],
+        };
+        arbol.porId.set(h.id, h);
+        padre.hijos.push(h);
+      }
     }
     if (marcas) { if (marcas.oficial) h.oficial = true; if (marcas.mio && !h.oficial) h.mio = true; if (marcas.deLichess && !h.oficial && !h.mio) h.deLichess = true; }
     return h;

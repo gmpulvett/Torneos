@@ -6,6 +6,8 @@
   const SVG = 'http://www.w3.org/2000/svg';
   // Con el dedo (móvil o tableta) el lector de pantalla sigue al foco; con teclado y ratón, no hace falta moverlo.
   const conDedo = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  // Con ratón (ordenador) la notación va en un recuadro con desplazamiento propio; con el dedo, entera en la página.
+  const conRecuadro = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
 
   /**
    * cfg: { arbol, tags, nodo, jugadores: { w, b } con { nombre, titulo, elo, fed },
@@ -105,7 +107,7 @@
     // ----- Tablero y panel -----
     const barra = el('div', { class: 'barraVal', 'aria-hidden': 'true', hidden: true }, el('i'));
     const tab = el('div', { id: 'tablero', role: 'group', 'aria-label': 'Tablero' });
-    const zona = el('div', { class: 'zona' }, marcador, el('div', { class: 'filaTablero' }, barra, tab));
+    const zona = el('div', { class: 'zona' }, el('div', { class: 'filaTablero' }, barra, tab));
     const raiz = el('section', { class: 'partida', 'aria-label': 'Partida' });
     // La jugada en la que se está: lo que se ve y, aparte, lo que dice el lector.
     const estadoVisto = el('span', { 'aria-hidden': 'true' }), estadoDicho = el('span', { class: 'soloLector' });
@@ -122,7 +124,7 @@
     const sugerida = el('section', { class: 'sugerida', 'aria-label': 'Jugadas del motor', hidden: true }, motorInfo, el('div', { class: 'lineasMotor' }, bLineas));
     const notacion = el('div', { class: 'notacion' }, el('h2', { text: 'Jugadas' }), jugadas);
     const panel = el('div', { class: 'panel' }, el('div', { class: 'filaEstado' }, estado, enDirecto), bNotacion, comentario, continuaciones, sugerida, notacion);
-    raiz.append(nav, zona, panel);
+    raiz.append(nav, marcador, zona, panel);
 
     function enLineaOficial(n) { return !n.padre || n.oficial; }
 
@@ -228,8 +230,13 @@
     }
 
     // ----- Lista de jugadas -----
+    function botonDeJugada(n, completo) {
+      const signos = N.signosDichos(n);
+      const b = el('button', { type: 'button', class: n.mio ? 'mia' : '', text: visible(n, completo), 'aria-label': N.decirConNumero(n, aj.fonetico) + (signos ? ', ' + signos : '') + (aj.verEvals && n.ev != null ? ', ' + N.evalDicha(n.ev) : ''), onclick: () => irA(n) });
+      P.botones.set(n.id, b); return b;
+    }
     function reconstruir() {
-      jugadas.replaceChildren(); P.botones.clear();
+      jugadas.replaceChildren(); P.botones.clear(); P.marcado = null;
       const intro = [P.arbol.raiz.comLi, P.arbol.raiz.coment].filter(Boolean).join(' ');
       if (intro) jugadas.append(el('span', { class: 'com', text: intro + ' ' }));
       const primero = N.siguiente(P.arbol.raiz);
@@ -238,9 +245,7 @@
         let n = nodo, f = forzar;
         while (n) {
           if (n.antes) { cont.append(el('span', { class: 'com', text: n.antes + ' ' })); f = true; }
-          const actual = n, signos = N.signosDichos(n);
-          const b = el('button', { type: 'button', class: n.mio ? 'mia' : '', text: visible(n, f), 'aria-label': N.decirConNumero(n, aj.fonetico) + (signos ? ', ' + signos : '') + (aj.verEvals && n.ev != null ? ', ' + N.evalDicha(n.ev) : ''), onclick: () => irA(actual) });
-          P.botones.set(n.id, b); cont.append(b, ' '); f = false;
+          cont.append(botonDeJugada(n, f), ' '); f = false;
           if (aj.verEvals && n.ev != null) cont.append(el('span', { class: 'ev', 'aria-hidden': 'true', text: N.evalVisible(n.ev) + ' ' }));
           const com = [n.comLi, n.coment].filter(Boolean).join(' ');
           if (com) { cont.append(el('span', { class: 'com', text: com + ' ' })); f = true; }
@@ -252,10 +257,26 @@
       })(jugadas, primero, true);
       marcarActual();
     }
+    /**
+     * Jugadas nuevas de una partida en directo. Lo normal es que vayan una detrás de otra al final de la partida: entonces solo se añaden sus botones
+     * y no se toca nada más de la pantalla. Rehacer la lista entera en cada jugada dejaba al lector de pantalla sin el sitio en el que estaba.
+     */
+    function anadir(nuevas) {
+      const simple = nuevas.length > 0 && nuevas.every((n, i) => n.padre && n.padre.hijos.length === 1 && !n.hijos.length === (i === nuevas.length - 1) && !n.antes && !n.comLi && !n.coment && n.ev == null
+        && (i === 0 ? P.botones.has(n.padre.id) && P.botones.get(n.padre.id).parentNode === jugadas && !n.padre.comLi && !n.padre.coment : n.padre === nuevas[i - 1]));
+      if (!simple) { reconstruir(); return; }
+      // La última jugada que había tiene que ser lo último de la lista (sin variantes ni comentarios detrás).
+      const ultimo = P.botones.get(nuevas[0].padre.id); let cola = ultimo.nextSibling;
+      while (cola && cola.nodeType === 3) cola = cola.nextSibling;
+      if (cola) { reconstruir(); return; }
+      for (const n of nuevas) jugadas.append(botonDeJugada(n, false), ' ');
+    }
     function marcarActual() {
-      for (const [id, b] of P.botones) b.classList.toggle('actual', id === P.nodo.id);
-      const b = P.botones.get(P.nodo.id);
-      // La jugada actual se mantiene a la vista dentro del recuadro de la notación, sin mover la página.
+      const b = P.botones.get(P.nodo.id) || null;
+      if (P.marcado !== b) { if (P.marcado) P.marcado.classList.remove('actual'); if (b) b.classList.add('actual'); P.marcado = b; }
+      // Solo donde la notación tiene su propio recuadro con desplazamiento (ordenador): la jugada actual se mantiene a la vista dentro de él.
+      // En el móvil la notación va entera en la página y no se mueve sola: mover la pantalla por debajo del lector lo descoloca.
+      if (!conRecuadro) return;
       if (b && jugadas.scrollHeight > jugadas.clientHeight) jugadas.scrollTop = Math.max(0, b.offsetTop - jugadas.clientHeight / 2);
       else if (!b) jugadas.scrollTop = 0;
     }
@@ -485,7 +506,7 @@
     const tic = setInterval(() => { if (vivo() && !document.hidden) pintarRelojes(); }, 250);
 
     return {
-      raiz, P, irA, reconstruir, pintar,
+      raiz, P, irA, reconstruir, anadir, pintar, pintarEstado,
       destruir() { document.documentElement.classList.remove('enPartida'); document.removeEventListener('focusin', alEnfocarOtro); document.removeEventListener('visibilitychange', alOcultar); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
     };
   };

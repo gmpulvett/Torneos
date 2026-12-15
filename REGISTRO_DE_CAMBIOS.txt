@@ -120,3 +120,28 @@ V7 (15/12/2026, 20:05). Prueba de Daniel de la V6 (19:58)
   parámetro «volver»; abrirMenu(enfocar)).
 - sw.js: caché torneos-v7; ?v=7.
 - Pruebas: reloj leído al día con el foco encima, primera jugada dicha, vuelta al menú y cierre, sin errores de consola.
+
+V8 (16/12/2026, madrugada). Auditoría de velocidad y fluidez pedida por Daniel (15/12, 23:49 y 23:53)
+- CAUSA PRINCIPAL de «se queda pegado» en partidas en directo (medida): cada jugada nueva traía el PGN entero y se volvían a comprobar con chess.js TODAS las jugadas, dos veces
+  (leerPGN y sincronizarOficial), y después se rehacía la lista de jugadas entera. nucleo.js: mover(fen, jugada) guarda cada pareja posición+jugada ya comprobada (Map «hechas», tope 40000);
+  agregar() mira primero si el hijo ya existe. Medido en Node: jugada nueva 27,6 ms -> 0,8 ms. En Chromium con procesador frenado 6 veces: bloqueos de 90 a 135 ms por jugada -> ninguno.
+- Lista de jugadas (partida.js): botonDeJugada(), anadir(nuevas) añade solo los botones nuevos al final (si no es el caso simple, reconstruir()). marcarActual ya no recorre todos los botones
+  (P.marcado) y solo mueve el desplazamiento donde hay recuadro (conRecuadro: ratón).
+- En directo, repasando jugadas (vistas.js sondeo): al llegar una jugada NO se avisa, NO suena y NO se toca nada de la pantalla; solo se añade su botón. Decisión de Daniel (23:53): el aviso
+  le quitaba el sitio a VoiceOver. En la última jugada se sigue como antes («Nueva jugada: …»). Si Lichess corrige la línea (o hay análisis de Lichess activado), se rehace la lista.
+- Avisos (app.js decir): dos caminos independientes. Un aviso tranquilo ya no cancela la jugada pendiente de decirse.
+- Volver (app.js): la pila ya no adivina el sentido (fijarSentido 1/0/-1, caduca en 1 s). Corregido A -> B -> A. Sin pantalla anterior en la pila (la aplicación se recargó sola en segundo plano,
+  o se abrió por una partida) Volver sube a la pantalla de arriba: App.arriba (la partida pone 'torneo/T/R') o pantallaDeArriba(). Antes iba a Torneos. ultimaPartida se fija al abrir la partida.
+- Partidas terminadas al instante (vistas.js traerRonda, partidaTraida): el PGN de la ronda (/api/broadcast/round/{id}.pgn) se trae una vez con la lista ya pintada (caduca a los 2 min, tope 250 partidas).
+  Se usa solo para partidas terminadas, reconocidas por GameURL/ChapterURL/Site acabado en /{id} o, si no, por los dos jugadores (únicos), y con el mismo resultado que la lista. Las partidas en juego
+  se piden siempre. La lista de la ronda vale 20 s (antes 4) y el sondeo de la partida la mantiene al día. SIN COMPROBAR con Lichess real qué etiquetas trae ese PGN: si no trae ninguna y los nombres
+  no coinciden, simplemente se pide la partida como antes.
+- Notación (estilos.css): con el dedo va entera en la página, sin max-height ni overflow (@media (hover: none), (pointer: coarse)). Dentro del recuadro con desplazamiento VoiceOver no podía subir
+  más allá de las jugadas visibles. Con ratón sigue el recuadro.
+- Marcador (jugadores y relojes): ahora es hijo directo de .partida y va pegado arriba (position: sticky; top: var(--altoBarra)), también con la página bajada. --altoBarra lo mide app.js.
+- Corregido de paso: html, body { height: 100% } hacía que la barra de arriba dejara de estar fija al bajar más de una pantalla (también en las listas largas).
+- Quitados los desenfoques de fondo (backdrop-filter) de las dos barras. touch-action: manipulation.
+- Sonido (sonido.js): los doce golpes se fabrican de antemano en ratos libres (preparar). Volumen desigual: sin cambio de fondo; sigue siendo, casi seguro, la Atenuación de audio de VoiceOver.
+- sw.js: la página se pide a la red con tope de 3 s; los archivos con ?v=N y el motor salen de lo guardado sin esperar a la red. Caché torneos-v8; ?v=8.
+- NO tocado: los botones mudos (botonMudo). Foco que salta a «Final» y toques que no entran: no reproducido; se han quitado las causas probables (bloqueos y lista rehecha). Pendiente de la prueba de Daniel.
+- Pruebas (Playwright, iPhone 13 simulado, Lichess simulado; herramientas fuera del repositorio): 22 comprobaciones de navegación, directo, avisos, notación y marcador, y repaso de todas las pantallas sin errores.

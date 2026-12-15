@@ -214,12 +214,42 @@
     // Al volver de una partida, el lector cae sobre esa partida. Al entrar, se dice ya qué hay, sin tener que buscarlo.
     const vuelta = ultimaPartida && lista.querySelector('[data-id="' + ultimaPartida + '"]'); ultimaPartida = null;
     if (vuelta) A.foco = vuelta; else A.decir(d.tour.name + '. ' + estado.textContent);
+    traerRonda(rid, rd.games);
     const t = setInterval(async () => {
       if (document.hidden || !(rd.round && (rd.round.ongoing || (!rd.round.finished && rd.round.startsAt && rd.round.startsAt < Date.now() + 600000)))) return;
-      try { const n = await A.pedir(rutaRonda(rid), 'json'); A.anotarReciente(rutaRonda(rid), n); if (sigue()) { rd = n; pintarLista(false); } } catch (e) { /* se reintenta en la próxima vuelta */ }
+      try { const n = await A.pedir(rutaRonda(rid), 'json'); A.anotarReciente(rutaRonda(rid), n); if (sigue()) { rd = n; pintarLista(false); traerRonda(rid, rd.games); } } catch (e) { /* se reintenta en la próxima vuelta */ }
     }, 15000);
     return () => clearInterval(t);
   };
+
+  // ---------- Partidas de la ronda ya traídas ----------
+  /**
+   * El PGN de la ronda entera se trae una vez, en segundo plano, cuando ya se ve la lista de partidas. Con él, una partida TERMINADA se abre al instante,
+   * sin esperar a Lichess. Las partidas en juego no lo usan nunca: esas se piden siempre en el momento, para que la posición sea la real.
+   * Solo se usa una partida de aquí si se reconoce sin duda (por su dirección de Lichess o, si no la trae, por sus dos jugadores, únicos en la ronda)
+   * y su resultado es el mismo que da Lichess en la lista.
+   */
+  const rondasTraidas = new Map();
+  function traerRonda(rid, games) {
+    const r0 = rondasTraidas.get(rid);
+    if ((r0 && Date.now() - r0.hora < 120000) || !(games || []).some((g) => RESULTADO[g.status]) || (games || []).length > 250) return;
+    const r = { hora: Date.now(), partes: null };
+    rondasTraidas.set(rid, r);
+    if (rondasTraidas.size > 6) rondasTraidas.delete(rondasTraidas.keys().next().value);
+    A.pedir('/api/broadcast/round/' + rid + '.pgn', 'pgn').then((texto) => { r.partes = N.partirPGN(texto).map((x) => ({ pgn: x, tags: N.leerEtiquetas(x) })); }, () => { if (!r0) rondasTraidas.delete(rid); else rondasTraidas.set(rid, r0); });
+  }
+  function partidaTraida(rid, g) {
+    const r = rondasTraidas.get(rid);
+    if (!r || !r.partes || !g || !RESULTADO[g.status]) return null;
+    const fin = '/' + g.id;
+    let c = r.partes.filter((x) => [x.tags.GameURL, x.tags.ChapterURL, x.tags.Site].some((u) => u && u.endsWith(fin)));
+    if (c.length !== 1) {
+      const w = g.players && g.players[0] && g.players[0].name, n = g.players && g.players[1] && g.players[1].name;
+      c = w && n ? r.partes.filter((x) => x.tags.White === w && x.tags.Black === n) : [];
+    }
+    if (c.length !== 1) return null;
+    return (c[0].tags.Result || '').replace('1/2-1/2', '½-½') === g.status.replace('1/2-1/2', '½-½') ? c[0].pgn : null;
+  }
 
   // ---------- Partida retransmitida ----------
   function analisisGuardados() { return A.leer('tv.analisis', {}); }
@@ -228,8 +258,15 @@
     A.titulo('Partida'); A.cargando('Cargando partida…');
     const guardado = analisisGuardados()[clave];
     let rd = null, pgn = null, sinRed = false;
-    try { [rd, pgn] = await Promise.all([A.pedirReciente('/api/broadcast/-/-/' + rid, 'json', 4000), A.pedir('/api/study/' + rid + '/' + gid + '.pgn', 'pgn')]); }
-    catch (e) { if (!guardado) throw e; sinRed = true; }
+    const rutaRonda = '/api/broadcast/-/-/' + rid, rutaPgn = '/api/study/' + rid + '/' + gid + '.pgn';
+    ultimaPartida = gid;
+    try {
+      // Si la lista de la ronda se acaba de ver y la partida ya terminó y está traída, no se pide nada: se abre al instante.
+      if (A.tieneReciente(rutaRonda, 20000)) {
+        rd = await A.pedirReciente(rutaRonda, 'json', 20000);
+        pgn = partidaTraida(rid, (rd.games || []).find((x) => x.id === gid)) || await A.pedir(rutaPgn, 'pgn');
+      } else [rd, pgn] = await Promise.all([A.pedirReciente(rutaRonda, 'json', 20000), A.pedir(rutaPgn, 'pgn')]);
+    } catch (e) { if (!guardado) throw e; sinRed = true; }
     if (!sigue()) return;
     const arbol = N.nuevoArbol();
     const L = { g: rd ? (rd.games || []).find((x) => x.id === gid) || null : null, llegada: Date.now(), tags: {}, vivo: false };
@@ -324,6 +361,8 @@
     };
     let rondas = null;
     const v = A.visor(cfg);
+    // «Volver» lleva siempre a la lista de partidas de esta ronda, también si el teléfono ha vuelto a cargar la aplicación estando en la partida.
+    if (!sinRed && rd && rd.tour && rd.tour.id) { A.arriba = 'torneo/' + rd.tour.id + '/' + rid; nombresDeTorneo.set(rd.tour.id, rd.tour.name); traerRonda(rid, rd.games); }
     A.poner(sinRed ? el('p', { class: 'nota', role: 'status', text: 'Sin conexión: se muestra lo que tenías guardado de esta partida.' }) : null,
       el('h2', { class: 'soloLector', text: tituloPartida + (L.vivo ? ', en directo' : '') }), v.raiz);
     // Arriba solo cabe algo corto: la mesa. Los nombres enteros van en el marcador, encima del tablero.
@@ -336,23 +375,26 @@
       if (!L.vivo || ocupado || document.hidden) return;
       ocupado = true;
       try {
-        const n = await A.pedir('/api/broadcast/-/-/' + rid, 'json'); if (!sigue()) return;
+        const n = await A.pedir(rutaRonda, 'json'); if (!sigue()) return;
+        A.anotarReciente(rutaRonda, n); rd.games = n.games || rd.games;
         const g2 = (n.games || []).find((x) => x.id === gid); if (!g2) return;
         const cambio = !L.g || g2.fen !== L.g.fen || g2.lastMove !== L.g.lastMove || g2.status !== L.g.status;
         L.g = g2; L.llegada = Date.now(); fijarCaida();
         if (cambio) {
-          const texto = await A.pedir('/api/study/' + rid + '/' + gid + '.pgn', 'pgn'); if (!sigue()) return;
-          const estabaAlFinal = v.P.nodo === N.ultimoOficial(arbol);
+          const texto = await A.pedir(rutaPgn, 'pgn'); if (!sigue()) return;
+          const linea = () => { const ids = []; for (let x = N.ultimoOficial(arbol); x.padre; x = x.padre) ids.push(x.id); return ids.reverse().join(','); };
+          const estabaAlFinal = v.P.nodo === N.ultimoOficial(arbol), antes = linea();
           s = N.sincronizarOficial(arbol, texto, opSinc()); Object.assign(L.tags, s.tags);
-          v.reconstruir();
-          if (s.nuevas.length) {
-            // Si se está en la última jugada, el tablero sigue la partida. Si se están repasando jugadas, no se mueve:
-            // se avisa de la jugada nueva y el botón «Final» lleva a ella cuando se quiera.
-            if (estabaAlFinal) v.irA(s.ultimo, { adelante: true, prefijo: 'Nueva jugada: ' });
-            else { if (aj.sonido) window.Sonido.pieza('jugada'); A.decir('Nueva jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.', { espera: 250 }); }
-          }
-          if (g2.status !== '*') { L.vivo = false; L.tags.Result = g2.status.replace('½-½', '1/2-1/2'); setTimeout(() => A.decir('Partida terminada: ' + A.resultadoDicho(g2.status) + '.'), 2500); }
-          v.pintar();
+          // Lo normal: la partida sigue igual y trae jugadas nuevas al final. Entonces solo se añaden, sin tocar el resto de la pantalla.
+          const soloCrece = !aj.lichess && !aj.verEvals && linea() === [antes].concat(s.nuevas.map((x) => x.id)).filter((x) => x !== '').join(',');
+          if (soloCrece) { if (s.nuevas.length) v.anadir(s.nuevas); } else v.reconstruir();
+          const termina = g2.status !== '*';
+          if (termina) { L.vivo = false; L.tags.Result = g2.status.replace('½-½', '1/2-1/2'); }
+          // En la última jugada, el tablero sigue la partida y la jugada nueva se dice. Repasando jugadas no se avisa ni se mueve nada (decisión de Daniel):
+          // el aviso le quitaba el sitio al lector. La jugada queda añadida a la lista y «Final» lleva a ella.
+          if (s.nuevas.length && estabaAlFinal) v.irA(s.ultimo, { adelante: true, prefijo: 'Nueva jugada: ' });
+          else if (!soloCrece || termina) v.pintar();
+          if (termina) setTimeout(() => { if (sigue()) A.decir('Partida terminada: ' + A.resultadoDicho(g2.status) + '.'); }, 2500);
         }
       } catch (e) { /* se reintenta en la próxima vuelta */ } finally { ocupado = false; }
     }, 3000);

@@ -109,7 +109,7 @@
     if (!ctx || ctx.state !== 'running' || !marcaReloj) return false;
     return performance.now() - marcaReloj > 600 && ctx.currentTime - marcaAudio < 0.05;
   }
-  function rehacer() { try { ctx.close(); } catch (e) { /* ya cerrado */ } ctx = null; despierto = false; hechos = {}; marcaReloj = 0; rehechos++; }
+  function rehacer() { try { ctx.close(); } catch (e) { /* ya cerrado */ } ctx = null; despierto = false; hechos = {}; preparando = false; marcaReloj = 0; rehechos++; }
   function contexto() {
     if (!ctx) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
@@ -127,13 +127,27 @@
     saltarSilencio();
     marcaAudio = c.currentTime; marcaReloj = performance.now();
     if (!despierto) { try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); despierto = true; } catch (e) { /* se reintenta */ } }
+    preparar();
     return c;
+  }
+  // Los golpes se fabrican de antemano, de uno en uno y en ratos libres, para que al pasar una jugada solo haya que hacerlos sonar.
+  let preparando = false;
+  function guardar(c, clave, fabricar) { if (!hechos[clave]) { const m = fabricar(); const b = c.createBuffer(1, m.length, F); b.getChannelData(0).set(m); hechos[clave] = b; } }
+  function preparar() {
+    if (preparando || !ctx) return; preparando = true;
+    const cola = []; for (const tipo of ['jugada', 'captura', 'enroque']) for (let t = 0; t < 4; t++) cola.push([tipo, t]);
+    const paso = () => {
+      const x = cola.shift(); if (!x || !ctx) { preparando = !!ctx && !cola.length; return; }
+      try { guardar(ctx, x[0] + x[1], () => crearPieza(x[0], x[1])); } catch (e) { /* se fabricará al usarlo */ }
+      setTimeout(paso, 60);
+    };
+    setTimeout(paso, 300);
   }
   function sonar(c, clave) { const s = c.createBufferSource(); s.buffer = hechos[clave]; s.connect(c.destination); s.start(0); }
   function tocar(clave, fabricar) {
     const c = contexto(); if (!c) return;
     try {
-      if (!hechos[clave]) { const m = fabricar(); const b = c.createBuffer(1, m.length, F); b.getChannelData(0).set(m); hechos[clave] = b; }
+      guardar(c, clave, fabricar);
       // Si el sonido todavía está arrancando, se espera a que arranque en vez de perder el golpe.
       if (c.state === 'running') sonar(c, clave);
       else { const p = c.resume(); if (p && p.then) p.then(() => sonar(c, clave), () => {}); else sonar(c, clave); }
