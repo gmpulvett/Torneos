@@ -25,7 +25,7 @@
   const DEFECTO = {
     fonetico: true, leerComentarios: true, cuadroVar: true,
     tablero: 'madera', tamTab: 'max', coords: true, destinos: true, sonido: true, vibracion: true, soloTablero: false, tema: 'oscuro',
-    lineas: 2, largoLinea: 6, hash: 16, flechas: false,
+    lineas: 2, largoLinea: 6, hash: 16, hilos: 1, flechas: false,
     pais: '', velRepro: 3, lichess: false, verEvals: false,
     compLichess: false, compTiempos: false,
   };
@@ -38,7 +38,8 @@
   if (!TAMANOS[aj.tamTab]) aj.tamTab = DEFECTO.tamTab;
   if (![1, 2, 3, 5, 8].includes(aj.velRepro)) aj.velRepro = DEFECTO.velRepro;
   if (![1, 2, 3, 4].includes(aj.lineas)) aj.lineas = DEFECTO.lineas;
-  if (![16, 32, 64].includes(aj.hash)) aj.hash = DEFECTO.hash;
+  if (![16, 32, 64, 128, 256].includes(aj.hash)) aj.hash = DEFECTO.hash;
+  if (!(Number.isInteger(aj.hilos) && aj.hilos >= 1 && aj.hilos <= 16)) aj.hilos = DEFECTO.hilos;
   if (![4, 6, 8, 10].includes(aj.largoLinea)) aj.largoLinea = DEFECTO.largoLinea;
   function aplicarAjustes() {
     const r = document.documentElement;
@@ -46,7 +47,7 @@
     if (aj.tablero === 'madera') delete r.dataset.tablero; else r.dataset.tablero = aj.tablero;
     r.style.setProperty('--esc', TAMANOS[aj.tamTab]); r.dataset.tam = aj.tamTab;
     const m = $('meta[name="theme-color"]'); if (m) m.content = aj.tema === 'claro' ? '#F4F1EA' : '#0B1020';
-    window.Motor.ajustar({ multipv: aj.lineas, hash: aj.hash });
+    window.Motor.ajustar({ multipv: aj.lineas, hash: aj.hash, hilos: aj.hilos });
   }
   function ponerAjuste(k, v) { aj[k] = v; guardar('tv.ajustes', aj); aplicarAjustes(); }
 
@@ -314,7 +315,17 @@
     aplicarAjustes(); medirBarra(); window.addEventListener('resize', medirBarra);
     window.addEventListener('hashchange', navegar);
     navegar();
-    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      const sw = navigator.serviceWorker, alAbrir = Date.now();
+      sw.register('sw.js').catch(() => {});
+      // El motor de varios hilos necesita que la página llegue servida por sw.js (él le pone el «aislamiento»). La primera vez que se abre la aplicación, o al llegar
+      // una versión nueva de sw.js, la página ya estaba cargada sin él: se vuelve a cargar sola, una única vez y solo en los primeros segundos, para no cortar nada a medias.
+      sw.addEventListener('controllerchange', () => {
+        if (window.crossOriginIsolated !== false || Date.now() - alAbrir > 12000) return;
+        try { if (sessionStorage.getItem('dc.aislar')) return; sessionStorage.setItem('dc.aislar', '1'); } catch (e) { return; }
+        location.reload();
+      });
+    }
   }
 
   // ---------- Utilidades de texto ----------

@@ -287,3 +287,8 @@ dialog button { background: var(--capa2); }
 #dlg.datos a { color: var(--acento, #F6C356); }
 /* Botón «Volver» de una ventana abierta desde un menú */
 .cabDialogo button.conTexto { width: auto; border-radius: 12px; padding: 0 12px 0 6px; display: flex; align-items: center; gap: 2px; font-size: .95rem; }
+
+/* Colocar una posición pieza a pieza */
+.editor { --lado: min(100vw - 28px, 72dvh, 560px); display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.editor > .nota, .editor > .columna { align-self: stretch; }
+.editor #tablero { border-radius: 8px; }

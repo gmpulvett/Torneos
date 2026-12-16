@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-16",
+      "titulo": "Motor con varios hilos, colocar una posición y final de la partida",
+      "texto": "El motor puede usar varios núcleos del procesador: en Ajustes generales, Motor, eliges los hilos y hasta 256 megas de memoria. En el Tablero de análisis y en tus bases de datos hay «Posición nueva colocando las piezas», para montar una posición desde cero. Y al llegar a la última jugada de una partida terminada se dice cómo acabó: última jugada, ganan blancas, ganan negras o tablas."
+    },
+    {
+      "fecha": "2026-12-16",
       "titulo": "Compartir la posición y motor más fácil de encontrar",
       "texto": "En el menú de la partida puedes compartir o copiar la posición en FEN y compartirla como imagen. En el menú principal hay un Tablero de análisis: ahí pegas un FEN que te hayan enviado y lo conviertes en una posición para analizar, guardar y compartir. Las jugadas del motor están siempre en el mismo sitio, justo debajo del tablero."
     },
@@ -27,7 +32,8 @@
         "Inicio, Anterior, Siguiente y Final dicen su nombre cuando llegas a ellos. Mientras los pulsas seguido se quedan callados, para que solo se oigan la pieza y la jugada.",
         "Al pasar una jugada suena la pieza y el lector dice la jugada. El número se dice solo en la jugada de las blancas.",
         "Reproducir pasa las jugadas solo. Su velocidad se elige en Ajustes generales, Preferencias.",
-        "En una partida en directo, si estás repasando jugadas y llega una nueva, se te avisa y el tablero no se mueve. El botón Final te lleva a la posición actual."
+        "En una partida en directo, si estás repasando jugadas y llega una nueva, se te avisa y el tablero no se mueve. El botón Final te lleva a la posición actual.",
+        "En la última jugada de una partida terminada se dice también cómo acabó: «Última jugada, ganan blancas», «ganan negras» o «tablas»."
       ]
     },
     {
@@ -51,7 +57,8 @@
       "texto": [
         "El motor es Stockfish 19 y siempre empieza desactivado. Se activa y se desactiva con el botón Motor de la barra de abajo.",
         "Sus jugadas están siempre en el mismo sitio, justo debajo del tablero y de la línea de la jugada, numeradas, y no se mueven al pasar jugadas: mientras el motor calcula dicen «calculando». Su título, «Motor», es un encabezado, así que también se llega con el rotor. De cada una se dice la jugada, la valoración y las jugadas que vienen después. Al tocar una dos veces, se juega en el tablero como variante tuya.",
-        "En Ajustes generales, Motor, eliges cuántas jugadas propone, cuántas jugadas de cada línea dice el lector y si quieres flechas en el tablero."
+        "En Ajustes generales, Motor, eliges cuántas jugadas propone, cuántas jugadas de cada línea dice el lector, los hilos, la memoria y si quieres flechas en el tablero.",
+        "Los hilos son los núcleos del procesador que usa el motor: con más hilos calcula más deprisa y gasta más batería. Viene con un hilo. El ajuste de hilos solo aparece si tu teléfono deja usarlos; si no aparece, cierra la aplicación del todo y ábrela otra vez."
       ]
     },
     {
@@ -66,8 +73,9 @@
       "titulo": "Compartir o guardar una partida",
       "texto": [
         "En el menú de la partida, arriba a la derecha, «Compartir el PGN de esta partida» abre directamente el menú de compartir del teléfono.",
-        "En ese mismo menú, en Posición: «Compartir esta posición en FEN», «Copiar esta posición en FEN» y «Compartir esta posición como imagen». La imagen lleva solo el tablero con las piezas y las letras y números de las casillas, visto como lo tienes en pantalla.",
+        "En ese mismo menú, en Posición, hay tres opciones. «Compartir esta posición en FEN» abre el menú de compartir del teléfono para enviarla ya por WhatsApp, correo u otra aplicación. «Copiar esta posición en FEN» solo la guarda en el portapapeles, para pegarla tú donde quieras. «Compartir esta posición como imagen» envía una foto del tablero con las piezas y las letras y números de las casillas, visto como lo tienes en pantalla. El FEN es una línea de texto que describe la posición completa: cualquier programa de ajedrez la entiende.",
         "Para abrir una posición que te han enviado en FEN: cópiala, entra en Tablero de análisis desde el menú principal (o en cualquiera de tus bases de datos), pulsa «Posición nueva desde un FEN» y pégala. Se crea una partida que empieza en esa posición; lo que analices se guarda solo.",
+        "Si lo que te han enviado es una foto del tablero y no un FEN, la aplicación no puede leerla: monta la posición con «Posición nueva colocando las piezas».",
         "Si has añadido algo tuyo a la partida, antes se te pregunta si la quieres con tus análisis o solo la partida original.",
         "«Exportar la ronda o el torneo» prepara un PGN con todas las partidas. «Guardar en mis bases de datos» la guarda en una de tus bases."
       ]
@@ -77,7 +85,8 @@
       "texto": [
         "Puedes abrir archivos PGN del teléfono y ordenarlos en carpetas, con carpetas dentro de carpetas.",
         "Dentro de una base, un botón ordena las partidas de la más reciente a la más antigua y, al pulsarlo otra vez, vuelve al orden original. También puedes buscar por código ECO.",
-        "Si una jugada tiene varias continuaciones, al pulsar Siguiente sale un cuadro para elegir la línea."
+        "Si una jugada tiene varias continuaciones, al pulsar Siguiente sale un cuadro para elegir la línea.",
+        "«Posición nueva colocando las piezas» abre un tablero vacío. Toca una casilla y elige la pieza que va en ella. Para ir más deprisa, en «Al tocar una casilla» puedes fijar una pieza: cada toque la coloca sin preguntar, y tocar otra vez la quita. Eliges también a quién le toca jugar y los enroques que siguen siendo posibles. El botón de leer la posición, arriba, dice lo que llevas colocado. «Abrir la posición» comprueba que sea legal y crea una partida que empieza ahí."
       ]
     },
     {

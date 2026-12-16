@@ -96,7 +96,7 @@
     // «Final» lleva siempre a donde va la partida: en una partida en juego, a la posición actual.
     const bFin = botonMudo('final', 'Final', () => {
       const u = N.ultimoOficial(P.arbol), f = vivo() || (u !== P.arbol.raiz && enLineaOficial(P.nodo)) ? u : N.finalDeLinea(P.nodo);
-      if (f !== P.nodo) irA(f); else A.decir('Es la última jugada.');
+      if (f !== P.nodo) irA(f); else A.decir(ultimaDicha());
     });
     const bRepro = boton('reproducir', 'Reproducir', 'Reproducir la partida', alternarRepro);
     const bMotor = boton('motor', 'Motor', A.conEstado('Motor', false), alternarMotor);
@@ -247,6 +247,18 @@
     // ----- Textos -----
     const conPunto = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
     const resultadoFinal = () => { const r = cfg.tags && cfg.tags.Result; return !vivo() && r && r !== '*' ? r : ''; };
+    /**
+     * En la última jugada de una partida terminada se dice cómo acabó, pegado a la jugada: «alfil Félix cinco. Última jugada, ganan negras.»
+     * Solo en la línea de la partida: el final de una variante no es el final de la partida.
+     */
+    const FINALES = { '1-0': 'ganan blancas', '0-1': 'ganan negras', '1/2-1/2': 'tablas', '½-½': 'tablas' };
+    function finDicho(n) {
+      const r = FINALES[resultadoFinal()];
+      if (!r || !n.padre || N.siguiente(n)) return '';
+      for (let x = n; x.padre; x = x.padre) if (N.siguiente(x.padre) !== x) return '';
+      return 'Última jugada, ' + r + '.';
+    }
+    const ultimaDicha = () => finDicho(P.nodo) || 'Es la última jugada.';
     /** Lo que dice el lector al pasar a una jugada: el número solo en la de las blancas. */
     function textoDe(n) {
       if (!n.padre) return 'Posición inicial.' + (aj.leerComentarios && n.coment ? ' ' + n.coment : '');
@@ -268,7 +280,7 @@
       if (aj.verEvals && n.ev != null) t += '  ' + N.evalVisible(n.ev);
       if (res && alFinal) t += ' · ' + res.replace('1/2-1/2', '½-½');
       // Junto a la jugada no se dice «en directo»: no es un dato de la jugada. Que la partida está en juego se dice al abrirla.
-      const d = textoDe(n) + (res && alFinal ? ' Final de la partida: ' + A.resultadoDicho(res) + '.' : '');
+      const fin = finDicho(n), d = textoDe(n) + (fin ? ' ' + fin : '');
       if (estadoVisto.textContent !== t) estadoVisto.textContent = t;
       if (estadoDicho.textContent !== d) estadoDicho.textContent = d;
       if (enDirecto.hidden === vivo()) enDirecto.hidden = !vivo();
@@ -354,7 +366,7 @@
         // Jugada hecha a mano en el tablero: el lector está sobre la casilla de llegada, que acaba de cambiar, y la volvería a leer.
         // Se le lleva a la línea de la jugada, que dice justo eso y nada más.
         if (op.aMano && conDedo) setTimeout(() => { if (estado.isConnected) estado.focus({ preventScroll: true }); }, espera);
-        else A.decir((op.prefijo || '') + textoDe(P.nodo), { ya: true, espera: espera + (P.esperaExtra || 0) });
+        else { const fin = finDicho(P.nodo); A.decir((op.prefijo || '') + textoDe(P.nodo) + (fin ? ' ' + fin : ''), { ya: true, espera: espera + (P.esperaExtra || 0) }); }
       }
       if (P.motor) window.Motor.analizar(P.nodo.fen);
     }
@@ -365,7 +377,7 @@
     function arranque(h) { const l = []; for (let n = h; n && l.length < 4; n = N.siguiente(n)) l.push(n); return N.textoDeLinea(l); }
     async function adelante() {
       const principal = N.siguiente(P.nodo);
-      if (!principal) { A.decir('Es la última jugada.'); return; }
+      if (!principal) { A.decir(ultimaDicha()); return; }
       // En las partidas de las bases propias, al llegar a una jugada con variantes sale un cuadro para elegir la línea:
       // la principal primero y después línea uno, línea dos… en el orden en que están. Se puede quitar en Ajustes.
       if (cfg.propia && aj.cuadroVar && P.nodo.hijos.length > 1) {
@@ -388,7 +400,7 @@
     function detenerRepro() { if (P.repro) { clearInterval(P.repro); P.repro = null; pintarRepro(); } }
     function alternarRepro() {
       if (P.repro) { detenerRepro(); A.decir('Reproducción en pausa.'); return; }
-      if (!N.siguiente(P.nodo)) { A.decir('Es la última jugada.'); return; }
+      if (!N.siguiente(P.nodo)) { A.decir(ultimaDicha()); return; }
       const paso = () => { const s = N.siguiente(P.nodo); if (s) irA(s, { adelante: true }); if (!s || !N.siguiente(s)) detenerRepro(); };
       P.repro = setInterval(paso, aj.velRepro * 1000); pintarRepro();
     }

@@ -166,3 +166,23 @@ V9 (16/12/2026, mañana). Pedido de Daniel (09:32 y 09:37)
   Camino que sí funciona: Mis bases de datos, entrar en una base, «Añadir partidas de un PGN»: el selector de Archivos del iPhone enseña también OneDrive.
 - sw.js: caché torneos-v9; ?v=9.
 - Pruebas (Playwright, iPhone 13 simulado en dos altos de pantalla, Lichess simulado): 27 comprobaciones; el único aviso de consola es un 404 del Lichess simulado.
+
+V10 (16/12/2026, mediodía). Pedido de Daniel (11:29 y 11:36)
+- Hilos del motor (motor.js, sw.js, app.js, vistas.js): añadido motor/stockfish-19-lite.js y .wasm (la versión de varios hilos del mismo paquete stockfish 19.0.2). Solo arranca con la página
+  «aislada» (crossOriginIsolated). GitHub Pages no deja poner cabeceras, así que las pone sw.js (aislar): COEP require-corp, COOP same-origin y CORP same-origin en todo lo que sirve de la propia
+  aplicación. Las peticiones a Lichess no pasan por sw.js y siguen igual (Lichess responde con CORS). La primera vez (o al llegar un sw.js nuevo) la página ya estaba cargada sin cabeceras:
+  app.js la recarga sola una única vez por sesión y solo en los primeros 12 s (controllerchange, sessionStorage dc.aislar).
+  Motor.maxHilos(): navigator.hardwareConcurrency, tope 16; 1 si no hay aislamiento. Ajuste «Hilos del motor» (aj.hilos, de fábrica 1): solo se lista si maxHilos() > 1.
+  Si el motor de varios hilos da error o no contesta en 12 s (memoria compartida negada), se pasa solo al de un hilo en la misma posición (fallo, hilosFallan).
+  Memoria: 16, 32, 64, 128 y 256 megas. Threads y Hash se mandan solo con el motor parado.
+  SIN COMPROBAR en un iPhone real: que Safari dé el aislamiento por sw.js en la aplicación instalada y que conceda la memoria compartida del motor (pide 128 MB de entrada).
+- Última jugada de una partida terminada (partida.js finDicho, ultimaDicha): tras la jugada se dice «Última jugada, ganan blancas / ganan negras / tablas.», también al volver a pulsar Siguiente o Final.
+  Solo en la línea de la partida (no al final de una variante) y no en partidas en juego.
+- Colocar una posición (bases.js R.editor, ruta editor/BASE; botón «Posición nueva colocando las piezas» en cada base y, por tanto, en el Tablero de análisis): tablero vacío; tocar una casilla
+  abre la lista de piezas (Vacía y las doce); «Al tocar una casilla» fija una pieza para colocarla sin preguntar; turno; enroques (solo los que caben con rey y torre en su sitio);
+  posición inicial; vaciar; «Abrir la posición» comprueba reyes, peones en primera y octava, y que no esté en jaque quien no juega, y crea la partida. Lo colocado se conserva al salir y volver
+  mientras la aplicación siga abierta. Sin captura al paso.
+- NO hecho: explorador de aperturas de Lichess (maestros y base de Lichess). Desde 2026 Lichess exige iniciar sesión para consultarlo (issue lila 19610); hay que decidir con Daniel si la aplicación
+  ofrece iniciar sesión en Lichess. Aclaración suya (11:36): al cambiar de un libro al otro, y al pasar jugadas, lo siguiente debe salir al instante.
+- sw.js: caché torneos-v10; ?v=10.
+- Pruebas (Playwright, iPhone 13 simulado, servidor sin cabeceras como GitHub Pages): 27 comprobaciones de hilos, memoria, paso al motor de un hilo, colocar posición y última jugada; sin errores de consola.

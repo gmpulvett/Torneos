@@ -520,6 +520,10 @@
     // Se dice un poco después, para que la voz no tape el golpe.
     setTimeout(() => A.decir('Ha sonado una pieza. Estado del sonido: ' + (ESTADO_SONIDO[window.Sonido.estado()] || window.Sonido.estado()) + (window.Sonido.rehechos() ? ', rehecho ' + window.Sonido.rehechos() + (window.Sonido.rehechos() === 1 ? ' vez' : ' veces') : '') + '.'), 900);
   }
+  // Hilos: los núcleos del procesador que usa el motor. Solo se ofrecen si este dispositivo y este navegador dejan usarlos ahora mismo.
+  const HILOS_MAX = window.Motor.maxHilos();
+  const NOTA_HILOS = HILOS_MAX > 1 ? 'Los hilos son los núcleos del procesador que usa el motor: con más hilos calcula más deprisa y gasta más batería. Este dispositivo deja usar hasta ' + HILOS_MAX + '.'
+    : window.crossOriginIsolated === false && 'serviceWorker' in navigator ? 'Para poder elegir los hilos del motor, cierra la aplicación del todo y vuelve a abrirla.' : 'En este dispositivo el motor trabaja con un solo hilo.';
   const APARTADOS = [
     ['tablero', 'Tablero', [
       { k: 'tablero', t: 'Tipo de tablero', ops: [['madera', 'Madera'], ['azul', 'Azul de medianoche'], ['verde', 'Verde clásico'], ['gris', 'Gris']] },
@@ -537,9 +541,10 @@
     ['motor', 'Motor', [
       { k: 'lineas', t: 'Jugadas que propone el motor', ops: [[1, 'Una jugada'], [2, 'Dos jugadas'], [3, 'Tres jugadas'], [4, 'Cuatro jugadas']] },
       { k: 'largoLinea', t: 'Jugadas que el lector dice de cada línea', ops: [[4, 'Cuatro jugadas'], [6, 'Seis jugadas'], [8, 'Ocho jugadas'], [10, 'Diez jugadas']] },
-      { k: 'hash', t: 'Memoria del motor', ops: [[16, '16 megas'], [32, '32 megas'], [64, '64 megas']] },
-      { k: 'flechas', t: 'Flechas del motor en el tablero' }],
-    'El motor es Stockfish 19, en su versión ligera para móviles. Se activa con el botón Motor de cada partida y siempre empieza desactivado. No tiene tope de profundidad: cuanto más tiempo lo dejes en una posición, más profundiza. Las jugadas de cada línea se cuentan completas: seis jugadas son seis de las blancas y seis de las negras. En pantalla se ve la línea entera que quepa. Las flechas del motor son verdes; la línea amarilla fina marca la última jugada de la partida.'],
+      HILOS_MAX > 1 ? { k: 'hilos', t: 'Hilos del motor', ops: [1, 2, 3, 4, 6, 8, 12, 16].filter((n) => n <= HILOS_MAX).map((n) => [n, n === 1 ? 'Un hilo' : n + ' hilos']) } : null,
+      { k: 'hash', t: 'Memoria del motor', ops: [[16, '16 megas'], [32, '32 megas'], [64, '64 megas'], [128, '128 megas'], [256, '256 megas']] },
+      { k: 'flechas', t: 'Flechas del motor en el tablero' }].filter(Boolean),
+    'El motor es Stockfish 19, en su versión ligera para móviles. Se activa con el botón Motor de cada partida y siempre empieza desactivado. No tiene tope de profundidad: cuanto más tiempo lo dejes en una posición, más profundiza. ' + NOTA_HILOS + ' La memoria del motor es la que usa para recordar lo que ya ha calculado: con más memoria aprovecha mejor los análisis largos; si el teléfono va justo de memoria, deja 16 o 32 megas. Las jugadas de cada línea se cuentan completas: seis jugadas son seis de las blancas y seis de las negras. En pantalla se ve la línea entera que quepa. Las flechas del motor son verdes; la línea amarilla fina marca la última jugada de la partida.'],
     ['lichess', 'Análisis de Lichess', [
       { k: 'lichess', t: 'Traer el análisis de Lichess' },
       { k: 'verEvals', t: 'Valoración de Lichess en cada jugada' }],
