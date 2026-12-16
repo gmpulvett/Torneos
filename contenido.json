@@ -3,7 +3,7 @@
     {
       "fecha": "2026-12-16",
       "titulo": "Mis bases de datos, como un explorador de archivos",
-      "texto": "Mis bases de datos se ordena ahora por carpetas, con todas las carpetas que quieras unas dentro de otras. «Añadir un PGN de tus archivos» trae uno o varios archivos a la carpeta en la que estás: cada archivo es una base de datos. Cada carpeta dice cuántos elementos tiene y cada base, cuántas partidas. Al abrir una base sale directamente la lista de partidas, con sus primeras jugadas, y arriba un buscador por jugador, torneo, apertura o código ECO. En «Opciones de la base» puedes listar las partidas por jugadores, torneos, aperturas, años o comentaristas. En las opciones de cada carpeta o base puedes moverla a otra carpeta."
+      "texto": "Mis bases de datos se ordena ahora por carpetas, con todas las carpetas que quieras unas dentro de otras. «Añadir un PGN de tus archivos» trae uno o varios archivos a la vez: cada archivo es una base de datos, y eliges la carpeta en la que se guardan. Cada carpeta dice cuántos elementos tiene y cada base, cuántas partidas. Al abrir una base sale directamente la lista de partidas, con sus primeras jugadas, y arriba un buscador por jugador, torneo, apertura o código ECO. En «Opciones de la base» puedes listar las partidas por jugadores, torneos, aperturas, años o comentaristas. En las opciones de cada carpeta o base puedes moverla a otra carpeta."
     },
     {
       "fecha": "2026-12-16",
@@ -89,7 +89,7 @@
     {
       "titulo": "Mis bases de datos",
       "texto": [
-        "Funciona como un explorador de archivos. «Añadir un PGN de tus archivos» abre los archivos del teléfono: eliges uno o varios, y cada archivo entra como una base de datos en la carpeta en la que estás.",
+        "Funciona como un explorador de archivos. «Añadir un PGN de tus archivos» abre los archivos del teléfono: eliges uno o varios, y cada archivo entra como una base de datos. Después se te pregunta dónde guardarlos: «Guardar aquí» los deja en la carpeta en la que estás; también puedes entrar en otra carpeta, o crear una nueva, y guardar allí.",
         "«Nueva carpeta» crea una carpeta. Dentro de una carpeta puedes crear más carpetas, sin límite, y añadir bases. Las carpetas salen primero y todo va por orden de nombre. Cada carpeta dice cuántos elementos contiene y cada base, cuántas partidas.",
         "El botón Opciones que acompaña a cada carpeta o base sirve para cambiarle el nombre, moverla a otra carpeta o borrarla.",
         "Al abrir una base sale la lista de sus partidas. Arriba hay un buscador: escribe un jugador, un torneo, una apertura o un código ECO, por ejemplo B90 o solo B9. «Ver todas» quita la búsqueda.",

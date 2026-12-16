@@ -253,7 +253,7 @@
   const plural = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
 
   /** Recorre las carpetas para elegir una. Devuelve su número (0: la primera pantalla) o null. sinEste: una carpeta que no se enseña (la que se está moviendo). */
-  async function elegirCarpeta(titulo, desde, sinEste, boton) {
+  async function elegirCarpeta(titulo, desde, sinEste, boton, conNueva) {
     let id = desde || 0;
     for (;;) {
       const aqui = id ? await nodo(id) : null;
@@ -261,11 +261,16 @@
       const que = await A.elegir(titulo, [
         { texto: boton, valor: 'aqui', clase: 'destacado' },
         ...hs.map((n) => ({ texto: 'Carpeta: ' + n.nombre, dicho: 'Carpeta: ' + dichoDe(n.nombre), valor: n })),
+        conNueva ? { texto: 'Crear una carpeta nueva aquí', valor: 'nueva' } : null,
         aqui ? { texto: 'Volver a la carpeta anterior', valor: 'subir' } : null,
         { texto: 'Cancelar', valor: 'cancelar' }],
-      'Estás en: ' + (aqui ? aqui.nombre : 'Mis bases de datos') + '.');
+      'Estás en: ' + (aqui ? aqui.nombre : 'Mis bases de datos') + '.' + (hs.length ? ' Entra en una carpeta para guardar dentro de ella.' : ''));
       if (que == null || que === 'cancelar') return null;
       if (que === 'aqui') return id;
+      if (que === 'nueva') {
+        const nombre = await A.pedirTexto('Nueva carpeta', 'Nombre', ''); if (!nombre) continue;
+        id = await pet((await alm('nodos', 'readwrite')).add({ padre: id, tipo: 'carpeta', nombre, creado: Date.now() })); continue;
+      }
       id = que === 'subir' ? aqui.padre || 0 : que.id;
     }
   }
@@ -286,10 +291,13 @@
     /** Cada archivo PGN elegido entra como una base de datos, con el nombre del archivo, en la carpeta en la que se está. */
     async function anadirPGN() {
       const fs = await elegirArchivos(); if (!fs.length) return;
+      // Con los archivos ya elegidos se dice dónde van: aquí mismo (lo primero de la lista) o en otra carpeta, recorriéndolas; también se puede crear una por el camino.
+      const destino = await elegirCarpeta(fs.length === 1 ? 'Guardar «' + fs[0].name.replace(/\.(pgn|txt)$/i, '') + '»' : 'Guardar ' + fs.length + ' bases de datos', id, null, 'Guardar aquí', true);
+      if (destino == null) { await pintar(); A.decir('No se ha añadido nada.'); return; }
       const hechas = []; let total = 0;
       for (const f of fs) {
         const nombre = f.name.replace(/\.(pgn|txt)$/i, '');
-        const base = await pet((await alm('nodos', 'readwrite')).add({ padre: id, tipo: 'base', nombre, creado: Date.now(), bytes: f.size || 0 }));
+        const base = await pet((await alm('nodos', 'readwrite')).add({ padre: destino, tipo: 'base', nombre, creado: Date.now(), bytes: f.size || 0 }));
         nota.textContent = 'Leyendo ' + nombre + '…';
         try {
           const n = await importar(base, [f], (k) => { nota.textContent = nombre + ': guardadas ' + k + ' partidas…'; });
@@ -303,6 +311,7 @@
       await pintar();
       if (!hechas.length) { A.decir('En ese archivo no hay partidas. No se ha añadido nada.'); return; }
       enfocar(hechas[0].id);
+      if (destino !== id) A.ir('bases/' + destino);
       A.decir(hechas.length === 1 ? 'Añadida la base de datos ' + dichoDe(hechas[0].nombre) + ', con ' + plural(total, 'partida', 'partidas') + '.'
         : 'Añadidas ' + hechas.length + ' bases de datos, con ' + total + ' partidas en total.');
     }
