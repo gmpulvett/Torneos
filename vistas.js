@@ -537,7 +537,7 @@
       { k: 'fonetico', t: 'Lenguaje con el que se lee la jugada', ops: [[false, 'Lenguaje normal'], [true, 'Lenguaje fonético']] },
       { k: 'leerComentarios', t: 'Leer los comentarios de la partida' },
       { k: 'cuadroVar', t: 'Cuadro para elegir la variante' }],
-    'Los comentarios son los textos que traen los libros y las partidas comentadas de tus bases de datos: activado, al pasar a una jugada el lector dice también su comentario. Las retransmisiones no traen comentarios. El cuadro de variantes sale en las partidas de tus bases cuando una jugada tiene varias continuaciones: la línea principal primero y después línea uno, línea dos y las demás.'],
+    'Los comentarios son los textos que traen los libros y las partidas comentadas de tus bases de datos: activado, al pasar a una jugada el lector dice también su comentario. Las retransmisiones no traen comentarios. El cuadro de variantes sale al pulsar Siguiente cuando una jugada tiene varias continuaciones, en tus bases y también en las partidas de torneos a las que has añadido variantes: la línea principal primero y después línea uno, línea dos y las demás.'],
     ['motor', 'Motor', [
       { k: 'lineas', t: 'Jugadas que propone el motor', ops: [[1, 'Una jugada'], [2, 'Dos jugadas'], [3, 'Tres jugadas'], [4, 'Cuatro jugadas']] },
       { k: 'largoLinea', t: 'Jugadas que el lector dice de cada línea', ops: [[4, 'Cuatro jugadas'], [6, 'Seis jugadas'], [8, 'Ocho jugadas'], [10, 'Diez jugadas']] },

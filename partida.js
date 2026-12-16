@@ -378,9 +378,9 @@
     async function adelante() {
       const principal = N.siguiente(P.nodo);
       if (!principal) { A.decir(ultimaDicha()); return; }
-      // En las partidas de las bases propias, al llegar a una jugada con variantes sale un cuadro para elegir la línea:
-      // la principal primero y después línea uno, línea dos… en el orden en que están. Se puede quitar en Ajustes.
-      if (cfg.propia && aj.cuadroVar && P.nodo.hijos.length > 1) {
+      // Al llegar a una jugada con variantes sale un cuadro para elegir la línea: la principal primero (en una partida de torneo, la de la partida)
+      // y después línea uno, línea dos… en el orden en que están. Vale igual en las bases propias y en las partidas de torneos. Se puede quitar en Ajustes.
+      if (aj.cuadroVar && P.nodo.hijos.length > 1) {
         detenerRepro();
         const orden = [principal].concat(P.nodo.hijos.filter((h) => h !== principal));
         const nombre = (i) => (i === 0 ? 'Línea principal' : 'Línea ' + (ORDINALES[i - 1] || i));
@@ -590,7 +590,7 @@
         grupo('Ajustes rápidos', rapido('sonido', 'Sonido de la pieza al caer'), rapido('vibracion', 'Vibración al mover la pieza'),
           rapido('fonetico', 'Lenguaje fonético al leer las jugadas', () => { reconstruir(); pintar(); }),
           cfg.propia ? rapido('leerComentarios', 'Leer los comentarios de la partida', pintar) : null,
-          cfg.propia ? rapido('cuadroVar', 'Cuadro para elegir la variante') : null,
+          rapido('cuadroVar', 'Cuadro para elegir la variante'),
           orden('Todos los ajustes', () => A.ir('ajustes'))),
       ].flat(), null, 'hoja');
       if (typeof enfocar === 'string') { const b = [...document.querySelectorAll('#dlg button')].find((x) => x.textContent === enfocar); if (b) b.focus(); }

@@ -3,7 +3,7 @@
     {
       "fecha": "2026-12-16",
       "titulo": "Motor con varios hilos, colocar una posición y final de la partida",
-      "texto": "El motor puede usar varios núcleos del procesador: en Ajustes generales, Motor, eliges los hilos y hasta 256 megas de memoria. En el Tablero de análisis y en tus bases de datos hay «Posición nueva colocando las piezas», para montar una posición desde cero. Y al llegar a la última jugada de una partida terminada se dice cómo acabó: última jugada, ganan blancas, ganan negras o tablas."
+      "texto": "El motor puede usar varios núcleos del procesador: en Ajustes generales, Motor, eliges los hilos y hasta 256 megas de memoria. En el Tablero de análisis y en tus bases de datos hay «Posición nueva colocando las piezas», para montar una posición desde cero. Y al llegar a la última jugada de una partida terminada se dice cómo acabó: última jugada, ganan blancas, ganan negras o tablas. En las partidas de torneos, si has añadido variantes, al pulsar Siguiente sale el cuadro para elegir la línea, igual que en tus bases."
     },
     {
       "fecha": "2026-12-16",
@@ -65,6 +65,7 @@
       "titulo": "Mover piezas y analizar por tu cuenta",
       "texto": [
         "Toca la pieza que quieres mover y después la casilla a la que va. Lo que muevas queda como una variante tuya, sin tocar la partida.",
+        "Al volver a pasar por una jugada que tiene variantes, Siguiente abre un cuadro para elegir: la línea principal primero y después línea uno, línea dos y las demás. Se puede quitar en el menú de la partida, en Ajustes rápidos.",
         "En el menú de la partida, arriba a la derecha, está Anotar esta jugada: comentarios, valoraciones, subir una variante a línea principal o borrarla.",
         "Las partidas de torneos en las que has movido algo se guardan solas en Mis análisis."
       ]

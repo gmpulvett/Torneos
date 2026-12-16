@@ -186,3 +186,6 @@ V10 (16/12/2026, mediodía). Pedido de Daniel (11:29 y 11:36)
   ofrece iniciar sesión en Lichess. Aclaración suya (11:36): al cambiar de un libro al otro, y al pasar jugadas, lo siguiente debe salir al instante.
 - sw.js: caché torneos-v10; ?v=10.
 - Pruebas (Playwright, iPhone 13 simulado, servidor sin cabeceras como GitHub Pages): 27 comprobaciones de hilos, memoria, paso al motor de un hilo, colocar posición y última jugada; sin errores de consola.
+- Cuadro de variantes también en las partidas de torneos (pedido de las 11:42): antes solo salía en las bases propias (cfg.propia). Ahora, con el ajuste activado, Siguiente lo abre en
+  cualquier partida cuya jugada tenga más de una continuación; la primera es la de la partida. El ajuste rápido «Cuadro para elegir la variante» sale en todos los menús de partida.
+- Explorador de Lichess: Daniel no quiere cuentas ni claves (11:42). Sin iniciar sesión Lichess no lo sirve: NO se hace.
