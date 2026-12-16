@@ -69,7 +69,7 @@
     let id = 0;
     for (;;) {
       const aqui = id ? await nodo(id) : null;
-      const hs = (await hijosDe(id)).sort((a, b) => (a.tipo === b.tipo ? a.creado - b.creado : a.tipo === 'carpeta' ? -1 : 1));
+      const hs = (await hijosDe(id)).sort(porNombre);
       const que = await A.elegir('Guardar en mis bases', [
         ...hs.map((n) => ({ texto: (n.tipo === 'carpeta' ? 'Carpeta: ' : 'Base de datos: ') + n.nombre, valor: n })),
         { texto: 'Guardar aquí como base de datos nueva', valor: 'nueva', clase: 'destacado' },
@@ -240,84 +240,173 @@
   };
 
   // ---------- Carpetas ----------
+  // Como en un explorador de archivos: carpetas dentro de carpetas, sin tope, y al final las bases de datos. Las carpetas van primero; todo por nombre.
+  const porNombre = (a, b) => (a.tipo === b.tipo ? a.nombre.localeCompare(b.nombre, 'es', { numeric: true, sensitivity: 'base' }) : a.tipo === 'carpeta' ? -1 : 1);
+  const cuantasPartidas = async (base) => pet((await alm('partidas')).index('base').count(base));
+  const cuantosHijos = async (id) => pet((await alm('nodos')).index('padre').count(id));
+  const llano = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  /** Un nombre de archivo, como se dice: sin los guiones bajos. */
+  const dichoDe = (t) => String(t || '').replace(/_+/g, ' ').trim();
+  const dos = (n) => String(n).padStart(2, '0');
+  function fechaCorta(ms) { if (!ms) return ''; const d = new Date(ms); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + dos(d.getFullYear() % 100) + ', ' + dos(d.getHours()) + ':' + dos(d.getMinutes()); }
+  function tamano(b) { if (!b) return ''; if (b < 1024 * 1024) return Math.max(1, Math.round(b / 1024)) + ' KB'; return (b / 1048576).toFixed(1).replace('.', ',').replace(/,0$/, '') + ' MB'; }
+  const plural = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
+
+  /** Recorre las carpetas para elegir una. Devuelve su número (0: la primera pantalla) o null. sinEste: una carpeta que no se enseña (la que se está moviendo). */
+  async function elegirCarpeta(titulo, desde, sinEste, boton) {
+    let id = desde || 0;
+    for (;;) {
+      const aqui = id ? await nodo(id) : null;
+      const hs = (await hijosDe(id)).filter((n) => n.tipo === 'carpeta' && n.id !== sinEste).sort(porNombre);
+      const que = await A.elegir(titulo, [
+        { texto: boton, valor: 'aqui', clase: 'destacado' },
+        ...hs.map((n) => ({ texto: 'Carpeta: ' + n.nombre, dicho: 'Carpeta: ' + dichoDe(n.nombre), valor: n })),
+        aqui ? { texto: 'Volver a la carpeta anterior', valor: 'subir' } : null,
+        { texto: 'Cancelar', valor: 'cancelar' }],
+      'Estás en: ' + (aqui ? aqui.nombre : 'Mis bases de datos') + '.');
+      if (que == null || que === 'cancelar') return null;
+      if (que === 'aqui') return id;
+      id = que === 'subir' ? aqui.padre || 0 : que.id;
+    }
+  }
+
   R.bases = async function (args, sigue) {
     const id = args[0] ? +args[0] : 0, aqui = id ? await nodo(id) : null;
-    if (id && !aqui) { A.reemplazar('bases'); return; }
+    if (id && (!aqui || aqui.tipo !== 'carpeta')) { A.reemplazar('bases'); return; }
+    if (aqui) A.arriba = aqui.padre ? 'bases/' + aqui.padre : 'bases';
     A.titulo(aqui ? aqui.nombre : 'Mis bases de datos');
     const lista = el('ul', { class: 'lista' }), nota = el('p', { class: 'nota', role: 'status' });
+    const enfocar = (nid) => { const b = lista.querySelector('[data-nodo="' + nid + '"]'); if (b) b.focus(); };
     async function crear(tipo) {
-      const nombre = await A.pedirTexto(tipo === 'carpeta' ? 'Nueva carpeta' : 'Nueva base de datos', 'Nombre', '');
-      if (!nombre) return null;
+      const nombre = await A.pedirTexto(tipo === 'carpeta' ? 'Nueva carpeta' : 'Nueva base de datos vacía', 'Nombre', '');
+      if (!nombre) return;
       const nuevo = await pet((await alm('nodos', 'readwrite')).add({ padre: id, tipo, nombre, creado: Date.now() }));
-      await pintar(); A.decir((tipo === 'carpeta' ? 'Carpeta creada: ' : 'Base creada: ') + nombre + '.'); return nuevo;
+      await pintar(); enfocar(nuevo); A.decir((tipo === 'carpeta' ? 'Carpeta creada: ' : 'Base de datos creada: ') + dichoDe(nombre) + '.');
     }
-    async function abrirPGN() {
+    /** Cada archivo PGN elegido entra como una base de datos, con el nombre del archivo, en la carpeta en la que se está. */
+    async function anadirPGN() {
       const fs = await elegirArchivos(); if (!fs.length) return;
-      const nombre = fs.length === 1 ? fs[0].name.replace(/\.(pgn|txt)$/i, '') : 'PGN importados';
-      const base = await pet((await alm('nodos', 'readwrite')).add({ padre: id, tipo: 'base', nombre, creado: Date.now() }));
-      nota.textContent = 'Leyendo el archivo…';
-      try { const n = await importar(base, fs, (k) => { nota.textContent = 'Guardadas ' + k + ' partidas…'; }); A.decir('Base creada con ' + n + ' partidas.'); A.ir('base/' + base); }
-      catch (e) { nota.textContent = 'No se pudo guardar: ' + (e && e.message ? e.message : e); await pintar(); }
+      const hechas = []; let total = 0;
+      for (const f of fs) {
+        const nombre = f.name.replace(/\.(pgn|txt)$/i, '');
+        const base = await pet((await alm('nodos', 'readwrite')).add({ padre: id, tipo: 'base', nombre, creado: Date.now(), bytes: f.size || 0 }));
+        nota.textContent = 'Leyendo ' + nombre + '…';
+        try {
+          const n = await importar(base, [f], (k) => { nota.textContent = nombre + ': guardadas ' + k + ' partidas…'; });
+          if (!n) { await borrarNodo(base); continue; }
+          hechas.push({ id: base, nombre }); total += n;
+        } catch (e) {
+          await borrarNodo(base).catch(() => {}); await pintar();
+          nota.textContent = 'No se pudo guardar ' + nombre + ': ' + (e && e.message ? e.message : e); A.decir(nota.textContent); return;
+        }
+      }
+      await pintar();
+      if (!hechas.length) { A.decir('En ese archivo no hay partidas. No se ha añadido nada.'); return; }
+      enfocar(hechas[0].id);
+      A.decir(hechas.length === 1 ? 'Añadida la base de datos ' + dichoDe(hechas[0].nombre) + ', con ' + plural(total, 'partida', 'partidas') + '.'
+        : 'Añadidas ' + hechas.length + ' bases de datos, con ' + total + ' partidas en total.');
     }
     async function opciones(n) {
-      const que = await A.elegir(n.nombre, [{ texto: 'Cambiar el nombre', valor: 'nombre' }, { texto: n.tipo === 'carpeta' ? 'Borrar la carpeta y todo lo que contiene' : 'Borrar la base de datos', valor: 'borrar', clase: 'peligro' }]);
+      const que = await A.elegir(n.nombre, [{ texto: 'Cambiar el nombre', valor: 'nombre' }, { texto: 'Mover a otra carpeta', valor: 'mover' },
+        { texto: n.tipo === 'carpeta' ? 'Borrar la carpeta y todo lo que contiene' : 'Borrar la base de datos', valor: 'borrar', clase: 'peligro' }]);
       if (que === 'nombre') {
         const t = await A.pedirTexto('Cambiar el nombre', 'Nombre', n.nombre); if (!t) return;
-        n.nombre = t; await pet((await alm('nodos', 'readwrite')).put(n)); await pintar(); A.decir('Nombre cambiado.');
+        n.nombre = t; await pet((await alm('nodos', 'readwrite')).put(n)); await pintar(); enfocar(n.id); A.decir('Nombre cambiado.');
+      } else if (que === 'mover') {
+        const a = await elegirCarpeta('Mover «' + n.nombre + '»', id, n.id, 'Mover aquí'); if (a == null || a === id) return;
+        const destino = a ? await nodo(a) : null;
+        n.padre = a; await pet((await alm('nodos', 'readwrite')).put(n)); await pintar(); A.decir('Movido a ' + (destino ? dichoDe(destino.nombre) : 'Mis bases de datos') + '.');
       } else if (que === 'borrar') {
         if (!(await A.confirmar('Borrar', 'Se borra «' + n.nombre + '». No se puede deshacer.', 'Borrar'))) return;
         await borrarNodo(n.id); await pintar(); A.decir('Borrado.');
       }
     }
     async function pintar() {
-      const hs = (await hijosDe(id)).sort((a, b) => (a.tipo === b.tipo ? a.creado - b.creado : a.tipo === 'carpeta' ? -1 : 1));
+      const hs = (await hijosDe(id)).sort(porNombre);
+      const dentro = await Promise.all(hs.map((n) => (n.tipo === 'carpeta' ? cuantosHijos(n.id) : cuantasPartidas(n.id))));
       if (!sigue()) return;
-      nota.textContent = hs.length ? '' : 'Aquí no hay nada todavía. Crea una carpeta o una base de datos, o abre un archivo PGN.';
-      lista.replaceChildren(...hs.map((n) => el('li', { class: 'conAcciones' },
-        el('button', { type: 'button', class: 'tarjeta', onclick: () => A.ir((n.tipo === 'carpeta' ? 'bases/' : 'base/') + n.id) },
-          el('span', { class: 'insignia calma', text: n.tipo === 'carpeta' ? 'Carpeta' : 'Base de datos' }), el('strong', { text: n.nombre })),
-        el('button', { type: 'button', text: 'Opciones', 'aria-label': 'Opciones de ' + n.nombre, onclick: () => opciones(n) }))));
+      nota.textContent = hs.length ? '' : 'Aquí no hay nada todavía. Pulsa «Añadir un PGN de tus archivos» para traer una base de datos, o crea una carpeta para ordenarlas.';
+      lista.replaceChildren(...hs.map((n, i) => {
+        const esCarpeta = n.tipo === 'carpeta', k = dentro[i];
+        const cuenta = esCarpeta ? plural(k, 'elemento', 'elementos') : plural(k, 'partida', 'partidas');
+        return el('li', { class: 'conAcciones' },
+          el('button', { type: 'button', class: 'tarjeta', 'data-nodo': n.id, onclick: () => A.ir((esCarpeta ? 'bases/' : 'base/') + n.id),
+            'aria-label': (esCarpeta ? 'Carpeta, ' : 'Base de datos, ') + dichoDe(n.nombre) + ', ' + cuenta },
+          el('span', { class: 'insignia calma', text: esCarpeta ? 'Carpeta' : 'Base de datos' }),
+          // Un nombre largo de archivo se parte por los guiones bajos, no por la mitad de una palabra.
+          el('strong', { text: (esCarpeta ? n.nombre + ' (' + k + ')' : n.nombre).replace(/_/g, '_\u200b') }),
+          el('span', { class: 'sub', text: [esCarpeta ? '' : cuenta, fechaCorta(n.creado), esCarpeta ? '' : tamano(n.bytes)].filter(Boolean).join(' · ') })),
+          el('button', { type: 'button', text: 'Opciones', 'aria-label': 'Opciones de ' + dichoDe(n.nombre), onclick: () => opciones(n) }));
+      }));
     }
     A.poner(el('div', { class: 'acciones' },
+      el('button', { type: 'button', class: 'destacado', text: 'Añadir un PGN de tus archivos', onclick: anadirPGN }),
       el('button', { type: 'button', text: 'Nueva carpeta', onclick: () => crear('carpeta') }),
-      el('button', { type: 'button', text: 'Nueva base de datos', onclick: () => crear('base') }),
-      el('button', { type: 'button', class: 'destacado', text: 'Abrir un PGN', onclick: abrirPGN })), nota, lista);
+      el('button', { type: 'button', text: 'Nueva base de datos vacía', onclick: () => crear('base') })), nota, lista);
     await pintar();
   };
 
   // ---------- Una base ----------
+  // Al abrirla sale ya la lista de partidas: arriba, el buscador; lo demás (ordenar, listar por jugadores, añadir, exportar…) está en «Opciones de la base».
+  const LETRA = { K: 'R', Q: 'D', R: 'T', B: 'A', N: 'C' };
+  const etiqueta = (p, nombre) => { const m = new RegExp('^\\[' + nombre + '\\s+"([^"]*)"\\]', 'm').exec(p.pgn); return m && !/^\?*$/.test(m[1]) ? m[1] : ''; };
+  const sinDato = (t) => !t || /^\?+$/.test(t);
+  /** El título de una partida: «Blancas – Negras»; en los capítulos de un libro (sin negras), solo el título. */
+  const tituloDe = (p, sep) => (sinDato(p.negras) ? p.blancas : sinDato(p.blancas) ? p.negras : p.blancas + (sep || ' – ') + p.negras);
+  /** Las primeras jugadas y el principio del primer comentario, en una línea. */
+  function arranque(p) {
+    if (p.ini == null) {
+      const corte = p.pgn.search(/\n\s*\n/), t = (corte < 0 ? '' : p.pgn.slice(corte)).replace(/\[%[^\]]*\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 130), llave = t.indexOf('{');
+      const jug = (llave < 0 ? t : t.slice(0, llave)).replace(/[KQRBN](?=[a-h1-8x])/g, (l) => LETRA[l]);
+      p.ini = jug + (llave < 0 ? '' : t.slice(llave));
+    }
+    return p.ini;
+  }
+  const MODOS = {
+    jugador: { titulo: 'Jugadores', uno: 'jugador', de: (p) => [p.blancas, p.negras].filter((x) => !sinDato(x)) },
+    evento: { titulo: 'Torneos', uno: 'torneo', de: (p) => (sinDato(p.evento) ? [] : [p.evento]) },
+    eco: { titulo: 'Aperturas por código ECO', uno: 'código', de: (p) => (ecoDe(p) ? [ecoDe(p)] : []), rotulo: (v) => [v, window.Aperturas.nombre(v, '')].filter(Boolean).join(' · ') },
+    ano: { titulo: 'Años', uno: 'año', de: (p) => { const a = (p.fecha || '').slice(0, 4); return /^\d{4}$/.test(a) ? [a] : []; }, alReves: true },
+    comentarista: { titulo: 'Comentaristas', uno: 'comentarista', de: (p) => { if (p.anot == null) p.anot = etiqueta(p, 'Annotator'); return p.anot ? [p.anot] : []; } },
+  };
   let porFecha = {};
   R.base = async function (args, sigue) {
     const id = +args[0], b = await nodo(id);
-    if (!b) { A.reemplazar('bases'); return; }
+    if (!b || b.tipo !== 'base') { A.reemplazar('bases'); return; }
+    A.arriba = b.padre ? 'bases/' + b.padre : 'bases';
     A.titulo(b.nombre);
     const lista = el('ul', { class: 'lista' }), nota = el('p', { class: 'nota', role: 'status' }), mas = el('div');
-    const pintarOrden = () => { bOrden.textContent = porFecha[id] ? 'Volver al orden original' : 'Ordenar de la más reciente a la más antigua'; bOrden.classList.toggle('activo', !!porFecha[id]); };
-    const bOrden = el('button', { type: 'button', onclick: () => { porFecha[id] = !porFecha[id]; pintarOrden(); pintar(); A.decir(porFecha[id] ? 'Ordenadas de la más reciente a la más antigua.' : 'En el orden original de la base.'); } });
-    pintarOrden();
-    let todas = [], filtroEco = '';
-    // Búsqueda por código ECO: solo aparece si las partidas de la base lo traen.
-    const campoEco = el('input', { type: 'search', id: 'eco', placeholder: 'Por ejemplo B90, o solo B9', 'aria-label': 'Código ECO de la apertura, por ejemplo B90, o solo B9', autocomplete: 'off', autocapitalize: 'characters', enterkeyhint: 'search' });
-    const bQuitar = el('button', { type: 'button', text: 'Ver todas', hidden: true, onclick: () => { campoEco.value = ''; filtroEco = ''; pintar().then(() => A.decir(nota.textContent)); } });
-    const formEco = el('form', { role: 'search', class: 'buscador', hidden: true, onsubmit: (e) => {
-      e.preventDefault(); const v = campoEco.value.trim().toUpperCase();
-      if (v && !/^[A-E]\d{0,2}$/.test(v)) { A.decir('Un código ECO es una letra de la A a la E y hasta dos cifras, por ejemplo B90.'); return; }
-      filtroEco = v; pintar().then(() => A.decir(nota.textContent));
-    } }, campoEco, el('button', { type: 'submit', text: 'Buscar por ECO' }), bQuitar);
+    let todas = [], texto = '', grupo = null;
+    const campo = el('input', { type: 'search', id: 'buscaBase', placeholder: 'Jugador, torneo, apertura o ECO', 'aria-label': 'Buscar en la base por jugador, torneo, apertura o código ECO', autocomplete: 'off', enterkeyhint: 'search' });
+    const bQuitar = el('button', { type: 'button', text: 'Ver todas', hidden: true, onclick: () => { campo.value = ''; texto = ''; grupo = null; pintar().then(() => A.decir(nota.textContent)); } });
+    const form = el('form', { role: 'search', class: 'buscador', onsubmit: (e) => { e.preventDefault(); campo.blur(); texto = campo.value.trim(); grupo = null; pintar().then(() => A.decir(nota.textContent)); } },
+      campo, el('button', { type: 'submit', text: 'Buscar' }), bQuitar);
     function tarjeta(p, pos) {
+      const fecha = sinDato((p.fecha || '').replace(/\.\?\?/g, '')) ? '' : p.fecha.replace(/\.\?\?/g, ''), evento = sinDato(p.evento) ? '' : p.evento;
       return el('li', null, el('button', { type: 'button', class: 'tarjeta', onclick: () => A.ir('juego/' + p.id),
-        'aria-label': pos + '. ' + p.blancas + ' contra ' + p.negras + '. ' + (p.resultado === '*' ? 'Sin resultado' : A.resultadoDicho(p.resultado)) + (p.fecha ? '. ' + p.fecha.replace(/\.\?\?/g, '') : '') + (p.evento && p.evento !== '?' ? '. ' + p.evento : '') + (ecoDe(p) ? '. ' + ecoDe(p).split('').join(' ') : '') },
-      el('strong', { text: pos + '. ' + p.blancas + ' – ' + p.negras }),
-      el('span', { class: 'sub', text: [p.resultado, p.fecha.replace(/\.\?\?/g, ''), p.evento !== '?' ? p.evento : '', ecoDe(p)].filter(Boolean).join(' · ') })));
+        // Sin resultado suele ser el capítulo de un libro («Línea 2, 5.c4 – 6.Cc3»): ni «contra» ni «sin resultado».
+        'aria-label': [pos + '. ' + tituloDe(p, p.resultado === '*' ? ', ' : ' contra '), p.resultado === '*' ? '' : A.resultadoDicho(p.resultado), fecha, evento, ecoDe(p).split('').join(' ')].filter(Boolean).join('. ') },
+      el('strong', { text: pos + '. ' + tituloDe(p) }),
+      el('span', { class: 'sub', text: [p.resultado === '*' ? '' : p.resultado, ecoDe(p), evento, fecha].filter(Boolean).join(' · ') }),
+      arranque(p) ? el('span', { class: 'sub arranque', text: arranque(p) }) : null));
+    }
+    function casa(p) {
+      if (grupo) return MODOS[grupo.modo].de(p).includes(grupo.valor);
+      if (!texto) return true;
+      const t = llano(texto);
+      return ecoDe(p).toLowerCase().startsWith(t) || llano([p.blancas, p.negras, p.evento, p.fecha, window.Aperturas.nombre(ecoDe(p), '')].join(' | ')).includes(t);
     }
     async function pintar() {
       todas = (await partidasDe(id)).sort((x, y) => x.orden - y.orden); if (!sigue()) return;
-      formEco.hidden = !todas.some((p) => ecoDe(p)); bQuitar.hidden = !filtroEco;
-      const elegidas = filtroEco ? todas.filter((p) => ecoDe(p).startsWith(filtroEco)) : todas;
+      // Las bases añadidas antes de la versión 11 no tienen apuntado su tamaño: se calcula una vez.
+      if (b.bytes == null && todas.length) { b.bytes = todas.reduce((s, p) => s + p.pgn.length + 2, 0); pet((await alm('nodos', 'readwrite')).put(b)).catch(() => {}); }
+      const filtrando = !!(grupo || texto); bQuitar.hidden = !filtrando;
+      const elegidas = filtrando ? todas.filter(casa) : todas;
       const vista = porFecha[id] ? elegidas.map((p, i) => [p, i]).sort((x, y) => (fechaClave(y[0].fecha) < fechaClave(x[0].fecha) ? -1 : fechaClave(y[0].fecha) > fechaClave(x[0].fecha) ? 1 : x[1] - y[1])).map((x) => x[0]) : elegidas;
-      nota.textContent = !todas.length ? 'La base está vacía. Añade partidas de un PGN o crea una partida nueva.'
-        : filtroEco ? (elegidas.length ? elegidas.length + (elegidas.length === 1 ? ' partida' : ' partidas') + ' con el código ' + filtroEco + ', de ' + todas.length + '.' : 'Ninguna partida con el código ' + filtroEco + '.')
-        : todas.length + (todas.length === 1 ? ' partida.' : ' partidas.');
+      const que = grupo ? MODOS[grupo.modo].uno + ' ' + grupo.valor : '«' + texto + '»';
+      nota.textContent = !todas.length ? 'La base está vacía. En «Opciones de la base» puedes añadir partidas de un PGN o crear una partida nueva.'
+        : filtrando ? (elegidas.length ? plural(elegidas.length, 'partida', 'partidas') + ' de ' + todas.length + ': ' + que + '.' : 'Ninguna partida: ' + que + '.')
+        : plural(todas.length, 'partida.', 'partidas.');
       let hasta = 0; lista.replaceChildren();
       const tanda = () => {
         const trozo = vista.slice(hasta, hasta + 200).map((p, i) => tarjeta(p, hasta + i + 1)); lista.append(...trozo); hasta += trozo.length;
@@ -325,21 +414,46 @@
       };
       tanda();
     }
-    A.poner(el('div', { class: 'acciones' }, bOrden,
-      el('button', { type: 'button', text: 'Añadir partidas de un PGN', onclick: async () => {
-        const fs = await elegirArchivos(); if (!fs.length) return; nota.textContent = 'Leyendo el archivo…';
-        try { const n = await importar(id, fs, (k) => { nota.textContent = 'Guardadas ' + k + ' partidas…'; }); await pintar(); A.decir('Añadidas ' + n + ' partidas.'); }
-        catch (e) { nota.textContent = 'No se pudo guardar: ' + (e && e.message ? e.message : e); }
-      } }),
-      el('button', { type: 'button', text: 'Partida nueva', onclick: async () => {
+    /** Lista de jugadores, torneos, códigos ECO, años o comentaristas de la base, cada uno con su número de partidas; al elegir uno salen sus partidas. */
+    async function listarPor(modo) {
+      const M = MODOS[modo], cuenta = new Map();
+      for (const p of todas) for (const v of new Set(M.de(p))) cuenta.set(v, (cuenta.get(v) || 0) + 1);
+      if (!cuenta.size) { A.decir('Las partidas de esta base no traen ese dato.'); return; }
+      let filas = [...cuenta], aviso = '';
+      if (filas.length > 300) { filas = filas.sort((x, y) => y[1] - x[1]).slice(0, 300); aviso = 'Hay ' + cuenta.size + '. Se muestran los 300 con más partidas; para los demás usa el buscador.'; }
+      filas.sort((x, y) => (M.alReves ? -1 : 1) * x[0].localeCompare(y[0], 'es', { numeric: true, sensitivity: 'base' }));
+      const v = await A.elegir(M.titulo, filas.map(([valor, n]) => ({ texto: (M.rotulo ? M.rotulo(valor) : valor) + ' (' + n + ')', dicho: (M.rotulo ? M.rotulo(valor) : valor) + ', ' + plural(n, 'partida', 'partidas'), valor })), aviso);
+      if (v == null) return;
+      grupo = { modo, valor: v }; texto = ''; campo.value = ''; await pintar(); A.decir(nota.textContent);
+      const f = lista.querySelector('button'); if (f) f.focus();
+    }
+    async function opciones() {
+      const que = await A.elegir('Opciones de la base', [
+        { texto: porFecha[id] ? 'Volver al orden original' : 'Ordenar de la más reciente a la más antigua', valor: 'orden' },
+        { texto: 'Listar por jugadores', valor: 'jugador' }, { texto: 'Listar por torneos', valor: 'evento' }, { texto: 'Listar por aperturas, código ECO', valor: 'eco' },
+        { texto: 'Listar por años', valor: 'ano' }, { texto: 'Listar por comentaristas', valor: 'comentarista' },
+        { texto: 'Partida nueva', valor: 'nueva' }, { texto: 'Posición nueva desde un FEN', valor: 'fen' }, { texto: 'Posición nueva colocando las piezas', valor: 'editor' },
+        { texto: 'Añadir partidas de un PGN', valor: 'anadir' }, { texto: 'Exportar la base', valor: 'exportar' }],
+      [b.nombre, plural(todas.length, 'partida', 'partidas'), fechaCorta(b.creado), tamano(b.bytes)].filter(Boolean).join(' · '));
+      if (que == null) return;
+      if (que === 'orden') { porFecha[id] = !porFecha[id]; await pintar(); A.decir(porFecha[id] ? 'Ordenadas de la más reciente a la más antigua.' : 'En el orden original de la base.'); }
+      else if (MODOS[que]) await listarPor(que);
+      else if (que === 'nueva') {
         const orden = todas.reduce((m, p) => Math.max(m, p.orden), 0) + 1, hoy = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
         const pgn = N.escribirPGN(N.nuevoArbol(), { Event: 'Análisis', Date: hoy, White: 'Análisis', Black: '?' }, { mios: true });
         A.ir('juego/' + (await pet((await alm('partidas', 'readwrite')).add(fichaDe(pgn, id, orden)))));
-      } }),
-      el('button', { type: 'button', text: 'Posición nueva desde un FEN', onclick: async () => { const nueva = await posicionDesdeFen(id); if (nueva) A.ir('juego/' + nueva); } }),
-      el('button', { type: 'button', text: 'Posición nueva colocando las piezas', onclick: () => A.ir('editor/' + id) }),
-      el('button', { type: 'button', text: 'Exportar la base', onclick: () => A.exportar({ titulo: 'Exportar la base', nombre: N.nombreDeArchivo(b.nombre), preparar: async () => ({ hay: {}, generar: () => todas.map((p) => p.pgn.trim()).join('\n\n') + '\n' }) }) })),
-    formEco, nota, lista, mas);
+      } else if (que === 'fen') { const nueva = await posicionDesdeFen(id); if (nueva) A.ir('juego/' + nueva); }
+      else if (que === 'editor') A.ir('editor/' + id);
+      else if (que === 'anadir') {
+        const fs = await elegirArchivos(); if (!fs.length) return; nota.textContent = 'Leyendo el archivo…';
+        try {
+          const n = await importar(id, fs, (k) => { nota.textContent = 'Guardadas ' + k + ' partidas…'; });
+          if (b.bytes != null) { b.bytes += fs.reduce((s, f) => s + (f.size || 0), 0); await pet((await alm('nodos', 'readwrite')).put(b)); }
+          await pintar(); A.decir('Añadidas ' + n + ' partidas.');
+        } catch (e) { nota.textContent = 'No se pudo guardar: ' + (e && e.message ? e.message : e); }
+      } else if (que === 'exportar') A.exportar({ titulo: 'Exportar la base', nombre: N.nombreDeArchivo(b.nombre), preparar: async () => ({ hay: {}, generar: () => todas.map((p) => p.pgn.trim()).join('\n\n') + '\n' }) });
+    }
+    A.poner(form, el('button', { type: 'button', text: 'Opciones de la base', onclick: opciones }), nota, lista, mas);
     await pintar();
   };
 
@@ -348,7 +462,8 @@
     const id = +args[0], p = await pet((await alm('partidas')).get(id));
     if (!p) { A.reemplazar('bases'); return; }
     const leida = N.leerPGN(p.pgn), arbol = leida.arbol, tags = leida.tags;
-    const tituloPartida = p.blancas + ' – ' + p.negras;
+    const tituloPartida = tituloDe(p);
+    A.arriba = 'base/' + p.base;
     const vecinas = (await pet((await alm('partidas')).index('base').getAll(p.base))).sort((x, y) => x.orden - y.orden).map((x) => x.id), pos = vecinas.indexOf(id);
     if (!sigue()) return;
     A.titulo(tituloPartida, 'Partida ' + (pos + 1) + ' de ' + vecinas.length);
@@ -378,7 +493,7 @@
     const datos = [tags.Event && tags.Event !== '?' ? tags.Event : '', (tags.Date || '').replace(/\.\?\?/g, '').replace(/^\?+$/, ''), tags.Result && tags.Result !== '*' ? tags.Result : ''].filter(Boolean).join(' · ');
     A.poner(datos ? el('p', { class: 'nota', text: datos }) : null,
       leida.errores.length ? el('p', { class: 'nota', role: 'status', text: 'Aviso: el archivo tiene jugadas que no son legales (' + leida.errores.slice(0, 3).join(', ') + '). Se muestra hasta donde la partida es correcta.' }) : null, v.raiz);
-    A.decir(p.blancas + ' contra ' + p.negras + '. Partida ' + (pos + 1) + ' de ' + vecinas.length + '. ' + (arbol.raiz.coment ? arbol.raiz.coment : 'Posición inicial.'));
+    A.decir(tituloDe(p, ' contra ') + '. Partida ' + (pos + 1) + ' de ' + vecinas.length + '. ' + (arbol.raiz.coment ? arbol.raiz.coment : 'Posición inicial.'));
     return () => { if (relojGuardar) guardarYa().catch(() => {}); v.destruir(); };
   };
 

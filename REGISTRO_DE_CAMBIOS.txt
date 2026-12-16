@@ -189,3 +189,16 @@ V10 (16/12/2026, mediodía). Pedido de Daniel (11:29 y 11:36)
 - Cuadro de variantes también en las partidas de torneos (pedido de las 11:42): antes solo salía en las bases propias (cfg.propia). Ahora, con el ajuste activado, Siguiente lo abre en
   cualquier partida cuya jugada tenga más de una continuación; la primera es la de la partida. El ajuste rápido «Cuadro para elegir la variante» sale en todos los menús de partida.
 - Explorador de Lichess: Daniel no quiere cuentas ni claves (11:42). Sin iniciar sesión Lichess no lo sirve: NO se hace.
+
+V11 (16/12/2026). Mis bases de datos como un explorador de archivos (pedido de Daniel con capturas de Chess Studio).
+- Carpetas (bases.js R.bases): tres botones: «Añadir un PGN de tus archivos» (cada archivo elegido = una base con el nombre del archivo, en la carpeta
+  abierta; se apunta su tamaño en nodo.bytes; se queda en la carpeta con el foco en la base nueva), «Nueva carpeta», «Nueva base de datos vacía».
+  Orden por nombre (porNombre, numérico), carpetas primero. Carpeta: «nombre (N)» con N elementos; base: partidas · fecha · tamaño.
+  Se dice «Carpeta, nombre, N elementos» / «Base de datos, nombre, N partidas», sin guiones bajos (dichoDe). Opciones: nombre, MOVER a otra carpeta (elegirCarpeta), borrar.
+- Base (R.base): al abrir sale la lista. Arriba un buscador único (jugador, torneo, apertura, ECO por prefijo; sin acentos) y un solo botón «Opciones de la base»
+  (orden, listar por jugadores/torneos/ECO/años/comentaristas con cuenta —tope 300—, partida nueva, FEN, colocar piezas, añadir PGN, exportar).
+  Tarjeta: «N. Blancas – Negras» (sin negras: solo el título, capítulo de libro), datos, y primeras jugadas con el principio del comentario (.sub.arranque, solo visual).
+  Sin resultado no se dice «contra» ni «sin resultado».
+- Volver sin pila: A.arriba en carpeta (su carpeta madre), base (su carpeta) y partida (su base). Antes iba siempre a la raíz.
+- Probado con Playwright (iPhone 13 simulado): crear carpetas anidadas, añadir dos PGN, buscar, listar por, mover, volver tras recargar. Sin probar con VoiceOver ni el selector de archivos de un iPhone real.
+- En iPhone no se puede elegir una carpeta entera de Archivos (Safari no lo admite): se eligen varios archivos a la vez.

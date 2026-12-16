@@ -108,6 +108,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .tarjeta.activo { background: var(--capa); color: var(--texto); border: 2px solid var(--acento); font-weight: 400; }
 .tarjeta strong { font-weight: 650; overflow-wrap: anywhere; }
 .tarjeta .sub { color: var(--suave); font-size: .92rem; overflow-wrap: anywhere; }
+.tarjeta .sub.arranque { font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; min-width: 0; }
 .insignia { display: inline-flex; align-items: center; gap: 7px; justify-self: start; font-size: .74rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; color: var(--vivo); }
 .insignia:not(.calma)::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 22%, transparent); }
 .insignia.calma { color: var(--suave); }

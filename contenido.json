@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-16",
+      "titulo": "Mis bases de datos, como un explorador de archivos",
+      "texto": "Mis bases de datos se ordena ahora por carpetas, con todas las carpetas que quieras unas dentro de otras. «Añadir un PGN de tus archivos» trae uno o varios archivos a la carpeta en la que estás: cada archivo es una base de datos. Cada carpeta dice cuántos elementos tiene y cada base, cuántas partidas. Al abrir una base sale directamente la lista de partidas, con sus primeras jugadas, y arriba un buscador por jugador, torneo, apertura o código ECO. En «Opciones de la base» puedes listar las partidas por jugadores, torneos, aperturas, años o comentaristas. En las opciones de cada carpeta o base puedes moverla a otra carpeta."
+    },
+    {
+      "fecha": "2026-12-16",
       "titulo": "Motor con varios hilos, colocar una posición y final de la partida",
       "texto": "El motor puede usar varios núcleos del procesador: en Ajustes generales, Motor, eliges los hilos y hasta 256 megas de memoria. En el Tablero de análisis y en tus bases de datos hay «Posición nueva colocando las piezas», para montar una posición desde cero. Y al llegar a la última jugada de una partida terminada se dice cómo acabó: última jugada, ganan blancas, ganan negras o tablas. En las partidas de torneos, si has añadido variantes, al pulsar Siguiente sale el cuadro para elegir la línea, igual que en tus bases."
     },
@@ -75,8 +80,8 @@
       "texto": [
         "En el menú de la partida, arriba a la derecha, «Compartir el PGN de esta partida» abre directamente el menú de compartir del teléfono.",
         "En ese mismo menú, en Posición, hay tres opciones. «Compartir esta posición en FEN» abre el menú de compartir del teléfono para enviarla ya por WhatsApp, correo u otra aplicación. «Copiar esta posición en FEN» solo la guarda en el portapapeles, para pegarla tú donde quieras. «Compartir esta posición como imagen» envía una foto del tablero con las piezas y las letras y números de las casillas, visto como lo tienes en pantalla. El FEN es una línea de texto que describe la posición completa: cualquier programa de ajedrez la entiende.",
-        "Para abrir una posición que te han enviado en FEN: cópiala, entra en Tablero de análisis desde el menú principal (o en cualquiera de tus bases de datos), pulsa «Posición nueva desde un FEN» y pégala. Se crea una partida que empieza en esa posición; lo que analices se guarda solo.",
-        "Si lo que te han enviado es una foto del tablero y no un FEN, la aplicación no puede leerla: monta la posición con «Posición nueva colocando las piezas».",
+        "Para abrir una posición que te han enviado en FEN: cópiala, entra en Tablero de análisis desde el menú principal (o en cualquiera de tus bases de datos), pulsa «Opciones de la base», después «Posición nueva desde un FEN», y pégala. Se crea una partida que empieza en esa posición; lo que analices se guarda solo.",
+        "Si lo que te han enviado es una foto del tablero y no un FEN, la aplicación no puede leerla: monta la posición con «Posición nueva colocando las piezas», en Opciones de la base.",
         "Si has añadido algo tuyo a la partida, antes se te pregunta si la quieres con tus análisis o solo la partida original.",
         "«Exportar la ronda o el torneo» prepara un PGN con todas las partidas. «Guardar en mis bases de datos» la guarda en una de tus bases."
       ]
@@ -84,10 +89,13 @@
     {
       "titulo": "Mis bases de datos",
       "texto": [
-        "Puedes abrir archivos PGN del teléfono y ordenarlos en carpetas, con carpetas dentro de carpetas.",
-        "Dentro de una base, un botón ordena las partidas de la más reciente a la más antigua y, al pulsarlo otra vez, vuelve al orden original. También puedes buscar por código ECO.",
+        "Funciona como un explorador de archivos. «Añadir un PGN de tus archivos» abre los archivos del teléfono: eliges uno o varios, y cada archivo entra como una base de datos en la carpeta en la que estás.",
+        "«Nueva carpeta» crea una carpeta. Dentro de una carpeta puedes crear más carpetas, sin límite, y añadir bases. Las carpetas salen primero y todo va por orden de nombre. Cada carpeta dice cuántos elementos contiene y cada base, cuántas partidas.",
+        "El botón Opciones que acompaña a cada carpeta o base sirve para cambiarle el nombre, moverla a otra carpeta o borrarla.",
+        "Al abrir una base sale la lista de sus partidas. Arriba hay un buscador: escribe un jugador, un torneo, una apertura o un código ECO, por ejemplo B90 o solo B9. «Ver todas» quita la búsqueda.",
+        "«Opciones de la base» reúne lo demás: ordenar de la más reciente a la más antigua, listar por jugadores, torneos, aperturas, años o comentaristas, crear una partida o una posición nueva, añadir partidas de otro PGN y exportar la base.",
         "Si una jugada tiene varias continuaciones, al pulsar Siguiente sale un cuadro para elegir la línea.",
-        "«Posición nueva colocando las piezas» abre un tablero vacío. Toca una casilla y elige la pieza que va en ella. Para ir más deprisa, en «Al tocar una casilla» puedes fijar una pieza: cada toque la coloca sin preguntar, y tocar otra vez la quita. Eliges también a quién le toca jugar y los enroques que siguen siendo posibles. El botón de leer la posición, arriba, dice lo que llevas colocado. «Abrir la posición» comprueba que sea legal y crea una partida que empieza ahí."
+        "«Posición nueva colocando las piezas», en Opciones de la base, abre un tablero vacío. Toca una casilla y elige la pieza que va en ella. Para ir más deprisa, en «Al tocar una casilla» puedes fijar una pieza: cada toque la coloca sin preguntar, y tocar otra vez la quita. Eliges también a quién le toca jugar y los enroques que siguen siendo posibles. El botón de leer la posición, arriba, dice lo que llevas colocado. «Abrir la posición» comprueba que sea legal y crea una partida que empieza ahí."
       ]
     },
     {
