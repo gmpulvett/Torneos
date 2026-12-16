@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "fecha": "2026-12-16",
+      "titulo": "Compartir la posición y motor más fácil de encontrar",
+      "texto": "En el menú de la partida puedes compartir o copiar la posición en FEN y compartirla como imagen. En el menú principal hay un Tablero de análisis: ahí pegas un FEN que te hayan enviado y lo conviertes en una posición para analizar, guardar y compartir. Las jugadas del motor están siempre en el mismo sitio, justo debajo del tablero."
+    },
+    {
       "fecha": "2026-12-15",
       "titulo": "Nace Direct Chess",
       "texto": "Torneos de ajedrez en directo, con los datos de Lichess. Tablero que se oye y se toca con VoiceOver y TalkBack, motor de análisis, tus propias bases de datos en PGN, reloj de ajedrez y cronómetro de posiciones. Aquí se irá contando lo nuevo que llegue."
@@ -11,7 +16,7 @@
       "titulo": "Seguir un torneo en directo",
       "texto": [
         "La pantalla de Torneos tiene cuatro secciones: En juego, Finalizados, Próximos y Buscar. En la sección En juego, los torneos que tienen partidas en vivo en ese momento salen siempre los primeros.",
-        "Al entrar en un torneo ves las partidas de la ronda, mesa por mesa, con su estado: en juego o el resultado. Con «Ver rondas anteriores» pasas a otra ronda.",
+        "Al entrar en un torneo ves las partidas de la ronda, mesa por mesa, con su estado: en juego o el resultado. Con «Mostrar todas las rondas» pasas a otra ronda.",
         "Una partida en juego se abre en la posición actual y se va poniendo al día sola. Una partida terminada se abre en la posición inicial."
       ]
     },
@@ -45,7 +50,7 @@
       "titulo": "El motor de análisis",
       "texto": [
         "El motor es Stockfish 19 y siempre empieza desactivado. Se activa y se desactiva con el botón Motor de la barra de abajo.",
-        "Sus jugadas aparecen debajo del tablero, numeradas. De cada una se dice la jugada, la valoración y las jugadas que vienen después. Al tocar una dos veces, se juega en el tablero como variante tuya.",
+        "Sus jugadas están siempre en el mismo sitio, justo debajo del tablero y de la línea de la jugada, numeradas, y no se mueven al pasar jugadas: mientras el motor calcula dicen «calculando». Su título, «Motor», es un encabezado, así que también se llega con el rotor. De cada una se dice la jugada, la valoración y las jugadas que vienen después. Al tocar una dos veces, se juega en el tablero como variante tuya.",
         "En Ajustes generales, Motor, eliges cuántas jugadas propone, cuántas jugadas de cada línea dice el lector y si quieres flechas en el tablero."
       ]
     },
@@ -61,6 +66,8 @@
       "titulo": "Compartir o guardar una partida",
       "texto": [
         "En el menú de la partida, arriba a la derecha, «Compartir el PGN de esta partida» abre directamente el menú de compartir del teléfono.",
+        "En ese mismo menú, en Posición: «Compartir esta posición en FEN», «Copiar esta posición en FEN» y «Compartir esta posición como imagen». La imagen lleva solo el tablero con las piezas y las letras y números de las casillas, visto como lo tienes en pantalla.",
+        "Para abrir una posición que te han enviado en FEN: cópiala, entra en Tablero de análisis desde el menú principal (o en cualquiera de tus bases de datos), pulsa «Posición nueva desde un FEN» y pégala. Se crea una partida que empieza en esa posición; lo que analices se guarda solo.",
         "Si has añadido algo tuyo a la partida, antes se te pregunta si la quieres con tus análisis o solo la partida original.",
         "«Exportar la ronda o el torneo» prepara un PGN con todas las partidas. «Guardar en mis bases de datos» la guarda en una de tus bases."
       ]

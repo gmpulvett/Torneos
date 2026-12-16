@@ -127,7 +127,10 @@ ul.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 
 /* Partida */
 .partida {
-  --barraVal: 0px; --lado: calc(min(100vw - var(--barraVal), 100dvh - 292px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * var(--esc));
+  /* --motor: el alto del recuadro del motor mientras está activado (lo pone partida.js). El tablero se encoge lo justo para que el motor quepa entero
+     entre el tablero y la barra de abajo, sin tener que bajar la página: así está siempre en el mismo punto de la pantalla. */
+  --barraVal: 0px; --motor: 0px;
+  --lado: calc(min(100vw - var(--barraVal), max(100dvh - 292px - var(--motor) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 58vw)) * var(--esc));
   display: flex; flex-direction: column; gap: 10px;
 }
 .partida.conBarra { --barraVal: 18px; }
@@ -188,14 +191,15 @@ ul.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .soloEnSolo { display: none; }
 .partida.solo .soloEnSolo { display: block; width: 100%; min-height: 60px; font-size: 1.1rem; }
 .partida.solo .notacion, .partida.solo .comentario, .partida.solo .continuaciones { display: none !important; }
-/* Jugadas del motor: debajo del tablero, sin tapar nada. */
-.sugerida { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--radio); background: var(--capa); border: 1px solid var(--linea); }
+/* Jugadas del motor: justo debajo del tablero y de la línea de la jugada, siempre en el mismo sitio y del mismo tamaño. En el móvil, una fila por línea. */
+.sugerida { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: var(--radio); background: var(--capa); border: 1px solid var(--linea); }
+.sugerida h2 { margin: 0; font-size: .9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lineasMotor { display: flex; flex-direction: column; gap: 6px; }
-.lineasMotor button { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 9px 12px; font-variant-numeric: tabular-nums; }
-.lineasMotor .cab { display: flex; align-items: baseline; gap: 9px; }
+.lineasMotor button { display: flex; flex-direction: row; align-items: baseline; gap: 9px; text-align: left; height: 48px; min-height: 48px; padding: 0 12px; line-height: 46px; white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
+.lineasMotor .cab { display: flex; align-items: baseline; gap: 9px; flex: none; }
 .lineasMotor b { color: var(--acento); min-width: 1ch; }
-.lineasMotor .val { margin-left: auto; font-weight: 700; }
-.lineasMotor .sigue { color: var(--suave); font-weight: 400; font-size: .93rem; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.lineasMotor .val { font-weight: 700; }
+.lineasMotor .sigue { flex: 1; min-width: 0; color: var(--suave); font-weight: 400; font-size: .93rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Barra de moverse por la partida: fija abajo, siempre en el mismo sitio. */
 .navPartida {
   position: fixed; z-index: 18; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, 1fr);
@@ -257,6 +261,11 @@ dialog button { background: var(--capa2); }
   :root[data-tam="max"] #tablero { border-radius: 8px; }
   .jugadas { max-height: calc(100dvh - 330px); }
   .navPartida { grid-template-columns: repeat(6, minmax(0, 120px)); justify-content: center; }
+  /* Con sitio a la derecha del tablero, cada línea del motor enseña dos renglones de continuación. */
+  .sugerida { padding: 12px; gap: 8px; }
+  .lineasMotor button { flex-direction: column; align-items: stretch; gap: 2px; height: 5.6rem; min-height: 5.6rem; padding: 9px 12px; line-height: inherit; white-space: normal; }
+  .lineasMotor .val { margin-left: auto; }
+  .lineasMotor .sigue { flex: none; white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 }
 /* Móvil girado: la barra de arriba deja de quedarse fija para que el tablero ocupe casi todo el alto. */
 @media (orientation: landscape) and (max-height: 520px) {

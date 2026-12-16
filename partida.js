@@ -9,6 +9,49 @@
   // Con ratón (ordenador) la notación va en un recuadro con desplazamiento propio; con el dedo, entera en la página.
   const conRecuadro = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
 
+  // ----- Imagen de la posición, para compartirla: solo el tablero, las piezas y las letras y números de las casillas -----
+  const figuras = { clave: '', img: {}, lista: null };
+  const colorDe = (nombre) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
+  function prepararFiguras() {
+    const col = { pb: colorDe('--pb') || '#FFFFFF', pn: colorDe('--pn') || '#000000', pd: colorDe('--pd') || '#ECECEC' }, clave = col.pb + col.pn + col.pd;
+    if (figuras.clave === clave && figuras.lista) return figuras.lista;
+    figuras.clave = clave; figuras.img = {};
+    const img = figuras.img;
+    figuras.lista = Promise.all(Object.keys(window.PIEZAS).map((cod) => new Promise((ok) => {
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" width="270" height="270">' + window.PIEZAS[cod].replace(/var\(--(p[bnd])\)/g, (t, k) => col[k]) + '</svg>';
+      const im = new Image(); im.onload = () => { img[cod] = im; ok(); }; im.onerror = () => ok();
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    })));
+    return figuras.lista;
+  }
+  function figurasListas() { return !!figuras.lista && Object.keys(window.PIEZAS).every((c) => figuras.img[c]); }
+  /** Devuelve un archivo PNG con la posición, vista desde el bando que está abajo en el tablero. Sin marcas de última jugada ni flechas. */
+  function imagenDePosicion(fen, orient) {
+    const L = 1080, c = L / 8, lienzo = document.createElement('canvas'); lienzo.width = lienzo.height = L;
+    const g = lienzo.getContext('2d'), clara = colorDe('--clara') || '#C9A06A', oscura = colorDe('--oscura') || '#66422A', mapa = {};
+    for (const p of N.piezasDe(fen)) mapa[p.casilla] = p.color + p.tipo;
+    g.font = '700 ' + Math.round(c * 0.2) + 'px system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+      const col = (orient === 'w' ? 'abcdefgh' : 'hgfedcba')[j], fila = orient === 'w' ? 8 - i : i + 1, osc = ('abcdefgh'.indexOf(col) + fila) % 2 === 1;
+      g.fillStyle = osc ? oscura : clara; g.fillRect(j * c, i * c, c, c);
+      g.fillStyle = osc ? clara : oscura;
+      if (j === 0) { g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(String(fila), c * 0.06, i * c + c * 0.07); }
+      if (i === 7) { g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.fillText(col, (j + 1) * c - c * 0.06, L - c * 0.08); }
+      const cod = mapa[col + fila];
+      if (cod) { if (!figuras.img[cod]) throw new Error('figura'); g.drawImage(figuras.img[cod], j * c + c * 0.03, i * c + c * 0.03, c * 0.94, c * 0.94); }
+    }
+    const datos = atob(lienzo.toDataURL('image/png').split(',')[1]), bytes = new Uint8Array(datos.length);
+    for (let k = 0; k < datos.length; k++) bytes[k] = datos.charCodeAt(k);
+    return new File([bytes], 'posicion.png', { type: 'image/png' });
+  }
+  function copiarTexto(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+    return new Promise((ok, mal) => {
+      const a = el('textarea', { 'aria-hidden': 'true', style: 'position:fixed;opacity:0' }); a.value = t; document.body.append(a); a.select();
+      let bien = false; try { bien = document.execCommand('copy'); } catch (e) { bien = false; } a.remove(); (bien ? ok : mal)();
+    });
+  }
+
   /**
    * cfg: { arbol, tags, nodo, jugadores: { w, b } con { nombre, titulo, elo, fed },
    *        relojes(nodo) -> { w, b, corre } | null, enVivo() -> bool, alEditar(), propia (partida de una base del usuario),
@@ -29,7 +72,8 @@
      * así, si el lector lo vuelve a leer (al tocarlo otra vez con el dedo, o porque la pantalla ha cambiado), no hay nada que decir
      * y solo se oyen la pieza y la jugada. Recupera el nombre al salir de él, o a los ocho segundos de no pulsarlo.
      */
-    const MUDO = '\u00A0', mudos = [];
+    // Carácter sin anchura: el lector no tiene nada que pronunciar. Con el espacio duro (U+00A0) VoiceOver llegaba a decir «espacio».
+    const MUDO = '\u200B', mudos = [];
     function botonMudo(dibujo, texto, accion) {
       // En la primera pulsación el botón acaba de quedarse sin nombre y el lector lo repasa un instante: la jugada se dice un poco después, para que no se la coma.
       const b = boton(dibujo, texto, texto, () => { P.esperaExtra = b.getAttribute('aria-label') === MUDO ? 0 : 450; callar(); accion(); P.esperaExtra = 0; });
@@ -118,12 +162,19 @@
     const continuaciones = el('div', { class: 'fila continuaciones', hidden: true });
     const jugadas = el('div', { class: 'jugadas' });
     // Motor: una línea con su nombre y un botón por cada jugada que propone (doble toque: la juega en el tablero).
-    const motorInfo = el('p', { class: 'nota' });
+    // El motor está siempre en el mismo sitio, justo debajo del tablero y de la línea de la jugada, y no cambia de tamaño:
+    // sus botones no aparecen ni desaparecen al pasar jugadas (mientras calcula dicen «calculando»), y solo se les cambia el texto.
+    // Así el dedo los encuentra siempre en el mismo punto de la pantalla. Su título es un encabezado: se llega también con el rotor.
+    const motorInfo = el('h2', { class: 'nota', text: 'Motor' });
     const NUMEROS = ['Uno', 'Dos', 'Tres', 'Cuatro'];
-    const bLineas = NUMEROS.map((x, i) => el('button', { type: 'button', hidden: true, onclick: () => jugarSugerida(i) }));
-    const sugerida = el('section', { class: 'sugerida', 'aria-label': 'Jugadas del motor', hidden: true }, motorInfo, el('div', { class: 'lineasMotor' }, bLineas));
+    const bLineas = NUMEROS.map((x, i) => {
+      const san = el('strong'), val = el('span', { class: 'val' }), sigue = el('span', { class: 'sigue' });
+      const b = el('button', { type: 'button', hidden: true, onclick: () => jugarSugerida(i) }, el('span', { class: 'cab' }, el('b', { text: i + 1 }), san, val), sigue);
+      b.partes = { san, val, sigue }; return b;
+    });
+    const sugerida = el('section', { class: 'sugerida', 'aria-label': 'Motor', hidden: true }, motorInfo, el('div', { class: 'lineasMotor' }, bLineas));
     const notacion = el('div', { class: 'notacion' }, el('h2', { text: 'Jugadas' }), jugadas);
-    const panel = el('div', { class: 'panel' }, el('div', { class: 'filaEstado' }, estado, enDirecto), bNotacion, comentario, continuaciones, sugerida, notacion);
+    const panel = el('div', { class: 'panel' }, el('div', { class: 'filaEstado' }, estado, enDirecto), sugerida, bNotacion, comentario, continuaciones, notacion);
     raiz.append(nav, marcador, zona, panel);
 
     function enLineaOficial(n) { return !n.padre || n.oficial; }
@@ -365,7 +416,7 @@
     // ----- Motor -----
     let ultimaPintura = 0, pinturaPendiente = null;
     function alternarMotor() {
-      if (P.motor) { P.motor = false; window.Motor.apagar(); P.lineas = []; pintarMotor(); A.decir('Motor desactivado.'); }
+      if (P.motor) { P.motor = false; window.Motor.apagar(); P.lineas = []; pintarMotor(); sitioDelMotor(); A.decir('Motor desactivado.'); }
       else {
         P.motor = true;
         let dicho = false;
@@ -374,11 +425,15 @@
           const falta = 700 - (Date.now() - ultimaPintura);
           if (falta <= 0) { ultimaPintura = Date.now(); pintarMotor(); }
           else if (!pinturaPendiente) pinturaPendiente = setTimeout(() => { pinturaPendiente = null; ultimaPintura = Date.now(); pintarMotor(); }, falta);
-        }, () => { P.motor = false; pintarMotor(); A.decir('El motor no ha podido arrancar en este dispositivo.'); },
-        (nombre) => { pintarMotor(); if (!dicho) { dicho = true; A.decir('Motor activado: ' + nombre + '. Sus jugadas están debajo del tablero.'); } });
-        window.Motor.analizar(P.nodo.fen); pintarMotor();
+        }, () => { P.motor = false; pintarMotor(); sitioDelMotor(); A.decir('El motor no ha podido arrancar en este dispositivo.'); },
+        (nombre) => { pintarMotor(); if (!dicho) { dicho = true; A.decir('Motor activado: ' + nombre + '. Sus jugadas están justo debajo del tablero.'); } });
+        window.Motor.analizar(P.nodo.fen); pintarMotor(); sitioDelMotor();
+        // Con el dedo, la página vuelve arriba: el motor queda a la vista entre el tablero y la barra de abajo, en su sitio de siempre.
+        if (conDedo) window.scrollTo(0, 0);
       }
     }
+    /** Dice a los estilos cuánto ocupa el recuadro del motor, para que el tablero le deje sitio (en vertical). Su alto no cambia mientras está activado. */
+    function sitioDelMotor() { raiz.style.setProperty('--motor', P.motor ? (sugerida.offsetHeight + 10) + 'px' : '0px'); }
     // Con la pantalla apagada o la aplicación en segundo plano el motor descansa, para no gastar batería.
     const alOcultar = () => { if (!P.motor) return; if (document.hidden) window.Motor.descansar(); else window.Motor.analizar(P.nodo.fen); };
     document.addEventListener('visibilitychange', alOcultar);
@@ -386,31 +441,40 @@
       if (l.mate != null) return 'mate en ' + Math.abs(l.mate) + (l.mate > 0 ? ' para las blancas' : ' para las negras');
       return (l.cp >= 0 ? 'más ' : 'menos ') + Math.abs(l.cp / 100).toFixed(2).replace('.', ' coma ');
     }
+    const sinJugadas = { fen: '', si: false };
     function pintarMotor() {
-      const dichoMotor = A.conEstado('Motor', P.motor);
+      const dichoMotor = A.conEstado('Motor', P.motor), poner = (e, t) => { if (e.textContent !== t) e.textContent = t; };
       if (bMotor.getAttribute('aria-label') !== dichoMotor) bMotor.setAttribute('aria-label', dichoMotor);
       bMotor.classList.toggle('activo', P.motor);
-      raiz.classList.toggle('conBarra', P.motor); barra.hidden = !P.motor; sugerida.hidden = !P.motor;
+      raiz.classList.toggle('conBarra', P.motor);
+      if (barra.hidden === P.motor) barra.hidden = !P.motor;
+      if (sugerida.hidden === P.motor) sugerida.hidden = !P.motor;
       const sugeridas = [];
       if (P.motor) {
         const ls = P.lineas.filter((l) => l.fen === P.nodo.fen), l1 = ls[0], nombre = window.Motor.nombre() || 'Motor';
         barra.firstChild.style.height = Math.round(window.Motor.barra(l1) * 100) + '%';
-        const info = nombre + (l1 ? ' · profundidad ' + l1.prof : ' · calculando…');
-        if (motorInfo.textContent !== info) motorInfo.textContent = info;
+        if (sinJugadas.fen !== P.nodo.fen) { sinJugadas.fen = P.nodo.fen; sinJugadas.si = new N.Chess(P.nodo.fen).moves().length === 0; }
+        poner(motorInfo, 'Motor: ' + nombre + (sinJugadas.si ? '' : l1 ? ' · profundidad ' + l1.prof : ' · calculando…'));
         bLineas.forEach((b, i) => {
+          // Tantos botones como líneas elegidas en Ajustes, siempre a la vista con el motor activado.
+          const ver = i < aj.lineas;
+          if (b.hidden === ver) b.hidden = !ver;
+          if (!ver) return;
           // En pantalla, la línea entera que quepa. Al oído, las jugadas completas elegidas en Ajustes: seis son seis de cada bando.
-          const l = i < aj.lineas ? ls[i] : null, todas = l ? N.lineaDeMotor(P.nodo.fen, l.pv, 24) : [], js = todas.slice(0, aj.largoLinea * 2), m = js[0];
-          b.hidden = !m; if (!m) return;
-          // La línea se dice seguida: número, jugada, valoración y las jugadas que vienen después. Sin la palabra «sigue».
-          const dicho = NUMEROS[i] + ', ' + N.decirJugada(m, aj.fonetico) + ', ' + valorDicho(l) + (js.length > 1 ? ', ' + js.slice(1).map((x) => N.decirJugada(x, aj.fonetico)).join(', ') : '') + '.';
-          const visto = N.sanVisible(m.san) + ' ' + window.Motor.texto(l) + ' ' + (todas.length > 1 ? N.textoDeLinea(todas.slice(1)) : '');
-          if (b.getAttribute('aria-label') !== dicho) b.setAttribute('aria-label', dicho);
-          if (b.dataset.visto !== visto) {
-            b.dataset.visto = visto;
-            b.replaceChildren(el('span', { class: 'cab' }, el('b', { text: i + 1 }), el('strong', { text: N.sanVisible(m.san) }), el('span', { class: 'val', text: window.Motor.texto(l) })),
-              todas.length > 1 ? el('span', { class: 'sigue', text: N.textoDeLinea(todas.slice(1)) }) : null);
+          const l = ls[i] || null, todas = l ? N.lineaDeMotor(P.nodo.fen, l.pv, 24) : [], js = todas.slice(0, aj.largoLinea * 2), m = js[0];
+          let dicho, san, val = '', resto = '';
+          if (m) {
+            // La línea se dice seguida: número, jugada, valoración y las jugadas que vienen después. Sin la palabra «sigue».
+            dicho = NUMEROS[i] + ', ' + N.decirJugada(m, aj.fonetico) + ', ' + valorDicho(l) + (js.length > 1 ? ', ' + js.slice(1).map((x) => N.decirJugada(x, aj.fonetico)).join(', ') : '') + '.';
+            san = N.sanVisible(m.san); val = window.Motor.texto(l); resto = todas.length > 1 ? N.textoDeLinea(todas.slice(1)) : '';
+            if (aj.flechas && i < 2) sugeridas.push(m);
+          } else {
+            // Sin línea todavía: calculando. Si la primera ya va por cierta profundidad y esta no llega, es que no hay otra jugada legal.
+            san = sinJugadas.si ? 'No hay jugadas' : l1 && l1.prof >= 4 ? 'No hay otra jugada' : 'Calculando…';
+            dicho = NUMEROS[i] + ', ' + san.replace('…', '').toLowerCase() + '.';
           }
-          if (aj.flechas && i < 2) sugeridas.push(m);
+          if (b.getAttribute('aria-label') !== dicho) b.setAttribute('aria-label', dicho);
+          poner(b.partes.san, san); poner(b.partes.val, val); poner(b.partes.sigue, resto);
         });
       }
       pintarFlechas(sugeridas);
@@ -455,6 +519,31 @@
       reconstruir(); pintar(); if (cfg.alEditar) cfg.alEditar();
     }
 
+    // ----- Compartir la posición que se está viendo -----
+    function copiarFen() { copiarTexto(P.nodo.fen).then(() => A.decir('Posición copiada en FEN.'), () => A.decir('No se pudo copiar.')); }
+    async function compartirFen() {
+      // Se comparte solo el texto del FEN, sin título ni nada más.
+      if (navigator.share) { try { await navigator.share({ text: P.nodo.fen }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      copiarFen();
+    }
+    async function compartirImagen() {
+      // Con las piezas ya preparadas no hay ninguna espera entre el toque y el menú de compartir del teléfono (el teléfono lo exige así).
+      if (!figurasListas()) await prepararFiguras();
+      let archivo = null;
+      try { archivo = imagenDePosicion(P.nodo.fen, P.orient); } catch (e) { archivo = null; }
+      if (!archivo) { A.decir('No se ha podido crear la imagen.'); return; }
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+        // Solo la imagen: sin título ni texto, para que no llegue nada más que el tablero.
+        try { await navigator.share({ files: [archivo] }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+        const cerrar = A.ventana('Compartir la posición', [el('p', { class: 'nota', text: 'Imagen lista.' }),
+          el('div', { class: 'columna' }, el('button', { type: 'button', class: 'destacado', text: 'Compartir la imagen', onclick: () => { navigator.share({ files: [archivo] }).then(cerrar, () => {}); } }))]);
+        return;
+      }
+      // Sin menú de compartir (un ordenador): la imagen se descarga.
+      const url = URL.createObjectURL(archivo), a = el('a', { href: url, download: archivo.name }); document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 20000); A.decir('Imagen descargada.');
+    }
+
     // ----- Menú de la partida (arriba a la derecha) -----
     function verDatos() {
       // Se abre desde el menú de la partida y, al salir, se vuelve a ese menú, sobre la misma opción.
@@ -484,6 +573,7 @@
         grupo('Partida', orden('Compartir el PGN de esta partida', () => cfg.exportar && cfg.exportar()), cfg.exportarMas ? orden('Exportar la ronda o el torneo', cfg.exportarMas) : null,
           cfg.guardar ? orden('Guardar en mis bases de datos', cfg.guardar) : null, orden('Anotar esta jugada', anotar), orden('Datos de la partida', verDatos),
           extras.map((x) => orden(x.texto, x.accion, x.clase, x.desactivado))),
+        grupo('Posición', orden('Compartir esta posición en FEN', compartirFen), orden('Copiar esta posición en FEN', copiarFen), orden('Compartir esta posición como imagen', compartirImagen)),
         grupo('Tablero', orden(aj.soloTablero ? 'Mostrar la notación' : 'Ver solo el tablero', alternarSolo), orden('Girar el tablero', girar)),
         grupo('Ajustes rápidos', rapido('sonido', 'Sonido de la pieza al caer'), rapido('vibracion', 'Vibración al mover la pieza'),
           rapido('fonetico', 'Lenguaje fonético al leer las jugadas', () => { reconstruir(); pintar(); }),
@@ -498,6 +588,8 @@
     raiz.classList.toggle('solo', aj.soloTablero);
     crearCasillas(); reconstruir(); pintar();
     A.btnLeer.hidden = false; A.btnPartida.hidden = false;
+    // Las piezas de la imagen para compartir se preparan en un rato libre, para que compartir sea inmediato.
+    setTimeout(prepararFiguras, 1200);
     if (V && V.total > 1) { A.btnPAnt.hidden = false; A.btnPSig.hidden = false; A.btnPAnt.onclick = () => otraPartida(-1); A.btnPSig.onclick = () => otraPartida(1); }
     A.btnLeer.onclick = () => A.decir(N.describirPosicion(P.nodo.fen, aj.fonetico));
     A.btnPartida.onclick = abrirMenu;

@@ -94,6 +94,35 @@
   }
   A.Bases = { guardar: guardarEnBases };
 
+  // ---------- Posición desde un FEN ----------
+  /** Devuelve el FEN completo y comprobado, o null. Admite un FEN al que le falten los últimos datos (solo las piezas, o las piezas y el turno). */
+  function leerFen(texto) {
+    const p = String(texto || '').replace(/^\s*(fen|\[fen)\s*:?\s*"?/i, '').replace(/"?\]?\s*$/, '').trim().split(/\s+/).filter(Boolean);
+    if (!p.length || p.length > 6 || p[0].split('/').length !== 8) return null;
+    const fen = [p[0], p[1] || 'w', p[2] || '-', p[3] || '-', p[4] || '0', p[5] || '1'].join(' ');
+    if ((p[0].match(/K/g) || []).length !== 1 || (p[0].match(/k/g) || []).length !== 1) return null;
+    try { const c = new N.Chess(fen); return c.fen().split(' ')[0] === p[0] ? fen : null; } catch (e) { return null; }
+  }
+  /** Pide un FEN (se pega en el campo) y crea en la base una partida que empieza en esa posición. Devuelve su número, o null. */
+  async function posicionDesdeFen(base) {
+    const t = await A.pedirTexto('Posición desde un FEN', 'Pega aquí el código FEN de la posición', '', false, 'Abrir la posición');
+    if (!t) return null;
+    const fen = leerFen(t);
+    if (!fen) { A.decir('Ese texto no es un FEN válido. No se ha creado nada.'); return null; }
+    const orden = (await partidasDe(base)).reduce((m, p) => Math.max(m, p.orden), 0) + 1, hoy = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
+    const pgn = N.escribirPGN(N.nuevoArbol(fen), { Event: 'Posición', Date: hoy, White: 'Análisis', Black: '?' }, { mios: true });
+    return pet((await alm('partidas', 'readwrite')).add(fichaDe(pgn, base, orden)));
+  }
+
+  // ---------- Tablero de análisis ----------
+  // Es una base de datos más, llamada «Tablero de análisis», que la aplicación crea sola la primera vez. Lo que se analiza en ella se guarda solo,
+  // y desde ahí se comparte o se exporta como cualquier otra partida.
+  R.tablero = async function () {
+    let n = (await hijosDe(0)).find((x) => x.tipo === 'base' && x.nombre === 'Tablero de análisis');
+    if (!n) n = { id: await pet((await alm('nodos', 'readwrite')).add({ padre: 0, tipo: 'base', nombre: 'Tablero de análisis', creado: Date.now() })) };
+    A.reemplazar('base/' + n.id);
+  };
+
   // ---------- Carpetas ----------
   R.bases = async function (args, sigue) {
     const id = args[0] ? +args[0] : 0, aqui = id ? await nodo(id) : null;
@@ -191,6 +220,7 @@
         const pgn = N.escribirPGN(N.nuevoArbol(), { Event: 'Análisis', Date: hoy, White: 'Análisis', Black: '?' }, { mios: true });
         A.ir('juego/' + (await pet((await alm('partidas', 'readwrite')).add(fichaDe(pgn, id, orden)))));
       } }),
+      el('button', { type: 'button', text: 'Posición nueva desde un FEN', onclick: async () => { const nueva = await posicionDesdeFen(id); if (nueva) A.ir('juego/' + nueva); } }),
       el('button', { type: 'button', text: 'Exportar la base', onclick: () => A.exportar({ titulo: 'Exportar la base', nombre: N.nombreDeArchivo(b.nombre), preparar: async () => ({ hay: {}, generar: () => todas.map((p) => p.pgn.trim()).join('\n\n') + '\n' }) }) })),
     formEco, nota, lista, mas);
     await pintar();

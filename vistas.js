@@ -179,8 +179,6 @@
     // Los datos del torneo, en una sola frase: una parada del lector en vez de ocho.
     const resumen = [info.format, info.tc, info.location, d.tour.dates && d.tour.dates.length ? d.tour.dates.map(A.soloFecha).join(' a ') : ''].filter(Boolean).join(' · ');
     const i = rondas.findIndex((r) => r.id === rid), esta = rondas[i] || rd.round;
-    const haEmpezado = (r) => r.ongoing || r.finished || (r.startsAt && r.startsAt <= Date.now());
-    const hayPosteriores = rondas.slice(i + 1).some(haEmpezado);
     const cabRonda = el('h3', { class: 'cabRonda', text: A.nombreRonda(esta.name) });
     const estado = el('p', { class: 'nota', role: 'status' }), lista = el('ul', { class: 'lista' });
     const otros = d.group && d.group.tours ? d.group.tours.filter((t) => t.id !== d.tour.id) : [];
@@ -207,7 +205,7 @@
       otros.length ? el('div', { class: 'fila fija' }, el('span', { class: 'nota', text: 'Otros grupos:' }), otros.map((t) => el('button', { type: 'button', text: t.name, onclick: () => A.ir('torneo/' + t.id) }))) : null,
       cabRonda, estado,
       el('div', { class: 'fila' },
-        rondas.length > 1 ? el('button', { type: 'button', text: hayPosteriores ? 'Ver todas las rondas' : 'Ver rondas anteriores', onclick: verRondas }) : null,
+        rondas.length > 1 ? el('button', { type: 'button', text: 'Mostrar todas las rondas', onclick: verRondas }) : null,
         el('button', { type: 'button', text: 'Exportar PGN', onclick: exportar })),
       lista);
     pintarLista(true);

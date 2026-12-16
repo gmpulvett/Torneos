@@ -145,3 +145,24 @@ V8 (16/12/2026, madrugada). Auditoría de velocidad y fluidez pedida por Daniel 
 - sw.js: la página se pide a la red con tope de 3 s; los archivos con ?v=N y el motor salen de lo guardado sin esperar a la red. Caché torneos-v8; ?v=8.
 - NO tocado: los botones mudos (botonMudo). Foco que salta a «Final» y toques que no entran: no reproducido; se han quitado las causas probables (bloqueos y lista rehecha). Pendiente de la prueba de Daniel.
 - Pruebas (Playwright, iPhone 13 simulado, Lichess simulado; herramientas fuera del repositorio): 22 comprobaciones de navegación, directo, avisos, notación y marcador, y repaso de todas las pantallas sin errores.
+
+V9 (16/12/2026, mañana). Pedido de Daniel (09:32 y 09:37)
+- Compartir la posición (partida.js; menú de la partida, apartado nuevo «Posición»): «Compartir esta posición en FEN» (navigator.share solo con el texto), «Copiar esta posición en FEN»
+  y «Compartir esta posición como imagen». La imagen (imagenDePosicion) es un PNG de 1080 px hecho en un canvas: casillas, piezas y letras y números, sin marcas ni flechas, vista como está
+  el tablero. Las doce piezas se preparan de antemano (prepararFiguras, 1,2 s después de abrir la partida) para que el menú de compartir se abra dentro del mismo toque (el iPhone lo exige);
+  si no se abre, queda un solo botón «Compartir la imagen». Se comparte solo el archivo, sin título ni texto.
+- Posición desde un FEN (bases.js leerFen, posicionDesdeFen): botón «Posición nueva desde un FEN» en cada base. Se pega el FEN, se comprueba con chess.js (admite FEN incompleto) y se crea
+  una partida que empieza ahí. «Tablero de análisis» en el menú principal (ruta tablero): es una base con ese nombre que se crea sola y se abre. Editor de posiciones pieza a pieza: NO hecho.
+- Motor imposible de encontrar con el dedo: CAUSAS (medidas en iPhone simulado): 1) su recuadro quedaba debajo de la barra fija de abajo, había que bajar la página; 2) iba detrás del comentario
+  y de las continuaciones, que cambian de alto; 3) al pasar una jugada sus botones se ocultaban hasta que el motor contestaba y se rehacían por dentro cada 700 ms.
+  Ahora: va justo debajo de la línea de la jugada; botones fijos (uno por línea elegida en Ajustes, 48 px, una fila) que nunca se ocultan con el motor activado («Uno, calculando.»,
+  «no hay otra jugada», «no hay jugadas») y a los que solo se les cambia el texto; título «Motor: nombre · profundidad» como encabezado (rotor); el tablero se encoge lo justo
+  (estilos.css --motor, lo pone sitioDelMotor) para que el motor quepa entero sobre la barra de abajo sin bajar la página; al activarlo con el dedo la página vuelve arriba.
+  En apaisado y ordenador sigue con dos renglones por línea.
+- VoiceOver decía «espacio»: los botones mudos usaban un espacio duro (U+00A0) como nombre, y los avisos lo añadían una vez sí y otra no. Cambiado por U+200B (sin anchura) en los dos sitios.
+  SIN COMPROBAR con VoiceOver real. Los dos o tres segundos de bloqueo que contó Daniel no se han reproducido.
+- Rondas: el botón dice siempre «Mostrar todas las rondas».
+- Abrir un PGN desde OneDrive o Archivos con «Abrir con» o «Compartir»: NO es posible en iPhone para una aplicación web (iOS no deja que aparezcan ahí; solo las de la App Store).
+  Camino que sí funciona: Mis bases de datos, entrar en una base, «Añadir partidas de un PGN»: el selector de Archivos del iPhone enseña también OneDrive.
+- sw.js: caché torneos-v9; ?v=9.
+- Pruebas (Playwright, iPhone 13 simulado en dos altos de pantalla, Lichess simulado): 27 comprobaciones; el único aviso de consola es un 404 del Lichess simulado.

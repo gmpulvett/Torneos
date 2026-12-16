@@ -62,7 +62,7 @@
    */
   function decir(texto, op) {
     op = op || {};
-    const espera = op.espera != null ? op.espera : 80, p = () => el('p', { text: texto + (++vuelta % 2 ? '\u00A0' : '') });
+    const espera = op.espera != null ? op.espera : 80, p = () => el('p', { text: texto + (++vuelta % 2 ? '\u200B' : '') });
     clearTimeout(relojCalma); relojCalma = null;
     if (calma.firstChild) calma.replaceChildren();
     if (op.ya) {
@@ -118,7 +118,7 @@
         })))], () => { if (!dado) res(null); });
     });
   }
-  function pedirTexto(titulo, etiqueta, inicial, largo) {
+  function pedirTexto(titulo, etiqueta, inicial, largo, boton) {
     return new Promise((res) => {
       let dado = false;
       const campo = largo ? el('textarea', { id: 'campoTexto' }) : el('input', { id: 'campoTexto', type: 'text', autocomplete: 'off' });
@@ -126,7 +126,7 @@
       const aceptar = () => { dado = true; const v = campo.value.trim(); cerrar(); res(v); };
       const cerrar = ventana(titulo, [el('form', { class: 'columna', onsubmit: (e) => { e.preventDefault(); aceptar(); } },
         el('label', { for: 'campoTexto', text: etiqueta }), campo,
-        el('button', { type: 'submit', class: 'destacado', text: 'Guardar' }),
+        el('button', { type: 'submit', class: 'destacado', text: boton || 'Guardar' }),
         el('button', { type: 'button', text: 'Cancelar', onclick: () => cerrar() }))], () => { if (!dado) res(null); });
       campo.focus();
     });
