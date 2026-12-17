@@ -23,7 +23,8 @@
 
   // ---------- Informe de rapidez ----------
   // Apunta, solo en este dispositivo, lo que pasa en el primer minuto: qué se pulsa, cuánto tarda y si el teléfono se queda parado. Se comparte a mano desde Información.
-  const diario = [], apuntar = (t) => { if (diario.length < 250) diario.push(Math.round(performance.now()) + ' ms: ' + t); };
+  const diario = [], apuntar = (t) => { if (diario.length >= 300) diario.splice(40, 60); diario.push(Math.round(performance.now()) + ' ms: ' + t); };
+  let seguirMidiendo = () => {};
   (function () {
     let antes = performance.now(), hasta = antes + 60000;
     const latir = () => {
@@ -31,6 +32,8 @@
       antes = t; if (t < hasta) setTimeout(latir, 50);
     };
     setTimeout(latir, 50);
+    // Cada pantalla nueva se mide también durante su primer medio minuto.
+    seguirMidiendo = () => { const t = performance.now(), dormido = t > hasta; hasta = Math.max(hasta, t + 30000); if (dormido) { antes = t; latir(); } };
     document.addEventListener('visibilitychange', () => {
       apuntar(document.hidden ? 'aplicación oculta' : 'aplicación a la vista');
       if (!document.hidden) { const dormido = performance.now() > hasta; antes = performance.now(); hasta = antes + 60000; if (dormido) latir(); }
@@ -91,14 +94,36 @@
    */
   function decir(texto, op) {
     op = op || {};
+    // Lo que el usuario pide en el momento pasa por delante de lo que quedaba por decir de la partida en directo.
+    if (op.ya) { cola = []; }
     const espera = op.espera != null ? op.espera : 80, p = () => el('p', { text: texto + (++vuelta % 2 ? '\u200B' : '') });
     clearTimeout(relojCalma); relojCalma = null;
     if (calma.firstChild) calma.replaceChildren();
     if (op.ya) {
       clearTimeout(relojYa); if (cortes.firstChild) cortes.replaceChildren();
-      relojYa = setTimeout(() => { relojYa = null; cortes.replaceChildren(p()); }, espera);
-    } else relojCalma = setTimeout(() => { relojCalma = null; calma.replaceChildren(p()); }, espera);
+      relojYa = setTimeout(() => { relojYa = null; ocupar(texto); cortes.replaceChildren(p()); }, espera);
+    } else relojCalma = setTimeout(() => { relojCalma = null; ocupar(texto); calma.replaceChildren(p()); }, espera);
   }
+  /**
+   * Jugadas de una partida en directo: se dicen TODAS, una detrás de otra, aunque la voz se quede atrás respecto al tablero.
+   * El teléfono no avisa de cuándo termina de hablar el lector, así que se calcula por lo largo del texto. Lo que llega mientras habla espera y sale junto, en un solo aviso.
+   */
+  let cola = [], hablandoHasta = 0, relojCola = null;
+  function decirSeguido(texto, espera) {
+    cola.push(texto); if (relojCola) return;
+    const soltar = () => {
+      const falta = hablandoHasta - performance.now();
+      if (falta > 0) { relojCola = setTimeout(soltar, falta); return; }
+      relojCola = null; if (!cola.length) return;
+      const t = cola.join(' '); cola = []; hablandoHasta = performance.now() + 500 + t.length * 72;
+      clearTimeout(relojCalma); relojCalma = null;
+      calma.replaceChildren(el('p', { text: t + (++vuelta % 2 ? '\u200B' : '') }));
+    };
+    relojCola = setTimeout(soltar, espera || 80);
+  }
+  // Cualquier otra cosa que se diga también cuenta, para que una jugada en directo no la corte (como mucho, doce segundos).
+  function ocupar(t) { hablandoHasta = performance.now() + Math.min(12000, 500 + t.length * 72); }
+  const hablando = () => cola.length > 0 || performance.now() < hablandoHasta;
   /** Nombre de una opción con su estado dentro, para que el lector lo diga una sola vez y sin palabras de más. */
   const conMarca = (texto, si) => texto + (si ? ', verificado' : ', no verificado');
   const conEstado = (texto, si) => texto + (si ? ', activado' : ', desactivado');
@@ -341,7 +366,7 @@
 
   let hashVisto = null;
   async function navegar() {
-    const hash = rutaActual(); hashVisto = hash;
+    const hash = rutaActual(); hashVisto = hash; seguirMidiendo(); apuntar('pantalla: ' + (hash || 'torneos'));
     // Un sentido fijado hace más de un segundo ya no vale: aquella navegación no llegó a ocurrir.
     const sen = Date.now() - sentidoHora < 1000 ? sentido : null; sentido = null;
     const volviendo = sen === -1 || (sen == null && pila.length > 1 && pila[pila.length - 2] === hash);
@@ -350,7 +375,7 @@
     else if (sen === -1) { if (pila.length > 1) pila.pop(); pila[pila.length - 1] = hash; }
     else if (pila.length > 1 && pila[pila.length - 2] === hash) pila.pop();
     else if (pila[pila.length - 1] !== hash) pila.push(hash);
-    App.arriba = null; App.volviendo = volviendo;
+    cola = []; App.enVivo = false; App.arriba = null; App.volviendo = volviendo;
     const partes = hash.split('/').map(decodeURIComponent), nombre = partes[0] || 'inicio';
     const ruta = rutas[nombre] || rutas.inicio, t = ++turno, sigue = () => t === turno;
     if (salir) { try { salir(); } catch (e) { /* nada */ } salir = null; }
@@ -428,7 +453,7 @@
   document.addEventListener('click', (e) => {
     const ahora = performance.now(), empezo = bajada != null && ahora - bajada < 1500 ? bajada : ahora; bajada = null;
     const enVista = vista.contains(e.target) || btnAtras.contains(e.target), enDlg = dlg.contains(e.target), enMenu = menu.contains(e.target);
-    if ((enVista && (ahora - puesta < 450 || empezo < puesta)) || (enDlg && (ahora - abierta < 300 || empezo < abierta)) || (enMenu && (ahora - menuAbierto < 300 || empezo < menuAbierto))) { e.preventDefault(); e.stopPropagation(); }
+    if ((enVista && (ahora - puesta < (document.documentElement.classList.contains('enPartida') ? 200 : 450) || empezo < puesta)) || (enDlg && (ahora - abierta < 300 || empezo < abierta)) || (enMenu && (ahora - menuAbierto < 300 || empezo < menuAbierto))) { e.preventDefault(); e.stopPropagation(); }
   }, true);
   $('#btnMenu').addEventListener('click', () => abrirMenu(null));
   menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('[data-cerrar]')) { menu.close(); $('#btnMenu').focus({ preventScroll: true }); } else if (e.target.closest('a')) {
@@ -449,8 +474,9 @@
   // Solo donde hay algo que sonar: ponerlo en marcha hace que el teléfono cambie de modo de audio, y eso deja al lector de pantalla esperando. En el menú y en las listas no se toca.
   const CON_SONIDO = /^(partida|juego|nueva|editor|reloj|crono)(\/|$)/;
   for (const tipo of ['click', 'touchend', 'pointerup', 'keydown']) document.addEventListener(tipo, (e) => {
-    if (!CON_SONIDO.test(rutaActual()) || conVentana() || (e.target.closest && e.target.closest('header.barra'))) return;
-    const t = performance.now(); window.Sonido.despertar(); const d = performance.now() - t; if (d > 15) apuntar('sonido en marcha: ' + Math.round(d) + ' ms');
+    // En una partida ya jugada o propia el sonido arranca con la primera jugada (lo pide el visor); en directo, con el primer toque, para que suenen las jugadas que lleguen.
+    if (!CON_SONIDO.test(rutaActual()) || (document.documentElement.classList.contains('enPartida') && !App.enVivo) || conVentana() || (e.target.closest && e.target.closest('header.barra'))) return;
+    const t = performance.now(); window.Sonido.despertar(); const d = performance.now() - t; if (d > 5) apuntar('sonido en marcha: ' + Math.round(d) + ' ms');
   }, { capture: true, passive: true });
 
   function medirBarra() { const b = $('header.barra'); if (b) document.documentElement.style.setProperty('--altoBarra', b.offsetHeight + 'px'); }
@@ -507,7 +533,7 @@
 
   const App = window.App = {
     foco: null, focoSel: null, arriba: null, tituloDicho, paisDicho,
-    N, $, el, icono, aj, DEFECTO, ponerAjuste, vigilar, borradores, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
+    N, $, el, icono, aj, DEFECTO, ponerAjuste, vigilar, borradores, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, decirSeguido, hablando, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
     libre, conVentana, apuntar, informe,
     vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },
     pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPartida, btnPAnt, btnPSig,

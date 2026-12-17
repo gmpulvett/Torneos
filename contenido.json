@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-17",
+      "titulo": "En directo se leen todas las jugadas",
+      "texto": "Si en una partida en directo se hacen varias jugadas muy seguidas, el lector las dice todas, una detrás de otra, aunque la voz se retrase un poco respecto al tablero. Además, las partidas se abren antes."
+    },
+    {
+      "fecha": "2026-12-17",
       "titulo": "Arranque más ligero",
       "texto": "El sonido se pone en marcha solo al entrar en una partida o en el reloj, no en el primer toque de la aplicación, y el menú principal se abre de una forma más ligera. En Información hay un informe de rapidez para compartir si algo va lento."
     },

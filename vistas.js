@@ -228,25 +228,47 @@
    * y su resultado es el mismo que da Lichess en la lista.
    */
   const rondasTraidas = new Map();
+  // Mientras llega la copia nueva de la ronda vale la anterior.
   function traerRonda(rid, games) {
-    const r0 = rondasTraidas.get(rid);
-    if ((r0 && Date.now() - r0.hora < 120000) || !(games || []).some((g) => RESULTADO[g.status]) || (games || []).length > 250) return;
-    const r = { hora: Date.now(), partes: null };
+    // Con partidas en juego y una ronda de tamaño normal se renueva más a menudo, para poder abrirlas también al instante.
+    const r0 = rondasTraidas.get(rid), gs = games || [], vivas = gs.length <= 80 && gs.some((g) => g.status === '*');
+    if ((r0 && Date.now() - r0.hora < (vivas ? 25000 : 120000)) || !gs.some((g) => RESULTADO[g.status] || g.status === '*') || gs.length > 250) return;
+    const r = { hora: Date.now(), partes: r0 ? r0.partes : null };
     rondasTraidas.set(rid, r);
     if (rondasTraidas.size > 6) rondasTraidas.delete(rondasTraidas.keys().next().value);
     A.pedir('/api/broadcast/round/' + rid + '.pgn', 'pgn').then((texto) => { r.partes = N.partirPGN(texto).map((x) => ({ pgn: x, tags: N.leerEtiquetas(x) })); }, () => { if (!r0) rondasTraidas.delete(rid); else rondasTraidas.set(rid, r0); });
   }
+  /**
+   * Una partida EN JUEGO abierta al instante con la copia de la ronda, pero solo si su posición es exactamente la que Lichess acaba de dar en la lista
+   * (o le falta justo la última jugada, que también viene en la lista). Si no coincide, se pide a Lichess como siempre.
+   */
+  function partidaVivaTraida(rid, g) {
+    if (!g || g.status !== '*' || !g.fen || aj.lichess || aj.verEvals) return null;
+    const p = reconocer(rid, g); if (!p) return null;
+    const igual = (fen) => fen.split(' ').slice(0, 2).join(' ') === String(g.fen).split(' ').slice(0, 2).join(' ');
+    try {
+      const l = N.leerPGN(p.pgn); if (l.errores.length) return null;
+      const fin = N.finalDeLinea(l.arbol.raiz); if (igual(fin.fen)) return p.pgn;
+      const u = String(g.lastMove || ''); if (u.length < 4) return null;
+      const n = N.agregar(l.arbol, fin, { from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }, {});
+      return n && igual(n.fen) ? N.escribirPGN(l.arbol, l.tags, { mios: true, tiempos: true }) : null;
+    } catch (e) { return null; }
+  }
   function partidaTraida(rid, g) {
+    if (!g || !RESULTADO[g.status]) return null;
+    const p = reconocer(rid, g);
+    return p && (p.tags.Result || '').replace('1/2-1/2', '½-½') === g.status.replace('1/2-1/2', '½-½') ? p.pgn : null;
+  }
+  function reconocer(rid, g) {
     const r = rondasTraidas.get(rid);
-    if (!r || !r.partes || !g || !RESULTADO[g.status]) return null;
+    if (!r || !r.partes) return null;
     const fin = '/' + g.id;
     let c = r.partes.filter((x) => [x.tags.GameURL, x.tags.ChapterURL, x.tags.Site].some((u) => u && u.endsWith(fin)));
     if (c.length !== 1) {
       const w = g.players && g.players[0] && g.players[0].name, n = g.players && g.players[1] && g.players[1].name;
       c = w && n ? r.partes.filter((x) => x.tags.White === w && x.tags.Black === n) : [];
     }
-    if (c.length !== 1) return null;
-    return (c[0].tags.Result || '').replace('1/2-1/2', '½-½') === g.status.replace('1/2-1/2', '½-½') ? c[0].pgn : null;
+    return c.length === 1 ? c[0] : null;
   }
 
   // ---------- Partida retransmitida ----------
@@ -263,7 +285,8 @@
       // Si la lista de la ronda se acaba de ver y la partida ya terminó y está traída, no se pide nada: se abre al instante.
       if (A.tieneReciente(rutaRonda, 20000)) {
         rd = await A.pedirReciente(rutaRonda, 'json', 20000);
-        pgn = partidaTraida(rid, (rd.games || []).find((x) => x.id === gid)) || await A.pedir(rutaPgn, 'pgn');
+        const g0 = (rd.games || []).find((x) => x.id === gid);
+        pgn = partidaTraida(rid, g0) || partidaVivaTraida(rid, g0) || await A.pedir(rutaPgn, 'pgn');
       } else [rd, pgn] = await Promise.all([A.pedirReciente(rutaRonda, 'json', 20000), A.pedir(rutaPgn, 'pgn')]);
     } catch (e) { if (!guardado) throw e; sinRed = true; }
     await A.libre(); if (!sigue()) return;
@@ -287,7 +310,7 @@
       const cae = Date.now() + (p.clock / 100 - (g.thinkTime || 0)) * 1000;
       if (clave !== L.claveCae || !L.cae) { L.cae = cae; L.claveCae = clave; } else L.cae = Math.min(L.cae, cae);
     }
-    fijarCaida();
+    fijarCaida(); A.enVivo = L.vivo;
     const tituloPartida = (L.tags.White || 'Blancas') + ' – ' + (L.tags.Black || 'Negras');
     const mesas = () => (!sinRed && rd && rd.games) || [], mesa = () => mesas().findIndex((x) => x.id === gid);
     const jug = (i, c) => { const p = L.g && L.g.players && L.g.players[i]; return p ? { nombre: p.name, titulo: p.title, elo: p.rating, fed: p.fed } : { nombre: L.tags[c], titulo: L.tags[c + 'Title'], elo: L.tags[c + 'Elo'] }; };
@@ -375,7 +398,7 @@
       : 'Partida terminada, ' + A.resultadoDicho(L.tags.Result) + '. Posición inicial.'));
 
     let ocupado = false;
-    const sondeo = setInterval(async () => {
+    const mirar = async () => {
       if (!L.vivo || ocupado || document.hidden || A.conVentana()) return;
       ocupado = true;
       try {
@@ -393,15 +416,20 @@
           const soloCrece = !aj.lichess && !aj.verEvals && linea() === [antes].concat(s.nuevas.map((x) => x.id)).filter((x) => x !== '').join(',');
           if (soloCrece) { if (s.nuevas.length) v.anadir(s.nuevas); } else v.reconstruir();
           const termina = g2.status !== '*';
-          if (termina) { L.vivo = false; L.tags.Result = g2.status.replace('½-½', '1/2-1/2'); }
+          if (termina) { L.vivo = false; A.enVivo = false; L.tags.Result = g2.status.replace('½-½', '1/2-1/2'); }
           // En la última jugada, el tablero sigue la partida y la jugada nueva se dice. Repasando jugadas no se avisa ni se mueve nada (decisión de Daniel):
           // el aviso le quitaba el sitio al lector. La jugada queda añadida a la lista y «Final» lleva a ella.
-          if (s.nuevas.length && estabaAlFinal) v.irA(s.ultimo, { adelante: true, prefijo: 'Nueva jugada: ' });
+          if (s.nuevas.length && estabaAlFinal) {
+            // Puede llegar más de una jugada a la vez: se dicen todas. Solo si son muchas (la aplicación ha estado en segundo plano) se dice cuántas y la última.
+            const todas = s.nuevas, dicho = todas.length > 10 ? todas.length + ' jugadas nuevas. Última: ' + v.textoDe(s.ultimo) : (todas.length === 1 && !A.hablando() ? 'Nueva jugada: ' : '') + todas.map((x) => v.textoDe(x)).join(' ');
+            v.irA(s.ultimo, { adelante: true, directo: dicho });
+          }
           else if (!soloCrece || termina) v.pintar();
-          if (termina) setTimeout(() => { if (sigue()) A.decir('Partida terminada: ' + A.resultadoDicho(g2.status) + '.'); }, 2500);
+          if (termina) setTimeout(() => { if (sigue()) A.decirSeguido('Partida terminada: ' + A.resultadoDicho(g2.status) + '.'); }, 400);
         }
       } catch (e) { /* se reintenta en la próxima vuelta */ } finally { ocupado = false; }
-    }, 3000);
+    };
+    const sondeo = setInterval(mirar, 3000);
     return () => { clearInterval(sondeo); vig.soltar(); v.destruir(); };
   };
 

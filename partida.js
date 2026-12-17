@@ -216,7 +216,6 @@
       }
     }
     async function tocar(c) {
-      window.Sonido.despertar();
       const ch = new N.Chess(P.nodo.fen), pieza = ch.get(c);
       if (P.sel) {
         if (P.sel === c) { P.sel = null; P.destinos = []; pintarTablero(); A.decir('Selección quitada.'); return; }
@@ -362,7 +361,7 @@
       P.lineas = [];
       let espera = 80;
       if (!op.callado && P.nodo.padre) {
-        if (aj.sonido) { const tipo = P.nodo.san.startsWith('O-O') ? 'enroque' : P.nodo.captured ? 'captura' : 'jugada'; window.Sonido.pieza(tipo); espera = tipo === 'enroque' ? 400 : 250; }
+        if (aj.sonido) { const t0 = performance.now(); if (!op.directo) window.Sonido.despertar(); if (performance.now() - t0 > 5) A.apuntar('sonido en marcha: ' + Math.round(performance.now() - t0) + ' ms'); const tipo = P.nodo.san.startsWith('O-O') ? 'enroque' : P.nodo.captured ? 'captura' : 'jugada'; window.Sonido.pieza(tipo); espera = tipo === 'enroque' ? 400 : 250; }
         A.vibrar();
       }
       pintar();
@@ -370,6 +369,8 @@
         // Jugada hecha a mano en el tablero: el lector está sobre la casilla de llegada, que acaba de cambiar, y la volvería a leer.
         // Se le lleva a la línea de la jugada, que dice justo eso y nada más.
         if (op.aMano && conDedo) setTimeout(() => { if (estado.isConnected) estado.focus({ preventScroll: true }); }, espera);
+        // Jugadas que llegan en directo: todas, en fila, sin cortar la anterior.
+        else if (op.directo) A.decirSeguido(op.directo, espera);
         else { const fin = finDicho(P.nodo); A.decir((op.prefijo || '') + textoDe(P.nodo) + (fin ? ' ' + fin : ''), { ya: true, espera: espera + (P.esperaExtra || 0) }); }
       }
       if (P.motor) window.Motor.analizar(P.nodo.fen);
@@ -578,6 +579,8 @@
       for (const x of cajas) if (x.ap.fide && cfg.datosFide) cfg.datosFide(x.ap.fide).then((fs) => { if (x.caja.isConnected) x.caja.append(...fs.filter(vale).map((f) => fila([f[0], String(f[1])]))); }).catch(() => {});
     }
     function abrirMenu(enfocar) {
+      // Las piezas de la imagen para compartir se preparan al abrir este menú, no al abrir la partida.
+      setTimeout(prepararFiguras, 300);
       const cerrarY = (f) => () => { A.cerrarVentana(); f(); };
       const orden = (texto, f, clase, apagado) => el('button', { type: 'button', class: clase || '', text: texto, disabled: !!apagado, onclick: cerrarY(f) });
       // Ajuste rápido: un solo botón que dice su estado y lo cambia con un toque, sin cerrar el menú.
@@ -607,8 +610,6 @@
     raiz.classList.toggle('solo', aj.soloTablero);
     crearCasillas(); reconstruir(); pintar();
     A.btnLeer.hidden = false; A.btnPartida.hidden = false;
-    // Las piezas de la imagen para compartir se preparan en un rato libre, para que compartir sea inmediato.
-    setTimeout(prepararFiguras, 1200);
     if (V && V.total > 1) { A.btnPAnt.hidden = false; A.btnPSig.hidden = false; A.btnPAnt.onclick = () => otraPartida(-1); A.btnPSig.onclick = () => otraPartida(1); }
     A.btnLeer.onclick = () => A.decir(N.describirPosicion(P.nodo.fen, aj.fonetico));
     A.btnPartida.onclick = abrirMenu;
@@ -617,7 +618,7 @@
     const tic = setInterval(() => { if (vivo() && !document.hidden && !A.conVentana()) pintarRelojes(); }, 250);
 
     return {
-      raiz, P, irA, reconstruir, anadir, pintar, pintarEstado,
+      raiz, P, irA, textoDe, reconstruir, anadir, pintar, pintarEstado,
       destruir() { document.documentElement.classList.remove('enPartida'); document.removeEventListener('focusin', alEnfocarOtro); document.removeEventListener('visibilitychange', alOcultar); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
     };
   };

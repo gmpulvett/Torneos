@@ -247,3 +247,9 @@ V18 (17/12/2026). Daniel mide seis segundos entre abrir la aplicación, pulsar e
 - El primer toque (el del menú) ponía en marcha el sonido: audioSession a 'playback' y AudioContext, que en iPhone cambian el modo de audio con VoiceOver hablando. Ahora solo en partida, editor, reloj y cronómetro (CON_SONIDO).
 - El menú principal se abre con show(), no showModal(): sin inertizar el resto. El botón de fuera tapa lo de detrás.
 - Informe de rapidez (Información): primer minuto, paradas del hilo, toques, retrasos y foco. Si sigue lento, pedírselo.
+
+V19 (17/12/2026, pedido de las 15:04). Daniel confirma que con la V18 el menú ya responde al instante: la causa era el arranque del sonido en el primer toque.
+- Abrir una partida: el sonido ya no arranca con cualquier toque en la partida; solo con la primera jugada (en directo, con el primer toque, porque si no las jugadas que llegan no podrían sonar).
+  Las partidas en juego se abren con la copia de la ronda ya traída si su posición coincide con la de la lista (partidaVivaTraida); si no, se piden como antes. Figuras de la imagen: al abrir el menú de la partida.
+- En directo se dicen todas las jugadas: antes, si llegaban varias en una misma consulta, solo se decía la última, y cada una cortaba a la anterior. Ahora decirSeguido (cola; duración calculada, 72 ms por letra).
+- El informe de rapidez mide también el primer medio minuto de cada pantalla.
