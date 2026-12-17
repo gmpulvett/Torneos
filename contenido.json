@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-17",
+      "titulo": "Al abrir un torneo sale siempre la lista de partidas",
+      "texto": "A veces, al abrir un torneo, se abría directamente la primera mesa. Corregido: sale siempre la lista, de la mesa uno en adelante, y la partida se abre solo cuando la eliges."
+    },
+    {
+      "fecha": "2026-12-17",
       "titulo": "Colocar una posición es mucho más rápido",
       "texto": "Todas las piezas están debajo del tablero. Eliges una y cada toque en una casilla la pone, hasta que elijas otra. Los enroques y la captura al paso vienen activados cuando la posición los permite, y puedes quitarlos."
     },

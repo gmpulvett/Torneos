@@ -232,3 +232,6 @@ V14 (17/12/2026). Nombre nuevo: «Ajedrez en vivo» (decidido por Daniel). Solo 
 V15 (17/12/2026). Colocar las piezas, rehecho (pedido de Daniel, 13:46): paleta de doce piezas y borrador debajo del tablero, la elegida se queda en la mano (de entrada, el rey blanco).
 - Enroques posibles y captura al paso activados de fábrica; se pueden quitar. El paso solo aparece si es posible (peones, casillas vacías y sin dejar al rey en jaque); si hay varias, se elige en una lista y vale la primera.
 - Añadidos número de jugada y girar. Daniel confirma que los menús van ya rápidos con VoiceOver (V13).
+
+V16 (17/12/2026). Al abrir un torneo, a veces se abría sola la mesa uno (fallo contado por Daniel, 14:13). Reproducido: un segundo toque justo después del primero caía en la lista recién puesta.
+- app.js «Toques repetidos»: la pantalla nueva (y Volver) no atiende toques durante 450 ms, ni los empezados antes de salir ella; las ventanas, 300 ms.

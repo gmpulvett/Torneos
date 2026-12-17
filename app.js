@@ -77,6 +77,7 @@
 
   // ---------- Ventanas ----------
   const dlg = $('#dlg');
+  let abierta = -1e4;
   let alCerrarDlg = null, cierresPropios = 0;
   // El aviso de cierre llega con retraso: los cierres hechos por la app se atienden al momento y aquí solo los del usuario (Escape).
   dlg.addEventListener('close', () => { if (cierresPropios > 0) { cierresPropios--; return; } const f = alCerrarDlg; alCerrarDlg = null; if (f) f(); });
@@ -91,7 +92,7 @@
         volver ? el('button', { type: 'button', class: 'icono conTexto', 'aria-label': volver, onclick: cerrarVentana }, icono('anterior'), el('span', { 'aria-hidden': 'true', text: 'Volver' }))
           : el('button', { type: 'button', class: 'icono', 'aria-label': 'Cerrar', onclick: cerrarVentana }, iconoCerrar())),
       ...[].concat(contenido).flat().filter((x) => x != null && x !== false));
-    dlg.showModal(); $('#dlgTitulo').focus();
+    dlg.showModal(); abierta = performance.now(); $('#dlgTitulo').focus();
     return cerrarVentana;
   }
   const TRAZOS = {
@@ -242,13 +243,15 @@
   /** corto: lo que cabe en la barra de arriba cuando el título entero no cabe. */
   function titulo(t, corto) { h1.textContent = corto || t; document.title = t + ' · Ajedrez en vivo'; }
   /** Pone el contenido de la pantalla (se saltan los huecos). */
-  function poner(...hs) { estrenar(); vista.replaceChildren(...hs.flat().filter((x) => x != null && x !== false)); }
+  function poner(...hs) { estrenar(); puesta = performance.now(); vista.replaceChildren(...hs.flat().filter((x) => x != null && x !== false)); }
   /** Los nombres de ronda de Lichess vienen en inglés. */
   function nombreRonda(n) { return String(n || '').replace(/^Round\b/i, 'Ronda').replace(/^Game\b/i, 'Partida').replace(/^Day\b/i, 'Día').replace(/^Final\b/i, 'Final').replace(/^Quarter-?finals?\b/i, 'Cuartos de final').replace(/^Semi-?finals?\b/i, 'Semifinal').replace(/^Tie-?breaks?\b/i, 'Desempate'); }
   /**
    * Cambio de pantalla de una sola vez. La pantalla anterior se queda puesta hasta que la nueva está lista (lo normal son unas milésimas) y entonces se cambia entera:
    * el lector se encuentra la pantalla nueva completa, no una vacía que luego se va llenando. Si lo nuevo tarda (hay que esperar a internet), se avisa con «Cargando…».
    */
+  // puesta y abierta: cuándo salió lo que hay en la pantalla y cuándo se abrió la última ventana (ver «Toques repetidos»).
+  let puesta = -1e4;
   let vieja = false, relojVieja = null, textoCarga = '';
   function estrenar() { if (!vieja) return; vieja = false; clearTimeout(relojVieja); vista.replaceChildren(); window.scrollTo(0, 0); }
   function cargando(t) {
@@ -372,6 +375,16 @@
     if (pila.length > 1) conPermiso(pila[pila.length - 2], () => { if (DEL_MENU.includes(aqui) && abiertaDelMenu === aqui) menuTras = aqui; fijarSentido(-1); history.back(); });
     else reemplazar(pantallaDeArriba(aqui));
   });
+  // ---------- Toques repetidos ----------
+  // Un toque de más al abrir un torneo caía en la pantalla nueva, justo sobre una mesa, y la abría sin haberla elegido. Una pantalla o una ventana que acaba de salir
+  // no atiende toques durante un instante, ni los que empezaron antes de que saliera.
+  let bajada = null;
+  document.addEventListener('pointerdown', () => { bajada = performance.now(); }, { capture: true, passive: true });
+  document.addEventListener('click', (e) => {
+    const ahora = performance.now(), empezo = bajada != null && ahora - bajada < 1500 ? bajada : ahora; bajada = null;
+    const enVista = vista.contains(e.target) || btnAtras.contains(e.target), enDlg = dlg.contains(e.target);
+    if ((enVista && (ahora - puesta < 450 || empezo < puesta)) || (enDlg && (ahora - abierta < 300 || empezo < abierta))) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
   $('#btnMenu').addEventListener('click', () => abrirMenu(null));
   menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('[data-cerrar]')) menu.close(); else if (e.target.closest('a')) {
     e.preventDefault(); const ruta = e.target.closest('a').getAttribute('href').slice(2); menu.close(); abiertaDelMenu = ruta; ir(ruta);
