@@ -86,12 +86,14 @@
   function ventana(titulo, contenido, alCerrar, clase, volver) {
     cerrarVentana();
     alCerrarDlg = alCerrar || null; dlg.className = clase || '';
-    dlg.replaceChildren(
+    // Lo que queda libre fuera de la ventana es un botón de verdad que la cierra: así el lector también puede tocar fuera. No se monta con la caja, para que se pueda pulsar sin dudas.
+    dlg.replaceChildren(el('div', { class: 'caja' },
       el('div', { class: 'cabDialogo' }, el('h2', { id: 'dlgTitulo', tabindex: '-1', text: String(titulo).replace(/_+/g, ' ') }),
         // Una ventana abierta desde un menú no se «cierra»: se vuelve al menú. El botón lo dice y lo enseña.
         volver ? el('button', { type: 'button', class: 'icono conTexto', 'aria-label': volver, onclick: cerrarVentana }, icono('anterior'), el('span', { 'aria-hidden': 'true', text: 'Volver' }))
           : el('button', { type: 'button', class: 'icono', 'aria-label': 'Cerrar', onclick: cerrarVentana }, iconoCerrar())),
-      ...[].concat(contenido).flat().filter((x) => x != null && x !== false));
+      ...[].concat(contenido).flat().filter((x) => x != null && x !== false)),
+      el('button', { type: 'button', class: 'fuera', 'aria-label': volver || (clase === 'hoja' ? 'Cerrar el menú' : 'Cerrar'), onclick: cerrarVentana }));
     dlg.showModal(); abierta = performance.now(); $('#dlgTitulo').focus();
     return cerrarVentana;
   }
@@ -132,7 +134,7 @@
       const cerrar = ventana(titulo, [el('form', { class: 'columna', onsubmit: (e) => { e.preventDefault(); aceptar(); } },
         el('label', { for: 'campoTexto', text: etiqueta }), campo,
         el('button', { type: 'submit', class: 'destacado', text: boton || 'Guardar' }),
-        el('button', { type: 'button', text: 'Cancelar', onclick: () => cerrar() }))], () => { if (!dado) res(null); });
+        el('button', { type: 'button', text: 'Cancelar', onclick: () => cerrar() }))], () => { if (!dado) res(null); }, 'texto');
       campo.focus();
     });
   }
@@ -347,6 +349,8 @@
     estrenar();
     // Al volver de una sección del menú se cae otra vez en el menú, sobre esa misma sección.
     if (menuTras) { const k = menuTras; menuTras = null; abrirMenu(k); return; }
+    // Con el menú ya abierto (se ha pulsado mientras cargaba), el sitio del lector no se toca.
+    if (conVentana()) { App.foco = null; App.focoSel = null; return; }
     const sel = App.focoSel, f = App.foco || (sel && document.querySelector(sel)); App.foco = null; App.focoSel = null;
     if (f && f.isConnected) f.focus({ preventScroll: true }); else if (document.activeElement !== h1) h1.focus({ preventScroll: true });
   }
@@ -355,7 +359,7 @@
   // abiertaDelMenu: la sección que se abrió desde ahí; a la que se llega por otro camino (los ajustes, desde una partida), Volver regresa a donde se estaba.
   let menuTras = null, abiertaDelMenu = null;
   function abrirMenu(seccion) {
-    if (!menu.open) menu.showModal();
+    if (!menu.open) { menu.showModal(); menuAbierto = performance.now(); }
     const a = seccion != null && menu.querySelector('nav a[href="#/' + seccion + '"]');
     (a || $('#menuTitulo')).focus();
   }
@@ -375,15 +379,27 @@
     if (pila.length > 1) conPermiso(pila[pila.length - 2], () => { if (DEL_MENU.includes(aqui) && abiertaDelMenu === aqui) menuTras = aqui; fijarSentido(-1); history.back(); });
     else reemplazar(pantallaDeArriba(aqui));
   });
+  // ---------- Nada se mueve detrás de un menú ----------
+  // Con un menú o una ventana abiertos, lo que llega de internet (la lista de torneos, jugadas nuevas, relojes) y las preguntas de la aplicación esperan a que se cierre:
+  // si la pantalla de detrás cambia, o sale otra ventana encima, el lector pierde el sitio en el que estaba.
+  const conVentana = () => menu.open || dlg.open;
+  function libre() {
+    if (!conVentana()) return Promise.resolve();
+    return new Promise((ok) => {
+      const mirar = () => setTimeout(() => { if (conVentana()) return; menu.removeEventListener('close', mirar); dlg.removeEventListener('close', mirar); ok(); }, 60);
+      menu.addEventListener('close', mirar); dlg.addEventListener('close', mirar);
+    });
+  }
+
   // ---------- Toques repetidos ----------
   // Un toque de más al abrir un torneo caía en la pantalla nueva, justo sobre una mesa, y la abría sin haberla elegido. Una pantalla o una ventana que acaba de salir
   // no atiende toques durante un instante, ni los que empezaron antes de que saliera.
-  let bajada = null;
+  let bajada = null, menuAbierto = -1e4;
   document.addEventListener('pointerdown', () => { bajada = performance.now(); }, { capture: true, passive: true });
   document.addEventListener('click', (e) => {
     const ahora = performance.now(), empezo = bajada != null && ahora - bajada < 1500 ? bajada : ahora; bajada = null;
-    const enVista = vista.contains(e.target) || btnAtras.contains(e.target), enDlg = dlg.contains(e.target);
-    if ((enVista && (ahora - puesta < 450 || empezo < puesta)) || (enDlg && (ahora - abierta < 300 || empezo < abierta))) { e.preventDefault(); e.stopPropagation(); }
+    const enVista = vista.contains(e.target) || btnAtras.contains(e.target), enDlg = dlg.contains(e.target), enMenu = menu.contains(e.target);
+    if ((enVista && (ahora - puesta < 450 || empezo < puesta)) || (enDlg && (ahora - abierta < 300 || empezo < abierta)) || (enMenu && (ahora - menuAbierto < 300 || empezo < menuAbierto))) { e.preventDefault(); e.stopPropagation(); }
   }, true);
   $('#btnMenu').addEventListener('click', () => abrirMenu(null));
   menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('[data-cerrar]')) menu.close(); else if (e.target.closest('a')) {
@@ -406,14 +422,16 @@
   function arrancar() {
     aplicarAjustes(); medirBarra(); window.addEventListener('resize', medirBarra);
     window.addEventListener('popstate', alMoverse); window.addEventListener('hashchange', alMoverse);
-    navegar().then(() => { if (App.alArrancar) App.alArrancar(); });
+    navegar().then(libre).then(() => { if (App.alArrancar) App.alArrancar(); });
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       const sw = navigator.serviceWorker, alAbrir = Date.now();
+      // En cuanto se toca algo, ya no se vuelve a cargar sola: se haría a mitad de un menú. Queda para la próxima vez que se abra.
+      let tocado = false; document.addEventListener('click', () => { tocado = true; }, { capture: true, once: true });
       sw.register('sw.js').catch(() => {});
       // El motor de varios hilos necesita que la página llegue servida por sw.js (él le pone el «aislamiento»). La primera vez que se abre la aplicación, o al llegar
       // una versión nueva de sw.js, la página ya estaba cargada sin él: se vuelve a cargar sola, una única vez y solo en los primeros segundos, para no cortar nada a medias.
       sw.addEventListener('controllerchange', () => {
-        if (window.crossOriginIsolated !== false || Date.now() - alAbrir > 12000) return;
+        if (tocado || window.crossOriginIsolated !== false || Date.now() - alAbrir > 12000) return;
         try { if (sessionStorage.getItem('dc.aislar')) return; sessionStorage.setItem('dc.aislar', '1'); } catch (e) { return; }
         location.reload();
       });
@@ -455,6 +473,7 @@
   const App = window.App = {
     foco: null, focoSel: null, arriba: null, tituloDicho, paisDicho,
     N, $, el, icono, aj, DEFECTO, ponerAjuste, vigilar, borradores, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
+    libre, conVentana,
     vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },
     pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPartida, btnPAnt, btnPSig,
     fechaYHora, soloFecha, resultadoDicho, reloj, relojDicho,

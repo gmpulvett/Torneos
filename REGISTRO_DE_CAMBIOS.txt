@@ -235,3 +235,10 @@ V15 (17/12/2026). Colocar las piezas, rehecho (pedido de Daniel, 13:46): paleta 
 
 V16 (17/12/2026). Al abrir un torneo, a veces se abría sola la mesa uno (fallo contado por Daniel, 14:13). Reproducido: un segundo toque justo después del primero caía en la lista recién puesta.
 - app.js «Toques repetidos»: la pantalla nueva (y Volver) no atiende toques durante 450 ms, ni los empezados antes de salir ella; las ventanas, 300 ms.
+
+V17 (17/12/2026). Menú principal recién abierta la aplicación: VoiceOver perdía el sitio (Daniel, 14:32). Reproducido: con el menú abierto llegaba la lista de torneos (cambiaba la pantalla de detrás)
+  y, si había una partida sin guardar, la pregunta salía encima del menú y se llevaba el foco.
+- app.js libre() y conVentana(): nada se pinta ni se pregunta con un menú o ventana abiertos; tampoco relojes, motor ni jugadas en directo. La recarga por aislamiento no se hace si ya se ha tocado algo.
+  SIN COMPROBAR con VoiceOver real.
+- Ventanas (Daniel, 14:34): el dialog ocupa la pantalla, transparente; dentro, .caja (lo visible) y button.fuera (todo lo demás), que cierra y se puede tocar con VoiceOver. Menús de media pantalla;
+  las demás ventanas salen abajo (máximo 76 % del alto) y las de escribir, arriba. Fondo más claro y con borde para distinguirlas. Quitado el botón «Cerrar el menú» del final.

@@ -429,3 +429,30 @@ button.mas svg { width: 24px; height: 24px; fill: none; stroke: currentColor; st
 .editor .abrir { align-self: stretch; }
 .editor > .error:empty { display: none; }
 .editor > .error { align-self: stretch; }
+
+/* ===== Ventanas y menús (V17) =====
+   El <dialog> ocupa la pantalla pero es transparente. Dentro van la caja, que es lo que se ve, y un botón invisible con todo lo que queda fuera de ella, para cerrar tocando fuera.
+   La caja nunca ocupa la pantalla entera y tiene un color más claro que el fondo, con borde. */
+:root { --menuFondo: #223058; --menuBorde: #6277B5; --menuBoton: #141C36; }
+:root[data-tema="claro"] { --menuFondo: #FFFFFF; --menuBorde: #A8987A; --menuBoton: #F1ECE1; }
+dialog, #menu, #dlg.hoja { position: fixed; inset: 0; margin: 0; padding: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: hidden; }
+dialog[open] { display: flex; }
+dialog::backdrop { background: rgba(3, 6, 14, .5); }
+.caja { background: var(--menuFondo); border: 2px solid var(--menuBorde); box-shadow: 0 0 44px rgba(0, 0, 0, .65); overflow: hidden auto; overscroll-behavior: contain; padding: 16px; flex: none; }
+.caja > * + * { margin-top: 12px; }
+dialog button.fuera, dialog button.fuera:active { flex: 1; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; transform: none; }
+.fuera:focus-visible { outline-offset: -6px; }
+/* Menú principal, a la izquierda; menú de la partida, a la derecha: media pantalla. */
+#menu .caja { width: clamp(200px, 52vw, 320px); height: 100%; border-width: 0 2px 0 0; border-radius: 0 20px 20px 0; padding: calc(16px + env(safe-area-inset-top, 0px)) 10px calc(16px + env(safe-area-inset-bottom, 0px)); }
+#dlg.hoja { flex-direction: row-reverse; }
+#dlg.hoja .caja { width: clamp(212px, 58vw, 340px); height: 100%; border-width: 0 0 0 2px; border-radius: 20px 0 0 20px; padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px)); }
+#dlg.hoja .cabDialogo h2 { font-size: 1.1rem; }
+#dlg.hoja .columna > button { padding: 9px 12px; font-size: .95rem; line-height: 1.25; }
+/* Las demás ventanas salen abajo, del alto que necesiten y como mucho tres cuartos de la pantalla; las de escribir, arriba, para que no las tape el teclado. */
+#dlg:not(.hoja) { flex-direction: column-reverse; }
+#dlg:not(.hoja) .caja { width: min(100%, 520px); align-self: center; max-height: 76dvh; border-radius: 22px 22px 0 0; border-bottom: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+#dlg.texto { flex-direction: column; }
+#dlg.texto .caja { border-radius: 0 0 22px 22px; border: 2px solid var(--menuBorde); border-top: 0; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 16px; }
+#menu nav a.aqui, #dlg .columna > button:not(.destacado):not(.activo), #dlg.hoja .columna > button { background: var(--menuBoton); }
+#dlg .columna > button:not(.destacado):not(.activo) { border-color: color-mix(in srgb, var(--menuBorde) 45%, transparent); }
+#dlg .columna > button.peligro { background: color-mix(in srgb, var(--vivo) 12%, var(--menuBoton)); }

@@ -438,6 +438,7 @@
         let dicho = false;
         window.Motor.encender((ls, fen) => {
           if (fen !== P.nodo.fen) return; P.lineas = ls;
+          if (A.conVentana()) return;
           const falta = 700 - (Date.now() - ultimaPintura);
           if (falta <= 0) { ultimaPintura = Date.now(); pintarMotor(); }
           else if (!pinturaPendiente) pinturaPendiente = setTimeout(() => { pinturaPendiente = null; ultimaPintura = Date.now(); pintarMotor(); }, falta);
@@ -613,7 +614,7 @@
     A.btnPartida.onclick = abrirMenu;
     document.documentElement.classList.add('enPartida');
     // Cuatro miradas por segundo: el reloj cambia en cuanto cambia el segundo, sin saltos ni segundos repetidos.
-    const tic = setInterval(() => { if (vivo() && !document.hidden) pintarRelojes(); }, 250);
+    const tic = setInterval(() => { if (vivo() && !document.hidden && !A.conVentana()) pintarRelojes(); }, 250);
 
     return {
       raiz, P, irA, reconstruir, anadir, pintar, pintarEstado,

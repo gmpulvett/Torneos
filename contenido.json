@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-17",
+      "titulo": "Menús más claros, que se cierran tocando fuera",
+      "texto": "Los menús ocupan solo una parte de la pantalla, tienen un color distinto del fondo y se cierran tocando en cualquier sitio fuera de ellos, también con el lector de pantalla. Además, con un menú abierto ya no cambia nada detrás, para que el lector no pierda el sitio."
+    },
+    {
+      "fecha": "2026-12-17",
       "titulo": "Al abrir un torneo sale siempre la lista de partidas",
       "texto": "A veces, al abrir un torneo, se abría directamente la primera mesa. Corregido: sale siempre la lista, de la mesa uno en adelante, y la partida se abre solo cuando la eliges."
     },

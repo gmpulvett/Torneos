@@ -97,7 +97,7 @@
       if (pestana === 'buscar') { nota.textContent = 'Escribe el nombre, o parte del nombre, y pulsa Buscar.'; if (avisar) A.decir(nota.textContent); return; }
       nota.textContent = 'Cargando…';
       try {
-        const t = await cargarTop(); if (!vale()) return;
+        const t = await cargarTop(); await A.libre(); if (!vale()) return;
         const items = pestana === 'juego' ? ordenEnJuego(t.active || []) : pestana === 'fin' ? t.past.currentPageResults : t.upcoming || [];
         lista.replaceChildren(...items.map(tarjetaTorneo));
         const vivos = items.filter(enVivo).length;
@@ -174,7 +174,7 @@
     const rondas = d.rounds || [], rid = args[1] || d.defaultRoundId || (rondas[0] && rondas[0].id);
     A.titulo(d.tour.name); nombresDeTorneo.set(d.tour.id, d.tour.name);
     if (!rid) { A.poner(el('h2', { text: d.tour.name }), el('p', { class: 'nota', text: 'Este torneo todavía no tiene rondas.' })); return; }
-    let rd = await (pRonda || A.pedirReciente(rutaRonda(rid), 'json', 8000)); if (!sigue()) return;
+    let rd = await (pRonda || A.pedirReciente(rutaRonda(rid), 'json', 8000)); await A.libre(); if (!sigue()) return;
     const info = d.tour.info || {};
     // Los datos del torneo, en una sola frase: una parada del lector en vez de ocho.
     const resumen = [info.format, info.tc, info.location, d.tour.dates && d.tour.dates.length ? d.tour.dates.map(A.soloFecha).join(' a ') : ''].filter(Boolean).join(' · ');
@@ -214,8 +214,8 @@
     if (vuelta) A.foco = vuelta; else A.decir(d.tour.name + '. ' + estado.textContent);
     traerRonda(rid, rd.games);
     const t = setInterval(async () => {
-      if (document.hidden || !(rd.round && (rd.round.ongoing || (!rd.round.finished && rd.round.startsAt && rd.round.startsAt < Date.now() + 600000)))) return;
-      try { const n = await A.pedir(rutaRonda(rid), 'json'); A.anotarReciente(rutaRonda(rid), n); if (sigue()) { rd = n; pintarLista(false); traerRonda(rid, rd.games); } } catch (e) { /* se reintenta en la próxima vuelta */ }
+      if (document.hidden || A.conVentana() || !(rd.round && (rd.round.ongoing || (!rd.round.finished && rd.round.startsAt && rd.round.startsAt < Date.now() + 600000)))) return;
+      try { const n = await A.pedir(rutaRonda(rid), 'json'); A.anotarReciente(rutaRonda(rid), n); await A.libre(); if (sigue()) { rd = n; pintarLista(false); traerRonda(rid, rd.games); } } catch (e) { /* se reintenta en la próxima vuelta */ }
     }, 15000);
     return () => clearInterval(t);
   };
@@ -266,7 +266,7 @@
         pgn = partidaTraida(rid, (rd.games || []).find((x) => x.id === gid)) || await A.pedir(rutaPgn, 'pgn');
       } else [rd, pgn] = await Promise.all([A.pedirReciente(rutaRonda, 'json', 20000), A.pedir(rutaPgn, 'pgn')]);
     } catch (e) { if (!guardado) throw e; sinRed = true; }
-    if (!sigue()) return;
+    await A.libre(); if (!sigue()) return;
     const arbol = N.nuevoArbol();
     const L = { g: rd ? (rd.games || []).find((x) => x.id === gid) || null : null, llegada: Date.now(), tags: {}, vivo: false };
     // El análisis de Lichess (variantes, comentarios y valoraciones) solo entra si se ha pedido en Ajustes.
@@ -376,16 +376,16 @@
 
     let ocupado = false;
     const sondeo = setInterval(async () => {
-      if (!L.vivo || ocupado || document.hidden) return;
+      if (!L.vivo || ocupado || document.hidden || A.conVentana()) return;
       ocupado = true;
       try {
-        const n = await A.pedir(rutaRonda, 'json'); if (!sigue()) return;
+        const n = await A.pedir(rutaRonda, 'json'); await A.libre(); if (!sigue()) return;
         A.anotarReciente(rutaRonda, n); rd.games = n.games || rd.games;
         const g2 = (n.games || []).find((x) => x.id === gid); if (!g2) return;
         const cambio = !L.g || g2.fen !== L.g.fen || g2.lastMove !== L.g.lastMove || g2.status !== L.g.status;
         L.g = g2; L.llegada = Date.now(); fijarCaida();
         if (cambio) {
-          const texto = await A.pedir(rutaPgn, 'pgn'); if (!sigue()) return;
+          const texto = await A.pedir(rutaPgn, 'pgn'); await A.libre(); if (!sigue()) return;
           const linea = () => { const ids = []; for (let x = N.ultimoOficial(arbol); x.padre; x = x.padre) ids.push(x.id); return ids.reverse().join(','); };
           const estabaAlFinal = v.P.nodo === N.ultimoOficial(arbol), antes = linea();
           s = N.sincronizarOficial(arbol, texto, opSinc()); Object.assign(L.tags, s.tags);
