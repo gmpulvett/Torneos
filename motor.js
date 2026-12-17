@@ -18,7 +18,7 @@
 
   function alMensaje(e) {
     const l = typeof e.data === 'string' ? e.data : '';
-    if (l.startsWith('id name ')) { nombre = l.slice(8).replace(/\s*WASM.*$/i, '').trim(); if (alNombre) alNombre(nombre); return; }
+    if (l.startsWith('id name ')) { nombre = l.slice(8).replace(/\s*WASM.*$/i, '').replace(/\s+Lite\b/i, '').trim(); if (alNombre) alNombre(nombre); return; }
     if (l === 'uciok') { enviar('isready'); return; }
     if (l === 'readyok') { clearTimeout(relojArranque); relojArranque = null; listo = true; seguir(); return; }
     if (l.startsWith('bestmove')) { calculando = false; if (esperandoParada) { esperandoParada = false; seguir(); } return; }

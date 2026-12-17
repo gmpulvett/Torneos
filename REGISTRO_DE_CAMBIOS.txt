@@ -204,3 +204,11 @@ V11 (16/12/2026). Mis bases de datos como un explorador de archivos (pedido de D
 - En iPhone no se puede elegir una carpeta entera de Archivos (Safari no lo admite): se eligen varios archivos a la vez.
 - Añadir PGN, segunda vuelta (pedido de Daniel): tras elegir los archivos sale «Guardar N bases de datos» (elegirCarpeta con conNueva): «Guardar aquí» lo primero,
   las carpetas para entrar, «Crear una carpeta nueva aquí», volver y cancelar. Si se guarda en otra carpeta, se pasa a ella. El botón sigue en todas las carpetas.
+
+V12 (17/12/2026). Rótulo del motor y acabado visual (pedido de Daniel con captura).
+- Rótulo del motor (partida.js): «Stockfish 19 · profundidad 28». Sin «Motor:» delante y sin «Lite» (motor.js quita «Lite» del nombre que da el motor).
+  La sección del motor ya no lleva aria-label «Motor» (era otra vez la palabra). Antes de llegar el nombre dice «Calculando…».
+- Acabado (estilos.css, bloque final «Acabado de aplicación (V12)»): mismos colores. Barras de arriba y de abajo de cristal (backdrop-filter), superficies con relieve
+  y borde casi invisible, flecha de entrada en las tarjetas (imagen de fondo, no texto), botón que cede al toque, señal de directo en pastilla con punto que late,
+  motor como un solo panel con filas, ventanas que entran desde su lado. Ningún adorno es texto: el lector de pantalla dice lo mismo que antes.
+- sw.js: caché torneos-v12; ?v=12.

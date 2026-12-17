@@ -165,14 +165,14 @@
     // El motor está siempre en el mismo sitio, justo debajo del tablero y de la línea de la jugada, y no cambia de tamaño:
     // sus botones no aparecen ni desaparecen al pasar jugadas (mientras calcula dicen «calculando»), y solo se les cambia el texto.
     // Así el dedo los encuentra siempre en el mismo punto de la pantalla. Su título es un encabezado: se llega también con el rotor.
-    const motorInfo = el('h2', { class: 'nota', text: 'Motor' });
+    const motorInfo = el('h2', { class: 'nota', text: 'Calculando…' });
     const NUMEROS = ['Uno', 'Dos', 'Tres', 'Cuatro'];
     const bLineas = NUMEROS.map((x, i) => {
       const san = el('strong'), val = el('span', { class: 'val' }), sigue = el('span', { class: 'sigue' });
       const b = el('button', { type: 'button', hidden: true, onclick: () => jugarSugerida(i) }, el('span', { class: 'cab' }, el('b', { text: i + 1 }), san, val), sigue);
       b.partes = { san, val, sigue }; return b;
     });
-    const sugerida = el('section', { class: 'sugerida', 'aria-label': 'Motor', hidden: true }, motorInfo, el('div', { class: 'lineasMotor' }, bLineas));
+    const sugerida = el('section', { class: 'sugerida', hidden: true }, motorInfo, el('div', { class: 'lineasMotor' }, bLineas));
     const notacion = el('div', { class: 'notacion' }, el('h2', { text: 'Jugadas' }), jugadas);
     const panel = el('div', { class: 'panel' }, el('div', { class: 'filaEstado' }, estado, enDirecto), sugerida, bNotacion, comentario, continuaciones, notacion);
     raiz.append(nav, marcador, zona, panel);
@@ -463,10 +463,12 @@
       if (sugerida.hidden === P.motor) sugerida.hidden = !P.motor;
       const sugeridas = [];
       if (P.motor) {
-        const ls = P.lineas.filter((l) => l.fen === P.nodo.fen), l1 = ls[0], nombre = window.Motor.nombre() || 'Motor';
+        const ls = P.lineas.filter((l) => l.fen === P.nodo.fen), l1 = ls[0], nombre = window.Motor.nombre();
         barra.firstChild.style.height = Math.round(window.Motor.barra(l1) * 100) + '%';
         if (sinJugadas.fen !== P.nodo.fen) { sinJugadas.fen = P.nodo.fen; sinJugadas.si = new N.Chess(P.nodo.fen).moves().length === 0; }
-        poner(motorInfo, 'Motor: ' + nombre + (sinJugadas.si ? '' : l1 ? ' · profundidad ' + l1.prof : ' · calculando…'));
+        // Solo el nombre del motor y la profundidad: sin la palabra «Motor» delante (el botón de abajo ya dice si está activado).
+        const marcha = sinJugadas.si ? '' : l1 ? 'profundidad ' + l1.prof : 'calculando…';
+        poner(motorInfo, [nombre, marcha].filter(Boolean).join(' · ') || 'Calculando…');
         bLineas.forEach((b, i) => {
           // Tantos botones como líneas elegidas en Ajustes, siempre a la vista con el motor activado.
           const ver = i < aj.lineas;

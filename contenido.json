@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "fecha": "2026-12-17",
+      "titulo": "Aspecto renovado y motor sin la palabra «Motor»",
+      "texto": "El recuadro del motor dice ahora solo el nombre y la profundidad, por ejemplo «Stockfish 19, profundidad 28», sin la palabra «Motor» delante. La aplicación mantiene sus colores, azul noche y ámbar, con un acabado más de aplicación: barras de cristal, listas con relieve, botones que responden al toque y ventanas que entran desde su lado."
+    },
+    {
       "fecha": "2026-12-16",
       "titulo": "Mis bases de datos, como un explorador de archivos",
       "texto": "Mis bases de datos se ordena ahora por carpetas, con todas las carpetas que quieras unas dentro de otras. «Añadir un PGN de tus archivos» trae uno o varios archivos a la vez: cada archivo es una base de datos, y eliges la carpeta en la que se guardan. Cada carpeta dice cuántos elementos tiene y cada base, cuántas partidas. Al abrir una base sale directamente la lista de partidas, con sus primeras jugadas, y arriba un buscador por jugador, torneo, apertura o código ECO. En «Opciones de la base» puedes listar las partidas por jugadores, torneos, aperturas, años o comentaristas. En las opciones de cada carpeta o base puedes moverla a otra carpeta."

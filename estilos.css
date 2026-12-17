@@ -293,3 +293,98 @@ dialog button { background: var(--capa2); }
 .editor { --lado: min(100vw - 28px, 72dvh, 560px); display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .editor > .nota, .editor > .columna { align-self: stretch; }
 .editor #tablero { border-radius: 8px; }
+
+/* ===== Acabado de aplicación (V12) =====
+   Mismos colores (azul noche y ámbar). Cambia el acabado: barras de cristal, superficies con relieve en vez de recuadros con borde,
+   respuesta al toque, listas con flecha de entrada y ventanas que entran desde su lado. Nada de esto cambia lo que dice el lector de pantalla:
+   los adornos son fondos e imágenes, nunca texto. */
+:root {
+  --vidrio: color-mix(in srgb, var(--fondo) 76%, transparent);
+  --pelo: color-mix(in srgb, var(--texto) 9%, transparent);
+  --relieve: linear-gradient(180deg, color-mix(in srgb, var(--capa2) 62%, var(--capa)), var(--capa));
+  --sombra: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 8px 22px rgba(0, 0, 0, .28);
+  --radio: 16px;
+}
+:root[data-tema="claro"] { --relieve: linear-gradient(180deg, #FFFFFF, #FBF9F4); --sombra: 0 1px 2px rgba(60, 45, 20, .08), 0 6px 16px rgba(60, 45, 20, .08); }
+
+/* Fondo con profundidad: un resplandor azul muy suave arriba, fijo. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(130% 55% at 50% -12%, color-mix(in srgb, var(--capa3) 70%, transparent), transparent 72%);
+}
+body { letter-spacing: -.006em; -webkit-font-smoothing: antialiased; }
+h2 { letter-spacing: -.02em; }
+
+/* Respuesta al toque: el botón cede un poco bajo el dedo. Las casillas del tablero, no. */
+button { transition: transform .12s ease, background-color .15s ease, box-shadow .15s ease; }
+button:active { transform: scale(.97); }
+#tablero button, #tablero button:active { transform: none; transition: none; }
+button.destacado, button.activo {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acento) 88%, #fff), var(--acento2));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .38) inset, 0 6px 16px color-mix(in srgb, var(--acento) 26%, transparent);
+}
+:root[data-tema="claro"] button.destacado, :root[data-tema="claro"] button.activo { background: linear-gradient(180deg, var(--acento), var(--acento2)); }
+select, input[type="text"], input[type="search"], input[type="number"], textarea { border-color: var(--pelo); background: color-mix(in srgb, var(--capa) 80%, var(--fondo)); transition: border-color .15s ease, box-shadow .15s ease; }
+select:focus, input:focus, textarea:focus { border-color: var(--acento); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 22%, transparent); outline: none; }
+
+/* Barras de cristal: lo que pasa por debajo se adivina desenfocado. */
+.barra, .navPartida {
+  background: var(--vidrio); -webkit-backdrop-filter: saturate(1.7) blur(20px); backdrop-filter: saturate(1.7) blur(20px); border-color: var(--pelo);
+}
+.barra h1 { font-weight: 700; letter-spacing: -.02em; }
+.navPartida button { position: relative; }
+.navPartida button.activo, .navPartida button.activo:active { background: transparent; box-shadow: none; }
+.navPartida button.activo::before { content: ""; position: absolute; top: 0; left: 50%; width: 26px; height: 3px; margin-left: -13px; border-radius: 0 0 3px 3px; background: var(--acento); }
+
+/* Superficies: relieve suave y borde casi invisible. */
+.tarjeta, .bloque, .jug, .sugerida, .jugadas, .relojes .cara { background: var(--relieve); border-color: var(--pelo); }
+.tarjeta {
+  padding: 14px 40px 14px 16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238390B4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E"), var(--relieve);
+  background-repeat: no-repeat; background-position: right 12px center, 0 0; background-size: 18px 18px, auto;
+}
+.tarjeta:active { background-color: var(--capa2); }
+.tarjeta.viva { padding-left: 13px; border-left-color: var(--vivo); }
+.tarjeta strong { letter-spacing: -.012em; }
+.secciones { background: color-mix(in srgb, var(--capa2) 70%, transparent); border: 1px solid var(--pelo); }
+.secciones button.activo { box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 2px 8px rgba(0, 0, 0, .3); background: var(--capa3); border-color: transparent; color: var(--texto); }
+:root[data-tema="claro"] .secciones button.activo { background: #fff; }
+
+/* Señal de directo: una pastilla, con el punto que late. */
+.insignia { padding: 4px 10px 4px 9px; border-radius: 999px; background: color-mix(in srgb, currentColor 13%, transparent); letter-spacing: .05em; }
+.insignia.calma { padding: 3px 9px; }
+.insignia:not(.calma)::before { animation: late 1.8s ease-in-out infinite; }
+@keyframes late { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 0%, transparent); opacity: .55; } }
+
+/* Partida */
+.jug { border-radius: 14px; box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset; }
+.jug .reloj { background: color-mix(in srgb, var(--fondo) 55%, var(--capa2)); letter-spacing: .01em; }
+.jug .reloj.corre { background: linear-gradient(180deg, color-mix(in srgb, var(--acento) 88%, #fff), var(--acento2)); box-shadow: 0 4px 14px color-mix(in srgb, var(--acento) 30%, transparent); }
+#tablero { box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .4); }
+.barraVal { border-radius: 4px; }
+.estado { letter-spacing: -.01em; }
+.comentario { background: var(--relieve); }
+.jugadas button.actual { box-shadow: 0 2px 8px color-mix(in srgb, var(--acento) 30%, transparent); }
+/* Motor: un solo panel; el nombre arriba, en pequeño, y las líneas como filas separadas por una raya fina. */
+.sugerida { padding: 0; gap: 0; overflow: hidden; box-shadow: var(--sombra); }
+.sugerida h2 { padding: 8px 14px 7px; font-size: .8rem; font-weight: 600; color: var(--suave); letter-spacing: .01em; }
+.lineasMotor { gap: 0; }
+.lineasMotor button { border-radius: 0; border: 0; border-top: 1px solid var(--pelo); background: transparent; padding-inline: 14px; }
+.lineasMotor button:active { background: var(--capa2); transform: none; }
+.lineasMotor strong { font-size: 1.05rem; letter-spacing: -.01em; }
+.lineasMotor .val { color: var(--texto); }
+.lineasMotor b { font-weight: 800; }
+
+/* Ventanas: entran desde su lado y desenfocan lo de detrás. */
+dialog { border-color: var(--pelo); background: color-mix(in srgb, var(--capa) 94%, transparent); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); animation: entra .2s cubic-bezier(.2, .8, .2, 1); }
+dialog::backdrop { background: rgba(4, 8, 16, .55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: aclara .2s ease; }
+#menu { animation-name: entraIzq; } #dlg.hoja { animation-name: entraDer; }
+@keyframes entra { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+@keyframes entraIzq { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes entraDer { from { opacity: 0; transform: translateX(28px); } }
+@keyframes aclara { from { opacity: 0; } }
+#menu > button, #dlg.hoja .columna > button { border-color: var(--pelo); }
+#menu nav a { position: relative; padding-left: 14px; }
+#menu nav a.aqui { background: var(--capa2); }
+#menu nav a.aqui::before { content: ""; position: absolute; left: 4px; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--acento); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } button:active { transform: none; } }
