@@ -86,7 +86,7 @@
     cerrarVentana();
     alCerrarDlg = alCerrar || null; dlg.className = clase || '';
     dlg.replaceChildren(
-      el('div', { class: 'cabDialogo' }, el('h2', { id: 'dlgTitulo', tabindex: '-1', text: titulo }),
+      el('div', { class: 'cabDialogo' }, el('h2', { id: 'dlgTitulo', tabindex: '-1', text: String(titulo).replace(/_+/g, ' ') }),
         // Una ventana abierta desde un menú no se «cierra»: se vuelve al menú. El botón lo dice y lo enseña.
         volver ? el('button', { type: 'button', class: 'icono conTexto', 'aria-label': volver, onclick: cerrarVentana }, icono('anterior'), el('span', { 'aria-hidden': 'true', text: 'Volver' }))
           : el('button', { type: 'button', class: 'icono', 'aria-label': 'Cerrar', onclick: cerrarVentana }, iconoCerrar())),
@@ -96,6 +96,9 @@
   }
   const TRAZOS = {
     inicio: 'M18 5l-7 7 7 7M7 5v14', anterior: 'M15 5l-7 7 7 7', siguiente: 'M9 5l7 7-7 7', final: 'M6 5l7 7-7 7M17 5v14',
+    girar: 'M7 20V5M3.5 8.5L7 5l3.5 3.5M17 4v15M13.5 15.5L17 19l3.5-3.5',
+    puntos: 'M5.5 12v.01M12 12v.01M18.5 12v.01', carpeta: 'M3.5 18V6.5a1 1 0 011-1h5l2 2.5h8a1 1 0 011 1V18a1 1 0 01-1 1h-15a1 1 0 01-1-1z',
+    base: 'M5 6.2C5 4.7 8.1 3.6 12 3.6s7 1.1 7 2.6-3.1 2.6-7 2.6-7-1.100-7-2.6zM5 6.200v11.600c0 1.500 3.100 2.600 7 2.600s7-1.100 7-2.600V6.200M5 12c0 1.500 3.100 2.600 7 2.600s7-1.100 7-2.600',
     reproducir: 'M8 5l11 7-11 7z', pausa: 'M8 5v14M16 5v14',
     motor: 'M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3M7 6h10a1 1 0 011 1v10a1 1 0 01-1 1H7a1 1 0 01-1-1V7a1 1 0 011-1zM10 10h4v4h-4z',
   };
@@ -239,24 +242,82 @@
   /** corto: lo que cabe en la barra de arriba cuando el título entero no cabe. */
   function titulo(t, corto) { h1.textContent = corto || t; document.title = t + ' · Direct Chess'; }
   /** Pone el contenido de la pantalla (se saltan los huecos). */
-  function poner(...hs) { vista.replaceChildren(...hs.flat().filter((x) => x != null && x !== false)); }
+  function poner(...hs) { estrenar(); vista.replaceChildren(...hs.flat().filter((x) => x != null && x !== false)); }
   /** Los nombres de ronda de Lichess vienen en inglés. */
   function nombreRonda(n) { return String(n || '').replace(/^Round\b/i, 'Ronda').replace(/^Game\b/i, 'Partida').replace(/^Day\b/i, 'Día').replace(/^Final\b/i, 'Final').replace(/^Quarter-?finals?\b/i, 'Cuartos de final').replace(/^Semi-?finals?\b/i, 'Semifinal').replace(/^Tie-?breaks?\b/i, 'Desempate'); }
-  function cargando(t) { vista.replaceChildren(el('p', { class: 'nota', text: t || 'Cargando…' })); }
-  function ir(ruta) { fijarSentido(1); location.hash = '#/' + ruta; }
+  /**
+   * Cambio de pantalla de una sola vez. La pantalla anterior se queda puesta hasta que la nueva está lista (lo normal son unas milésimas) y entonces se cambia entera:
+   * el lector se encuentra la pantalla nueva completa, no una vacía que luego se va llenando. Si lo nuevo tarda (hay que esperar a internet), se avisa con «Cargando…».
+   */
+  let vieja = false, relojVieja = null, textoCarga = '';
+  function estrenar() { if (!vieja) return; vieja = false; clearTimeout(relojVieja); vista.replaceChildren(); window.scrollTo(0, 0); }
+  function cargando(t) {
+    textoCarga = t || 'Cargando…';
+    if (!vieja) vista.replaceChildren(el('p', { class: 'nota', text: textoCarga }));
+  }
+  const rutaActual = () => location.hash.replace(/^#\/?/, '');
+  /** Va a una pantalla nueva, en el mismo instante del toque. Si hay una partida sin guardar, antes se pregunta. */
+  function ir(ruta) { if (rutaActual() !== ruta) conPermiso(ruta, () => { fijarSentido(1); history.pushState(null, '', '#/' + ruta); navegar(); }); }
   /** Cambia de pantalla sin dejar la anterior en el historial (para cambiar de ronda o de partida). */
-  function reemplazar(ruta) { if (location.hash.replace(/^#\/?/, '') === ruta) return; fijarSentido(0); location.replace('#/' + ruta); }
+  function reemplazar(ruta) { if (rutaActual() !== ruta) conPermiso(ruta, () => { fijarSentido(0); history.replaceState(null, '', '#/' + ruta); navegar(); }); }
 
+  // ---------- Partidas sin guardar ----------
+  // Nada se guarda en las bases sin que el usuario lo diga. Lo que se lleva hecho se apunta aparte, como borrador, por si el teléfono cierra la aplicación por su cuenta.
+  const borradores = {
+    todos: () => leer('dc.borradores', {}),
+    leer: (ruta) => leer('dc.borradores', {})[ruta] || null,
+    poner(ruta, dato) { const t = this.todos(); t[ruta] = Object.assign({ fecha: Date.now() }, dato); return guardar('dc.borradores', t); },
+    quitar(ruta) { const t = this.todos(); if (t[ruta]) { delete t[ruta]; guardar('dc.borradores', t); } },
+  };
+  let guardia = null;
+  /**
+   * Vigila una partida abierta. cfg: { ruta, sucia (ya tiene cambios al abrirla), dato() -> lo que se apunta en el borrador, titulo() , opciones() -> formas de guardar, guardar(valor) -> true si se guardó }.
+   */
+  function vigilar(cfg) {
+    let sucia = !!cfg.sucia, reloj = null;
+    const apuntar = () => { clearTimeout(reloj); reloj = null; if (sucia) borradores.poner(cfg.ruta, cfg.dato()); };
+    const alOcultar = () => { if (document.hidden && reloj) apuntar(); };
+    document.addEventListener('visibilitychange', alOcultar); window.addEventListener('pagehide', apuntar);
+    const g = guardia = {
+      ruta: cfg.ruta, sucia: () => sucia,
+      tocar() { sucia = true; clearTimeout(reloj); reloj = setTimeout(apuntar, 500); },
+      limpia() { clearTimeout(reloj); reloj = null; sucia = false; borradores.quitar(cfg.ruta); },
+      /** La pantalla se cierra: lo pendiente queda apuntado en el borrador. */
+      soltar() { if (reloj) apuntar(); document.removeEventListener('visibilitychange', alOcultar); window.removeEventListener('pagehide', apuntar); },
+      async guardar(valor) { let ok = false; try { ok = await cfg.guardar(valor); } catch (e) { decir('No se pudo guardar: no queda sitio en el dispositivo.'); } if (ok) g.limpia(); return !!ok; },
+      /** true: se puede salir. false: el usuario se queda. */
+      async preguntar() {
+        const v = await elegir('¿Guardar la partida?', [...cfg.opciones().map((o, i) => Object.assign(i ? {} : { clase: 'destacado' }, o)),
+          { texto: 'Salir sin guardar', valor: 'no', clase: 'peligro' }, { texto: 'Cancelar y seguir en la partida', valor: 'cancelar' }], cfg.titulo());
+        if (v == null || v === 'cancelar') return false;
+        if (v === 'no') { g.limpia(); return true; }
+        return g.guardar(v);
+      },
+    };
+    return g;
+  }
+  let preguntando = false;
+  /** Hace algo que saca de la pantalla actual; si hay una partida con cambios, antes se pregunta. Entrar en Ajustes no cuenta como salir: se vuelve a la partida. */
+  function conPermiso(destino, hacer) {
+    if (!guardia || destino === guardia.ruta || /^ajustes(\/|$)/.test(destino)) { hacer(); return; }
+    if (!guardia.sucia()) { guardia = null; hacer(); return; }
+    if (preguntando) return;
+    preguntando = true;
+    guardia.preguntar().then((si) => { preguntando = false; if (si) { guardia = null; hacer(); } else { App.focoSel = null; menuTras = null; } }, () => { preguntando = false; });
+  }
+
+  let hashVisto = null;
   async function navegar() {
-    const hash = location.hash.replace(/^#\/?/, '');
+    const hash = rutaActual(); hashVisto = hash;
     // Un sentido fijado hace más de un segundo ya no vale: aquella navegación no llegó a ocurrir.
     const sen = Date.now() - sentidoHora < 1000 ? sentido : null; sentido = null;
+    const volviendo = sen === -1 || (sen == null && pila.length > 1 && pila[pila.length - 2] === hash);
     if (sen === 0 && pila.length) pila[pila.length - 1] = hash;
     else if (sen === 1) { if (pila[pila.length - 1] !== hash) pila.push(hash); }
     else if (sen === -1) { if (pila.length > 1) pila.pop(); pila[pila.length - 1] = hash; }
     else if (pila.length > 1 && pila[pila.length - 2] === hash) pila.pop();
     else if (pila[pila.length - 1] !== hash) pila.push(hash);
-    App.arriba = null;
+    App.arriba = null; App.volviendo = volviendo;
     const partes = hash.split('/').map(decodeURIComponent), nombre = partes[0] || 'inicio';
     const ruta = rutas[nombre] || rutas.inicio, t = ++turno, sigue = () => t === turno;
     if (salir) { try { salir(); } catch (e) { /* nada */ } salir = null; }
@@ -264,18 +325,23 @@
     btnLeer.hidden = true; btnLeer.onclick = null; btnPartida.hidden = true; btnPartida.onclick = null; btnAtras.hidden = nombre === 'inicio';
     btnPAnt.hidden = true; btnPAnt.onclick = null; btnPSig.hidden = true; btnPSig.onclick = null;
     for (const a of menu.querySelectorAll('nav a')) a.classList.toggle('aqui', a.getAttribute('href') === '#/' + (nombre === 'inicio' ? '' : nombre));
-    vista.replaceChildren(); window.scrollTo(0, 0);
-    // El lector se queda sin sitio cuando desaparece lo que tenía delante: se le lleva ya al título, sin esperar a que lleguen los datos.
-    if (!menuTras) h1.focus({ preventScroll: true });
+    // Si lo nuevo no está listo en una décima de segundo, se quita lo anterior y se lleva el lector al título, sin esperar a que lleguen los datos.
+    vieja = true; textoCarga = ''; clearTimeout(relojVieja);
+    relojVieja = setTimeout(() => {
+      if (!vieja) return;
+      estrenar(); if (textoCarga) cargando(textoCarga);
+      if (!menuTras && !document.querySelector('dialog[open]')) h1.focus({ preventScroll: true });
+    }, 100);
     try {
       const s = await ruta(partes.slice(1), sigue);
       if (sigue()) salir = typeof s === 'function' ? s : null; else if (typeof s === 'function') s();
     } catch (e) {
       if (!sigue()) return;
-      vista.replaceChildren(el('p', { class: 'error', role: 'alert', text: mensajeDeError(e) }),
+      estrenar(); vista.replaceChildren(el('p', { class: 'error', role: 'alert', text: mensajeDeError(e) }),
         el('button', { type: 'button', text: 'Reintentar', onclick: navegar }));
     }
     if (!sigue()) return;
+    estrenar();
     // Al volver de una sección del menú se cae otra vez en el menú, sobre esa misma sección.
     if (menuTras) { const k = menuTras; menuTras = null; abrirMenu(k); return; }
     const sel = App.focoSel, f = App.foco || (sel && document.querySelector(sel)); App.foco = null; App.focoSel = null;
@@ -283,7 +349,8 @@
   }
   // Las secciones que se abren desde el menú principal: su botón Volver devuelve al menú.
   const DEL_MENU = ['bases', 'analisis', 'reloj', 'crono', 'clases', 'ajustes', 'ayuda', 'novedades', 'acerca'];
-  let menuTras = null;
+  // abiertaDelMenu: la sección que se abrió desde ahí; a la que se llega por otro camino (los ajustes, desde una partida), Volver regresa a donde se estaba.
+  let menuTras = null, abiertaDelMenu = null;
   function abrirMenu(seccion) {
     if (!menu.open) menu.showModal();
     const a = seccion != null && menu.querySelector('nav a[href="#/' + seccion + '"]');
@@ -301,20 +368,32 @@
     return '';
   }
   btnAtras.addEventListener('click', () => {
-    const aqui = location.hash.replace(/^#\/?/, '');
-    if (DEL_MENU.includes(aqui)) menuTras = aqui;
-    if (pila.length > 1) { fijarSentido(-1); history.back(); } else reemplazar(pantallaDeArriba(aqui));
+    const aqui = rutaActual();
+    if (pila.length > 1) conPermiso(pila[pila.length - 2], () => { if (DEL_MENU.includes(aqui) && abiertaDelMenu === aqui) menuTras = aqui; fijarSentido(-1); history.back(); });
+    else reemplazar(pantallaDeArriba(aqui));
   });
   $('#btnMenu').addEventListener('click', () => abrirMenu(null));
-  menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('[data-cerrar]')) menu.close(); else if (e.target.closest('a')) { fijarSentido(1); menu.close(); } });
+  menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('[data-cerrar]')) menu.close(); else if (e.target.closest('a')) {
+    e.preventDefault(); const ruta = e.target.closest('a').getAttribute('href').slice(2); menu.close(); abiertaDelMenu = ruta; ir(ruta);
+  } });
+  /** El gesto de atrás del teléfono. No se puede impedir: si hay una partida sin guardar, se vuelve a poner la pantalla en el historial y se pregunta. */
+  function alMoverse() {
+    const destino = rutaActual(); if (destino === hashVisto) return;
+    if (sentido == null && guardia && guardia.sucia() && destino !== guardia.ruta && !/^ajustes(\/|$)/.test(destino)) {
+      history.pushState(null, '', '#/' + hashVisto);
+      conPermiso(destino, () => { fijarSentido(-1); history.back(); });
+      return;
+    }
+    navegar();
+  }
   // El sonido solo puede arrancar dentro de un toque. Con VoiceOver el doble toque llega como «click», así que se escuchan todos.
   for (const tipo of ['click', 'touchend', 'pointerup', 'keydown']) document.addEventListener(tipo, () => window.Sonido.despertar(), { capture: true, passive: true });
 
   function medirBarra() { const b = $('header.barra'); if (b) document.documentElement.style.setProperty('--altoBarra', b.offsetHeight + 'px'); }
   function arrancar() {
     aplicarAjustes(); medirBarra(); window.addEventListener('resize', medirBarra);
-    window.addEventListener('hashchange', navegar);
-    navegar();
+    window.addEventListener('popstate', alMoverse); window.addEventListener('hashchange', alMoverse);
+    navegar().then(() => { if (App.alArrancar) App.alArrancar(); });
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       const sw = navigator.serviceWorker, alAbrir = Date.now();
       sw.register('sw.js').catch(() => {});
@@ -362,7 +441,7 @@
 
   const App = window.App = {
     foco: null, focoSel: null, arriba: null, tituloDicho, paisDicho,
-    N, $, el, icono, aj, DEFECTO, ponerAjuste, conMarca, conEstado, leer, guardar, decir, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
+    N, $, el, icono, aj, DEFECTO, ponerAjuste, vigilar, borradores, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
     vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },
     pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPartida, btnPAnt, btnPSig,
     fechaYHora, soloFecha, resultadoDicho, reloj, relojDicho,

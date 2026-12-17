@@ -299,7 +299,7 @@ dialog button { background: var(--capa2); }
    respuesta al toque, listas con flecha de entrada y ventanas que entran desde su lado. Nada de esto cambia lo que dice el lector de pantalla:
    los adornos son fondos e imágenes, nunca texto. */
 :root {
-  --vidrio: color-mix(in srgb, var(--fondo) 76%, transparent);
+  --vidrio: color-mix(in srgb, var(--capa) 55%, var(--fondo));
   --pelo: color-mix(in srgb, var(--texto) 9%, transparent);
   --relieve: linear-gradient(180deg, color-mix(in srgb, var(--capa2) 62%, var(--capa)), var(--capa));
   --sombra: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 8px 22px rgba(0, 0, 0, .28);
@@ -315,21 +315,20 @@ body::before {
 body { letter-spacing: -.006em; -webkit-font-smoothing: antialiased; }
 h2 { letter-spacing: -.02em; }
 
-/* Respuesta al toque: el botón cede un poco bajo el dedo. Las casillas del tablero, no. */
-button { transition: transform .12s ease, background-color .15s ease, box-shadow .15s ease; }
+/* Respuesta al toque: el botón cede un poco bajo el dedo, en el acto y sin animación. Las casillas del tablero, no. */
 button:active { transform: scale(.97); }
-#tablero button, #tablero button:active { transform: none; transition: none; }
+#tablero button:active { transform: none; }
 button.destacado, button.activo {
   background: linear-gradient(180deg, color-mix(in srgb, var(--acento) 88%, #fff), var(--acento2));
   box-shadow: 0 1px 0 rgba(255, 255, 255, .38) inset, 0 6px 16px color-mix(in srgb, var(--acento) 26%, transparent);
 }
 :root[data-tema="claro"] button.destacado, :root[data-tema="claro"] button.activo { background: linear-gradient(180deg, var(--acento), var(--acento2)); }
-select, input[type="text"], input[type="search"], input[type="number"], textarea { border-color: var(--pelo); background: color-mix(in srgb, var(--capa) 80%, var(--fondo)); transition: border-color .15s ease, box-shadow .15s ease; }
+select, input[type="text"], input[type="search"], input[type="number"], textarea { border-color: var(--pelo); background: color-mix(in srgb, var(--capa) 80%, var(--fondo));  }
 select:focus, input:focus, textarea:focus { border-color: var(--acento); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 22%, transparent); outline: none; }
 
-/* Barras de cristal: lo que pasa por debajo se adivina desenfocado. */
+/* Barras lisas: sin desenfoque, que obligaba al teléfono a rehacer la pantalla sin parar. */
 .barra, .navPartida {
-  background: var(--vidrio); -webkit-backdrop-filter: saturate(1.7) blur(20px); backdrop-filter: saturate(1.7) blur(20px); border-color: var(--pelo);
+  background: var(--vidrio); border-color: var(--pelo);
 }
 .barra h1 { font-weight: 700; letter-spacing: -.02em; }
 .navPartida button { position: relative; }
@@ -350,11 +349,9 @@ select:focus, input:focus, textarea:focus { border-color: var(--acento); box-sha
 .secciones button.activo { box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 2px 8px rgba(0, 0, 0, .3); background: var(--capa3); border-color: transparent; color: var(--texto); }
 :root[data-tema="claro"] .secciones button.activo { background: #fff; }
 
-/* Señal de directo: una pastilla, con el punto que late. */
+/* Señal de directo: una pastilla con su punto, quieto (un punto que late en cada mesa tenía al teléfono dibujando sin descanso). */
 .insignia { padding: 4px 10px 4px 9px; border-radius: 999px; background: color-mix(in srgb, currentColor 13%, transparent); letter-spacing: .05em; }
 .insignia.calma { padding: 3px 9px; }
-.insignia:not(.calma)::before { animation: late 1.8s ease-in-out infinite; }
-@keyframes late { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 0%, transparent); opacity: .55; } }
 
 /* Partida */
 .jug { border-radius: 14px; box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset; }
@@ -375,16 +372,49 @@ select:focus, input:focus, textarea:focus { border-color: var(--acento); box-sha
 .lineasMotor .val { color: var(--texto); }
 .lineasMotor b { font-weight: 800; }
 
-/* Ventanas: entran desde su lado y desenfocan lo de detrás. */
-dialog { border-color: var(--pelo); background: color-mix(in srgb, var(--capa) 94%, transparent); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); animation: entra .2s cubic-bezier(.2, .8, .2, 1); }
-dialog::backdrop { background: rgba(4, 8, 16, .55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: aclara .2s ease; }
-#menu { animation-name: entraIzq; } #dlg.hoja { animation-name: entraDer; }
-@keyframes entra { from { opacity: 0; transform: translateY(10px) scale(.98); } }
-@keyframes entraIzq { from { opacity: 0; transform: translateX(-28px); } }
-@keyframes entraDer { from { opacity: 0; transform: translateX(28px); } }
-@keyframes aclara { from { opacity: 0; } }
+/* Ventanas: salen enteras y en el acto. Sin animación ni desenfoque: mientras duraban, el lector de pantalla no encontraba las opciones al tocar. */
+dialog { border-color: var(--pelo); background: var(--capa); overflow-x: hidden; }
+dialog::backdrop { background: rgba(4, 8, 16, .68); }
 #menu > button, #dlg.hoja .columna > button { border-color: var(--pelo); }
 #menu nav a { position: relative; padding-left: 14px; }
 #menu nav a.aqui { background: var(--capa2); }
 #menu nav a.aqui::before { content: ""; position: absolute; left: 4px; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--acento); }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; } button:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { button:active { transform: none; } }
+
+/* ===== V13 ===== */
+/* Títulos largos (nombres de archivo): se parten en varios renglones; la ventana nunca se sale por un lado. */
+.cabDialogo h2 { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+dialog button, dialog p { overflow-wrap: anywhere; }
+#dlg .columna { min-width: 0; }
+#dlg:not(.hoja) .columna > button { text-align: left; background: var(--capa2); border-color: var(--pelo); font-weight: 600; }
+#dlg:not(.hoja) .columna > button.destacado, #dlg:not(.hoja) .columna > button.activo { background: linear-gradient(180deg, color-mix(in srgb, var(--acento) 88%, #fff), var(--acento2)); }
+:root[data-tema="claro"] #dlg:not(.hoja) .columna > button.destacado, :root[data-tema="claro"] #dlg:not(.hoja) .columna > button.activo { background: linear-gradient(180deg, var(--acento), var(--acento2)); }
+#dlg .columna > button.peligro { color: var(--vivo); background: color-mix(in srgb, var(--vivo) 9%, var(--capa)); }
+
+/* Menú principal, con un dibujo por sección. */
+#menu { width: clamp(200px, 52vw, 320px); }
+#menu nav a { gap: 11px; }
+#menu nav a svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--suave); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#menu nav a.aqui svg { stroke: var(--acento); }
+
+/* Barra de la partida: siete botones. Anterior y Siguiente, los más anchos y en ámbar; Inicio, Final y Girar, más estrechos. */
+.navPartida { grid-template-columns: .82fr 1.3fr 1.3fr .82fr 1.06fr .82fr .9fr; gap: 3px; }
+.navPartida button svg { width: 22px; height: 22px; }
+.navPartida button span { font-size: .64rem; white-space: nowrap; }
+.navPartida button.paso { background: color-mix(in srgb, var(--acento) 17%, var(--capa)); color: var(--acento); }
+.navPartida button.paso svg { width: 28px; height: 28px; stroke-width: 2.6; }
+.navPartida button.paso span { color: var(--texto); font-weight: 700; font-size: .7rem; }
+.navPartida button.paso:active { background: color-mix(in srgb, var(--acento) 34%, var(--capa)); }
+
+/* Carpetas y bases: dibujo a la izquierda, nombre con todo el ancho y el botón de opciones estrecho. */
+.acciones.tres { grid-template-columns: 1fr 1fr; }
+.acciones.tres > :first-child { grid-column: 1 / -1; }
+.tarjeta.nodo { grid-template-columns: 30px minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.tarjeta.nodo svg { grid-row: 1 / span 2; width: 28px; height: 28px; fill: none; stroke: #8CB4F0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-tema="claro"] .tarjeta.nodo svg { stroke: #2C62A8; }
+.tarjeta.nodo.carpeta svg { stroke: var(--acento); fill: color-mix(in srgb, var(--acento) 16%, transparent); }
+.tarjeta.nodo > strong, .tarjeta.nodo > .sub { grid-column: 2; }
+button.mas { width: 48px; padding: 0; flex: none; display: grid; place-items: center; border-color: var(--pelo); background: var(--relieve); color: var(--suave); }
+button.mas svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; }
+@media (orientation: landscape) and (min-width: 640px), (min-width: 900px) { .navPartida { grid-template-columns: 90px 150px 150px 90px 110px 90px 100px; justify-content: center; } }
+@media (orientation: landscape) and (max-width: 899px) { .navPartida { grid-template-columns: .82fr 1.3fr 1.3fr .82fr 1.06fr .82fr .9fr; } }

@@ -254,7 +254,8 @@
   R.partida = async function (args, sigue) {
     const rid = args[0], gid = args[1], clave = rid + '/' + gid;
     A.titulo('Partida'); A.cargando('Cargando partida…');
-    const guardado = analisisGuardados()[clave];
+    // Primero, lo que quedó sin guardar (si el teléfono cerró la aplicación o se fue a Ajustes); si no, lo guardado en Mis análisis.
+    const ruta = 'partida/' + clave, borrador = A.borradores.leer(ruta), guardado = borrador || analisisGuardados()[clave];
     let rd = null, pgn = null, sinRed = false;
     const rutaRonda = '/api/broadcast/-/-/' + rid, rutaPgn = '/api/study/' + rid + '/' + gid + '.pgn';
     ultimaPartida = gid;
@@ -290,7 +291,18 @@
     const tituloPartida = (L.tags.White || 'Blancas') + ' – ' + (L.tags.Black || 'Negras');
     const mesas = () => (!sinRed && rd && rd.games) || [], mesa = () => mesas().findIndex((x) => x.id === gid);
     const jug = (i, c) => { const p = L.g && L.g.players && L.g.players[i]; return p ? { nombre: p.name, titulo: p.title, elo: p.rating, fed: p.fed } : { nombre: L.tags[c], titulo: L.tags[c + 'Title'], elo: L.tags[c + 'Elo'] }; };
-    let relojGuardar = null;
+    const fichaAnalisis = () => ({ titulo: tituloPartida, torneo: (rd && rd.tour && rd.tour.name) || (guardado && guardado.torneo) || '', fecha: Date.now(), pgn: N.escribirPGN(arbol, L.tags, { mios: true, tiempos: true }) });
+    const enBases = () => A.Bases.guardar(N.escribirPGN(arbol, L.tags, { mios: true, lichess: true, tiempos: true }), tituloPartida);
+    const vig = A.vigilar({
+      ruta, sucia: !!borrador, dato: fichaAnalisis, titulo: () => 'Has añadido jugadas o comentarios a ' + tituloPartida + '.',
+      opciones: () => [{ texto: 'Guardar en Mis análisis', valor: 'analisis' }, { texto: 'Guardar en mis bases de datos', valor: 'bases' }],
+      async guardar(donde) {
+        if (donde === 'bases') return enBases();
+        const todos = analisisGuardados(); todos[clave] = fichaAnalisis();
+        if (!A.guardar('tv.analisis', todos)) { A.decir('No queda sitio en el dispositivo para guardar este análisis.'); return false; }
+        A.decir('Guardada en Mis análisis.', { espera: 700 }); return true;
+      },
+    });
     const cfg = {
       arbol, tags: L.tags, nodo: L.vivo ? s.ultimo : arbol.raiz, jugadores: { w: jug(0, 'White'), b: jug(1, 'Black') },
       enVivo: () => L.vivo,
@@ -306,14 +318,8 @@
         for (let n = nodo; n.padre && (r.w == null || r.b == null); n = n.padre) if (n.clk != null && r[n.color] == null) r[n.color] = n.clk;
         return r.w == null && r.b == null ? null : r;
       },
-      alEditar() {
-        clearTimeout(relojGuardar);
-        relojGuardar = setTimeout(() => {
-          const todos = analisisGuardados();
-          todos[clave] = { titulo: tituloPartida, torneo: (rd && rd.tour && rd.tour.name) || (guardado && guardado.torneo) || '', fecha: Date.now(), pgn: N.escribirPGN(arbol, L.tags, { mios: true, tiempos: true }) };
-          if (!A.guardar('tv.analisis', todos)) A.decir('No queda sitio en el dispositivo para guardar este análisis.');
-        }, 600);
-      },
+      alEditar: vig.tocar,
+      guardados: () => (vig.sucia() ? [{ texto: 'Guardar en Mis análisis', accion: () => vig.guardar('analisis') }] : []),
       // Las otras mesas de la ronda, para pasar de una partida a otra sin salir.
       vecinas() { const gs = mesas(), k = mesa(); return k < 0 ? null : { pos: k, total: gs.length, de: 'de la ronda', ir: (d) => A.reemplazar('partida/' + rid + '/' + gs[k + d].id) }; },
       exportar() {
@@ -327,7 +333,7 @@
           i > 0 ? { texto: 'El torneo hasta esta ronda', valor: 'hasta' } : null, torneoTerminado(rondas) ? { texto: 'El torneo completo', valor: 'todo' } : null]);
         if (que) exportarDeTorneo(rd.tour, rondas, rid, que);
       },
-      guardar() { A.Bases.guardar(N.escribirPGN(arbol, L.tags, { mios: true, lichess: true, tiempos: true }), tituloPartida); },
+      guardar: () => (vig.sucia() ? vig.guardar('bases') : enBases()),
       // Todo lo que Lichess da de la partida, de cada jugador y del torneo. Solo datos reales: lo que no viene, no sale.
       datos() {
         const t = L.tags, limpio = (x) => (x != null && !/^\?*$/.test(String(x).trim()) && String(x).trim() !== '-' ? String(x).trim() : '');
@@ -396,14 +402,14 @@
         }
       } catch (e) { /* se reintenta en la próxima vuelta */ } finally { ocupado = false; }
     }, 3000);
-    return () => { clearInterval(sondeo); clearTimeout(relojGuardar); v.destruir(); };
+    return () => { clearInterval(sondeo); vig.soltar(); v.destruir(); };
   };
 
   R.analisis = async function () {
     A.titulo('Mis análisis');
     const pintar = () => {
       const todos = analisisGuardados(), claves = Object.keys(todos).sort((a, b) => todos[b].fecha - todos[a].fecha);
-      A.poner(el('p', { class: 'nota', text: claves.length ? 'Partidas de torneos en las que has movido variantes o escrito comentarios. Se guardan solas en este dispositivo.' : 'Aquí aparecerán las partidas de torneos en las que muevas variantes o escribas comentarios.' }),
+      A.poner(el('p', { class: 'nota', text: claves.length ? 'Partidas de torneos que has guardado con tus variantes y comentarios. Están en este dispositivo.' : 'Aquí aparecerán las partidas de torneos que guardes con tus variantes y comentarios. Al salir de una partida en la que has añadido algo se te pregunta si la quieres guardar.' }),
         el('ul', { class: 'lista' }, claves.map((k) => el('li', { class: 'conAcciones' },
           el('button', { type: 'button', class: 'tarjeta', onclick: () => A.ir('partida/' + k) }, el('strong', { text: todos[k].titulo }), el('span', { class: 'sub', text: [todos[k].torneo, A.soloFecha(todos[k].fecha)].filter(Boolean).join(' · ') })),
           el('button', { type: 'button', class: 'peligro', text: 'Borrar', 'aria-label': 'Borrar el análisis de ' + todos[k].titulo, onclick: async () => {

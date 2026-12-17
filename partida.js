@@ -100,7 +100,10 @@
     });
     const bRepro = boton('reproducir', 'Reproducir', 'Reproducir la partida', alternarRepro);
     const bMotor = boton('motor', 'Motor', A.conEstado('Motor', false), alternarMotor);
-    const nav = el('nav', { class: 'navPartida', 'aria-label': 'Moverse por la partida' }, bInicio, bAnt, bSig, bFin, bRepro, bMotor);
+    const bGirar = boton('girar', 'Girar', 'Girar el tablero', () => girar());
+    // Los dos que más se usan (Anterior y Siguiente) son los más anchos y llevan color; los demás, más estrechos.
+    bAnt.classList.add('paso'); bSig.classList.add('paso');
+    const nav = el('nav', { class: 'navPartida', 'aria-label': 'Moverse por la partida' }, bInicio, bAnt, bSig, bFin, bRepro, bGirar, bMotor);
 
     // ----- Pasar a otra partida de la ronda o de la base, sin salir -----
     const V = cfg.vecinas ? cfg.vecinas() : null;
@@ -175,7 +178,8 @@
     const sugerida = el('section', { class: 'sugerida', hidden: true }, motorInfo, el('div', { class: 'lineasMotor' }, bLineas));
     const notacion = el('div', { class: 'notacion' }, el('h2', { text: 'Jugadas' }), jugadas);
     const panel = el('div', { class: 'panel' }, el('div', { class: 'filaEstado' }, estado, enDirecto), sugerida, bNotacion, comentario, continuaciones, notacion);
-    raiz.append(nav, marcador, zona, panel);
+    // El orden es el que recorre el lector al deslizar el dedo: jugadores, tablero, barra de moverse y, justo después del botón Motor, la jugada, las líneas del motor y la notación.
+    raiz.append(marcador, zona, nav, panel);
 
     function enLineaOficial(n) { return !n.padre || n.oficial; }
 
@@ -585,7 +589,7 @@
       const extras = (cfg.menu ? cfg.menu() : []).filter(Boolean);
       A.ventana('Menú de la partida', [
         grupo('Partida', orden('Compartir el PGN de esta partida', () => cfg.exportar && cfg.exportar()), cfg.exportarMas ? orden('Exportar la ronda o el torneo', cfg.exportarMas) : null,
-          cfg.guardar ? orden('Guardar en mis bases de datos', cfg.guardar) : null, orden('Anotar esta jugada', anotar), orden('Datos de la partida', verDatos),
+          cfg.guardar ? orden('Guardar en mis bases de datos', cfg.guardar) : null, (cfg.guardados ? cfg.guardados() : []).map((x) => orden(x.texto, x.accion)), orden('Anotar esta jugada', anotar), orden('Datos de la partida', verDatos),
           extras.map((x) => orden(x.texto, x.accion, x.clase, x.desactivado))),
         grupo('Posición', orden('Compartir esta posición en FEN', compartirFen), orden('Copiar esta posición en FEN', copiarFen), orden('Compartir esta posición como imagen', compartirImagen)),
         grupo('Tablero', orden(aj.soloTablero ? 'Mostrar la notación' : 'Ver solo el tablero', alternarSolo), orden('Girar el tablero', girar)),

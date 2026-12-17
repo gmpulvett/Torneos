@@ -212,3 +212,17 @@ V12 (17/12/2026). Rótulo del motor y acabado visual (pedido de Daniel con captu
   y borde casi invisible, flecha de entrada en las tarjetas (imagen de fondo, no texto), botón que cede al toque, señal de directo en pastilla con punto que late,
   motor como un solo panel con filas, ventanas que entran desde su lado. Ningún adorno es texto: el lector de pantalla dice lo mismo que antes.
 - sw.js: caché torneos-v12; ?v=12.
+
+V13 (17/12/2026). Fluidez, guardar o descartar, girar, opciones de las bases (pedido de Daniel con capturas, 12:56).
+- Fluidez. Medido con Playwright y procesador frenado 6 veces (V12 -> V13): abrir el menú 250-290 -> 30 ms; menú de la partida 300 -> 80 ms; volver a una base de 900 partidas 550 -> 235 ms.
+  Causas quitadas: animación de entrada y desenfoques de las ventanas y barras (V12); punto de directo latiendo sin fin en cada mesa; pantalla que se vaciaba y se llenaba en dos veces
+  (ahora app.js estrenar/poner la cambia de una vez; «Cargando…» solo si tarda más de 100 ms); navegación con pushState en el mismo toque, sin esperar a hashchange; abrir una partida leía
+  la base entera solo para saber las vecinas (numerosDe); la última base vista queda en memoria (aMano, tope 12 millones de caracteres); lista: 50 partidas en el acto y el resto a los 60 ms.
+  SIN COMPROBAR con VoiceOver real: cuánto del segundo o dos que nota Daniel era esto.
+- Guardar o descartar: app.js vigilar (guardia) y conPermiso; borradores en localStorage dc.borradores (por ruta). Pregunta al salir por Volver, gesto de atrás, menú u otra mesa. Ajustes no cuenta como salir.
+  Partidas nuevas y FEN: ruta nueva/CLAVE, solo existen en el borrador. Bases y torneos ya no guardan solos. Al arrancar, alArrancar ofrece los borradores pendientes.
+- Tablero de análisis: pantalla con tres opciones; ya no crea ninguna base (la antigua, si tiene partidas, se ofrece ahí).
+- Barra de la partida: botón Girar; Anterior y Siguiente anchos y en ámbar. En el orden del lector va detrás del tablero y antes de la jugada, el motor y la notación.
+- Opciones de base: compartir, añadir PGN, copia, copiar partidas en otra base. De carpeta: añadir un PGN.
+- Ventanas: los títulos largos ya no las sacan por un lado; sin guiones bajos. Volver de Ajustes abiertos desde una partida regresa a la partida, no al menú.
+- «Línea principal / Línea uno» en el cuadro de variantes: sin tocar; Daniel lo está pensando.
