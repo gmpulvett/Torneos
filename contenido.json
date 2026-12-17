@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-17",
+      "titulo": "Colocar una posición es mucho más rápido",
+      "texto": "Todas las piezas están debajo del tablero. Eliges una y cada toque en una casilla la pone, hasta que elijas otra. Los enroques y la captura al paso vienen activados cuando la posición los permite, y puedes quitarlos."
+    },
+    {
+      "fecha": "2026-12-17",
       "titulo": "Nombre nuevo: Ajedrez en vivo",
       "texto": "La aplicación, que se llamaba Direct Chess, se llama ahora Ajedrez en vivo. Todo lo demás sigue igual, y lo que tengas guardado no cambia."
     },
@@ -110,7 +115,7 @@
         "Al abrir una base sale la lista de sus partidas. Arriba hay un buscador: escribe un jugador, un torneo, una apertura o un código ECO, por ejemplo B90 o solo B9. «Ver todas» quita la búsqueda.",
         "«Opciones de la base» reúne lo demás: ordenar de la más reciente a la más antigua, listar por jugadores, torneos, aperturas, años o comentaristas, crear una partida o una posición nueva, añadir partidas de otro PGN y compartir la base.",
         "Si una jugada tiene varias continuaciones, al pulsar Siguiente sale un cuadro para elegir la línea.",
-        "«Colocar las piezas», en Tablero de análisis, abre un tablero vacío. Toca una casilla y elige la pieza que va en ella. Para ir más deprisa, en «Al tocar una casilla» puedes fijar una pieza: cada toque la coloca sin preguntar, y tocar otra vez la quita. Eliges también a quién le toca jugar y los enroques que siguen siendo posibles. El botón de leer la posición, arriba, dice lo que llevas colocado. «Abrir la posición» comprueba que sea legal y abre una partida que empieza ahí."
+        "«Colocar las piezas», en Tablero de análisis, abre un tablero vacío con todas las piezas debajo. Elige una pieza y toca las casillas en las que va: se queda en la mano hasta que elijas otra, así que puedes poner los ocho peones seguidos. Tocar otra vez una casilla con esa misma pieza la quita, y el borrador vacía cualquier casilla. Más abajo se elige a quién le toca jugar, los enroques, la captura al paso y el número de jugada. Los enroques y la captura al paso solo aparecen cuando la posición los permite, y vienen activados. «Abrir la posición» comprueba que sea legal y abre una partida que empieza ahí."
       ]
     },
     {

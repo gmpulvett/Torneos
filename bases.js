@@ -147,90 +147,115 @@
   }
 
   // ---------- Colocar una posición pieza a pieza ----------
-  // Pantalla aparte, dentro de una base. Se toca una casilla y se elige qué pieza va en ella (o se deja vacía). Para ir más deprisa se puede fijar una pieza:
-  // entonces cada toque en una casilla la coloca sin preguntar. Al terminar, «Abrir la posición» comprueba que sea legal y abre una partida que empieza ahí, sin guardarla todavía.
+  // Pantalla aparte. Debajo del tablero están todas las piezas: se elige una, se queda «en la mano» y cada toque en una casilla la pone, hasta que se elige otra.
+  // Tocar una casilla que ya tiene esa misma pieza la quita. Al terminar, «Abrir la posición» comprueba que sea legal y abre una partida que empieza ahí, sin guardarla todavía.
   const PIEZAS_ED = ['wk', 'wq', 'wr', 'wb', 'wn', 'wp', 'bk', 'bq', 'br', 'bb', 'bn', 'bp'];
   const nombreEd = (cod) => { const t = N.nombrePieza({ tipo: cod[1], color: cod[0] }); return t[0].toUpperCase() + t.slice(1); };
-  const INICIAL_ED = { mapa: Object.fromEntries(N.piezasDe(N.FEN_INICIAL).map((x) => [x.casilla, x.color + x.tipo])), turno: 'w', enroques: { K: true, Q: true, k: true, q: true } };
+  const MAPA_INICIAL = Object.fromEntries(N.piezasDe(N.FEN_INICIAL).map((x) => [x.casilla, x.color + x.tipo]));
+  const dibujo = (cod) => '<svg viewBox="0 0 45 45" aria-hidden="true">' + window.PIEZAS[cod] + '</svg>';
+  // sinEnroque: los que el usuario ha quitado (de fábrica, todos los posibles valen). paso: null, la primera captura al paso posible; '-', ninguna; o la casilla elegida.
+  const vacioEd = () => ({ mapa: {}, turno: 'w', sinEnroque: {}, paso: null, num: 1 });
   // Lo que se lleva colocado se conserva mientras la aplicación siga abierta: salir a mirar otra cosa y volver no lo borra.
   const edGuardado = {};
-  R.editor = async function (args) {
-    const base = +args[0] || 0, b = base ? await nodo(base) : null;
+  R.editor = async function (args, sigue) {
+    const base = +args[0] || 0, b = base ? await nodo(base) : null; if (!sigue()) return;
     if (base && (!b || b.tipo !== 'base')) { A.reemplazar('bases'); return; }
     A.arriba = base ? 'base/' + base : 'tablero';
-    A.titulo('Colocar una posición');
-    const E = edGuardado[base] || (edGuardado[base] = { mapa: {}, turno: 'w', enroques: { K: false, Q: false, k: false, q: false }, mano: '' });
-    const aj = A.aj, cas = {};
+    A.titulo('Colocar las piezas');
+    const E = edGuardado[base] || (edGuardado[base] = Object.assign(vacioEd(), { mano: 'wk', orient: 'w' }));
+    const aj = A.aj, nota = el('p', { class: 'error', 'aria-hidden': 'true' }); let cas = {};
     const tab = el('div', { id: 'tablero', role: 'group', 'aria-label': 'Tablero' });
-    for (const f of [8, 7, 6, 5, 4, 3, 2, 1]) [...'abcdefgh'].forEach((c, j) => {
-      const nombre = c + f, bt = el('button', { type: 'button', class: ('abcdefgh'.indexOf(c) + f) % 2 === 1 ? 'o' : '', onclick: () => tocar(nombre) });
-      if (aj.coords && j === 0) bt.append(el('span', { class: 'coord n', 'aria-hidden': 'true', text: f }));
-      if (aj.coords && f === 1) bt.append(el('span', { class: 'coord l', 'aria-hidden': 'true', text: c }));
-      cas[nombre] = bt; tab.append(bt);
-    });
-    // Un enroque solo se puede marcar si el rey y esa torre están en sus casillas de salida.
+    function crearCasillas() {
+      tab.replaceChildren(); cas = {};
+      const filas = E.orient === 'w' ? [8, 7, 6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6, 7, 8], cols = [...(E.orient === 'w' ? 'abcdefgh' : 'hgfedcba')];
+      filas.forEach((f, i) => cols.forEach((c, j) => {
+        const nombre = c + f, bt = el('button', { type: 'button', 'data-c': nombre, class: ('abcdefgh'.indexOf(c) + f) % 2 === 1 ? 'o' : '', onclick: () => tocar(nombre) });
+        if (aj.coords && j === 0) bt.append(el('span', { class: 'coord n', 'aria-hidden': 'true', text: f }));
+        if (aj.coords && i === 7) bt.append(el('span', { class: 'coord l', 'aria-hidden': 'true', text: c }));
+        cas[nombre] = bt; tab.append(bt);
+      }));
+    }
+    // ----- Las piezas para elegir: una fila de blancas, otra de negras y el borrador -----
+    const bPiezas = {};
+    const botonPieza = (cod) => {
+      const bt = bPiezas[cod] = el('button', { type: 'button', class: 'pieza', onclick: () => { E.mano = cod; pintarMano(); A.decir(cod === 'x' ? 'Borrador en la mano.' : nombreEd(cod) + ' en la mano.', { ya: true }); } });
+      if (cod === 'x') bt.append(el('span', { 'aria-hidden': 'true', text: 'Borrador' })); else bt.insertAdjacentHTML('beforeend', dibujo(cod));
+      return bt;
+    };
+    const paleta = el('div', { class: 'paleta', role: 'group', 'aria-label': 'Piezas' }, PIEZAS_ED.map(botonPieza), botonPieza('x'));
+    function pintarMano() {
+      for (const cod in bPiezas) {
+        const si = E.mano === cod, dicho = (cod === 'x' ? 'Borrador, deja la casilla vacía' : nombreEd(cod)) + (si ? ', verificado' : '');
+        bPiezas[cod].classList.toggle('activo', si); bPiezas[cod].setAttribute('aria-label', dicho);
+      }
+    }
+    // ----- Turno, enroques, captura al paso y número de jugada -----
+    const ajuste = (accion) => el('button', { type: 'button', onclick: accion });
+    const bTurno = ajuste(() => { E.turno = E.turno === 'w' ? 'b' : 'w'; E.paso = null; pintar(); A.decir(E.turno === 'w' ? 'Juegan las blancas.' : 'Juegan las negras.'); });
+    // Un enroque solo es posible si el rey y esa torre están en sus casillas de salida.
     const ENROQUES = [['K', 'Enroque corto de las blancas', 'e1', 'wk', 'h1', 'wr'], ['Q', 'Enroque largo de las blancas', 'e1', 'wk', 'a1', 'wr'],
       ['k', 'Enroque corto de las negras', 'e8', 'bk', 'h8', 'br'], ['q', 'Enroque largo de las negras', 'e8', 'bk', 'a8', 'br']];
     const cabe = (e) => E.mapa[e[2]] === e[3] && E.mapa[e[4]] === e[5];
-    const bMano = el('button', { type: 'button', onclick: elegirMano }), bTurno = el('button', { type: 'button', onclick: () => { E.turno = E.turno === 'w' ? 'b' : 'w'; pintar(); A.decir(E.turno === 'w' ? 'Juegan las blancas.' : 'Juegan las negras.'); } });
-    const bEnroques = el('button', { type: 'button', onclick: elegirEnroques });
+    const bEnroques = ENROQUES.map((e) => ajuste(() => { if (E.sinEnroque[e[0]]) delete E.sinEnroque[e[0]]; else E.sinEnroque[e[0]] = true; pintar(); A.decir(E.sinEnroque[e[0]] ? 'Desactivado.' : 'Activado.'); }));
+    const bPaso = ajuste(async () => {
+      const ps = pasos();
+      if (ps.length === 1) { E.paso = pasoPuesto() ? '-' : null; pintar(); A.decir(pasoPuesto() ? 'Activado.' : 'Desactivado.'); return; }
+      const r = await A.elegir('Captura al paso', ps.map((c) => ({ texto: 'En ' + c, dicho: 'En ' + N.casilla(c, aj.fonetico), valor: c, marcada: pasoPuesto() === c })).concat([{ texto: 'Ninguna', valor: '-', marcada: !pasoPuesto() }]));
+      if (r != null) { E.paso = r; pintar(); }
+    });
+    const bNum = ajuste(async () => {
+      const t = await A.pedirTexto('Número de jugada', 'Número de la jugada que toca', String(E.num), false, 'Aceptar'); if (t == null) return;
+      const n = parseInt(t, 10); if (!(n >= 1 && n <= 999)) { A.decir('Ese número no vale.'); return; }
+      E.num = n; pintar();
+    });
+    /** Las casillas en las que se podría comer al paso: un peón del que juega junto a uno contrario que ha podido avanzar dos casillas, y sin dejar al propio rey en jaque. */
+    function pasos() {
+      const w = E.turno === 'w', fila = w ? 5 : 4, llegada = w ? 6 : 3, salida = w ? 7 : 2, mio = w ? 'wp' : 'bp', suyo = w ? 'bp' : 'wp', cols = 'abcdefgh';
+      return [...cols].filter((c, i) => E.mapa[c + fila] === suyo && !E.mapa[c + llegada] && !E.mapa[c + salida]
+        && [cols[i - 1], cols[i + 1]].some((v) => v && E.mapa[v + fila] === mio)).map((c) => c + llegada).filter((c) => {
+        if (pega()) return true; // Posición todavía a medias: no se puede comprobar el jaque.
+        try { return new N.Chess(fenDe({ paso: c })).moves({ verbose: true }).some((m) => m.flags.includes('e')); } catch (e) { return false; }
+      });
+    }
+    const pasoPuesto = () => { const ps = pasos(); return E.paso === '-' ? '' : ps.includes(E.paso) ? E.paso : ps[0] || ''; };
+
+    function poner(bt, texto, dicho) { if (bt.textContent !== texto) bt.textContent = texto; if (dicho && dicho !== texto) bt.setAttribute('aria-label', dicho); else bt.removeAttribute('aria-label'); }
     function pintar() {
       for (const c in cas) {
         const bt = cas[c], cod = E.mapa[c] || '';
         if (bt.dataset.p !== cod) {
           const viejo = bt.querySelector('svg'); if (viejo) viejo.remove();
-          if (cod) bt.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 45 45" aria-hidden="true">' + window.PIEZAS[cod] + '</svg>');
+          if (cod) bt.insertAdjacentHTML('beforeend', dibujo(cod));
           bt.dataset.p = cod;
         }
         const dicho = N.casilla(c, aj.fonetico) + ', ' + (cod ? N.nombrePieza({ tipo: cod[1], color: cod[0] }) : 'vacía');
         if (bt.getAttribute('aria-label') !== dicho) bt.setAttribute('aria-label', dicho);
       }
-      for (const e of ENROQUES) if (!cabe(e)) E.enroques[e[0]] = false;
-      const posibles = ENROQUES.filter(cabe), puestos = posibles.filter((e) => E.enroques[e[0]]).length;
-      bMano.textContent = 'Al tocar una casilla: ' + (E.mano === '' ? 'elegir la pieza' : E.mano === 'x' ? 'dejarla vacía' : 'poner ' + nombreEd(E.mano).toLowerCase());
-      bTurno.textContent = E.turno === 'w' ? 'Turno: juegan las blancas' : 'Turno: juegan las negras';
-      bEnroques.hidden = !posibles.length;
-      bEnroques.textContent = 'Enroques: ' + (puestos === 0 ? 'ninguno' : puestos === posibles.length ? 'todos los posibles' : puestos + ' de ' + posibles.length);
+      poner(bTurno, E.turno === 'w' ? 'Turno: juegan las blancas' : 'Turno: juegan las negras');
+      ENROQUES.forEach((e, i) => { bEnroques[i].hidden = !cabe(e); poner(bEnroques[i], A.conEstado(e[1], !E.sinEnroque[e[0]])); });
+      const ps = pasos(), puesto = pasoPuesto(); bPaso.hidden = !ps.length;
+      if (ps.length) { const cual = puesto || (ps.length === 1 ? ps[0] : ''), t = (x) => 'Captura al paso' + (x ? ' en ' + x : ''); poner(bPaso, A.conEstado(t(cual), !!puesto), A.conEstado(t(cual && N.casilla(cual, aj.fonetico)), !!puesto)); }
+      poner(bNum, 'Número de jugada: ' + E.num);
     }
-    function poner(c, cod) {
-      if (cod) E.mapa[c] = cod; else delete E.mapa[c];
-      pintar(); A.decir(cod ? nombreEd(cod) + ' en ' + N.casilla(c, aj.fonetico) + '.' : N.casilla(c, aj.fonetico) + ', vacía.');
-    }
-    async function tocar(c) {
+    function tocar(c) {
       window.Sonido.despertar();
-      // Con una pieza fijada: se coloca sin preguntar; si esa misma pieza ya está en la casilla, se quita.
-      if (E.mano === 'x') { poner(c, ''); return; }
-      if (E.mano) { poner(c, E.mapa[c] === E.mano ? '' : E.mano); return; }
-      const hay = E.mapa[c] || '';
-      const r = await A.elegir(N.casilla(c, aj.fonetico)[0].toUpperCase() + N.casilla(c, aj.fonetico).slice(1), [{ texto: 'Vacía', valor: 'x', marcada: !hay }].concat(PIEZAS_ED.map((cod) => ({ texto: nombreEd(cod), valor: cod, marcada: hay === cod }))));
-      if (r == null) return;
-      poner(c, r === 'x' ? '' : r);
+      const quitar = E.mano === 'x' || E.mapa[c] === E.mano;
+      if (quitar) delete E.mapa[c]; else E.mapa[c] = E.mano;
+      if (!quitar && aj.sonido) window.Sonido.pieza('jugada');
+      pintar();
+      // La casilla ya se ha oído al llegar a ella: se dice solo lo que ha pasado.
+      A.decir(quitar ? 'Vacía.' : nombreEd(E.mano) + '.', { ya: true, espera: !quitar && aj.sonido ? 200 : 80 });
     }
-    async function elegirMano() {
-      const r = await A.elegir('Al tocar una casilla', [{ texto: 'Elegir la pieza en cada casilla', valor: '?', marcada: E.mano === '' }]
-        .concat(PIEZAS_ED.map((cod) => ({ texto: 'Poner ' + nombreEd(cod).toLowerCase(), valor: cod, marcada: E.mano === cod })), [{ texto: 'Dejar la casilla vacía', valor: 'x', marcada: E.mano === 'x' }]),
-      'Con una pieza fijada, cada toque en una casilla la coloca sin preguntar.');
-      if (r == null) return;
-      E.mano = r === '?' ? '' : r; pintar(); A.decir(bMano.textContent + '.');
-    }
-    async function elegirEnroques() {
-      // La lista se queda abierta para marcar y desmarcar varios; se sale con «Hecho».
-      for (;;) {
-        const r = await A.elegir('Enroques posibles', ENROQUES.filter(cabe).map((e) => ({ texto: e[1], valor: e[0], marcada: !!E.enroques[e[0]] })).concat([{ texto: 'Hecho', valor: 'fin', clase: 'destacado' }]),
-          'Marca los enroques que todavía se pueden hacer en esta posición.');
-        if (r == null || r === 'fin') break;
-        E.enroques[r] = !E.enroques[r]; pintar();
-      }
-      bEnroques.focus();
-    }
-    function fenDe() {
+    function fenDe(op) {
+      op = op || {};
       const filas = [];
       for (let f = 8; f >= 1; f--) {
         let t = '', huecos = 0;
         for (const c of 'abcdefgh') { const cod = E.mapa[c + f]; if (!cod) { huecos++; continue; } if (huecos) { t += huecos; huecos = 0; } t += cod[0] === 'w' ? cod[1].toUpperCase() : cod[1]; }
         filas.push(t + (huecos || ''));
       }
-      return filas.join('/') + ' ' + E.turno + ' ' + (ENROQUES.filter((e) => cabe(e) && E.enroques[e[0]]).map((e) => e[0]).join('') || '-') + ' - 0 1';
+      const enroques = op.turno ? '' : ENROQUES.filter((e) => cabe(e) && !E.sinEnroque[e[0]]).map((e) => e[0]).join('');
+      return [filas.join('/'), op.turno || E.turno, enroques || '-', op.paso || '-', 0, E.num].join(' ');
     }
     /** Por qué la posición no vale, o '' si vale. */
     function pega() {
@@ -238,24 +263,23 @@
       if (cuantos('wk') !== 1) return cuantos('wk') ? 'Hay más de un rey blanco.' : 'Falta el rey blanco.';
       if (cuantos('bk') !== 1) return cuantos('bk') ? 'Hay más de un rey negro.' : 'Falta el rey negro.';
       for (const c in E.mapa) if (E.mapa[c][1] === 'p' && (c[1] === '1' || c[1] === '8')) return 'Hay un peón en ' + N.casilla(c, aj.fonetico) + ': un peón no puede estar en la primera ni en la octava fila.';
-      const fen = fenDe(), otro = fen.replace(/ [wb] \S+ /, (E.turno === 'w' ? ' b' : ' w') + ' - ');
-      try { if (new N.Chess(otro).inCheck()) return 'El rey ' + (E.turno === 'w' ? 'negro' : 'blanco') + ' está en jaque y les toca jugar a las ' + (E.turno === 'w' ? 'blancas' : 'negras') + '. Cambia el turno o la posición.'; new N.Chess(fen); }
+      try { if (new N.Chess(fenDe({ turno: E.turno === 'w' ? 'b' : 'w' })).inCheck()) return 'El rey ' + (E.turno === 'w' ? 'negro' : 'blanco') + ' está en jaque y les toca jugar a las ' + (E.turno === 'w' ? 'blancas' : 'negras') + '. Cambia el turno o la posición.'; new N.Chess(fenDe()); }
       catch (e) { return 'La posición no es legal.'; }
       return '';
     }
-    const cargar = (o) => { E.mapa = Object.assign({}, o.mapa); E.turno = o.turno; E.enroques = Object.assign({}, o.enroques); pintar(); };
+    const cargar = (mapa) => { Object.assign(E, vacioEd(), { mapa: Object.assign({}, mapa) }); pintar(); };
     A.btnLeer.hidden = false;
     A.btnLeer.onclick = () => A.decir(Object.keys(E.mapa).length ? N.describirPosicion(fenDe(), aj.fonetico) : 'El tablero está vacío.');
-    A.poner(el('section', { class: 'editor', 'aria-label': 'Colocar una posición' },
-      el('p', { class: 'nota', text: 'Toca una casilla y elige la pieza que va en ella.' }), tab,
-      el('div', { class: 'columna' }, bMano, bTurno, bEnroques,
-        el('button', { type: 'button', text: 'Poner la posición inicial', onclick: () => { cargar(INICIAL_ED); A.decir('Posición inicial puesta.'); } }),
-        el('button', { type: 'button', text: 'Vaciar el tablero', onclick: () => { cargar({ mapa: {}, turno: 'w', enroques: {} }); A.decir('Tablero vacío.'); } }),
-        el('button', { type: 'button', class: 'destacado', text: 'Abrir la posición', onclick: async () => {
-          const mal = pega(); if (mal) { A.decir(mal + ' No se ha creado nada.'); return; }
-          const nueva = crearNueva(base, fenDe()); delete edGuardado[base]; A.reemplazar(nueva);
-        } }))));
-    pintar();
+    crearCasillas(); pintarMano(); pintar();
+    A.poner(el('section', { class: 'editor', 'aria-label': 'Colocar las piezas' }, tab, paleta,
+      el('button', { type: 'button', class: 'destacado abrir', text: 'Abrir la posición', onclick: () => {
+        const mal = pega(); if (mal) { A.decir(mal); nota.textContent = mal; return; }
+        const nueva = crearNueva(base, fenDe({ paso: pasoPuesto() })); delete edGuardado[base]; A.reemplazar(nueva);
+      } }), nota,
+      el('div', { class: 'columna' }, bTurno, bEnroques, bPaso, bNum,
+        el('button', { type: 'button', text: 'Poner la posición inicial', onclick: () => { cargar(MAPA_INICIAL); A.decir('Posición inicial puesta.'); } }),
+        el('button', { type: 'button', text: 'Vaciar el tablero', onclick: () => { cargar({}); A.decir('Tablero vacío.'); } }),
+        el('button', { type: 'button', text: 'Girar el tablero', onclick: () => { E.orient = E.orient === 'w' ? 'b' : 'w'; crearCasillas(); pintar(); A.decir(E.orient === 'w' ? 'Blancas abajo.' : 'Negras abajo.'); } }))));
   };
 
   // ---------- Tablero de análisis ----------
