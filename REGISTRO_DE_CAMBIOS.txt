@@ -268,3 +268,9 @@ V22 (17/12/2026, 16:23). Pedido de Daniel.
 - Botón Resumen en la línea de la jugada; cada jugador es un botón que dice las piezas de su bando (describirPosicion con tercer dato).
 - Menú: Torneos, Mis bases de datos, Tablero de análisis, Portapapeles, Reloj y cronómetro (ruta tiempo), Ajustes generales, Ayuda, Información. Novedades cuelga de Información.
 - «Mis análisis» desaparece (Daniel, 16:25): las partidas de torneos con jugadas propias se guardan en las bases. Lo que hubiera pasa una vez a la base «Partidas de torneos con mis análisis» (bases.js migrado).
+
+V23 (17/12/2026, 16:52). Pedido de Daniel.
+- Mis bases de datos, primera pantalla: «Más opciones» al final, con «Buscar en todas mis bases» (ruta busca) y «Respaldo de mis bases» (crear / recuperar).
+- Respaldo: zip.js (propio; usa CompressionStream si lo hay y trae su descompresor). PGN en Windows-1252 (UTF-8 si no cabe); nombres sin tildes; el nombre real va en el comentario de cada entrada. Lee ZIP de cualquier origen
+  (nombres UTF-8 o página 850; ignora __MACOSX y ocultos; cuenta lo que no es PGN). Entra todo en una carpeta nueva; si algo falla, se deshace.
+- Inicio lleva el foco a Siguiente. Daniel contó que tras Inicio el lector saltaba a la notación y acababa en la posición actual: probablemente el botón, al quedarse sin nombre, perdía el foco y el doble toque caía en una jugada de la notación.

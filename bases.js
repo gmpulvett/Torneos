@@ -69,9 +69,9 @@
     else { const s = await alm('partidas', 'readwrite'); for (const k of await pet(s.index('base').getAllKeys(id))) s.delete(k); }
     await pet((await alm('nodos', 'readwrite')).delete(id));
   }
-  function elegirArchivos() {
+  function elegirArchivos(tipos) {
     return new Promise((ok) => {
-      const i = el('input', { type: 'file', accept: '.pgn,.txt,text/plain,application/x-chess-pgn,application/vnd.chess-pgn', multiple: true, hidden: true });
+      const i = el('input', { type: 'file', accept: tipos || '.pgn,.txt,text/plain,application/x-chess-pgn,application/vnd.chess-pgn', multiple: !tipos, hidden: true });
       i.addEventListener('change', () => { ok([...i.files]); i.remove(); });
       i.addEventListener('cancel', () => { ok([]); i.remove(); });
       document.body.append(i); i.click();
@@ -375,6 +375,123 @@
     }
   }
 
+  // ---------- Respaldo: todas las carpetas y bases en un archivo ZIP, y al revés ----------
+  // Dentro van las mismas carpetas, unas dentro de otras, y cada base como un PGN normal. Los nombres de archivo van sin tildes ni eñes (ChessBase 9 no abre los que las llevan);
+  // el nombre verdadero viaja como nota de cada entrada, que no se ve al descomprimir, y vuelve a su sitio al recuperar.
+  const W1252 = new Map([...'€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ'].map((c, i) => [c, [128, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 142, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 158, 159][i]]));
+  /** El texto en Windows-1252, que es lo que abre cualquier ChessBase; si trae letras que no caben ahí, en UTF-8. */
+  function bytesDePGN(t) {
+    const b = new Uint8Array(t.length);
+    for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i), x = c < 128 || (c > 159 && c < 256) ? c : W1252.get(t[i]); if (x === undefined) return new TextEncoder().encode(t); b[i] = x; }
+    return b;
+  }
+  const esApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  async function crearRespaldo(nota) {
+    let carpetas = 0, bases = 0, partidas = 0;
+    const lista = []; await (async function ver(padre, ruta) {
+      const usados = new Set();
+      for (const n of (await hijosDe(padre)).sort(porNombre)) {
+        const limpio = N.nombreDeArchivo(n.nombre).slice(0, -4).replace(/[. ]+$/, '') || 'sin nombre'; let nombre = limpio;
+        for (let k = 2; usados.has(nombre.toLowerCase()); k++) nombre = limpio + ' ' + k;
+        usados.add(nombre.toLowerCase());
+        if (n.tipo === 'carpeta') { carpetas++; lista.push({ ruta: ruta + nombre + '/', nota: n.nombre }); await ver(n.id, ruta + nombre + '/'); }
+        else { bases++; partidas += await cuantasPartidas(n.id); lista.push({ ruta: ruta + nombre + '.pgn', nota: n.nombre, base: n.id }); }
+      }
+    })(0, '');
+    if (!lista.length) { A.decir('Todavía no hay ninguna base de datos que guardar.'); return; }
+    const si = await A.elegir('Crear un respaldo', [{ texto: 'Aceptar', valor: true, clase: 'destacado' }, { texto: 'Cancelar', valor: false }],
+      'Se crea un archivo comprimido con todas tus carpetas y bases de datos, ordenadas igual que aquí: ' + [carpetas ? plural(carpetas, 'carpeta', 'carpetas') : '', plural(bases, 'base', 'bases'), plural(partidas, 'partida', 'partidas')].filter(Boolean).join(', ') + '. En la aplicación no se borra ni se cambia nada. '
+      + (esApple ? 'Después sale el menú de compartir del teléfono: elige «Guardar en Archivos».' : 'El archivo se guarda en las descargas del dispositivo.'));
+    if (!si) return;
+    const d = new Date(), nombre = 'Respaldo Ajedrez en vivo ' + d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.getDate()) + '.zip';
+    nota.textContent = 'Preparando el respaldo…'; A.decir('Preparando el respaldo.');
+    let archivo;
+    try {
+      for (const e of lista) if (e.base) e.datos = bytesDePGN((await pet((await alm('partidas')).index('base').getAll(e.base))).sort((x, y) => x.orden - y.orden).map((p) => p.pgn.trim()).join('\n\n') + '\n');
+      archivo = new File([await window.Zip.crear(lista)], nombre, { type: 'application/zip' });
+    } catch (e) { nota.textContent = ''; A.decir('No se pudo crear el respaldo: ' + (e && e.message ? e.message : e)); return; }
+    nota.textContent = '';
+    if (esApple && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+      try { await navigator.share({ files: [archivo] }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      // Tras preparar un archivo grande, el teléfono pide un toque más para abrir el menú de compartir.
+      const cerrar = A.ventana('Respaldo listo', [el('p', { class: 'nota', text: nombre + ', ' + tamano(archivo.size) + '. En el menú que sale, elige «Guardar en Archivos».' }),
+        el('div', { class: 'columna' }, el('button', { type: 'button', class: 'destacado', text: 'Guardar el respaldo', onclick: () => { navigator.share({ files: [archivo] }).then(cerrar, () => {}); } }))]);
+      return;
+    }
+    const url = URL.createObjectURL(archivo), a = el('a', { href: url, download: nombre }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    A.decir('Respaldo descargado: ' + nombre.slice(0, -4) + '.', { espera: 700 });
+  }
+  /**
+   * Un ZIP de cualquier origen: las carpetas quedan como carpetas y cada PGN, como una base. Todo entra en una carpeta nueva, sin tocar lo que ya hay.
+   * Devuelve { id, dicho }, null si no se pudo o undefined si no se eligió nada.
+   */
+  async function recuperarRespaldo(nota) {
+    const si = await A.elegir('Recuperar un respaldo o añadir un ZIP', [{ texto: 'Elegir el archivo', valor: true, clase: 'destacado' }, { texto: 'Cancelar', valor: false }],
+      'Elige un archivo comprimido ZIP: un respaldo de esta aplicación, o uno de Windows o de otro programa con carpetas y archivos PGN. Sus carpetas y bases se añaden en una carpeta nueva, con el mismo orden. Lo que ya tienes no se toca.');
+    if (!si) return undefined;
+    const f = (await elegirArchivos('.zip,application/zip,application/x-zip-compressed'))[0]; if (!f) return undefined;
+    nota.textContent = 'Leyendo el archivo…'; A.decir('Leyendo el archivo.');
+    let raiz = null;
+    const crearNodo = async (padre, tipo, nombre, extra) => pet((await alm('nodos', 'readwrite')).add(Object.assign({ padre, tipo, nombre, creado: Date.now() }, extra)));
+    try {
+      const basura = (r) => /(^|\/)(__MACOSX|\.[^/]*)(\/|$)/.test(r) || r.split('/').includes('..');
+      const todo = (await window.Zip.abrir(f)).filter((e) => !basura(e.ruta)), pgns = todo.filter((e) => !e.carpeta && /\.pgn$/i.test(e.ruta));
+      const otros = todo.filter((e) => !e.carpeta).length - pgns.length;
+      if (!pgns.length) { nota.textContent = 'En ese archivo no hay ninguna base PGN. No se ha añadido nada.'; return null; }
+      const notas = new Map(todo.filter((e) => e.carpeta && e.nota).map((e) => [e.ruta, e.nota])), propio = /^Respaldo Ajedrez en vivo/.test(f.name);
+      // Si todo el ZIP está dentro de una sola carpeta, esa es la carpeta nueva; si no, lleva el nombre del archivo.
+      const primeras = new Set(todo.map((e) => e.ruta.split('/')[0])), sola = !propio && primeras.size === 1 && todo.every((e) => e.ruta.includes('/')) ? [...primeras][0] + '/' : '';
+      const ya = new Set((await hijosDe(0)).map((n) => n.nombre)), bueno = sola ? notas.get(sola) || sola.slice(0, -1) : propio ? f.name.replace(/\.zip$/i, '').replace(' Ajedrez en vivo', '') : f.name.replace(/\.zip$/i, '');
+      let nombre = bueno; for (let k = 2; ya.has(nombre); k++) nombre = bueno + ' ' + k;
+      raiz = await crearNodo(0, 'carpeta', nombre);
+      const hechas = new Map([[sola, raiz]]);
+      const carpeta = async (ruta) => {
+        if (hechas.has(ruta)) return hechas.get(ruta);
+        const t = ruta.slice(0, -1), corte = t.lastIndexOf('/') + 1, id = await crearNodo(await carpeta(t.slice(0, corte)), 'carpeta', notas.get(ruta) || t.slice(corte));
+        hechas.set(ruta, id); return id;
+      };
+      for (const e of todo) if (e.carpeta) await carpeta(e.ruta);
+      let total = 0, bases = 0;
+      for (const e of pgns) {
+        const corte = e.ruta.lastIndexOf('/') + 1, bytes = await e.leer(), base = await crearNodo(await carpeta(e.ruta.slice(0, corte)), 'base', (propio && e.nota) || e.ruta.slice(corte).replace(/\.pgn$/i, ''), { bytes: bytes.length });
+        nota.textContent = 'Añadiendo bases: ' + (++bases) + ' de ' + pgns.length + '…';
+        total += await importar(base, [{ arrayBuffer: async () => bytes }]);
+      }
+      nota.textContent = '';
+      return { id: raiz, dicho: 'Añadidas ' + plural(bases, 'base', 'bases') + ' con ' + plural(total, 'partida', 'partidas') + ', en la carpeta ' + dichoDe(nombre) + '.' + (otros ? ' ' + plural(otros, 'archivo que no es PGN se ha dejado fuera.', 'archivos que no son PGN se han dejado fuera.') : '') };
+    } catch (e) {
+      if (raiz) await borrarNodo(raiz).catch(() => {});
+      nota.textContent = (e && e.zip ? e.message : 'No se pudo añadir: no queda sitio en el dispositivo.') + ' No se ha añadido nada.'; return null;
+    }
+  }
+
+  // ---------- Buscar en todas las bases ----------
+  const busqueda = { texto: '', ultima: null };
+  R.busca = async function (args, sigue) {
+    const alVolver = A.volviendo; A.titulo('Buscar en todas mis bases');
+    if (!alVolver) busqueda.texto = '';
+    const lista = el('ul', { class: 'lista' }), nota = el('p', { class: 'nota', role: 'status' });
+    const campo = el('input', { type: 'search', id: 'buscaTodas', placeholder: 'Jugador, torneo, apertura o ECO', 'aria-label': 'Jugador, torneo, apertura o código ECO', autocomplete: 'off', enterkeyhint: 'search', value: busqueda.texto });
+    let pedida = 0;
+    async function buscar() {
+      const t = llano(busqueda.texto), yo = ++pedida; lista.replaceChildren(); if (!t) { nota.textContent = ''; return; }
+      const halladas = [], bases = (await pet((await alm('nodos')).getAll())).filter((n) => n.tipo === 'base');
+      for (const b of bases) { for (const p of await pet((await alm('partidas')).index('base').getAll(b.id))) if (coincide(p, t)) halladas.push([p, b]); if (!sigue() || yo !== pedida) return; }
+      halladas.sort((x, y) => (fechaClave(y[0].fecha) < fechaClave(x[0].fecha) ? -1 : fechaClave(y[0].fecha) > fechaClave(x[0].fecha) ? 1 : 0));
+      nota.textContent = !halladas.length ? 'Ninguna partida: «' + busqueda.texto + '».' : plural(halladas.length, 'partida', 'partidas') + ' en ' + plural(new Set(halladas.map((x) => x[1].id)).size, 'base', 'bases') + ', la más reciente arriba.' + (halladas.length > 200 ? ' Se muestran 200; escribe algo más concreto para ver el resto.' : '');
+      lista.append(...halladas.slice(0, 200).map(([p, b]) => {
+        const fecha = sinDato((p.fecha || '').replace(/\.\?\?/g, '')) ? '' : p.fecha.replace(/\.\?\?/g, ''), evento = sinDato(p.evento) ? '' : p.evento, res = p.resultado === '*' ? '' : p.resultado;
+        return el('li', null, el('button', { type: 'button', class: 'tarjeta', 'data-j': p.id, onclick: () => { busqueda.ultima = p.id; A.ir('juego/' + p.id); },
+          'aria-label': [tituloDe(p, res ? ' contra ' : ', '), res ? A.resultadoDicho(res) : '', fecha, evento, ecoDe(p).split('').join(' '), 'Base: ' + dichoDe(b.nombre)].filter(Boolean).join('. ') + '.' },
+        el('strong', { text: tituloDe(p) }), el('span', { class: 'sub', text: [res, ecoDe(p), evento, fecha].filter(Boolean).join(' · ') }), el('span', { class: 'sub', text: 'Base: ' + b.nombre })));
+      }));
+    }
+    if (busqueda.texto) { await buscar(); if (!sigue()) return; }
+    A.poner(el('form', { role: 'search', class: 'buscador', onsubmit: async (e) => { e.preventDefault(); campo.blur(); busqueda.texto = campo.value.trim(); if (!busqueda.texto) { A.decir('Escribe primero qué quieres buscar.'); return; } nota.textContent = 'Buscando…'; await buscar(); if (sigue()) A.decir(nota.textContent); } },
+      campo, el('button', { type: 'submit', class: 'destacado', text: 'Buscar' })), nota, lista);
+    if (alVolver && busqueda.ultima) A.foco = lista.querySelector('[data-j="' + busqueda.ultima + '"]');
+  };
+
   // Lo último que se abrió en cada carpeta, para caer sobre ello al volver.
   const ultimoNodo = {};
   R.bases = async function (args, sigue) {
@@ -452,6 +569,15 @@
         await borrarNodo(n.id); await pintar(); A.decir('Borrado.');
       }
     }
+    // ----- Más opciones: lo que se usa poco y vale para todas las bases a la vez -----
+    async function masOpciones() {
+      const que = await A.elegir('Más opciones', [{ texto: 'Buscar en todas mis bases', valor: 'buscar' }, { texto: 'Respaldo de mis bases', valor: 'respaldo' }]);
+      if (que === 'buscar') { A.ir('busca'); return; }
+      if (que !== 'respaldo') return;
+      const r = await A.elegir('Respaldo de mis bases', [{ texto: 'Crear un respaldo', valor: 'crear' }, { texto: 'Recuperar un respaldo o añadir un ZIP', valor: 'recuperar' }]);
+      if (r === 'crear') await crearRespaldo(nota);
+      else if (r === 'recuperar') { const c = await recuperarRespaldo(nota), motivo = nota.textContent; if (!sigue()) return; await pintar(); if (c) { enfocar(c.id); A.decir(c.dicho); } else if (c === null) { nota.textContent = motivo; A.decir(motivo); } }
+    }
     async function pintar() {
       const hs = (await hijosDe(id)).sort(porNombre);
       const dentro = await Promise.all(hs.map((n) => (n.tipo === 'carpeta' ? cuantosHijos(n.id) : cuantasPartidas(n.id))));
@@ -475,7 +601,7 @@
       el('button', { type: 'button', class: 'destacado', text: 'Añadir un PGN de tus archivos', onclick: () => anadirPGN() }),
       el('button', { type: 'button', text: 'Nueva carpeta', onclick: () => crear('carpeta') }),
       el('button', { type: 'button', text: 'Nueva base de datos vacía', onclick: () => crear('base') })),
-    nota, lista);
+    nota, lista, id ? null : el('button', { type: 'button', id: 'masOpciones', text: 'Más opciones', onclick: masOpciones }));
     if (alVolver && ultimoNodo[id]) A.foco = lista.querySelector('[data-nodo="' + ultimoNodo[id] + '"]');
   };
 
@@ -495,6 +621,8 @@
     }
     return p.ini;
   }
+  /** Si una partida responde a lo buscado (ya en llano: sin tildes ni mayúsculas): jugador, torneo, fecha, apertura o principio del código ECO. */
+  const coincide = (p, t) => ecoDe(p).toLowerCase().startsWith(t) || llano([p.blancas, p.negras, p.evento, p.fecha, window.Aperturas.nombre(ecoDe(p), '')].join(' | ')).includes(t);
   const MODOS = {
     jugador: { titulo: 'Jugadores', uno: 'jugador', de: (p) => [p.blancas, p.negras].filter((x) => !sinDato(x)) },
     evento: { titulo: 'Torneos', uno: 'torneo', de: (p) => (sinDato(p.evento) ? [] : [p.evento]) },
@@ -525,12 +653,7 @@
       el('span', { class: 'sub', text: [p.resultado === '*' ? '' : p.resultado, ecoDe(p), evento, fecha].filter(Boolean).join(' · ') }),
       arranque(p) ? el('span', { class: 'sub arranque', text: arranque(p) }) : null));
     }
-    function casa(p) {
-      if (grupo) return MODOS[grupo.modo].de(p).includes(grupo.valor);
-      if (!texto) return true;
-      const t = llano(texto);
-      return ecoDe(p).toLowerCase().startsWith(t) || llano([p.blancas, p.negras, p.evento, p.fecha, window.Aperturas.nombre(ecoDe(p), '')].join(' | ')).includes(t);
-    }
+    const casa = (p) => (grupo ? MODOS[grupo.modo].de(p).includes(grupo.valor) : !texto || coincide(p, llano(texto)));
     async function pintar() {
       todas = (await partidasDe(id)).sort((x, y) => x.orden - y.orden); if (!sigue()) return;
       // Las bases añadidas antes de la versión 11 no tienen apuntado su tamaño: se calcula una vez.

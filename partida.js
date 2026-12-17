@@ -90,7 +90,11 @@
     // Al llevar el lector a cualquier otra cosa de la pantalla, los botones recuperan su nombre.
     const alEnfocarOtro = (e) => { if (!nav.contains(e.target)) for (const h of mudos) h(); };
     document.addEventListener('focusin', alEnfocarOtro);
-    const bInicio = botonMudo('inicio', 'Inicio', () => { if (P.nodo.padre) irA(P.arbol.raiz); else A.decir('Es la posición inicial.'); });
+    const bInicio = botonMudo('inicio', 'Inicio', () => {
+      if (P.nodo.padre) irA(P.arbol.raiz); else A.decir('Es la posición inicial.');
+      // Desde el principio, lo que sigue es pasar jugadas: el lector se coloca ya en Siguiente, sin tener que buscarlo.
+      if (conDedo) bSig.focus({ preventScroll: true });
+    });
     const bAnt = botonMudo('anterior', 'Anterior', () => { if (P.nodo.padre) irA(P.nodo.padre); else A.decir('Es la posición inicial.'); });
     const bSig = botonMudo('siguiente', 'Siguiente', () => adelante());
     // «Final» lleva siempre a donde va la partida: en una partida en juego, a la posición actual.

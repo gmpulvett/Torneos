@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-17",
+      "titulo": "Respaldo de tus bases y búsqueda en todas a la vez",
+      "texto": "Al final de Mis bases de datos hay un botón, «Más opciones». «Buscar en todas mis bases» encuentra una partida sin entrar base por base. «Respaldo de mis bases» guarda todas tus carpetas y bases en un archivo comprimido y las recupera, también desde un ZIP de Windows o de otro programa. Además, en la partida, al pulsar Inicio el lector se coloca en Siguiente."
+    },
+    {
+      "fecha": "2026-12-17",
       "titulo": "Portapapeles, Resumen y menú más corto",
       "texto": "En el menú principal está el Portapapeles: las últimas partidas que has abierto, de torneos, de tus bases o del tablero de análisis, con la más reciente arriba. En la partida, el botón Resumen dice la última jugada, a quién le toca, los relojes y, con el motor activado, su valoración. Al tocar a un jugador se oyen las piezas de su bando. El menú tiene menos opciones: el reloj y el cronómetro van juntos, Novedades está en Información y Mis análisis desaparece: tus análisis se guardan en tus bases de datos, y los que tenías han pasado a una base."
     },
@@ -85,6 +90,7 @@
       "texto": [
         "Abajo del todo hay una barra fija con siete botones: Inicio, Anterior, Siguiente, Final, Reproducir, Girar el tablero y Motor. Al deslizar el dedo a la derecha desde Motor vienen la jugada, las líneas del motor y la notación.",
         "Inicio, Anterior, Siguiente y Final dicen su nombre cuando llegas a ellos. Mientras los pulsas seguido se quedan callados, para que solo se oigan la pieza y la jugada.",
+        "Al pulsar Inicio vuelves a la posición inicial y el lector se coloca en Siguiente, para empezar a pasar jugadas.",
         "Al pasar una jugada suena la pieza y el lector dice la jugada. El número se dice solo en la jugada de las blancas.",
         "Reproducir pasa las jugadas solo. Su velocidad se elige en Ajustes generales, Preferencias.",
         "En una partida en directo, si estás repasando jugadas y llega una nueva, el tablero no se mueve. El botón Final te lleva a la posición actual.",
@@ -154,7 +160,16 @@
         "Al abrir una base sale la lista de sus partidas. Arriba hay un buscador: escribe un jugador, un torneo, una apertura o un código ECO, por ejemplo B90 o solo B9. «Ver todas» quita la búsqueda.",
         "«Opciones de la base» reúne lo demás: ordenar de la más reciente a la más antigua, listar por jugadores, torneos, aperturas, años o comentaristas, crear una partida o una posición nueva, añadir partidas de otro PGN y compartir la base.",
         "Si una jugada tiene varias continuaciones, al pulsar Siguiente sale un cuadro para elegir la línea.",
-        "«Colocar las piezas», en Tablero de análisis, abre un tablero vacío con todas las piezas debajo. Elige una pieza y toca las casillas en las que va: se queda en la mano hasta que elijas otra, así que puedes poner los ocho peones seguidos. Tocar otra vez una casilla con esa misma pieza la quita, y el borrador vacía cualquier casilla. Más abajo se elige a quién le toca jugar, los enroques, la captura al paso y el número de jugada. Los enroques y la captura al paso solo aparecen cuando la posición los permite, y vienen activados. «Abrir la posición» comprueba que sea legal y abre una partida que empieza ahí."
+        "«Colocar las piezas», en Tablero de análisis, abre un tablero vacío con todas las piezas debajo. Elige una pieza y toca las casillas en las que va: se queda en la mano hasta que elijas otra, así que puedes poner los ocho peones seguidos. Tocar otra vez una casilla con esa misma pieza la quita, y el borrador vacía cualquier casilla. Más abajo se elige a quién le toca jugar, los enroques, la captura al paso y el número de jugada. Los enroques y la captura al paso solo aparecen cuando la posición los permite, y vienen activados. «Abrir la posición» comprueba que sea legal y abre una partida que empieza ahí.",
+        "«Más opciones», al final de la primera pantalla, tiene «Buscar en todas mis bases»: escribes un jugador, un torneo, una apertura o un código ECO, y salen las partidas de todas tus bases, con el nombre de la base en la que están."
+      ]
+    },
+    {
+      "titulo": "Respaldo de mis bases",
+      "texto": [
+        "Tus bases están solo en este teléfono. Si borras la aplicación o cambias de teléfono, se pierden. Para que no pase, crea un respaldo.",
+        "Al final de la primera pantalla de Mis bases de datos, pulsa «Más opciones», «Respaldo de mis bases» y «Crear un respaldo». Sale un aviso con lo que se va a guardar; con «Aceptar» se crea un archivo comprimido con todas tus carpetas y bases, ordenadas igual. En iPhone, elige después «Guardar en Archivos».",
+        "«Recuperar un respaldo o añadir un ZIP» hace lo contrario: eliges el archivo y sus carpetas y bases se añaden en una carpeta nueva, sin tocar lo que ya tienes. Sirve también un ZIP hecho en Windows o en otro programa, si dentro hay archivos PGN."
       ]
     },
     {
