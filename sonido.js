@@ -93,8 +93,14 @@
    * Dos remedios: decirle al sistema que esto es reproducción (iPhone recientes) y, donde eso no existe,
    * mantener una etiqueta de audio en silencio, que pone al sistema en ese mismo modo.
    */
+  // Ajuste «Sonar aunque el iPhone esté en silencio». Activado (como siempre): modo de reproducción, que suena con el interruptor en silencio pero
+  // hace que el iPhone trate la aplicación como un reproductor (los botones de volumen y la voz del lector cambian de nivel al arrancar el sonido).
+  // Desactivado: modo «de ambiente»: el sonido se mezcla con lo demás sin tocar el volumen, y calla con el interruptor en silencio. Se lee al abrir la aplicación.
+  let enSilencio = true;
+  try { const a = JSON.parse(localStorage.getItem('tv.ajustes') || '{}'); if (a && a.sonarEnSilencio === false) enSilencio = false; } catch (e) { /* como siempre */ }
   function saltarSilencio() {
     if (!esApple) return;
+    if (!enSilencio) { try { if (navigator.audioSession && !sesionPuesta) { sesionPuesta = true; navigator.audioSession.type = 'ambient'; } } catch (e) { /* nada */ } return; }
     // Se pone UNA sola vez y antes de crear el sonido: repetirlo en cada toque reinicia el sonido del teléfono y lo deja mudo.
     try { if (navigator.audioSession) { if (!sesionPuesta) { sesionPuesta = true; navigator.audioSession.type = 'playback'; } return; } } catch (e) { /* se prueba el otro remedio */ }
     try {
@@ -173,6 +179,7 @@
     despertar, vibrar,
     /** Para la prueba de Ajustes: en qué estado está el sonido de este dispositivo. */
     estado() { const c = contexto(); return !c ? 'sin' : c.state; },
+    esApple,
     /** Cuántas veces ha habido que rehacer el sonido por haberse quedado parado. */
     rehechos() { return rehechos; },
     pieza(tipo) { toma = (toma + 1) % 4; tocar(tipo + toma, () => crearPieza(tipo, toma)); },

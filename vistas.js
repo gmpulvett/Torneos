@@ -604,8 +604,10 @@
       { k: 'coords', t: 'Letras y números en el borde' },
       { k: 'destinos', t: 'Mostrar a dónde puede ir la pieza que tocas' },
       { k: 'sonido', t: 'Sonido de la pieza al caer' },
+      window.Sonido && window.Sonido.esApple ? { k: 'sonarEnSilencio', t: 'Sonar aunque el iPhone esté en silencio', alCambiar: () => A.decir('Se aplica la próxima vez que abras la aplicación.', { espera: 1200 }) } : null,
       { k: 'vibracion', t: 'Vibración al mover la pieza' },
-      { t: 'Probar el sonido de la pieza', accion: probarSonido }]],
+      { t: 'Probar el sonido de la pieza', accion: probarSonido }].filter(Boolean),
+      !(window.Sonido && window.Sonido.esApple) ? undefined : 'Si notas que el volumen del iPhone o de la voz cambia solo al usar la aplicación, desactiva «Sonar aunque el iPhone esté en silencio» y vuelve a abrirla. A cambio, las piezas no sonarán con el interruptor lateral en silencio.'],
     ['lectura', 'Lectura', [
       { k: 'fonetico', t: 'Lenguaje con el que se lee la jugada', ops: [[false, 'Lenguaje normal'], [true, 'Lenguaje fonético']] },
       { k: 'leerComentarios', t: 'Leer los comentarios de la partida' },
@@ -660,7 +662,7 @@
         b.addEventListener('click', () => {
           ultimoAjuste = x.k;
           if (x.ops) { A.ir('ajustes/' + clave + '/' + x.k); return; }
-          A.ponerAjuste(x.k, !aj[x.k]); pintar(); A.decir(aj[x.k] ? 'Activado.' : 'Desactivado.');
+          A.ponerAjuste(x.k, !aj[x.k]); pintar(); A.decir(aj[x.k] ? 'Activado.' : 'Desactivado.'); if (x.alCambiar) x.alCambiar();
         });
         pintar(); return el('li', null, b);
       });

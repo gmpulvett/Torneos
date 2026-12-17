@@ -55,7 +55,7 @@
   // ---------- Ajustes ----------
   const DEFECTO = {
     fonetico: true, leerComentarios: true, cuadroVar: true,
-    tablero: 'madera', tamTab: 'max', coords: true, destinos: true, sonido: true, vibracion: true, soloTablero: false, tema: 'oscuro',
+    tablero: 'madera', tamTab: 'max', coords: true, destinos: true, sonido: true, sonarEnSilencio: true, vibracion: true, soloTablero: false, tema: 'oscuro',
     lineas: 2, largoLinea: 6, hash: 16, hilos: 1, flechas: false,
     pais: '', velRepro: 3, lichess: false, verEvals: false,
     compLichess: false, compTiempos: false, portaDias: 30, portaMax: 100,
@@ -149,7 +149,10 @@
           : el('button', { type: 'button', class: 'icono', 'aria-label': 'Cerrar', onclick: cerrarVentana }, iconoCerrar())),
       ...[].concat(contenido).flat().filter((x) => x != null && x !== false)),
       el('button', { type: 'button', class: 'fuera', 'aria-label': volver || (clase === 'hoja' ? 'Cerrar el menú' : 'Cerrar'), onclick: cerrarVentana }));
-    dlg.showModal(); abierta = performance.now(); $('#dlgTitulo').focus();
+    dlg.showModal(); abierta = performance.now();
+    // El lector se coloca en lo primero que se puede pulsar del contenido (la primera opción de una lista); si la ventana solo es para leer, en su título.
+    const primera = dlg.querySelector('.caja > :not(.cabDialogo) button:not([disabled]), .caja > :not(.cabDialogo) a[href], .caja > button:not([disabled])');
+    (primera || $('#dlgTitulo')).focus();
     return cerrarVentana;
   }
   const TRAZOS = {
@@ -421,7 +424,17 @@
     // Con el menú ya abierto (se ha pulsado mientras cargaba), el sitio del lector no se toca.
     if (conVentana()) { App.foco = null; App.focoSel = null; return; }
     const sel = App.focoSel, f = App.foco || (sel && document.querySelector(sel)); App.foco = null; App.focoSel = null;
-    if (f && f.isConnected) f.focus({ preventScroll: true }); else if (document.activeElement !== h1) h1.focus({ preventScroll: true });
+    // Sin un sitio mejor que haya dicho la pantalla, el lector va a lo primero que lo más probable es que se pulse: el primer elemento de la lista
+    // (el primer torneo, la primera partida, la primera opción). Si la pantalla es solo de lectura, al título.
+    const destino = f && f.isConnected ? f : primeroDe(vista);
+    if (destino) destino.focus({ preventScroll: true }); else if (document.activeElement !== h1) h1.focus({ preventScroll: true });
+  }
+  function primeroDe(caja) {
+    const ok = (e) => e && !e.disabled && e.offsetParent !== null;
+    const marcado = caja.querySelector('[data-foco]'); if (ok(marcado)) return marcado;
+    for (const e of caja.querySelectorAll('.lista .tarjeta, .lista button, .lista a[href]')) if (ok(e)) return e;
+    for (const e of caja.querySelectorAll('button, a[href], input, select, textarea')) if (ok(e)) return e;
+    return null;
   }
   // Las secciones que se abren desde el menú principal: su botón Volver devuelve al menú.
   const DEL_MENU = ['bases', 'portapapeles', 'tiempo', 'clases', 'ajustes', 'ayuda', 'acerca'];
@@ -433,7 +446,8 @@
     // Sin ventana «modal»: el botón de fuera ya tapa lo de detrás, y el teléfono no tiene que rehacer la pantalla entera para el lector.
     if (!menu.open) { menu.show(); menuAbierto = performance.now(); }
     const a = seccion != null && menu.querySelector('nav a[href="#/' + seccion + '"]');
-    (a || $('#menuTitulo')).focus();
+    // Al abrirlo, el lector cae en la primera opción (o en la sección de la que se vuelve): desde ahí se recorren deslizando a la derecha.
+    (a || menu.querySelector('nav a:not([hidden])') || $('#menuTitulo')).focus();
   }
   /**
    * La pantalla de la que cuelga esta: adonde lleva «Volver» cuando no hay pantalla anterior en la pila. Pasa cuando el teléfono ha vuelto a cargar la aplicación

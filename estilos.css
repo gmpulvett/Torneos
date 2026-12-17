@@ -484,3 +484,30 @@ button.resumen { flex: none; min-height: 38px; padding: 4px 14px; border-radius:
 .escEstado:focus { outline: 2px solid var(--acento); outline-offset: 4px; border-radius: 6px; }
 .escJugadas { margin: 0; overflow-wrap: anywhere; }
 .escaner input[type="date"] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--pelo, var(--linea)); background: var(--capa); color: var(--texto); font: inherit; }
+
+/* ---------- V26: menú principal de arriba abajo ---------- */
+/* Las opciones ocupan toda la altura de la mitad izquierda: tocando en cualquier punto de ese lado se cae en una opción. El título queda solo para el lector. */
+#menu .caja { display: flex; flex-direction: column; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); width: clamp(200px, 54vw, 340px); }
+#menu .caja > * + * { margin-top: 0; }
+#menu h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0; margin: 0; }
+#menu nav { flex: 1; min-height: 0; gap: 0; }
+#menu nav a { flex: 1 1 0; min-height: 44px; border-radius: 0; padding: 4px 14px 4px 18px; font-size: 1.04rem; border-bottom: 1px solid color-mix(in srgb, var(--menuBorde) 55%, transparent); }
+#menu nav a:last-of-type { border-bottom: 0; }
+#menu nav a.aqui { background: color-mix(in srgb, var(--acento) 14%, transparent); }
+#menu nav a.aqui::before { left: 0; top: 0; bottom: 0; width: 5px; border-radius: 0 4px 4px 0; }
+#menu nav a:active { background: var(--capa2); }
+#menu nav a svg { width: 24px; height: 24px; }
+
+/* ---------- V26: acabado ---------- */
+/* Solo luz y relieve; ni tamaños ni posiciones cambian, y nada se mueve (sin animaciones). */
+body { background: radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--acento) 9%, var(--fondo)) 0%, var(--fondo) 62%) fixed, var(--fondo); }
+header.barra { border-bottom-color: color-mix(in srgb, var(--acento) 22%, var(--linea)); }
+header.barra h1 { letter-spacing: -.01em; font-weight: 750; }
+#vista > h2, .escaner h2 { font-size: 1.32rem; letter-spacing: -.015em; font-weight: 760; }
+.tarjeta { border-radius: 18px; box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 8px 22px rgba(0, 0, 0, .22); }
+.tarjeta strong { font-size: 1.06rem; letter-spacing: -.005em; }
+.tarjeta.viva { border-left-width: 5px; box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 8px 22px rgba(0, 0, 0, .22), -10px 0 26px -14px var(--vivo); }
+button.destacado { box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset, 0 8px 20px color-mix(in srgb, var(--acento) 30%, transparent); letter-spacing: .005em; }
+button:focus-visible, a:focus-visible, .tarjeta:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+:root[data-tema="claro"] body { background: var(--fondo); }
+:root[data-tema="claro"] .tarjeta { box-shadow: 0 1px 2px rgba(20, 30, 60, .08), 0 6px 18px rgba(20, 30, 60, .07); }

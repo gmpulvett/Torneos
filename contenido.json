@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-17",
+      "titulo": "El lector cae donde toca, menú de arriba abajo y ajuste del sonido en iPhone",
+      "texto": "Al abrir una pantalla, un menú o una ventana, el lector se coloca ya en la primera opción: el primer torneo, la primera partida, la primera opción del menú. El menú principal ocupa toda la mitad izquierda de la pantalla, de arriba abajo: tocando en cualquier punto de ese lado caes en una opción. En Ajustes, Tablero, hay un ajuste nuevo para iPhone, «Sonar aunque el iPhone esté en silencio»: si notas que el volumen cambia solo al usar la aplicación, desactívalo y vuelve a abrirla."
+    },
+    {
+      "fecha": "2026-12-17",
       "titulo": "Partidas de torneo sin internet y foco al abrir una partida",
       "texto": "Si pierdes la conexión, desde el Portapapeles puedes abrir las partidas de torneo que habías visto, hasta la última jugada que te llegó. Al abrir una partida, el lector se coloca en Siguiente si está al principio, o en Inicio si la partida está en juego."
     },

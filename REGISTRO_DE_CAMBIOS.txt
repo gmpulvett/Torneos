@@ -280,3 +280,18 @@ V24 (17/12/2026, 17:11). Sin internet: comprobado que todo lo local funcionaba m
 
 V25 (17/12/2026, 17:19). Portapapeles: las partidas de torneo guardan su PGN (se renueva con cada jugada) y se abren sin internet hasta la última jugada vista; al volver la conexión se ponen al día solas.
 - Foco al abrir una partida: Siguiente si está al principio; Inicio si está en juego; el botón de mesa si se viene de otra mesa; el título si no hay jugadas.
+
+V26 (17/12/2026, noche). SIN PUBLICAR todavía: hace falta el sí de Daniel.
+- Foco (pedido de las 21:00): al abrir una pantalla el lector va a lo primero que se puede pulsar de la lista (app.js primeroDe), salvo que la pantalla diga otro sitio (A.foco) o haya un elemento con data-foco.
+  Menú principal: primera opción. Ventanas: primera opción del contenido; si solo es para leer, el título. Partida sin jugadas: primera casilla del tablero.
+- Menú principal: las opciones ocupan toda la altura de la mitad izquierda (cada una se estira); el título «Menú principal» queda solo para el lector.
+- Volumen en iPhone: el sonido usa audioSession «playback» (para sonar con el interruptor en silencio) y se queda en marcha desde la primera jugada: el iPhone pasa a tratar la aplicación
+  como un reproductor y cambian los niveles. Ajuste nuevo sonarEnSilencio (Ajustes, Tablero; solo Apple; activado de fábrica, que es lo de siempre). Desactivado: audioSession «ambient» y sin audio mudo. Se lee al cargar sonido.js.
+  SIN COMPROBAR en iPhone real si con «ambient» desaparecen los cambios de volumen.
+- Acabado: fondo con un resplandor arriba, tarjetas con más relieve y esquinas de 18, botón destacado con brillo, contorno de foco más visible. Sin animaciones.
+- Escáner de partidas (en pruebas, entrada oculta): ruta #/escaner (vistas.js la carga a demanda: vision.js y escaner.js). El enlace del menú (#enlaceEscaner) solo se enseña si se ha entrado una vez (dc.escaner).
+  vision.js: cruces de casillas (detector ChESS con tres tamaños de anillo), rejilla, bordes por alternancia de casillas, seguimiento, lectura de 36 muestras por casilla, cambio respecto de una referencia,
+  estados (vacía, bando A, bando B) aprendidos de la posición inicial, y elección entre las posiciones a las que se puede llegar (una, dos o tres jugadas, vuelta atrás, recolocación).
+  Blancas: quien mueve primero. Pruebas en pruebas/escaner (ver LEEME.txt). Probado con partidas simuladas (cinco juegos de colores, cuatro colocaciones de cámara, vibración, jugadas sin pausa,
+  vuelta atrás, brazo tapando, dos cambios de sitio de la cámara) y en Chrome con cámara falsa. Con vídeo real: solo dos imágenes sueltas del tablero braille de Daniel (bien); falta un vídeo con el móvil quieto.
+  Límites conocidos: piezas exactamente del color de su casilla y sin relieve (se queda sin reconocer, no apunta jugadas falsas); tres jugadas sin pausa pueden dejar dudosa la de en medio (se avisa).
