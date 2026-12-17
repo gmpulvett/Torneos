@@ -1,0 +1,11 @@
+Pruebas del escáner de partidas (vision.js y escaner.js). No forman parte de la aplicación: nada de esta carpeta se carga al usarla.
+
+- generar_partida_simulada.py NOMBRE [jugadas]: crea NOMBRE.rgba (cuadros RGBA de 320 por 568, cinco por segundo) y NOMBRE.rgba.json (las jugadas).
+  NOMBRE = color[-variante...]: clasico, amarillo_negro, verde_azul, rojo_amarillo, braille; variantes: lado, cenital, girado, tiembla, dobles, triples.
+  Necesita Python con numpy, opencv y chess. Con «guion» (ver el código) se simulan vuelta atrás con las piezas, un brazo tapando y cambios de sitio de la cámara.
+- pasar_video.js ARCHIVO.rgba ALTO [desde] [hasta] [detalle]: pasa los cuadros por el seguidor, como si fueran la cámara, y escribe lo que detecta.
+  Variables: HOLGURA (casillas que puede salirse el tablero), FIRMES, FORZAR (empezar sin comprobar la posición inicial), MANO (cámara en mano).
+- comparar.sh ARCHIVO.rgba: lo anterior y la comparación con las jugadas verdaderas.
+- prueba_en_navegador.js: la aplicación entera en Chrome con una cámara falsa (un .y4m hecho con ffmpeg a partir de un .rgba) y servidor local en el puerto 8765.
+- dos_imagenes_reales.js ARCHIVO.rgba A B: compara dos cuadros reales sin mano (posición inicial y otra posterior).
+Un vídeo real se convierte así: ffmpeg -i VIDEO -vf "fps=5,scale=320:-2" -pix_fmt rgba -f rawvideo salida.rgba

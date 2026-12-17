@@ -690,6 +690,22 @@
   // La sección de clases solo aparece en el menú cuando tiene contenido.
   function hayClases(c) { return !!(c && c.clases && c.clases.profesores && c.clases.profesores.length); }
   cargarContenido().then((c) => { const e = A.$('#enlaceClases'); if (e) e.hidden = !hayClases(c); });
+  // ---------- Escáner de partidas (en pruebas) ----------
+  // Sus dos archivos solo se traen al entrar en él. La entrada del menú no se enseña hasta haber entrado una vez por el enlace (#/escaner).
+  const version = ((document.querySelector('script[src*="app.js"]') || {}).src || '').split('v=')[1] || '';
+  const guion = (nombre) => new Promise((ok, mal) => {
+    if (document.querySelector('script[data-guion="' + nombre + '"]')) { ok(); return; }
+    const s = document.createElement('script'); s.src = nombre + (version ? '?v=' + version : ''); s.dataset.guion = nombre;
+    s.onload = () => ok(); s.onerror = () => { s.remove(); mal(new Error('No se ha podido cargar el escáner. Comprueba la conexión.')); };
+    document.head.append(s);
+  });
+  const enlaceEscaner = A.$('#enlaceEscaner'); if (enlaceEscaner) enlaceEscaner.hidden = !A.leer('dc.escaner', false);
+  R.escaner = async function (args, sigue) {
+    A.titulo('Escanear partida'); A.cargando('Preparando el escáner');
+    await guion('vision.js'); await guion('escaner.js'); if (!sigue()) return;
+    A.guardar('dc.escaner', true); if (enlaceEscaner) enlaceEscaner.hidden = false;
+    return window.Escaner.abrir(args, sigue);
+  };
   R.novedades = async function (args, sigue) {
     A.titulo('Novedades'); const c = await cargarContenido(); if (!sigue()) return;
     const n = c.novedades || [];

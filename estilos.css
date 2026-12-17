@@ -467,3 +467,20 @@ dialog button.fuera, dialog button.fuera:active { flex: 1; min-width: 0; min-hei
 .jug button.quien:active { transform: none; opacity: .7; }
 .filaEstado .estado { flex: 1; min-width: 0; }
 button.resumen { flex: none; min-height: 38px; padding: 4px 14px; border-radius: 999px; font-size: .92rem; color: var(--acento); background: color-mix(in srgb, var(--acento) 14%, var(--capa)); }
+
+/* ---------- Escáner de partidas ---------- */
+.escaner { display: flex; flex-direction: column; gap: 12px; }
+.escaner h2 { margin: 6px 0 0; }
+.escLista { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; }
+.escArriba { display: flex; gap: 10px; align-items: flex-start; }
+.escVideo { flex: 0 0 34%; width: 34%; max-height: 38vh; object-fit: cover; border-radius: 10px; border: 1px solid var(--linea); background: #000; }
+.escTablero { flex: 1 1 auto; max-width: 56vh; aspect-ratio: 1; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); border-radius: 8px; overflow: hidden; border: 1px solid var(--linea); }
+.escTablero > div { position: relative; }
+.escTablero .cl { background: var(--clara); }
+.escTablero .os { background: var(--oscura); }
+.escTablero .ult { box-shadow: inset 0 0 0 3px var(--acento); }
+.escTablero svg { position: absolute; inset: 4%; width: 92%; height: 92%; }
+.escEstado { font-size: 1.12rem; font-weight: 650; margin: 0; min-height: 2.6em; }
+.escEstado:focus { outline: 2px solid var(--acento); outline-offset: 4px; border-radius: 6px; }
+.escJugadas { margin: 0; overflow-wrap: anywhere; }
+.escaner input[type="date"] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--pelo, var(--linea)); background: var(--capa); color: var(--texto); font: inherit; }
