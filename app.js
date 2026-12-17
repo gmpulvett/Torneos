@@ -507,6 +507,15 @@
       // En cuanto se toca algo, ya no se vuelve a cargar sola: se haría a mitad de un menú. Queda para la próxima vez que se abra.
       let tocado = false; document.addEventListener('click', () => { tocado = true; }, { capture: true, once: true });
       sw.register('sw.js').catch(() => {});
+      // Para usar el motor sin internet: se trae una sola vez, sin prisa y con la aplicación ya en marcha (tres megas y medio).
+      setTimeout(async () => {
+        try {
+          const c = await caches.open('motor-sf19');
+          for (const f of ['stockfish-19-lite.js', 'stockfish-19-lite.wasm', 'stockfish-19-lite-single.js', 'stockfish-19-lite-single.wasm']) if (!(await c.match('motor/' + f))) await c.add('motor/' + f);
+        } catch (e) { /* sin conexión o sin sitio: se intenta la próxima vez */ }
+      }, 8000);
+      // Que el teléfono no borre por su cuenta las bases guardadas cuando ande justo de espacio.
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
       // El motor de varios hilos necesita que la página llegue servida por sw.js (él le pone el «aislamiento»). La primera vez que se abre la aplicación, o al llegar
       // una versión nueva de sw.js, la página ya estaba cargada sin él: se vuelve a cargar sola, una única vez y solo en los primeros segundos, para no cortar nada a medias.
       sw.addEventListener('controllerchange', () => {

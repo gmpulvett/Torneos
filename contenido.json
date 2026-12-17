@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-17",
+      "titulo": "El motor también funciona sin internet",
+      "texto": "La aplicación se abre y se usa sin conexión: bases de datos, tablero de análisis, motor, portapapeles, reloj y cronómetro. Solo los torneos necesitan internet."
+    },
+    {
+      "fecha": "2026-12-17",
       "titulo": "Respaldo de tus bases y búsqueda en todas a la vez",
       "texto": "Al final de Mis bases de datos hay un botón, «Más opciones». «Buscar en todas mis bases» encuentra una partida sin entrar base por base. «Respaldo de mis bases» guarda todas tus carpetas y bases en un archivo comprimido y las recupera, también desde un ZIP de Windows o de otro programa. Además, en la partida, al pulsar Inicio el lector se coloca en Siguiente."
     },
@@ -178,6 +183,14 @@
         "En Ajustes generales, Lectura, eliges si las jugadas se dicen en lenguaje normal o en lenguaje fonético: Ana, Bela, César, David, Eva, Félix, Gustavo y Héctor.",
         "En Ajustes generales, Tablero, están el tipo y el tamaño del tablero, el sonido de la pieza, la vibración y un botón para probar el sonido.",
         "En el menú de la partida, «Ver solo el tablero» esconde las jugadas para dejar el tablero lo más grande posible."
+      ]
+    },
+    {
+      "titulo": "Usar la aplicación sin internet",
+      "texto": [
+        "Sin conexión funcionan tus bases de datos, el tablero de análisis, el motor, el reloj y el cronómetro, y el respaldo. Los torneos necesitan internet, y por eso también las partidas de torneos que salen en el portapapeles.",
+        "Para ver sin conexión una partida de torneo, guárdala antes en una de tus bases de datos.",
+        "Después de instalar la aplicación, tenla abierta con internet alrededor de un minuto la primera vez: así se guarda también el motor."
       ]
     },
     {

@@ -1,13 +1,15 @@
 // Guarda la aplicación para que abra al instante y sin conexión. Los datos de Lichess no se guardan: siempre van a la red.
 // Cómo llegan las versiones nuevas: la página (index.html) se pide siempre a la red, con un tope de espera corto; ella nombra cada archivo con su número de versión (?v=N).
 // Los archivos con número de versión se sirven de lo guardado sin preguntar a la red: abrir la aplicación cuesta una sola petición pequeña.
-const V = '23', CACHE = 'torneos-v' + V;
+const V = '24', CACHE = 'torneos-v' + V;
+// El motor se guarda aparte y no se borra con cada versión: pesa, no cambia sin cambiar de nombre y tiene que estar a mano sin internet. La primera vez lo trae app.js.
+const MOTOR = 'motor-sf19';
 const CON_VERSION = ['estilos.css', 'app.js', 'partida.js', 'vistas.js', 'bases.js', 'zip.js', 'nucleo.js', 'aperturas.js', 'piezas.js', 'sonido.js', 'motor.js', 'lib/chess.js',
   'manifest.webmanifest', 'iconos/icono-192.png', 'iconos/icono-180.png'];
 const SUELTOS = ['./', 'index.html', 'contenido.json', 'iconos/icono-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CON_VERSION.map((a) => a + '?v=' + V).concat(SUELTOS))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== MOTOR).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // El motor de varios hilos solo arranca si la página está «aislada» de otras webs, y eso se pide con estas cabeceras. El servidor (GitHub Pages) no deja ponerlas,
 // así que las pone este archivo a todo lo que sirve de la propia aplicación. Lo de Lichess no pasa por aquí y sigue llegando igual (Lichess permite pedirle datos desde otras webs).
@@ -17,8 +19,8 @@ function aislar(r) {
   h.set('Cross-Origin-Embedder-Policy', 'require-corp'); h.set('Cross-Origin-Opener-Policy', 'same-origin'); h.set('Cross-Origin-Resource-Policy', 'same-origin');
   return new Response(r.status === 204 || r.status === 304 ? null : r.body, { status: r.status, statusText: r.statusText, headers: h });
 }
-function deLaRed(pedido) {
-  return fetch(pedido).then((r) => { if (r.ok) { const copia = r.clone(); caches.open(CACHE).then((c) => c.put(pedido, copia)); } return r; });
+function deLaRed(pedido, donde) {
+  return fetch(pedido).then((r) => { if (r.ok) { const copia = r.clone(); caches.open(donde || CACHE).then((c) => c.put(pedido, copia)); } return r; });
 }
 const guardado = (pedido) => caches.match(pedido).then((r) => r || caches.match(pedido, { ignoreSearch: true }));
 self.addEventListener('fetch', (e) => {
@@ -26,7 +28,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   // Archivos con número de versión y el motor (no cambia sin cambiar de nombre): lo guardado, sin esperar a la red.
   if (u.searchParams.has('v') || u.pathname.includes('/motor/')) {
-    e.respondWith(caches.match(e.request).then((r) => r || deLaRed(e.request).catch(() => guardado(e.request))).then(aislar));
+    e.respondWith(caches.match(e.request).then((r) => r || deLaRed(e.request, u.pathname.includes('/motor/') ? MOTOR : CACHE).catch(() => guardado(e.request))).then(aislar));
     return;
   }
   // La página y los textos: primero la red, para que las versiones nuevas lleguen en cuanto hay conexión; si tarda más de tres segundos o falla, lo guardado.

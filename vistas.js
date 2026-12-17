@@ -105,7 +105,7 @@
           : items.length + (items.length === 1 ? ' torneo' : ' torneos') + (pestana === 'juego' ? ', ' + (vivos ? vivos + ' con partidas en vivo ahora; son los primeros de la lista.' : 'ninguno con partidas en vivo ahora.') : '.');
         nota.textContent = frase; if (avisar) A.decir(frase);
         if (pestana === 'fin' && t.past.nextPage) ponerMas(t.past.nextPage);
-      } catch (e) { if (vale()) nota.textContent = A.mensajeDeError(e); }
+      } catch (e) { if (vale()) nota.textContent = A.mensajeDeError(e) + (e && e.tipo === 'red' ? ' Sin internet puedes usar tus bases de datos, el tablero de análisis, el motor y el reloj.' : ''); }
     }
     function ponerMas(pagina) {
       mas.replaceChildren(el('button', { type: 'button', text: 'Cargar más torneos finalizados', onclick: async (ev) => {

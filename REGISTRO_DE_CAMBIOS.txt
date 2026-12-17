@@ -274,3 +274,6 @@ V23 (17/12/2026, 16:52). Pedido de Daniel.
 - Respaldo: zip.js (propio; usa CompressionStream si lo hay y trae su descompresor). PGN en Windows-1252 (UTF-8 si no cabe); nombres sin tildes; el nombre real va en el comentario de cada entrada. Lee ZIP de cualquier origen
   (nombres UTF-8 o página 850; ignora __MACOSX y ocultos; cuenta lo que no es PGN). Entra todo en una carpeta nueva; si algo falla, se deshace.
 - Inicio lleva el foco a Siguiente. Daniel contó que tras Inicio el lector saltaba a la notación y acababa en la posición actual: probablemente el botón, al quedarse sin nombre, perdía el foco y el doble toque caía en una jugada de la notación.
+
+V24 (17/12/2026, 17:11). Sin internet: comprobado que todo lo local funcionaba menos el motor, que solo quedaba guardado si se había usado con esa misma versión. Ahora va en una caché aparte (motor-sf19) que app.js
+  llena a los 8 s de abrir y que las versiones nuevas no borran. Si cambia el motor, cambiar el nombre de la caché en sw.js y app.js. Se pide almacenamiento persistente. Prueba: t13 con service worker y la red cortada.
