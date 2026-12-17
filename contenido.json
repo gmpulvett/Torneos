@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-17",
+      "titulo": "Escanear una partida con la cámara (en fase beta)",
+      "texto": "En Tablero de análisis hay una opción nueva: «Escanear una partida con la cámara». Pones el tablero en una mesa y el móvil quieto, en un soporte o apoyado en algo, con las piezas en la posición inicial. La aplicación te guía con la voz hasta ver el tablero entero y después va apuntando las jugadas. Está en pruebas y puede fallar: si falla, en esa misma pantalla puedes compartir un informe de la prueba."
+    },
+    {
+      "fecha": "2026-12-17",
       "titulo": "El lector cae donde toca, menú de arriba abajo y ajuste del sonido en iPhone",
       "texto": "Al abrir una pantalla, un menú o una ventana, el lector se coloca ya en la primera opción: el primer torneo, la primera partida, la primera opción del menú. El menú principal ocupa toda la mitad izquierda de la pantalla, de arriba abajo: tocando en cualquier punto de ese lado caes en una opción. En Ajustes, Tablero, hay un ajuste nuevo para iPhone, «Sonar aunque el iPhone esté en silencio»: si notas que el volumen cambia solo al usar la aplicación, desactívalo y vuelve a abrirla."
     },

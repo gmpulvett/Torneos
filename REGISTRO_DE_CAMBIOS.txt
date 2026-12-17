@@ -295,3 +295,6 @@ V26 (17/12/2026, noche). SIN PUBLICAR todavía: hace falta el sí de Daniel.
   Blancas: quien mueve primero. Pruebas en pruebas/escaner (ver LEEME.txt). Probado con partidas simuladas (cinco juegos de colores, cuatro colocaciones de cámara, vibración, jugadas sin pausa,
   vuelta atrás, brazo tapando, dos cambios de sitio de la cámara) y en Chrome con cámara falsa. Con vídeo real: solo dos imágenes sueltas del tablero braille de Daniel (bien); falta un vídeo con el móvil quieto.
   Límites conocidos: piezas exactamente del color de su casilla y sin relieve (se queda sin reconocer, no apunta jugadas falsas); tres jugadas sin pausa pueden dejar dudosa la de en medio (se avisa).
+- 21:16, decidido por Daniel: el escáner deja de estar oculto y va en un solo sitio, Tablero de análisis, con el rótulo «en fase beta». Se publica.
+  «Deshacer» desaparece (deshacer es borrar): «Volver una jugada atrás» no borra; al jugar otra cosa se dice «Nueva variante»; «Borrar la jugada X» quita de verdad la que se acaba de dejar atrás o, si no, la última.
+  Informe de la prueba: escaner.js lleva un diario de la sesión (sessionStorage dc.escDiario) y la primera pantalla ofrece «Compartir el informe de la última prueba». No se envía nada solo.

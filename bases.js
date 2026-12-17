@@ -302,6 +302,7 @@
       fila('Partida nueva', 'Desde la posición inicial', () => A.ir(crearNueva(0))),
       fila('Pegar una posición en FEN', 'La que te hayan enviado', async () => { const r = await posicionDesdeFen(0); if (r) A.ir(r); }),
       fila('Colocar las piezas', 'Montar una posición desde cero', () => A.ir('editor/0')),
+      fila('Escanear una partida con la cámara', 'En fase beta: la cámara mira el tablero y apunta las jugadas', () => A.ir('escaner')),
       k ? fila('Posiciones guardadas, ' + k, 'La base de datos «Tablero de análisis»', () => A.ir('base/' + vieja.id)) : null));
   };
 

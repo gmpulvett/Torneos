@@ -9,7 +9,7 @@ const fs = require('fs');
   const pag = await ctx.newPage(); const errores = [];
   pag.on('pageerror', (e) => errores.push('ERROR ' + e.message)); pag.on('console', (m) => { if (m.type() === 'error') errores.push('consola ' + m.text()); });
   await pag.goto('http://localhost:8765/#/escaner'); await pag.waitForTimeout(14000);   // la página se recarga sola una vez al tomar el mando sw.js
-  await pag.goto('http://localhost:8765/#/escaner'); await pag.waitForSelector('#escActivar');
+  await pag.goto('http://localhost:8765/#/tablero'); await pag.waitForTimeout(800); await pag.click('text=Escanear una partida con la cámara'); await pag.waitForSelector('#escActivar');
   // Todo lo que oiría el lector de pantalla
   await pag.evaluate(() => { window.__dicho = []; for (const id of ['aviso', 'avisoYa']) { let ult = ''; const n = document.getElementById(id); new MutationObserver(() => { const t = n.textContent.replace(/\u200B/g, '').trim(); if (t && t !== ult) window.__dicho.push((id === 'avisoYa' ? '[ya] ' : '') + t); ult = t; }).observe(n, { childList: true, subtree: true, characterData: true }); } });
   console.log('PORTADA:', (await pag.innerText('#vista')).replace(/\n+/g, ' | ').slice(0, 400));
@@ -28,7 +28,9 @@ const fs = require('fs');
   console.log('JUGADAS', jug.length, 'de', esp.length, JSON.stringify(jug) === JSON.stringify(esp) ? 'IGUALES' : 'DISTINTAS\n ' + jug.join(' ') + '\n ' + esp.join(' '));
   // Deshacer dos veces, borrar la deshecha, añadir a mano, corregir
   await pag.waitForTimeout(600); await pag.click('#escDeshacer'); await pag.waitForTimeout(700); await pag.click('#escDeshacer'); await pag.waitForTimeout(700);
-  console.log('TRAS DESHACER 2:', await pag.innerText('.escJugadas'), '| botón borrar:', await pag.innerText('#escBorrar'), '| foco:', await pag.evaluate(() => document.activeElement.id));
+  console.log('TRAS VOLVER 2:', await pag.innerText('.escJugadas'), '| botón borrar:', await pag.innerText('#escBorrar'), '| foco:', await pag.evaluate(() => document.activeElement.id));
+  await pag.click('#escBorrar'); await pag.waitForTimeout(600); if (await pag.$('#dlg[open]')) { await pag.click('#dlg .columna button >> nth=0'); await pag.waitForTimeout(600); }
+  console.log('TRAS BORRAR:', await pag.innerText('.escJugadas'), '| botón borrar ahora:', await pag.innerText('#escBorrar'));
   await pag.click('#escPosicion'); await pag.waitForTimeout(600);
   // añadir a mano otra jugada distinta → variante
   await pag.click('#escAnadir'); await pag.waitForSelector('#dlg[open]'); await pag.waitForTimeout(500);

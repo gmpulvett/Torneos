@@ -1,6 +1,6 @@
 // Escáner de partidas: la cámara mira un tablero de verdad y la aplicación va apuntando las jugadas.
 // La parte que mira la imagen está en vision.js; aquí está la pantalla: la guía hablada para colocar el móvil, el aviso de cada jugada,
-// deshacer, las variantes, corregir a mano y, al terminar, los datos de la partida. Solo se carga al entrar en esta pantalla.
+// volver atrás, las variantes, corregir a mano y, al terminar, los datos de la partida. Solo se carga al entrar en esta pantalla.
 (function () {
   'use strict';
   const A = window.App, N = A.N, V = window.Vision, el = A.el, aj = A.aj;
@@ -47,10 +47,10 @@
 
   // ---------- La pantalla ----------
   async function abrir(args, sigue) {
-    A.titulo('Escanear partida');
+    A.titulo('Escanear partida (beta)', 'Escanear partida');
     let flujo = null, video = null, reloj = null, vela = null, vivo = true, trabajando = false;
     let arbol = N.nuevoArbol(), nodo = arbol.raiz, deshecha = null, seg = null;
-    let ultimoDicho = '', ultimaVez = 0, ultimaGuia = '', malInicio = 0, rutaBorrador = '', terminada = false;
+    let ultimoDicho = '', ultimaVez = 0, ultimaGuia = '', malInicio = 0, rutaBorrador = '', terminada = false, ultimoApunte = '';
     const lienzo = document.createElement('canvas'), ctx = lienzo.getContext('2d', { willReadFrequently: true });
 
     const estado = el('p', { class: 'escEstado', id: 'escEstado', tabindex: '-1', text: '' });
@@ -58,6 +58,15 @@
     const lineaJugadas = el('p', { class: 'escJugadas nota', 'aria-hidden': 'true' });
     const zona = el('div', { class: 'escaner' });
 
+    // Diario de la sesión, para poder contar qué ha pasado cuando algo falla. No sale del móvil si no se comparte a mano.
+    const diario = (() => { try { return JSON.parse(sessionStorage.getItem('dc.escDiario') || '[]'); } catch (e) { return []; } })();
+    let t0 = performance.now();
+    function apunta(t) { diario.push(((performance.now() - t0) / 1000).toFixed(1) + ' ' + t); if (diario.length > 600) diario.splice(0, diario.length - 600); try { sessionStorage.setItem('dc.escDiario', JSON.stringify(diario)); } catch (e) { /* sin sitio */ } }
+    async function compartirInforme() {
+      const t = 'Informe del escáner de Ajedrez en vivo (beta)\n' + new Date().toLocaleString('es') + '\n' + navigator.userAgent + '\n' + diario.join('\n');
+      if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(t); A.decir('Informe copiado. Pégalo en un mensaje.', { ya: true }); } catch (e) { A.ventana('Informe del escáner', [el('p', { class: 'nota', text: 'Copia este texto y envíalo.' }), el('textarea', { text: t, readonly: '' })]); }
+    }
     /** Dice algo y lo deja escrito. «ya»: pasa por delante de lo que estuviera pendiente (respuesta a un botón). */
     function decir(t, ya) { estado.textContent = t; ultimoDicho = t; ultimaVez = performance.now(); A.decir(t, ya ? { ya: true } : undefined); }
     /** Una indicación de colocación: solo cuando cambia, o cada cinco segundos si sigue igual. */
@@ -83,6 +92,7 @@
       apagar(); montada = false;
       zona.replaceChildren(...[
         mensaje ? el('p', { class: 'error', role: 'alert', text: mensaje }) : null,
+        el('p', { class: 'nota', text: 'Función en fase beta: está en pruebas y puede fallar.' }),
         el('p', { text: 'La cámara mira un tablero de verdad y la aplicación apunta la partida mientras se juega. Sirve cualquier tablero, también los adaptados, y cualquier color de casillas y de piezas.' }),
         el('h2', { text: 'Antes de empezar' }),
         el('ul', { class: 'escLista' },
@@ -93,14 +103,16 @@
         el('p', { class: 'nota', text: 'Al activar la cámara, la aplicación te dice con la voz hacia dónde mover el móvil hasta que vea el tablero entero.' }),
         el('div', { class: 'columna' },
           el('button', { type: 'button', class: 'destacado', id: 'escActivar', text: 'Activar la cámara', onclick: activar }),
-          el('button', { type: 'button', text: 'Cómo funciona', onclick: ayuda }))].filter(Boolean));
+          el('button', { type: 'button', text: 'Cómo funciona', onclick: ayuda }),
+          diario.length ? el('button', { type: 'button', id: 'escInforme', text: 'Compartir el informe de la última prueba', onclick: compartirInforme }) : null)].filter(Boolean));
     }
     function ayuda() {
       A.ventana('Cómo funciona', [
         el('p', { text: 'Cuando la aplicación dice «Ya puedes empezar», juega con normalidad. Después de cada jugada, aparta la mano del tablero: la aplicación dice la jugada que ha visto.' }),
         el('p', { text: 'No hace falta decir qué color llevas: son blancas quien mueve primero.' }),
         el('p', { text: 'Si se hacen dos jugadas muy seguidas, las apunta las dos. Si no reconoce una jugada, avisa, y puedes ponerla tú con «Añadir una jugada a mano».' }),
-        el('p', { text: 'Para rectificar, pulsa «Deshacer» o simplemente vuelve a poner la pieza donde estaba. Si desde ahí se juega otra cosa, queda apuntada como variante y la línea anterior se conserva.' }),
+        el('p', { text: 'Para probar otra jugada, vuelve a poner la pieza donde estaba o pulsa «Volver una jugada atrás»: no se borra nada. Si desde ahí se juega otra cosa, la aplicación dice «Nueva variante» y la línea anterior se conserva.' }),
+        el('p', { text: 'Si una jugada sobra, «Borrar la jugada» la quita de verdad.' }),
         el('p', { text: 'La partida solo se termina con el botón «Partida completada». Después puedes escribir los nombres y el resultado, anotarla y guardarla en tus bases de datos.' }),
         el('p', { class: 'nota', text: 'La imagen de la cámara no sale del móvil: no se graba ni se envía a ningún sitio.' })]);
     }
@@ -126,6 +138,7 @@
       try { await video.play(); } catch (e) { /* en algunos navegadores arranca solo */ }
       pedirVela();
       seg = V.Seguidor({});
+      diario.length = 0; t0 = performance.now(); apunta('cámara ' + video.videoWidth + 'x' + video.videoHeight);
       window.Escaner.seguidor = seg;   // a la vista, para las pruebas y para averiguar qué ha pasado cuando algo falla
       seg.candidatas = (hondo) => V.candidatas(N.Chess, nodo.fen, seg.fisico, nodo.padre ? nodo.padre.fen : null, hondo);
       arbol = N.nuevoArbol(); nodo = arbol.raiz; deshecha = null; malInicio = 0; ultimaGuia = ''; rutaBorrador = 'nueva/esc' + Date.now().toString(36);
@@ -143,8 +156,8 @@
       const jugando = seg && seg.fase === 'jugar', buscando = seg && seg.fase !== 'jugar' && seg.guardado;
       const b = (id, texto, accion, clase, dicho) => el('button', { type: 'button', id, class: clase || null, text: texto, 'aria-label': dicho || null, onclick: accion });
       botones.replaceChildren(...(jugando ? [
-        b('escDeshacer', 'Deshacer la última jugada', deshacer),
-        deshecha ? b('escBorrar', 'Borrar la jugada deshecha, ' + N.sanVisible(deshecha.san), borrarDeshecha, null, 'Borrar la jugada deshecha: ' + N.decirJugada(deshecha, aj.fonetico)) : null,
+        b('escDeshacer', 'Volver una jugada atrás', atras),
+        aBorrar() ? b('escBorrar', 'Borrar la jugada ' + N.sanVisible(aBorrar().san), borrar, null, 'Borrar la jugada ' + N.decirJugada(aBorrar(), aj.fonetico)) : null,
         b('escPosicion', 'Decir dónde estamos', dondeEstamos),
         b('escAnadir', 'Añadir una jugada a mano', () => aMano(false)),
         nodo.padre ? b('escCorregir', 'Corregir la última jugada', () => aMano(true)) : null,
@@ -188,6 +201,7 @@
 
     function atender(e) {
       if (!e || !e.tipo) return;
+      { const k = e.tipo + (e.que ? ':' + e.que : '') + (e.lados ? ':' + e.lados.join('+') : ''); if (e.tipo !== 'cambio' && k !== ultimoApunte) { ultimoApunte = k; apunta(k + (e.tipo === 'listo' || e.tipo === 'recolocado' ? ' lado ' + seg.lado.toFixed(0) : '') + (e.tipo === 'duda' ? ' total ' + (e.total || 0).toFixed(1) + ' ruido ' + seg.ruido.toFixed(1) : '') + (e.tipo === 'inicioMal' ? ' fallos ' + e.fallos : '')); } }
       if (e.tipo === 'guia') { if (seg.fase !== 'jugar') indicar(e.que === 'entero' && seg.guardado ? 'Veo el tablero entero. No muevas el móvil.' : textoDeGuia(e)); return; }
       if (e.tipo === 'inicioMal') {
         malInicio++;
@@ -221,10 +235,10 @@
       if (e.tipo === 'duda') { if (window.Sonido) window.Sonido.bandera(); decir('No reconozco lo que ha pasado en el tablero. Comprueba las piezas o usa Añadir una jugada a mano.'); return; }
       if (e.tipo === 'cambio') {
         const c = e.cand;
-        if (c.colocada) { decir('Tablero colocado. ' + lugar() + ' Puedes seguir.'); pintar(); return; }
+        if (c.colocada) { apunta('colocada'); decir('Tablero colocado. ' + lugar() + ' Puedes seguir.'); pintar(); return; }
         if (c.atras) {
-          const quitada = nodo; deshecha = quitada; nodo = nodo.padre;
-          pantallaDeCamara(); decir('Jugada deshecha: ' + N.decirJugada(quitada, aj.fonetico) + '. ' + lugar());
+          const quitada = nodo; deshecha = quitada; nodo = nodo.padre; apunta('atrás (piezas) ' + quitada.san);
+          pantallaDeCamara(); decir('Atrás. ' + lugar());
           return;
         }
         const nuevas = [];
@@ -234,9 +248,9 @@
           nodo = h; nuevas.push(h);
         }
         if (!nuevas.length) return;
-        deshecha = null;
+        deshecha = null; apunta('jugada ' + nuevas.map((n) => n.san).join(' ') + ' coste ' + (e.coste == null ? '-' : e.coste.toFixed(2)) + ' ruido ' + seg.ruido.toFixed(1) + (c.ambigua ? ' dudosa' : '') + (nuevas[0].variante ? ' variante' : ''));
         if (window.Sonido) window.Sonido.pieza(nuevas[nuevas.length - 1].piece);
-        const era = nuevas[0].variante ? 'Variante. ' : '';
+        const era = nuevas[0].variante ? 'Nueva variante. ' : '';
         if (nuevas.length === 1) A.decirSeguido(era + dicha(nuevas[0]) + '.');
         else A.decirSeguido(era + (nuevas.length === 2 ? 'Dos' : 'Tres') + ' jugadas seguidas: ' + nuevas.map(dicha).join('; ') + '.' + (c.ambigua ? ' Puede que alguna de en medio no sea exacta: revísalas después.' : ''));
         estado.textContent = nuevas.map((n) => n.num + (n.color === 'w' ? '. ' : '… ') + N.sanVisible(n.san)).join('  ');
@@ -254,20 +268,26 @@
     }
     function dondeEstamos() { decir(lugar() + ' ' + N.describirPosicion(nodo.fen, aj.fonetico), true); }
 
-    // ----- Deshacer, borrar y corregir -----
-    function deshacer() {
-      if (!nodo.padre) { decir('No hay ninguna jugada que deshacer.', true); return; }
-      const quitada = nodo; deshecha = quitada; nodo = nodo.padre;
+    // ----- Volver atrás, borrar y corregir -----
+    /** Volver una jugada atrás: no borra nada. Si desde ahí se juega otra cosa, queda como variante. */
+    function atras() {
+      if (!nodo.padre) { decir('Estás en la posición inicial.', true); return; }
+      const dejada = nodo; deshecha = dejada; nodo = nodo.padre; apunta('atrás (botón) ' + dejada.san);
       pantallaDeCamara();
-      decir('Deshecha: ' + N.decirJugada(quitada, aj.fonetico) + '. ' + lugar() + ' Coloca las piezas como estaban. Si se juega otra cosa, quedará como variante.', true);
+      decir('Atrás. ' + lugar() + ' Pon las piezas como estaban.', true);
       const b = A.$('#escDeshacer'); if (b) b.focus({ preventScroll: true });
     }
-    async function borrarDeshecha() {
-      if (!deshecha) return;
-      const t = N.decirJugada(deshecha, aj.fonetico);
-      if (!(await A.confirmar('Borrar la jugada', 'Se borra ' + N.sanVisible(deshecha.san) + ' y todo lo que venía detrás de ella.', 'Borrar'))) return;
-      N.borrarRama(arbol, deshecha); deshecha = null;
-      pantallaDeCamara(); decir('Borrada: ' + t + '. ' + lugar(), true);
+    /** La jugada que borraría el botón: la que se acaba de dejar atrás o, si no se ha vuelto atrás, la última. */
+    function aBorrar() { return deshecha && deshecha.padre === nodo ? deshecha : nodo.padre ? nodo : null; }
+    async function borrar() {
+      const j = aBorrar(); if (!j) return;
+      const t = N.decirJugada(j, aj.fonetico);
+      // Borrar una jugada que tiene más jugadas detrás se lleva también esas: se pregunta antes.
+      if (j.hijos.length && !(await A.confirmar('Borrar la jugada', 'Se borra ' + N.sanVisible(j.san) + ' y todo lo que venía detrás de ella.', 'Borrar'))) return;
+      if (j === nodo) nodo = j.padre;
+      N.borrarRama(arbol, j); deshecha = null; apunta('borrada ' + j.san);
+      pantallaDeCamara(); guardarBorrador();
+      decir('Borrada: ' + t + '. ' + lugar() + ' Pon las piezas como estaban.', true);
       const b = A.$('#escDeshacer'); if (b) b.focus({ preventScroll: true });
     }
     /** Poner una jugada con el dedo: detrás de la última (añadir) o en su lugar (corregir). La cámara toma el tablero tal como esté como bueno. */
@@ -283,7 +303,7 @@
       if (corregir) { const mala = nodo; nodo = base; N.borrarRama(arbol, mala); }
       const h = N.agregar(arbol, nodo, { from: elegida.from, to: elegida.to, promotion: elegida.promotion }, { mio: true });
       if (!h) return;
-      nodo = h; deshecha = null;
+      nodo = h; deshecha = null; apunta((corregir ? 'corregida a mano ' : 'añadida a mano ') + h.san);
       seg.tomarComoBueno(nodo.fen);
       pantallaDeCamara(); decir((corregir ? 'Corregida. ' : 'Añadida. ') + dicha(h) + '. Deja el tablero como está en esa posición y aparta la mano.', true);
       const b = A.$('#escAnadir'); if (b) b.focus({ preventScroll: true });
