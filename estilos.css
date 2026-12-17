@@ -456,3 +456,8 @@ dialog button.fuera, dialog button.fuera:active { flex: 1; min-width: 0; min-hei
 #menu nav a.aqui, #dlg .columna > button:not(.destacado):not(.activo), #dlg.hoja .columna > button { background: var(--menuBoton); }
 #dlg .columna > button:not(.destacado):not(.activo) { border-color: color-mix(in srgb, var(--menuBorde) 45%, transparent); }
 #dlg .columna > button.peligro { background: color-mix(in srgb, var(--vivo) 12%, var(--menuBoton)); }
+
+/* El menú principal no es «modal» (V18): va por encima de todo y su botón de fuera hace de velo. */
+#menu { z-index: 60; }
+#menu .fuera, #menu .fuera:active { background: rgba(3, 6, 14, .5); margin-left: -22px; }
+#menu .caja { position: relative; z-index: 1; }

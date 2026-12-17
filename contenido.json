@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-17",
+      "titulo": "Arranque más ligero",
+      "texto": "El sonido se pone en marcha solo al entrar en una partida o en el reloj, no en el primer toque de la aplicación, y el menú principal se abre de una forma más ligera. En Información hay un informe de rapidez para compartir si algo va lento."
+    },
+    {
+      "fecha": "2026-12-17",
       "titulo": "Menús más claros, que se cierran tocando fuera",
       "texto": "Los menús ocupan solo una parte de la pantalla, tienen un color distinto del fondo y se cierran tocando en cualquier sitio fuera de ellos, también con el lector de pantalla. Además, con un menú abierto ya no cambia nada detrás, para que el lector no pierda el sitio."
     },

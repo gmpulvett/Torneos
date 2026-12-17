@@ -97,7 +97,7 @@
       if (pestana === 'buscar') { nota.textContent = 'Escribe el nombre, o parte del nombre, y pulsa Buscar.'; if (avisar) A.decir(nota.textContent); return; }
       nota.textContent = 'Cargando…';
       try {
-        const t = await cargarTop(); await A.libre(); if (!vale()) return;
+        const t = await cargarTop(); A.apuntar('torneos recibidos'); await A.libre(); if (!vale()) return;
         const items = pestana === 'juego' ? ordenEnJuego(t.active || []) : pestana === 'fin' ? t.past.currentPageResults : t.upcoming || [];
         lista.replaceChildren(...items.map(tarjetaTorneo));
         const vivos = items.filter(enVivo).length;
@@ -652,6 +652,11 @@
       el('section', { class: 'bloque' }, el('h2', { text: 'Ajedrez en vivo' }), el('p', { text: 'Aplicación gratuita para seguir torneos de ajedrez en directo, pensada para usarse con lector de pantalla y también sin él.' }),
         d.correo ? el('p', null, 'Desarrollador. Contacto: ', el('a', { href: 'mailto:' + d.correo, text: d.correo })) : null,
         d.apoyo && /^https:\/\//.test(d.apoyo) ? el('p', null, el('a', { href: d.apoyo, target: '_blank', rel: 'noopener', text: 'Apoyar el proyecto' })) : null),
+      el('button', { type: 'button', text: 'Compartir el informe de rapidez', onclick: async () => {
+        const t = A.informe();
+        if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+        navigator.clipboard.writeText(t).then(() => A.decir('Informe copiado.'), () => A.decir('No se pudo copiar.'));
+      } }),
       el('section', { class: 'bloque' }, el('h2', { text: 'Datos y licencias' }),
         el('p', { text: 'Las retransmisiones vienen de Lichess, que publica sus datos de forma abierta.' }),
         el('p', null, 'El motor de análisis es Stockfish 19, software libre con licencia GPL versión 3. Su código fuente está en ', el('a', { href: 'https://github.com/nmrugg/stockfish.js', target: '_blank', rel: 'noopener', text: 'github.com/nmrugg/stockfish.js' }), '.'),

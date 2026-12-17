@@ -242,3 +242,8 @@ V17 (17/12/2026). Menú principal recién abierta la aplicación: VoiceOver perd
   SIN COMPROBAR con VoiceOver real.
 - Ventanas (Daniel, 14:34): el dialog ocupa la pantalla, transparente; dentro, .caja (lo visible) y button.fuera (todo lo demás), que cierra y se puede tocar con VoiceOver. Menús de media pantalla;
   las demás ventanas salen abajo (máximo 76 % del alto) y las de escribir, arriba. Fondo más claro y con borde para distinguirlas. Quitado el botón «Cerrar el menú» del final.
+
+V18 (17/12/2026). Daniel mide seis segundos entre abrir la aplicación, pulsar el menú y que VoiceOver lea las opciones (V17). No se reproduce en simulado (20 ms). Sospechas atacadas:
+- El primer toque (el del menú) ponía en marcha el sonido: audioSession a 'playback' y AudioContext, que en iPhone cambian el modo de audio con VoiceOver hablando. Ahora solo en partida, editor, reloj y cronómetro (CON_SONIDO).
+- El menú principal se abre con show(), no showModal(): sin inertizar el resto. El botón de fuera tapa lo de detrás.
+- Informe de rapidez (Información): primer minuto, paradas del hilo, toques, retrasos y foco. Si sigue lento, pedírselo.

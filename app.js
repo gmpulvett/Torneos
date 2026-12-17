@@ -21,6 +21,34 @@
     return e;
   }
 
+  // ---------- Informe de rapidez ----------
+  // Apunta, solo en este dispositivo, lo que pasa en el primer minuto: qué se pulsa, cuánto tarda y si el teléfono se queda parado. Se comparte a mano desde Información.
+  const diario = [], apuntar = (t) => { if (diario.length < 250) diario.push(Math.round(performance.now()) + ' ms: ' + t); };
+  (function () {
+    let antes = performance.now(), hasta = antes + 60000;
+    const latir = () => {
+      const t = performance.now(); if (t - antes > 170) apuntar('parada de ' + Math.round(t - antes - 50) + ' ms');
+      antes = t; if (t < hasta) setTimeout(latir, 50);
+    };
+    setTimeout(latir, 50);
+    document.addEventListener('visibilitychange', () => {
+      apuntar(document.hidden ? 'aplicación oculta' : 'aplicación a la vista');
+      if (!document.hidden) { const dormido = performance.now() > hasta; antes = performance.now(); hasta = antes + 60000; if (dormido) latir(); }
+    });
+    const quien = (e) => { const b = e.target.closest && e.target.closest('button, a'); return b ? (b.id || b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 30) : e.target.id || e.target.nodeName; };
+    document.addEventListener('pointerdown', (e) => apuntar('dedo en ' + quien(e)), { capture: true, passive: true });
+    document.addEventListener('click', (e) => {
+      const t = performance.now(), q = quien(e); apuntar('pulsado ' + q + (t - e.timeStamp > 60 ? ', atendido con ' + Math.round(t - e.timeStamp) + ' ms de retraso' : ''));
+      requestAnimationFrame(() => setTimeout(() => apuntar('pantalla lista tras ' + q + ': ' + Math.round(performance.now() - t) + ' ms'), 0));
+    }, true);
+    document.addEventListener('focusin', (e) => apuntar('foco en ' + (e.target.id || (e.target.textContent || '').trim().slice(0, 25))));
+  })();
+  function informe() {
+    const n = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    return ['Informe de rapidez de Ajedrez en vivo, versión ' + ((/v=(\d+)/.exec((document.querySelector('script[src*="app.js"]') || {}).src) || [])[1] || '?'), navigator.userAgent,
+      'Arranque: ' + (n ? n.type + ', página ' + Math.round(n.responseEnd) + ' ms, cargada ' + Math.round(n.loadEventEnd) + ' ms' : '?') + '. Aislada: ' + (window.crossOriginIsolated === true) + '. Sonido: ' + (navigator.audioSession ? navigator.audioSession.type : 'sin sesión')].concat(diario).join('\n');
+  }
+
   // ---------- Ajustes ----------
   const DEFECTO = {
     fonetico: true, leerComentarios: true, cuadroVar: true,
@@ -359,7 +387,8 @@
   // abiertaDelMenu: la sección que se abrió desde ahí; a la que se llega por otro camino (los ajustes, desde una partida), Volver regresa a donde se estaba.
   let menuTras = null, abiertaDelMenu = null;
   function abrirMenu(seccion) {
-    if (!menu.open) { menu.showModal(); menuAbierto = performance.now(); }
+    // Sin ventana «modal»: el botón de fuera ya tapa lo de detrás, y el teléfono no tiene que rehacer la pantalla entera para el lector.
+    if (!menu.open) { menu.show(); menuAbierto = performance.now(); }
     const a = seccion != null && menu.querySelector('nav a[href="#/' + seccion + '"]');
     (a || $('#menuTitulo')).focus();
   }
@@ -402,7 +431,7 @@
     if ((enVista && (ahora - puesta < 450 || empezo < puesta)) || (enDlg && (ahora - abierta < 300 || empezo < abierta)) || (enMenu && (ahora - menuAbierto < 300 || empezo < menuAbierto))) { e.preventDefault(); e.stopPropagation(); }
   }, true);
   $('#btnMenu').addEventListener('click', () => abrirMenu(null));
-  menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('[data-cerrar]')) menu.close(); else if (e.target.closest('a')) {
+  menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('[data-cerrar]')) { menu.close(); $('#btnMenu').focus({ preventScroll: true }); } else if (e.target.closest('a')) {
     e.preventDefault(); const ruta = e.target.closest('a').getAttribute('href').slice(2); menu.close(); abiertaDelMenu = ruta; ir(ruta);
   } });
   /** El gesto de atrás del teléfono. No se puede impedir: si hay una partida sin guardar, se vuelve a poner la pantalla en el historial y se pregunta. */
@@ -415,8 +444,14 @@
     }
     navegar();
   }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.close(); $('#btnMenu').focus(); } });
   // El sonido solo puede arrancar dentro de un toque. Con VoiceOver el doble toque llega como «click», así que se escuchan todos.
-  for (const tipo of ['click', 'touchend', 'pointerup', 'keydown']) document.addEventListener(tipo, () => window.Sonido.despertar(), { capture: true, passive: true });
+  // Solo donde hay algo que sonar: ponerlo en marcha hace que el teléfono cambie de modo de audio, y eso deja al lector de pantalla esperando. En el menú y en las listas no se toca.
+  const CON_SONIDO = /^(partida|juego|nueva|editor|reloj|crono)(\/|$)/;
+  for (const tipo of ['click', 'touchend', 'pointerup', 'keydown']) document.addEventListener(tipo, (e) => {
+    if (!CON_SONIDO.test(rutaActual()) || conVentana() || (e.target.closest && e.target.closest('header.barra'))) return;
+    const t = performance.now(); window.Sonido.despertar(); const d = performance.now() - t; if (d > 15) apuntar('sonido en marcha: ' + Math.round(d) + ' ms');
+  }, { capture: true, passive: true });
 
   function medirBarra() { const b = $('header.barra'); if (b) document.documentElement.style.setProperty('--altoBarra', b.offsetHeight + 'px'); }
   function arrancar() {
@@ -473,7 +508,7 @@
   const App = window.App = {
     foco: null, focoSel: null, arriba: null, tituloDicho, paisDicho,
     N, $, el, icono, aj, DEFECTO, ponerAjuste, vigilar, borradores, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
-    libre, conVentana,
+    libre, conVentana, apuntar, informe,
     vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },
     pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPartida, btnPAnt, btnPSig,
     fechaYHora, soloFecha, resultadoDicho, reloj, relojDicho,
