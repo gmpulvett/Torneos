@@ -661,6 +661,9 @@
     A.btnLeer.onclick = () => A.decir(N.describirPosicion(P.nodo.fen, aj.fonetico));
     A.btnPartida.onclick = abrirMenu;
     document.documentElement.classList.add('enPartida');
+    // Dónde se coloca el lector al abrir una partida: si está al principio, en Siguiente, para pasar jugadas; si está en juego, en Inicio, porque las jugadas nuevas se leen solas
+    // y lo que se puede querer es ir al comienzo. Al pasar de una mesa a otra se queda en el botón de mesa. Sin jugadas, en el título.
+    if (!A.focoSel && N.siguiente(P.arbol.raiz)) A.foco = P.nodo.padre ? bInicio : bSig;
     // Cuatro miradas por segundo: el reloj cambia en cuanto cambia el segundo, sin saltos ni segundos repetidos.
     const tic = setInterval(() => { if (vivo() && !document.hidden && !A.conVentana()) pintarRelojes(); }, 250);
 

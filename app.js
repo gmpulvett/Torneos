@@ -561,7 +561,7 @@
   const App = window.App = {
     foco: null, focoSel: null, arriba: null, tituloDicho, paisDicho,
     N, $, el, icono, aj, DEFECTO, ponerAjuste, vigilar, borradores, portapapeles, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, decirSeguido, hablando, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
-    libre, conVentana, apuntar, informe,
+    libre, conVentana, otraVez: () => navegar(), apuntar, informe,
     vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },
     pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPartida, btnPAnt, btnPSig,
     fechaYHora, soloFecha, resultadoDicho, reloj, relojDicho,

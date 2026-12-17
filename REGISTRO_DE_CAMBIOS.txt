@@ -277,3 +277,6 @@ V23 (17/12/2026, 16:52). Pedido de Daniel.
 
 V24 (17/12/2026, 17:11). Sin internet: comprobado que todo lo local funcionaba menos el motor, que solo quedaba guardado si se había usado con esa misma versión. Ahora va en una caché aparte (motor-sf19) que app.js
   llena a los 8 s de abrir y que las versiones nuevas no borran. Si cambia el motor, cambiar el nombre de la caché en sw.js y app.js. Se pide almacenamiento persistente. Prueba: t13 con service worker y la red cortada.
+
+V25 (17/12/2026, 17:19). Portapapeles: las partidas de torneo guardan su PGN (se renueva con cada jugada) y se abren sin internet hasta la última jugada vista; al volver la conexión se ponen al día solas.
+- Foco al abrir una partida: Siguiente si está al principio; Inicio si está en juego; el botón de mesa si se viene de otra mesa; el título si no hay jugadas.

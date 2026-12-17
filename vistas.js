@@ -276,7 +276,7 @@
     const rid = args[0], gid = args[1], clave = rid + '/' + gid;
     A.titulo('Partida'); A.cargando('Cargando partida…');
     // Lo que quedó sin guardar (si el teléfono cerró la aplicación o se fue a Ajustes) se recupera.
-    const ruta = 'partida/' + clave, borrador = A.borradores.leer(ruta), guardado = borrador;
+    const ruta = 'partida/' + clave, borrador = A.borradores.leer(ruta), vista = A.portapapeles.todas().find((x) => x.ruta === ruta && x.pgn), guardado = borrador || vista;
     let rd = null, pgn = null, sinRed = false;
     const rutaRonda = '/api/broadcast/-/-/' + rid, rutaPgn = '/api/study/' + rid + '/' + gid + '.pgn';
     ultimaPartida = gid;
@@ -294,8 +294,9 @@
     // El análisis de Lichess (variantes, comentarios y valoraciones) solo entra si se ha pedido en Ajustes.
     const opSinc = () => (sinRed ? { propio: true } : { lichess: aj.lichess, valoraciones: aj.verEvals });
     let s = N.sincronizarOficial(arbol, sinRed ? guardado.pgn : pgn, opSinc()); L.tags = s.tags;
-    if (guardado && !sinRed) { const g = N.leerPGN(guardado.pgn); N.fusionar(arbol, g.arbol.raiz, arbol.raiz, { mio: true }); }
+    if (borrador && !sinRed) { const g = N.leerPGN(borrador.pgn); N.fusionar(arbol, g.arbol.raiz, arbol.raiz, { mio: true }); }
     L.vivo = !sinRed && !!L.g && L.g.status === '*';
+    const enJuegoSinRed = sinRed && (!L.tags.Result || L.tags.Result === '*');
     /**
      * Cuándo se le acabaría el tiempo al que piensa. Lichess da su reloj y cuánto lleva pensando; con eso se fija un instante y el reloj corre solo hacia él.
      * Mientras la posición no cambia, una actualización nueva solo puede adelantar ese instante, nunca atrasarlo: así el reloj no se para ni vuelve atrás
@@ -311,7 +312,10 @@
     }
     fijarCaida();
     const tituloPartida = (L.tags.White || 'Blancas') + ' – ' + (L.tags.Black || 'Negras');
-    A.portapapeles.abrir({ ruta, titulo: tituloPartida, origen: [(rd && rd.tour && rd.tour.name) || (guardado && guardado.torneo) || 'Torneo', rd && rd.round ? A.nombreRonda(rd.round.name) : ''].filter(Boolean).join(', '), estado: L.g ? L.g.status : L.tags.Result || '' });
+    // Al portapapeles va también la partida tal como está, para poder volver a ella sin internet, al menos hasta la jugada que se había visto.
+    const pgnOficial = () => N.escribirPGN(arbol, L.tags, { tiempos: true });
+    if (sinRed) A.portapapeles.abrir({ ruta, titulo: tituloPartida });
+    else A.portapapeles.abrir({ ruta, titulo: tituloPartida, origen: [(rd && rd.tour && rd.tour.name) || 'Torneo', rd && rd.round ? A.nombreRonda(rd.round.name) : ''].filter(Boolean).join(', '), estado: L.g ? L.g.status : L.tags.Result || '', pgn: pgnOficial() });
     const mesas = () => (!sinRed && rd && rd.games) || [], mesa = () => mesas().findIndex((x) => x.id === gid);
     const jug = (i, c) => { const p = L.g && L.g.players && L.g.players[i]; return p ? { nombre: p.name, titulo: p.title, elo: p.rating, fed: p.fed } : { nombre: L.tags[c], titulo: L.tags[c + 'Title'], elo: L.tags[c + 'Elo'] }; };
     const fichaAnalisis = () => ({ titulo: tituloPartida, torneo: (rd && rd.tour && rd.tour.name) || (guardado && guardado.torneo) || '', fecha: Date.now(), pgn: N.escribirPGN(arbol, L.tags, { mios: true, tiempos: true }) });
@@ -322,7 +326,7 @@
       guardar: () => enBases(),
     });
     const cfg = {
-      arbol, tags: L.tags, nodo: L.vivo ? s.ultimo : arbol.raiz, jugadores: { w: jug(0, 'White'), b: jug(1, 'Black') },
+      arbol, tags: L.tags, nodo: L.vivo || enJuegoSinRed ? s.ultimo : arbol.raiz, jugadores: { w: jug(0, 'White'), b: jug(1, 'Black') },
       enVivo: () => L.vivo,
       relojes(nodo) {
         const r = { w: null, b: null, corre: null };
@@ -384,11 +388,11 @@
     const v = A.visor(cfg);
     // «Volver» lleva siempre a la lista de partidas de esta ronda, también si el teléfono ha vuelto a cargar la aplicación estando en la partida.
     if (!sinRed && rd && rd.tour && rd.tour.id) { A.arriba = 'torneo/' + rd.tour.id + '/' + rid; nombresDeTorneo.set(rd.tour.id, rd.tour.name); traerRonda(rid, rd.games); }
-    A.poner(sinRed ? el('p', { class: 'nota', role: 'status', text: 'Sin conexión: se muestra lo que tenías guardado de esta partida.' }) : null,
+    A.poner(sinRed ? el('p', { class: 'nota', role: 'status', text: 'Sin conexión: se muestra la partida hasta donde la habías visto.' }) : null,
       el('h2', { class: 'soloLector', text: tituloPartida + (L.vivo ? ', en directo' : '') }), v.raiz);
     // Arriba solo cabe algo corto: la mesa. Los nombres enteros van en el marcador, encima del tablero.
     A.titulo(tituloPartida, mesa() >= 0 ? 'Mesa ' + (mesa() + 1) + ' de ' + mesas().length : 'Partida');
-    A.decir((L.tags.White || 'Blancas') + ' contra ' + (L.tags.Black || 'Negras') + '. ' + (L.vivo ? 'Partida en juego. ' + (s.ultimo.padre ? 'Última jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.' : 'Todavía no hay jugadas.')
+    A.decir((L.tags.White || 'Blancas') + ' contra ' + (L.tags.Black || 'Negras') + '. ' + (enJuegoSinRed ? 'Sin conexión: la partida está hasta donde la habías visto. ' + (s.ultimo.padre ? 'Última jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.' : '') : L.vivo ? 'Partida en juego. ' + (s.ultimo.padre ? 'Última jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.' : 'Todavía no hay jugadas.')
       : 'Partida terminada, ' + A.resultadoDicho(L.tags.Result) + '. Posición inicial.'));
 
     let ocupado = false, fallos = 0;
@@ -414,7 +418,8 @@
           const soloCrece = !aj.lichess && !aj.verEvals && linea() === [antes].concat(s.nuevas.map((x) => x.id)).filter((x) => x !== '').join(',');
           if (soloCrece) { if (s.nuevas.length) v.anadir(s.nuevas); } else v.reconstruir();
           const termina = g2.status !== '*';
-          if (termina) { L.vivo = false; A.portapapeles.cambiar(ruta, { estado: g2.status }); L.tags.Result = g2.status.replace('½-½', '1/2-1/2'); }
+          if (!termina) A.portapapeles.cambiar(ruta, { pgn: pgnOficial() });
+          if (termina) { L.vivo = false; L.tags.Result = g2.status.replace('½-½', '1/2-1/2'); A.portapapeles.cambiar(ruta, { estado: g2.status, pgn: pgnOficial() }); }
           // En la última jugada, el tablero sigue la partida y la jugada nueva se dice. Repasando jugadas no se avisa ni se mueve nada (decisión de Daniel):
           // el aviso le quitaba el sitio al lector. La jugada queda añadida a la lista y «Final» lleva a ella.
           if (s.nuevas.length && estabaAlFinal) {
@@ -427,6 +432,8 @@
         }
       } catch (e) { if (sigue() && !document.hidden) sinLinea(); /* se reintenta en la próxima vuelta */ } finally { ocupado = false; }
     };
+    // Abierta sin conexión: en cuanto vuelve, se pone al día sola, si no se ha añadido nada propio.
+    if (sinRed) window.addEventListener('online', () => { if (sigue() && !vig.sucia()) A.otraVez(); }, { once: true });
     const sondeo = setInterval(mirar, 3000);
     // Al volver a la aplicación se pregunta en el acto, sin esperar a la siguiente vuelta.
     const alVolver = () => { if (!document.hidden) mirar(); }; document.addEventListener('visibilitychange', alVolver);

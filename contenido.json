@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-17",
+      "titulo": "Partidas de torneo sin internet y foco al abrir una partida",
+      "texto": "Si pierdes la conexión, desde el Portapapeles puedes abrir las partidas de torneo que habías visto, hasta la última jugada que te llegó. Al abrir una partida, el lector se coloca en Siguiente si está al principio, o en Inicio si la partida está en juego."
+    },
+    {
+      "fecha": "2026-12-17",
       "titulo": "El motor también funciona sin internet",
       "texto": "La aplicación se abre y se usa sin conexión: bases de datos, tablero de análisis, motor, portapapeles, reloj y cronómetro. Solo los torneos necesitan internet."
     },
@@ -93,6 +98,7 @@
     {
       "titulo": "Moverse por una partida",
       "texto": [
+        "Al abrir una partida terminada o de tus bases, el lector se coloca en el botón Siguiente, para empezar a pasar jugadas. Si la partida está en juego, se coloca en Inicio.",
         "Abajo del todo hay una barra fija con siete botones: Inicio, Anterior, Siguiente, Final, Reproducir, Girar el tablero y Motor. Al deslizar el dedo a la derecha desde Motor vienen la jugada, las líneas del motor y la notación.",
         "Inicio, Anterior, Siguiente y Final dicen su nombre cuando llegas a ellos. Mientras los pulsas seguido se quedan callados, para que solo se oigan la pieza y la jugada.",
         "Al pulsar Inicio vuelves a la posición inicial y el lector se coloca en Siguiente, para empezar a pasar jugadas.",
@@ -188,9 +194,9 @@
     {
       "titulo": "Usar la aplicación sin internet",
       "texto": [
-        "Sin conexión funcionan tus bases de datos, el tablero de análisis, el motor, el reloj y el cronómetro, y el respaldo. Los torneos necesitan internet, y por eso también las partidas de torneos que salen en el portapapeles.",
-        "Para ver sin conexión una partida de torneo, guárdala antes en una de tus bases de datos.",
-        "Después de instalar la aplicación, tenla abierta con internet alrededor de un minuto la primera vez: así se guarda también el motor."
+        "Sin conexión funcionan tus bases de datos, el tablero de análisis, el motor, el reloj, el cronómetro y el respaldo.",
+        "Las partidas de torneo que ya habías abierto también se pueden ver sin conexión, desde el Portapapeles, hasta la última jugada que te llegó. Para ver torneos o partidas nuevas hace falta internet.",
+        "El motor se descarga solo, sin que tengas que usarlo: basta con tener la aplicación abierta con internet alrededor de un minuto, una sola vez."
       ]
     },
     {
