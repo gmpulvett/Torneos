@@ -375,7 +375,7 @@
     else if (sen === -1) { if (pila.length > 1) pila.pop(); pila[pila.length - 1] = hash; }
     else if (pila.length > 1 && pila[pila.length - 2] === hash) pila.pop();
     else if (pila[pila.length - 1] !== hash) pila.push(hash);
-    cola = []; App.enVivo = false; App.arriba = null; App.volviendo = volviendo;
+    cola = []; App.arriba = null; App.volviendo = volviendo;
     const partes = hash.split('/').map(decodeURIComponent), nombre = partes[0] || 'inicio';
     const ruta = rutas[nombre] || rutas.inicio, t = ++turno, sigue = () => t === turno;
     if (salir) { try { salir(); } catch (e) { /* nada */ } salir = null; }
@@ -472,10 +472,10 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.close(); $('#btnMenu').focus(); } });
   // El sonido solo puede arrancar dentro de un toque. Con VoiceOver el doble toque llega como «click», así que se escuchan todos.
   // Solo donde hay algo que sonar: ponerlo en marcha hace que el teléfono cambie de modo de audio, y eso deja al lector de pantalla esperando. En el menú y en las listas no se toca.
-  const CON_SONIDO = /^(partida|juego|nueva|editor|reloj|crono)(\/|$)/;
+  // En las partidas y al colocar piezas lo pide el propio visor, solo cuando algo va a sonar (la primera jugada que se pasa, o Final).
+  const CON_SONIDO = /^(reloj|crono)(\/|$)/;
   for (const tipo of ['click', 'touchend', 'pointerup', 'keydown']) document.addEventListener(tipo, (e) => {
-    // En una partida ya jugada o propia el sonido arranca con la primera jugada (lo pide el visor); en directo, con el primer toque, para que suenen las jugadas que lleguen.
-    if (!CON_SONIDO.test(rutaActual()) || (document.documentElement.classList.contains('enPartida') && !App.enVivo) || conVentana() || (e.target.closest && e.target.closest('header.barra'))) return;
+    if (!CON_SONIDO.test(rutaActual()) || conVentana() || (e.target.closest && e.target.closest('header.barra'))) return;
     const t = performance.now(); window.Sonido.despertar(); const d = performance.now() - t; if (d > 5) apuntar('sonido en marcha: ' + Math.round(d) + ' ms');
   }, { capture: true, passive: true });
 

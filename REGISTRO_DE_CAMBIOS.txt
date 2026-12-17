@@ -253,3 +253,7 @@ V19 (17/12/2026, pedido de las 15:04). Daniel confirma que con la V18 el menú y
   Las partidas en juego se abren con la copia de la ronda ya traída si su posición coincide con la de la lista (partidaVivaTraida); si no, se piden como antes. Figuras de la imagen: al abrir el menú de la partida.
 - En directo se dicen todas las jugadas: antes, si llegaban varias en una misma consulta, solo se decía la última, y cada una cortaba a la anterior. Ahora decirSeguido (cola; duración calculada, 72 ms por letra).
 - El informe de rapidez mide también el primer medio minuto de cada pantalla.
+
+V20 (17/12/2026, 15:55). En directo, al pulsar Inicio se quedaba un par de segundos sin responder: era el primer toque y arrancaba el sonido. Ahora en ninguna partida arranca con un toque que no suena:
+  solo al pasar a una jugada o con Final. Mientras no se haya hecho ninguna de las dos cosas, las jugadas que llegan en directo se dicen pero no suenan.
+- Motores: ni LC0 (2 posiciones por segundo en navegador) ni redes Maia de momento (decisión de Daniel). Dragon: comercial, no se puede distribuir.

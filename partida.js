@@ -96,7 +96,8 @@
     // «Final» lleva siempre a donde va la partida: en una partida en juego, a la posición actual.
     const bFin = botonMudo('final', 'Final', () => {
       const u = N.ultimoOficial(P.arbol), f = vivo() || (u !== P.arbol.raiz && enLineaOficial(P.nodo)) ? u : N.finalDeLinea(P.nodo);
-      if (f !== P.nodo) irA(f); else A.decir(ultimaDicha());
+      // En directo y ya en la última jugada: se aprovecha el toque para dejar el sonido listo para las jugadas que lleguen.
+      if (f !== P.nodo) irA(f); else { if (vivo() && aj.sonido) window.Sonido.despertar(); A.decir(ultimaDicha()); }
     });
     const bRepro = boton('reproducir', 'Reproducir', 'Reproducir la partida', alternarRepro);
     const bMotor = boton('motor', 'Motor', A.conEstado('Motor', false), alternarMotor);

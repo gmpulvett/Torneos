@@ -310,7 +310,7 @@
       const cae = Date.now() + (p.clock / 100 - (g.thinkTime || 0)) * 1000;
       if (clave !== L.claveCae || !L.cae) { L.cae = cae; L.claveCae = clave; } else L.cae = Math.min(L.cae, cae);
     }
-    fijarCaida(); A.enVivo = L.vivo;
+    fijarCaida();
     const tituloPartida = (L.tags.White || 'Blancas') + ' – ' + (L.tags.Black || 'Negras');
     const mesas = () => (!sinRed && rd && rd.games) || [], mesa = () => mesas().findIndex((x) => x.id === gid);
     const jug = (i, c) => { const p = L.g && L.g.players && L.g.players[i]; return p ? { nombre: p.name, titulo: p.title, elo: p.rating, fed: p.fed } : { nombre: L.tags[c], titulo: L.tags[c + 'Title'], elo: L.tags[c + 'Elo'] }; };
@@ -416,7 +416,7 @@
           const soloCrece = !aj.lichess && !aj.verEvals && linea() === [antes].concat(s.nuevas.map((x) => x.id)).filter((x) => x !== '').join(',');
           if (soloCrece) { if (s.nuevas.length) v.anadir(s.nuevas); } else v.reconstruir();
           const termina = g2.status !== '*';
-          if (termina) { L.vivo = false; A.enVivo = false; L.tags.Result = g2.status.replace('½-½', '1/2-1/2'); }
+          if (termina) { L.vivo = false; L.tags.Result = g2.status.replace('½-½', '1/2-1/2'); }
           // En la última jugada, el tablero sigue la partida y la jugada nueva se dice. Repasando jugadas no se avisa ni se mueve nada (decisión de Daniel):
           // el aviso le quitaba el sitio al lector. La jugada queda añadida a la lista y «Final» lleva a ella.
           if (s.nuevas.length && estabaAlFinal) {
