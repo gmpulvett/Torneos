@@ -115,7 +115,17 @@
       } catch (e) { A.decir('No se pudo guardar: no queda sitio en el dispositivo.'); return null; }
     }
   }
-  A.Bases = { guardar: guardarEnBases };
+  /** Del portapapeles: quita las partidas de bases que ya no existen. */
+  async function comprobar(l) {
+    const s = await alm('partidas'), hay = await Promise.all(l.map((x) => (x.ruta.startsWith('juego/') ? pet(s.getKey(+x.ruta.slice(6))) : true)));
+    return l.filter((x, i) => hay[i]);
+  }
+  /** La ruta para volver a abrir una entrada del portapapeles. Una partida nueva que no se guardó se recupera con lo que tenía. */
+  function reabrir(x) {
+    if (x.ruta.startsWith('nueva/') && !A.borradores.leer(x.ruta)) A.borradores.poner(x.ruta, { titulo: x.titulo, base: 0, sucia: true, pgn: x.pgn });
+    return x.ruta;
+  }
+  A.Bases = { guardar: guardarEnBases, comprobar, reabrir };
 
   // ---------- Posición desde un FEN ----------
   /** Devuelve el FEN completo y comprobado, o null. Admite un FEN al que le falten los últimos datos (solo las piezas, o las piezas y el turno). */
@@ -373,6 +383,7 @@
     if (id && (!aqui || aqui.tipo !== 'carpeta')) { A.reemplazar('bases'); return; }
     if (aqui) A.arriba = aqui.padre ? 'bases/' + aqui.padre : 'bases';
     A.titulo(aqui ? aqui.nombre : 'Mis bases de datos');
+    if (!id) await migrado; if (!sigue()) return;
     const lista = el('ul', { class: 'lista' }), nota = el('p', { class: 'nota', role: 'status' });
     const enfocar = (nid) => { const b = lista.querySelector('[data-nodo="' + nid + '"]'); if (b) b.focus(); };
     async function crear(tipo) {
@@ -463,7 +474,8 @@
     A.poner(el('div', { class: 'acciones tres' },
       el('button', { type: 'button', class: 'destacado', text: 'Añadir un PGN de tus archivos', onclick: () => anadirPGN() }),
       el('button', { type: 'button', text: 'Nueva carpeta', onclick: () => crear('carpeta') }),
-      el('button', { type: 'button', text: 'Nueva base de datos vacía', onclick: () => crear('base') })), nota, lista);
+      el('button', { type: 'button', text: 'Nueva base de datos vacía', onclick: () => crear('base') })),
+    nota, lista);
     if (alVolver && ultimoNodo[id]) A.foco = lista.querySelector('[data-nodo="' + ultimoNodo[id] + '"]');
   };
 
@@ -588,6 +600,8 @@
    */
   function abrirVisor(o) {
     const arbol = o.leida.arbol, tags = o.leida.tags;
+    // Al portapapeles va toda partida que se abre, menos una nueva en la que todavía no hay nada.
+    if (!o.ruta.startsWith('nueva/') || o.pgn) A.portapapeles.abrir(Object.assign({ ruta: o.ruta, titulo: o.titulo, origen: o.origen, estado: o.estado }, o.pgn ? { pgn: o.pgn } : {}));
     const pgnDe = () => N.escribirPGN(arbol, tags, { mios: true, tiempos: true });
     const vig = A.vigilar({ ruta: o.ruta, sucia: o.sucia, dato: () => o.dato(pgnDe()), titulo: o.aviso, opciones: o.opciones, guardar: (donde) => o.guardar(donde, pgnDe()) });
     const v = A.visor({
@@ -620,7 +634,7 @@
     A.arriba = 'base/' + p.base;
     const tituloPartida = tituloDe(p), nombreBase = b ? dichoDe(b.nombre) : 'su base';
     return abrirVisor({
-      ruta, leida: N.leerPGN(borrador ? borrador.pgn : p.pgn), sucia: !!borrador, titulo: tituloPartida, corto: 'Partida ' + (pos + 1) + ' de ' + vecinas.length,
+      ruta, origen: nombreBase, estado: p.resultado, leida: N.leerPGN(borrador ? borrador.pgn : p.pgn), sucia: !!borrador, titulo: tituloPartida, corto: 'Partida ' + (pos + 1) + ' de ' + vecinas.length,
       dato: (pgn) => ({ titulo: tituloPartida, pgn }),
       aviso: () => 'Has hecho cambios en ' + tituloPartida + '.',
       opciones: () => [{ texto: 'Guardar los cambios', valor: 'aqui' }, { texto: 'Guardar como partida nueva en otro sitio', valor: 'otra' }],
@@ -652,11 +666,16 @@
     };
     let ultima = null;
     return abrirVisor({
-      ruta, leida: N.leerPGN(d.pgn), sucia: !!d.sucia, titulo: nombre, corto: nombre,
-      dato: (pgn) => ({ titulo: nombre, base: d.base || 0, sucia: true, pgn }),
+      ruta, origen: 'Tablero de análisis', estado: '', pgn: d.sucia ? d.pgn : '', leida: N.leerPGN(d.pgn), sucia: !!d.sucia, titulo: nombre, corto: nombre,
+      dato: (pgn) => { A.portapapeles.abrir({ ruta, titulo: nombre, origen: 'Tablero de análisis', pgn }); return { titulo: nombre, base: d.base || 0, sucia: true, pgn }; },
       aviso: () => nombre + ' todavía no está guardada.',
       opciones: () => (b ? [{ texto: 'Guardar en «' + b.nombre + '»', dicho: 'Guardar en ' + dichoDe(b.nombre), valor: 'base' }, { texto: 'Guardar en otro sitio', valor: 'otra' }] : [{ texto: 'Guardar', valor: 'otra' }]),
-      async guardar(donde, pgn) { ultima = await guardarla(donde, pgn); return !!ultima; },
+      async guardar(donde, pgn) {
+        ultima = await guardarla(donde, pgn);
+        // En el portapapeles pasa a ser la partida guardada.
+        if (ultima) A.portapapeles.cambiar(ruta, { ruta: 'juego/' + ultima, pgn: '', origen: 'Tus bases de datos' });
+        return !!ultima;
+      },
       // Al guardarla sin salir, pasa a ser una partida más de su base.
       alGuardar(vig) {
         const y = (donde) => async () => { if (await vig.guardar(donde)) { A.sinGuardia(); A.reemplazar('juego/' + ultima); } };
@@ -678,6 +697,15 @@
       return;
     }
   };
+
+  /** Hasta la versión 21 las partidas de torneos analizadas iban a un sitio aparte, «Mis análisis». Pasan, una sola vez, a una base de datos más. */
+  const migrado = (async () => {
+    const viejos = Object.values(A.leer('tv.analisis', {})).filter((x) => x && x.pgn).sort((x, y) => y.fecha - x.fecha);
+    if (!viejos.length) return;
+    const nombre = 'Partidas de torneos con mis análisis', base = { id: await pet((await alm('nodos', 'readwrite')).add({ padre: 0, tipo: 'base', nombre, creado: Date.now() })), padre: 0, tipo: 'base', nombre, creado: Date.now() };
+    try { await copiarPartidas(viejos.map((x, i) => fichaDe(x.pgn, base.id, i)), base); } catch (e) { await borrarNodo(base.id); throw e; }
+    A.guardar('tv.analisis', {});
+  })().catch(() => {});
 
   A.arrancar();
 })();

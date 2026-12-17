@@ -131,7 +131,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
   /* --motor: el alto del recuadro del motor mientras está activado (lo pone partida.js). El tablero se encoge lo justo para que el motor quepa entero
      entre el tablero y la barra de abajo, sin tener que bajar la página: así está siempre en el mismo punto de la pantalla. */
   --barraVal: 0px; --motor: 0px;
-  --lado: calc(min(100vw - var(--barraVal), max(100dvh - 292px - var(--motor) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 58vw)) * var(--esc));
+  --lado: calc(min(100vw - var(--barraVal), max(100dvh - 306px - var(--motor) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 54vw)) * var(--esc));
   display: flex; flex-direction: column; gap: 10px;
 }
 .partida.conBarra { --barraVal: 18px; }
@@ -461,3 +461,9 @@ dialog button.fuera, dialog button.fuera:active { flex: 1; min-width: 0; min-hei
 #menu { z-index: 60; }
 #menu .fuera, #menu .fuera:active { background: rgba(3, 6, 14, .5); margin-left: -22px; }
 #menu .caja { position: relative; z-index: 1; }
+
+/* V22: el jugador es un botón (dice las piezas de su bando) y «Resumen», al final de la línea de la jugada. */
+.jug button.quien { width: 100%; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: none; text-align: left; font-weight: 400; }
+.jug button.quien:active { transform: none; opacity: .7; }
+.filaEstado .estado { flex: 1; min-width: 0; }
+button.resumen { flex: none; min-height: 38px; padding: 4px 14px; border-radius: 999px; font-size: .92rem; color: var(--acento); background: color-mix(in srgb, var(--acento) 14%, var(--capa)); }

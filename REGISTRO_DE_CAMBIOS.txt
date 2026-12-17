@@ -262,3 +262,9 @@ V21 (17/12/2026, 16:06). Revisión de velocidad de toda la aplicación (pedida p
 - En reposo ninguna pantalla hace trabajo (salvo el reloj que corre y el motor). Todas las pantallas por debajo de 0,4 s en ese móvil lento, menos abrir el libro de 1183 jugadas (1,2 s: comprobar las jugadas).
 - Jugar una jugada en un libro rehacía toda la notación: ahora se inserta en su sitio (partida.js insertar, linea, variante).
 - Peticiones a Lichess con tope de 12 s (torneos enteros, 60). Antes una colgada paraba el directo. Aviso de conexión perdida (4 fallos seguidos) y recuperada. Recarga sola al volver la conexión. Al volver a la aplicación se consulta en el acto.
+
+V22 (17/12/2026, 16:23). Pedido de Daniel.
+- Portapapeles (app.js portapapeles, vistas.js R.portapapeles): localStorage dc.portapapeles, últimas 100 partidas, 30 días (ajustes portaMax y portaDias). Las nuevas sin guardar llevan su PGN y se recuperan; al guardarlas pasan a juego/N.
+- Botón Resumen en la línea de la jugada; cada jugador es un botón que dice las piezas de su bando (describirPosicion con tercer dato).
+- Menú: Torneos, Mis bases de datos, Tablero de análisis, Portapapeles, Reloj y cronómetro (ruta tiempo), Ajustes generales, Ayuda, Información. Novedades cuelga de Información.
+- «Mis análisis» desaparece (Daniel, 16:25): las partidas de torneos con jugadas propias se guardan en las bases. Lo que hubiera pasa una vez a la base «Partidas de torneos con mis análisis» (bases.js migrado).

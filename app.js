@@ -58,7 +58,7 @@
     tablero: 'madera', tamTab: 'max', coords: true, destinos: true, sonido: true, vibracion: true, soloTablero: false, tema: 'oscuro',
     lineas: 2, largoLinea: 6, hash: 16, hilos: 1, flechas: false,
     pais: '', velRepro: 3, lichess: false, verEvals: false,
-    compLichess: false, compTiempos: false,
+    compLichess: false, compTiempos: false, portaDias: 30, portaMax: 100,
   };
   function leer(clave, defecto) { try { const t = localStorage.getItem(clave); return t ? JSON.parse(t) : defecto; } catch (e) { return defecto; } }
   function guardar(clave, valor) { try { localStorage.setItem(clave, JSON.stringify(valor)); return true; } catch (e) { return false; } }
@@ -71,6 +71,8 @@
   if (![1, 2, 3, 4].includes(aj.lineas)) aj.lineas = DEFECTO.lineas;
   if (![16, 32, 64, 128, 256].includes(aj.hash)) aj.hash = DEFECTO.hash;
   if (!(Number.isInteger(aj.hilos) && aj.hilos >= 1 && aj.hilos <= 16)) aj.hilos = DEFECTO.hilos;
+  if (![7, 30, 90, 0].includes(aj.portaDias)) aj.portaDias = DEFECTO.portaDias;
+  if (![50, 100, 300].includes(aj.portaMax)) aj.portaMax = DEFECTO.portaMax;
   if (![4, 6, 8, 10].includes(aj.largoLinea)) aj.largoLinea = DEFECTO.largoLinea;
   function aplicarAjustes() {
     const r = document.documentElement;
@@ -329,6 +331,16 @@
     poner(ruta, dato) { const t = this.todos(); t[ruta] = Object.assign({ fecha: Date.now() }, dato); return guardar('dc.borradores', t); },
     quitar(ruta) { const t = this.todos(); if (t[ruta]) { delete t[ruta]; guardar('dc.borradores', t); } },
   };
+  // ---------- Portapapeles ----------
+  // Las últimas partidas abiertas, vengan de donde vengan, la más reciente arriba. Solo se apunta cómo volver a ellas; de las nuevas sin guardar, también su contenido.
+  const portapapeles = {
+    todas() { const limite = aj.portaDias ? Date.now() - aj.portaDias * 864e5 : 0; return leer('dc.portapapeles', []).filter((x) => x.hora >= limite).slice(0, aj.portaMax); },
+    /** Apunta una partida y la pone la primera. */
+    abrir(p) { const l = this.todas(), i = l.findIndex((x) => x.ruta === p.ruta), antes = i >= 0 ? l.splice(i, 1)[0] : {}; l.unshift(Object.assign(antes, p, { hora: Date.now() })); guardar('dc.portapapeles', l.slice(0, aj.portaMax)); },
+    /** Cambia un dato de una que ya está, sin moverla de sitio. */
+    cambiar(ruta, datos) { const l = this.todas(), x = l.find((y) => y.ruta === ruta); if (x) { Object.assign(x, datos); guardar('dc.portapapeles', l); } },
+    poner(l) { guardar('dc.portapapeles', l); },
+  };
   let guardia = null;
   /**
    * Vigila una partida abierta. cfg: { ruta, sucia (ya tiene cambios al abrirla), dato() -> lo que se apunta en el borrador, titulo() , opciones() -> formas de guardar, guardar(valor) -> true si se guardó }.
@@ -384,7 +396,7 @@
     if (menu.open) menu.close(); cerrarVentana();
     btnLeer.hidden = true; btnLeer.onclick = null; btnPartida.hidden = true; btnPartida.onclick = null; btnAtras.hidden = nombre === 'inicio';
     btnPAnt.hidden = true; btnPAnt.onclick = null; btnPSig.hidden = true; btnPSig.onclick = null;
-    for (const a of menu.querySelectorAll('nav a')) a.classList.toggle('aqui', a.getAttribute('href') === '#/' + (nombre === 'inicio' ? '' : nombre));
+    for (const a of menu.querySelectorAll('nav a')) a.classList.toggle('aqui', a.getAttribute('href') === '#/' + (nombre === 'inicio' ? '' : CUELGA[nombre] || nombre));
     // Si lo nuevo no está listo en una décima de segundo, se quita lo anterior y se lleva el lector al título, sin esperar a que lleguen los datos.
     vieja = true; textoCarga = ''; clearTimeout(relojVieja);
     relojVieja = setTimeout(() => {
@@ -412,7 +424,9 @@
     if (f && f.isConnected) f.focus({ preventScroll: true }); else if (document.activeElement !== h1) h1.focus({ preventScroll: true });
   }
   // Las secciones que se abren desde el menú principal: su botón Volver devuelve al menú.
-  const DEL_MENU = ['bases', 'analisis', 'reloj', 'crono', 'clases', 'ajustes', 'ayuda', 'novedades', 'acerca'];
+  const DEL_MENU = ['bases', 'portapapeles', 'tiempo', 'clases', 'ajustes', 'ayuda', 'acerca'];
+  // Pantallas que cuelgan de una sección del menú.
+  const CUELGA = { reloj: 'tiempo', crono: 'tiempo', novedades: 'acerca' };
   // abiertaDelMenu: la sección que se abrió desde ahí; a la que se llega por otro camino (los ajustes, desde una partida), Volver regresa a donde se estaba.
   let menuTras = null, abiertaDelMenu = null;
   function abrirMenu(seccion) {
@@ -427,7 +441,7 @@
    */
   function pantallaDeArriba(aqui) {
     if (App.arriba != null) return App.arriba;
-    const p = aqui.split('/');
+    const p = aqui.split('/'); if (CUELGA[p[0]]) return CUELGA[p[0]];
     if ((p[0] === 'ajustes' || p[0] === 'ayuda' || p[0] === 'bases') && p.length > 1) return p.slice(0, -1).join('/');
     if (p[0] === 'base' || p[0] === 'juego') return 'bases';
     return '';
@@ -537,7 +551,7 @@
 
   const App = window.App = {
     foco: null, focoSel: null, arriba: null, tituloDicho, paisDicho,
-    N, $, el, icono, aj, DEFECTO, ponerAjuste, vigilar, borradores, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, decirSeguido, hablando, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
+    N, $, el, icono, aj, DEFECTO, ponerAjuste, vigilar, borradores, portapapeles, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, decirSeguido, hablando, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
     libre, conVentana, apuntar, informe,
     vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },
     pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPartida, btnPAnt, btnPSig,

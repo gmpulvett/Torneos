@@ -79,9 +79,10 @@
   }
 
   /** Dónde está cada pieza: blancas primero, rey primero, peones de izquierda a derecha. */
-  function describirPosicion(fen, fon) {
+  /** solo: 'w' o 'b', para describir un único bando. */
+  function describirPosicion(fen, fon, solo) {
     const todas = piezasDe(fen), partes = [];
-    for (const color of ['w', 'b']) {
+    for (const color of solo ? [solo] : ['w', 'b']) {
       const frases = [];
       for (const tipo of ['k', 'q', 'r', 'b', 'n', 'p']) {
         const cs = todas.filter((p) => p.color === color && p.tipo === tipo).map((p) => p.casilla)
@@ -92,7 +93,7 @@
       }
       partes.push((color === 'w' ? 'Blancas: ' : 'Negras: ') + frases.join(', ') + '.');
     }
-    partes.push(fen.split(' ')[1] === 'w' ? 'Juegan las blancas.' : 'Juegan las negras.');
+    if (!solo) partes.push(fen.split(' ')[1] === 'w' ? 'Juegan las blancas.' : 'Juegan las negras.');
     return partes.join(' ');
   }
 

@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-17",
+      "titulo": "Portapapeles, Resumen y menú más corto",
+      "texto": "En el menú principal está el Portapapeles: las últimas partidas que has abierto, de torneos, de tus bases o del tablero de análisis, con la más reciente arriba. En la partida, el botón Resumen dice la última jugada, a quién le toca, los relojes y, con el motor activado, su valoración. Al tocar a un jugador se oyen las piezas de su bando. El menú tiene menos opciones: el reloj y el cronómetro van juntos, Novedades está en Información y Mis análisis desaparece: tus análisis se guardan en tus bases de datos, y los que tenías han pasado a una base."
+    },
+    {
+      "fecha": "2026-12-17",
       "titulo": "Revisión de velocidad y aviso si se corta la conexión",
       "texto": "Al mover piezas en una partida o un libro largos, la jugada se añade en el acto. En una partida en directo, si se pierde la conexión con Lichess, la aplicación lo dice, y también cuando vuelve. Con mala cobertura ya no se queda esperando sin decir nada."
     },
@@ -90,8 +95,9 @@
       "titulo": "Saber la posición, los jugadores y los relojes",
       "texto": [
         "El botón Leer posición está arriba a la derecha. Dice dónde está cada pieza, primero las blancas y después las negras, y a quién le toca jugar. Puedes pulsarlo las veces que quieras.",
-        "Encima del tablero están los dos jugadores: las blancas a la izquierda y las negras a la derecha. De cada uno se dice el nombre, el título, el Elo y el país.",
+        "Encima del tablero están los dos jugadores: las blancas a la izquierda y las negras a la derecha. De cada uno se dice el nombre, el título, el Elo y el país. Al tocar dos veces a un jugador se oyen las piezas de su bando: a la izquierda, solo las blancas; a la derecha, solo las negras.",
         "Debajo de cada nombre está su reloj. El lector dice el bando y el tiempo, con minutos y segundos. Al tocarlo dos veces dice el tiempo de ese instante.",
+        "Debajo del tablero, a la derecha de la jugada, está el botón Resumen. Dice la última jugada, a quién le toca, los dos relojes y, si el motor está activado, su valoración y la jugada que propone. Si repasas una partida en directo, dice también cuántas jugadas va por delante.",
         "En el menú de la partida, Datos de la partida reúne todo lo que se sabe de cada jugador, de la partida y del torneo."
       ]
     },
@@ -117,7 +123,7 @@
         "Toca la pieza que quieres mover y después la casilla a la que va. Lo que muevas queda como una variante tuya, sin tocar la partida.",
         "Al volver a pasar por una jugada que tiene variantes, Siguiente abre un cuadro para elegir: la línea principal primero y después línea uno, línea dos y las demás. Se puede quitar en el menú de la partida, en Ajustes rápidos.",
         "En el menú de la partida, arriba a la derecha, está Anotar esta jugada: comentarios, valoraciones, subir una variante a línea principal o borrarla.",
-        "Al salir de una partida en la que has añadido algo se te pregunta si quieres guardarla, y dónde: en Mis análisis (las de torneos) o en tus bases de datos. También puedes salir sin guardar, o cancelar y seguir en la partida. Para guardar sin salir, usa el menú de la partida. Si el teléfono cierra la aplicación con algo sin guardar, al abrirla otra vez se te ofrece seguir."
+        "Al salir de una partida en la que has añadido algo se te pregunta si quieres guardarla, y dónde: en la carpeta y la base de datos que elijas. También puedes salir sin guardar, o cancelar y seguir en la partida. Para guardar sin salir, usa el menú de la partida. Si el teléfono cierra la aplicación con algo sin guardar, al abrirla otra vez se te ofrece seguir."
       ]
     },
     {
@@ -129,6 +135,14 @@
         "Si lo que te han enviado es una foto del tablero y no un FEN, la aplicación no puede leerla: monta la posición con «Colocar las piezas», en Tablero de análisis.",
         "Si has añadido algo tuyo a la partida, antes se te pregunta si la quieres con tus análisis o solo la partida original.",
         "«Exportar la ronda o el torneo» prepara un PGN con todas las partidas. «Guardar en mis bases de datos» la guarda en una de tus bases."
+      ]
+    },
+    {
+      "titulo": "Portapapeles",
+      "texto": [
+        "En el menú principal, Portapapeles reúne las últimas partidas que has abierto, vengan de donde vengan, con la más reciente arriba. Sirve para volver a una partida sin buscar otra vez el torneo o la base.",
+        "Si una partida de torneo sigue en juego, lo dice, y al abrirla vas a la posición actual. Una posición del tablero de análisis que no guardaste también se puede recuperar desde aquí.",
+        "Guarda las últimas 100 partidas durante 30 días. Las dos cosas se cambian en Ajustes generales, Preferencias. «Vaciar el portapapeles» borra la lista, no las partidas de tus bases."
       ]
     },
     {

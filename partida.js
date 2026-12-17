@@ -130,9 +130,10 @@
         if (r && r[color] != null) A.decir(bando + ': ' + A.relojDicho(r[color]) + '.');
       } }, el('span', { 'aria-hidden': 'true' }));
       const caja = el('div', { class: 'jug ' + (color === 'w' ? 'blancas' : 'negras') },
-        el('p', { class: 'quien' }, el('span', { class: 'ficha', 'aria-hidden': 'true' }), el('span', { class: 'nombre', 'aria-hidden': 'true', text: apellidos }),
+        // Al tocar al jugador se oyen las piezas de su bando: las blancas a la izquierda y las negras a la derecha.
+        el('button', { type: 'button', class: 'quien', 'aria-label': dicho, onclick: () => A.decir(N.describirPosicion(P.nodo.fen, aj.fonetico, color)) }, el('span', { class: 'ficha', 'aria-hidden': 'true' }), el('span', { class: 'nombre', 'aria-hidden': 'true', text: apellidos }),
           dePila ? el('span', { class: 'datos pila', 'aria-hidden': 'true', text: dePila }) : null,
-          cortos.length ? el('span', { class: 'datos', 'aria-hidden': 'true', text: cortos.join(' · ') }) : null, el('span', { class: 'soloLector', text: dicho })), reloj);
+          cortos.length ? el('span', { class: 'datos', 'aria-hidden': 'true', text: cortos.join(' · ') }) : null), reloj);
       return { caja, reloj, rotulo: bando };
     }
     const J = { w: cajaJugador('w'), b: cajaJugador('b') };
@@ -160,6 +161,21 @@
     // La jugada en la que se está: lo que se ve y, aparte, lo que dice el lector.
     const estadoVisto = el('span', { 'aria-hidden': 'true' }), estadoDicho = el('span', { class: 'soloLector' });
     const estado = el('p', { class: 'estado', tabindex: '-1' }, estadoVisto, estadoDicho);
+    /** Todo lo que importa de la posición en la que se está, de una vez: la jugada, a quién le toca, los relojes y, con el motor activado, su valoración y su jugada. */
+    function resumen() {
+      const n = P.nodo, p = [n.padre ? 'Última jugada: ' + N.decirConNumero(n, aj.fonetico) + '.' : 'Posición inicial.'], u = N.ultimoOficial(P.arbol), fin = finDicho(n);
+      let faltan = 0; if (vivo() && enLineaOficial(n)) for (let x = u; x && x !== n; x = x.padre) faltan++;
+      p.push(fin || (n.fen.split(' ')[1] === 'w' ? 'Juegan las blancas.' : 'Juegan las negras.'));
+      if (faltan) p.push('La partida va ' + (faltan === 1 ? 'una jugada' : faltan + ' jugadas') + ' por delante.');
+      const r = cfg.relojes ? cfg.relojes(n) : null;
+      for (const c of ['w', 'b']) if (r && r[c] != null) p.push(J[c].rotulo + ': ' + A.relojDicho(r[c]) + '.');
+      if (P.motor) {
+        const l = P.lineas.filter((x) => x.fen === n.fen)[0], m = l && N.lineaDeMotor(n.fen, l.pv, 1)[0];
+        p.push(m ? 'Motor: ' + valorDicho(l) + ', ' + N.decirJugada(m, aj.fonetico) + '.' : 'El motor está calculando.');
+      }
+      A.decir(p.join(' '));
+    }
+    const bResumen = el('button', { type: 'button', class: 'resumen', text: 'Resumen', onclick: resumen });
     const enDirecto = el('span', { class: 'insignia', 'aria-hidden': 'true', hidden: true, text: 'En directo' });
     const bNotacion = el('button', { type: 'button', class: 'soloEnSolo destacado', text: 'Mostrar notación', onclick: alternarSolo });
     const comentario = el('p', { class: 'comentario', hidden: true });
@@ -178,7 +194,7 @@
     });
     const sugerida = el('section', { class: 'sugerida', hidden: true }, motorInfo, el('div', { class: 'lineasMotor' }, bLineas));
     const notacion = el('div', { class: 'notacion' }, el('h2', { text: 'Jugadas' }), jugadas);
-    const panel = el('div', { class: 'panel' }, el('div', { class: 'filaEstado' }, estado, enDirecto), sugerida, bNotacion, comentario, continuaciones, notacion);
+    const panel = el('div', { class: 'panel' }, el('div', { class: 'filaEstado' }, estado, enDirecto, bResumen), sugerida, bNotacion, comentario, continuaciones, notacion);
     // El orden es el que recorre el lector al deslizar el dedo: jugadores, tablero, barra de moverse y, justo después del botón Motor, la jugada, las líneas del motor y la notación.
     raiz.append(marcador, zona, nav, panel);
 

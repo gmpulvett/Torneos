@@ -272,12 +272,11 @@
   }
 
   // ---------- Partida retransmitida ----------
-  function analisisGuardados() { return A.leer('tv.analisis', {}); }
   R.partida = async function (args, sigue) {
     const rid = args[0], gid = args[1], clave = rid + '/' + gid;
     A.titulo('Partida'); A.cargando('Cargando partida…');
-    // Primero, lo que quedó sin guardar (si el teléfono cerró la aplicación o se fue a Ajustes); si no, lo guardado en Mis análisis.
-    const ruta = 'partida/' + clave, borrador = A.borradores.leer(ruta), guardado = borrador || analisisGuardados()[clave];
+    // Lo que quedó sin guardar (si el teléfono cerró la aplicación o se fue a Ajustes) se recupera.
+    const ruta = 'partida/' + clave, borrador = A.borradores.leer(ruta), guardado = borrador;
     let rd = null, pgn = null, sinRed = false;
     const rutaRonda = '/api/broadcast/-/-/' + rid, rutaPgn = '/api/study/' + rid + '/' + gid + '.pgn';
     ultimaPartida = gid;
@@ -312,19 +311,15 @@
     }
     fijarCaida();
     const tituloPartida = (L.tags.White || 'Blancas') + ' – ' + (L.tags.Black || 'Negras');
+    A.portapapeles.abrir({ ruta, titulo: tituloPartida, origen: [(rd && rd.tour && rd.tour.name) || (guardado && guardado.torneo) || 'Torneo', rd && rd.round ? A.nombreRonda(rd.round.name) : ''].filter(Boolean).join(', '), estado: L.g ? L.g.status : L.tags.Result || '' });
     const mesas = () => (!sinRed && rd && rd.games) || [], mesa = () => mesas().findIndex((x) => x.id === gid);
     const jug = (i, c) => { const p = L.g && L.g.players && L.g.players[i]; return p ? { nombre: p.name, titulo: p.title, elo: p.rating, fed: p.fed } : { nombre: L.tags[c], titulo: L.tags[c + 'Title'], elo: L.tags[c + 'Elo'] }; };
     const fichaAnalisis = () => ({ titulo: tituloPartida, torneo: (rd && rd.tour && rd.tour.name) || (guardado && guardado.torneo) || '', fecha: Date.now(), pgn: N.escribirPGN(arbol, L.tags, { mios: true, tiempos: true }) });
     const enBases = () => A.Bases.guardar(N.escribirPGN(arbol, L.tags, { mios: true, lichess: true, tiempos: true }), tituloPartida);
     const vig = A.vigilar({
       ruta, sucia: !!borrador, dato: fichaAnalisis, titulo: () => 'Has añadido jugadas o comentarios a ' + tituloPartida + '.',
-      opciones: () => [{ texto: 'Guardar en Mis análisis', valor: 'analisis' }, { texto: 'Guardar en mis bases de datos', valor: 'bases' }],
-      async guardar(donde) {
-        if (donde === 'bases') return enBases();
-        const todos = analisisGuardados(); todos[clave] = fichaAnalisis();
-        if (!A.guardar('tv.analisis', todos)) { A.decir('No queda sitio en el dispositivo para guardar este análisis.'); return false; }
-        A.decir('Guardada en Mis análisis.', { espera: 700 }); return true;
-      },
+      opciones: () => [{ texto: 'Guardar en mis bases de datos', valor: 'bases' }],
+      guardar: () => enBases(),
     });
     const cfg = {
       arbol, tags: L.tags, nodo: L.vivo ? s.ultimo : arbol.raiz, jugadores: { w: jug(0, 'White'), b: jug(1, 'Black') },
@@ -342,7 +337,6 @@
         return r.w == null && r.b == null ? null : r;
       },
       alEditar: vig.tocar,
-      guardados: () => (vig.sucia() ? [{ texto: 'Guardar en Mis análisis', accion: () => vig.guardar('analisis') }] : []),
       // Las otras mesas de la ronda, para pasar de una partida a otra sin salir.
       vecinas() { const gs = mesas(), k = mesa(); return k < 0 ? null : { pos: k, total: gs.length, de: 'de la ronda', ir: (d) => A.reemplazar('partida/' + rid + '/' + gs[k + d].id) }; },
       exportar() {
@@ -420,7 +414,7 @@
           const soloCrece = !aj.lichess && !aj.verEvals && linea() === [antes].concat(s.nuevas.map((x) => x.id)).filter((x) => x !== '').join(',');
           if (soloCrece) { if (s.nuevas.length) v.anadir(s.nuevas); } else v.reconstruir();
           const termina = g2.status !== '*';
-          if (termina) { L.vivo = false; L.tags.Result = g2.status.replace('½-½', '1/2-1/2'); }
+          if (termina) { L.vivo = false; A.portapapeles.cambiar(ruta, { estado: g2.status }); L.tags.Result = g2.status.replace('½-½', '1/2-1/2'); }
           // En la última jugada, el tablero sigue la partida y la jugada nueva se dice. Repasando jugadas no se avisa ni se mueve nada (decisión de Daniel):
           // el aviso le quitaba el sitio al lector. La jugada queda añadida a la lista y «Final» lleva a ella.
           if (s.nuevas.length && estabaAlFinal) {
@@ -439,19 +433,51 @@
     return () => { clearInterval(sondeo); document.removeEventListener('visibilitychange', alVolver); vig.soltar(); v.destruir(); };
   };
 
-  R.analisis = async function () {
-    A.titulo('Mis análisis');
-    const pintar = () => {
-      const todos = analisisGuardados(), claves = Object.keys(todos).sort((a, b) => todos[b].fecha - todos[a].fecha);
-      A.poner(el('p', { class: 'nota', text: claves.length ? 'Partidas de torneos que has guardado con tus variantes y comentarios. Están en este dispositivo.' : 'Aquí aparecerán las partidas de torneos que guardes con tus variantes y comentarios. Al salir de una partida en la que has añadido algo se te pregunta si la quieres guardar.' }),
-        el('ul', { class: 'lista' }, claves.map((k) => el('li', { class: 'conAcciones' },
-          el('button', { type: 'button', class: 'tarjeta', onclick: () => A.ir('partida/' + k) }, el('strong', { text: todos[k].titulo }), el('span', { class: 'sub', text: [todos[k].torneo, A.soloFecha(todos[k].fecha)].filter(Boolean).join(' · ') })),
-          el('button', { type: 'button', class: 'peligro', text: 'Borrar', 'aria-label': 'Borrar el análisis de ' + todos[k].titulo, onclick: async () => {
-            if (!(await A.confirmar('Borrar análisis', 'Se borra tu análisis de ' + todos[k].titulo + '.', 'Borrar'))) return;
-            const t = analisisGuardados(); delete t[k]; A.guardar('tv.analisis', t); pintar(); A.decir('Borrado.');
-          } })))));
+
+  // ---------- Portapapeles ----------
+  const fDia = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long' });
+  function cuando(ms) {
+    const d = new Date(ms), h = new Date(), dia = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), n = Math.round((dia(h) - dia(d)) / 864e5);
+    return (n === 0 ? 'hoy' : n === 1 ? 'ayer' : fDia.format(d)) + ', ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  let ultimaPorta = null;
+  R.portapapeles = async function (args, sigue) {
+    const volviendo = A.volviendo;
+    A.titulo('Portapapeles');
+    const l = await A.Bases.comprobar(A.portapapeles.todas()); if (!sigue()) return;
+    A.portapapeles.poner(l);
+    const tarjeta = (x) => {
+      const b = el('button', { type: 'button', class: 'tarjeta', 'data-r': x.ruta, onclick: () => { ultimaPorta = x.ruta; A.ir(A.Bases.reabrir(x)); } }); b.pintar = () => {
+        const vivo = x.ruta.startsWith('partida/') && x.estado === '*', res = RESULTADO[x.estado] || '';
+        b.classList.toggle('viva', vivo);
+        b.setAttribute('aria-label', [x.titulo.replace(' – ', ' contra '), vivo ? 'En juego' : res, x.origen, cuando(x.hora)].filter(Boolean).map((t) => t[0].toUpperCase() + t.slice(1)).join('. ') + '.');
+        b.replaceChildren(el('strong', { text: x.titulo }), vivo ? el('span', { class: 'insignia', text: 'En juego' }) : '', el('span', { class: 'sub', text: [res, x.origen, cuando(x.hora)].filter(Boolean).join(' · ') }));
+      }; b.pintar(); return b;
     };
-    pintar();
+    const botones = l.map(tarjeta), dura = aj.portaDias ? 'durante ' + aj.portaDias + ' días' : 'hasta que las borres';
+    A.poner(el('p', { class: 'nota', text: l.length ? 'Las últimas partidas que has abierto, la más reciente arriba. Se guardan las últimas ' + aj.portaMax + ', ' + dura + '.' : 'Aquí irán saliendo las partidas que abras: de torneos, de tus bases de datos o del tablero de análisis.' }),
+      el('ul', { class: 'lista' }, botones.map((b) => el('li', null, b))),
+      l.length ? el('button', { type: 'button', class: 'peligro', text: 'Vaciar el portapapeles', onclick: async () => {
+        if (!(await A.confirmar('Vaciar el portapapeles', 'Se borra esta lista. Las partidas guardadas en tus bases de datos no se tocan.', 'Vaciar'))) return;
+        A.portapapeles.poner([]); await R.portapapeles([], sigue); A.$('#titulo').focus(); A.decir('Portapapeles vacío.');
+      } }) : null);
+    if (volviendo && ultimaPorta) A.foco = botones.find((b) => b.dataset.r === ultimaPorta) || null;
+    // Las que estaban en juego pueden haber terminado: se pregunta a Lichess, por rondas, y se corrige el dato sin mover nada.
+    const rondas = [...new Set(l.filter((x) => x.ruta.startsWith('partida/') && x.estado === '*').map((x) => x.ruta.split('/')[1]))].slice(0, 6);
+    (async () => {
+      for (const rid of rondas) {
+        let d; try { d = await A.pedirReciente('/api/broadcast/-/-/' + rid, 'json', 8000); } catch (e) { return; }
+        if (!sigue()) return;
+        l.forEach((x, i) => { const p = x.ruta.split('/'); if (p[0] !== 'partida' || p[1] !== rid) return; const g = (d.games || []).find((y) => y.id === p[2]); if (g && g.status !== x.estado) { x.estado = g.status; A.portapapeles.cambiar(x.ruta, { estado: g.status }); botones[i].pintar(); } });
+      }
+    })();
+  };
+
+  // ---------- Reloj y cronómetro ----------
+  R.tiempo = async function () {
+    A.titulo('Reloj y cronómetro');
+    const fila = (titulo, sub, ruta) => el('li', null, el('button', { type: 'button', class: 'tarjeta', onclick: () => A.ir(ruta) }, el('strong', { text: titulo }), el('span', { class: 'sub', 'aria-hidden': 'true', text: sub })));
+    A.poner(el('ul', { class: 'lista' }, fila('Reloj de ajedrez', 'Para jugar una partida', 'reloj'), fila('Cronómetro de posiciones', 'Para resolver ejercicios con tiempo', 'crono')));
   };
 
   // ---------- Reloj de ajedrez ----------
@@ -591,6 +617,8 @@
     'Lichess analiza con su motor muchas partidas terminadas y les añade variantes y comentarios en cada jugada. Desactivado, las partidas se ven limpias, solo con sus jugadas. El cambio se nota al abrir la siguiente partida.'],
     ['preferencias', 'Preferencias', [
       { k: 'tema', t: 'Fondo de la aplicación', ops: [['oscuro', 'Oscuro'], ['claro', 'Claro']] },
+      { k: 'portaMax', t: 'Partidas en el portapapeles', ops: [[50, 'Las últimas 50'], [100, 'Las últimas 100'], [300, 'Las últimas 300']] },
+      { k: 'portaDias', t: 'Tiempo en el portapapeles', ops: [[7, '7 días'], [30, '30 días'], [90, '90 días'], [0, 'Hasta que yo las borre']] },
       { k: 'pais', t: 'País de preferencia', ops: [['', 'Ninguno']].concat(PAISES.map((p) => [p[0], p[1]])) },
       { k: 'velRepro', t: 'Velocidad de la reproducción automática', ops: [[1, 'Una jugada cada segundo'], [2, 'Una jugada cada 2 segundos'], [3, 'Una jugada cada 3 segundos'], [5, 'Una jugada cada 5 segundos'], [8, 'Una jugada cada 8 segundos']] }],
     'La velocidad solo cuenta para el botón Reproducir. Con Siguiente y Anterior la jugada sale al instante.'],
@@ -686,6 +714,7 @@
       el('section', { class: 'bloque' }, el('h2', { text: 'Ajedrez en vivo' }), el('p', { text: 'Aplicación gratuita para seguir torneos de ajedrez en directo, pensada para usarse con lector de pantalla y también sin él.' }),
         d.correo ? el('p', null, 'Desarrollador. Contacto: ', el('a', { href: 'mailto:' + d.correo, text: d.correo })) : null,
         d.apoyo && /^https:\/\//.test(d.apoyo) ? el('p', null, el('a', { href: d.apoyo, target: '_blank', rel: 'noopener', text: 'Apoyar el proyecto' })) : null),
+      el('button', { type: 'button', text: 'Novedades', onclick: () => A.ir('novedades') }),
       el('button', { type: 'button', text: 'Compartir el informe de rapidez', onclick: async () => {
         const t = A.informe();
         if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
