@@ -204,9 +204,12 @@
       resumen ? el('p', { class: 'nota', text: resumen }) : null,
       otros.length ? el('div', { class: 'fila fija' }, el('span', { class: 'nota', text: 'Otros grupos:' }), otros.map((t) => el('button', { type: 'button', text: t.name, onclick: () => A.ir('torneo/' + t.id) }))) : null,
       cabRonda, estado,
-      el('div', { class: 'fila' },
+      el('div', { class: 'fila deDos' },
         rondas.length > 1 ? el('button', { type: 'button', text: 'Mostrar todas las rondas', onclick: verRondas }) : null,
-        el('button', { type: 'button', text: 'Exportar PGN', onclick: exportar })),
+        el('button', { type: 'button', text: 'Exportar PGN', onclick: exportar }),
+        hayInfo(info) ? el('button', { type: 'button', text: 'Información del torneo', onclick: () => verInfo(d.tour) }) : null,
+        // La última de la fila: queda justo encima de la primera partida, a un deslizamiento de donde se coloca el lector al entrar.
+        el('button', { type: 'button', class: 'ambar', text: 'Clasificación', onclick: () => { ultimaPosicion = null; A.ir('clasificacion/' + d.tour.id); } })),
       lista);
     pintarLista(true);
     // Al volver de una partida, el lector cae sobre esa partida. Al entrar, se dice ya qué hay, sin tener que buscarlo.
@@ -218,6 +221,155 @@
       try { const n = await A.pedir(rutaRonda(rid), 'json'); A.anotarReciente(rutaRonda(rid), n); await A.libre(); if (sigue()) { rd = n; pintarLista(false); traerRonda(rid, rd.games); } } catch (e) { /* se reintenta en la próxima vuelta */ }
     }, 15000);
     return () => clearInterval(t);
+  };
+
+  // ---------- Información del torneo ----------
+  const ENLACES = [['website', 'Página oficial del torneo'], ['standings', 'Clasificación oficial del torneo'], ['regulations', 'Reglamento']];
+  const esEnlace = (u) => /^https?:\/\//.test(u || '');
+  const hayInfo = (info) => !!(info.players || ENLACES.some(([k]) => esEnlace(info[k])));
+  function verInfo(tour) {
+    const info = tour.info || {}, fila = (k, t) => (t ? el('p', null, el('span', { class: 'nota', text: k + ': ' }), t) : null);
+    A.ventana('Información del torneo', [el('div', { class: 'columna' }, fila('Jugadores destacados', info.players), fila('Formato', info.format), fila('Ritmo de juego', info.tc), fila('Lugar', info.location),
+      ENLACES.filter(([k]) => esEnlace(info[k])).map(([k, t]) => el('a', { class: 'enlaceFila', href: info[k], target: '_blank', rel: 'noopener', text: t })))], null, 'datos');
+  }
+
+  // ---------- Clasificación ----------
+  /**
+   * La clasificación es la que calcula y publica Lichess (puestos, puntos, desempates, variación de Elo y rendimiento): aquí no se calcula nada.
+   * Lichess no deja que otra web la lea directamente desde el navegador (solo lo permite con lo que cuelga de /api), así que una tarea automática del propio
+   * repositorio (.github/workflows/clasificaciones.yml) la copia tal cual, cada pocos minutos, a la rama «datos». Primero se prueba con Lichess, por si algún día lo permite.
+   */
+  const COPIAS = 'https://raw.githubusercontent.com/gmpulvett/Torneos/datos/c/';
+  let lichessDirecto = true, ultimaPosicion = null;
+  const tablas = new Map();
+  async function traer(url, ms) {
+    const corte = new AbortController(), tope = setTimeout(() => corte.abort(), ms);
+    try { const r = await fetch(url, { signal: corte.signal, headers: { Accept: 'application/json' }, cache: 'no-cache' }); if (r.status === 404) return null; if (!r.ok) throw new A.ErrorDeDatos('servidor'); return await r.json(); }
+    catch (e) { throw e instanceof A.ErrorDeDatos ? e : new A.ErrorDeDatos('red'); } finally { clearTimeout(tope); }
+  }
+  /** { hora, jugadores, equipos } o null si de ese torneo no hay clasificación. */
+  async function tablaDe(id) {
+    const t = tablas.get(id); if (t && Date.now() - t.pedida < 60000) return t;
+    let r = null;
+    if (lichessDirecto) {
+      try { const js = await traer('https://lichess.org/broadcast/' + id + '/players', 6000); if (Array.isArray(js)) r = { hora: Date.now(), jugadores: js }; } catch (e) { lichessDirecto = false; }
+    }
+    if (!r) { try { r = await traer(COPIAS + id + '.json', 12000); } catch (e) { if (t) return t; throw e; } }
+    if (!r || !Array.isArray(r.jugadores)) return null;
+    r.pedida = Date.now(); tablas.set(id, r); if (tablas.size > 10) tablas.delete(tablas.keys().next().value);
+    return r;
+  }
+  const idDe = (j) => String(j.fideId || j.name);
+  const num = (x) => String(x).replace('.', ',');
+  /** «5 puntos y medio», «medio punto», «1 punto». */
+  function puntosDichos(x, uno, varios) {
+    uno = uno || 'punto'; varios = varios || 'puntos';
+    const e = Math.floor(x), f = x - e;
+    if (f === 0.5) return e ? e + ' ' + (e === 1 ? uno : varios) + ' y medio' : 'medio ' + uno;
+    return f ? e + ' coma ' + String(x).split('.')[1] + ' ' + varios : x + ' ' + (x === 1 ? uno : varios);
+  }
+  const puntosVistos = (x) => (x % 1 === 0.5 ? (x > 1 ? Math.floor(x) : '') + '½' : num(x));
+  const TIPOS_FIDE = [['standard', 'clásico'], ['rapid', 'rápido'], ['blitz', 'blitz']];
+  /** Elo ganado o perdido en el torneo, uno por ritmo de juego (casi siempre hay uno solo). */
+  function eloDicho(j) {
+    const rs = TIPOS_FIDE.filter(([k]) => j.ratingDiffs && j.ratingDiffs[k] != null);
+    return rs.map(([k, n]) => { const d = j.ratingDiffs[k], q = rs.length > 1 ? ' en ' + n : ''; return d === 0 ? 'ni gana ni pierde Elo' + q : (d > 0 ? 'gana ' : 'pierde ') + Math.abs(d) + (Math.abs(d) === 1 ? ' punto' : ' puntos') + ' de Elo' + q; }).join(', ');
+  }
+  const eloVisto = (j) => TIPOS_FIDE.filter(([k]) => j.ratingDiffs && j.ratingDiffs[k] != null).map(([k]) => { const d = j.ratingDiffs[k]; return 'Elo ' + (d > 0 ? '+' + d : d < 0 ? '−' + -d : '='); }).join(' · ');
+  // Los desempates vienen en inglés, con unas siglas a las que se añade una variante (C1: sin el peor resultado; M1: sin el mejor ni el peor).
+  const DESEMPATES = { AOB: 'Media del Buchholz de los rivales', APPO: 'Media del rendimiento perfecto de los rivales', APRO: 'Media del rendimiento de los rivales', ARO: 'Elo medio de los rivales', BH: 'Buchholz', BPG: 'Partidas con negras',
+    BWG: 'Victorias con negras', DE: 'Enfrentamiento directo', FB: 'Buchholz previo', KS: 'Koya', PS: 'Puntuación progresiva', PTP: 'Rendimiento perfecto', SB: 'Sonneborn-Berger', TPR: 'Rendimiento', WON: 'Partidas ganadas', WIN: 'Victorias' };
+  function desempate(t) {
+    const p = String(t.extendedCode || '').split('-'), base = DESEMPATES[p[0]]; if (!base) return String(t.description || t.extendedCode || 'Desempate');
+    const x = p[1] || '', c = /^C(\d)$/.exec(x), m = /^M(\d)$/.exec(x);
+    return base + (c ? (c[1] === '1' ? ' sin el peor resultado' : ' sin los ' + c[1] + ' peores resultados') : m ? (m[1] === '1' ? ' sin el mejor ni el peor resultado' : ' sin los ' + m[1] + ' mejores ni los ' + m[1] + ' peores') : x ? ' (' + x + ')' : '');
+  }
+  const mayus1 = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
+  const partidasDichas = (n) => n + (n === 1 ? ' partida' : ' partidas');
+  /** Las rondas empezadas del torneo, con sus partidas: las da Lichess en el momento. */
+  async function partidasDe(tid, j, sigue) {
+    const d = await A.pedirReciente('/api/broadcast/' + tid, 'json', 60000), salen = [];
+    const es = (p) => p && (j.fideId ? String(p.fideId) === String(j.fideId) : p.name === j.name);
+    for (const r of (d.rounds || []).filter((x) => x.ongoing || x.finished)) {
+      if (!sigue()) return salen;
+      const rd = await A.pedirReciente('/api/broadcast/-/-/' + r.id, 'json', r.finished ? 600000 : 15000);
+      for (const g of rd.games || []) { const i = (g.players || []).findIndex(es); if (i >= 0) salen.push({ r, g, i, rival: g.players[1 - i] || { name: 'rival sin anunciar' } }); }
+    }
+    return salen;
+  }
+  function estadoPara(g, i) { if (g.status === '*') return 'en juego'; const r = RESULTADO[g.status]; return !r ? 'sin empezar' : r === 'tablas' ? r : (g.status === '1-0') === (i === 0) ? 'ganada' : 'perdida'; }
+
+  R.clasificacion = async function (args, sigue) {
+    const tid = args[0], uno = args[1], nombre = nombresDeTorneo.get(tid);
+    A.titulo(uno ? 'Jugador' : 'Clasificación'); A.cargando('Cargando la clasificación…');
+    const t = await tablaDe(tid); await A.libre(); if (!sigue()) return;
+    const enLichess = () => el('a', { class: 'enlaceFila', href: 'https://lichess.org/broadcast/-/' + encodeURIComponent(tid) + '#players', target: '_blank', rel: 'noopener', text: 'Abrir la clasificación en Lichess' });
+    if (!t || !t.jugadores.length) {
+      A.poner(nombre ? el('h2', { text: nombre }) : null, el('p', { class: 'nota', role: 'status', text: t ? 'Lichess todavía no tiene jugadores en este torneo.' : 'La clasificación de este torneo no está disponible en la aplicación. Puedes verla en la página de Lichess.' }), enLichess());
+      return;
+    }
+    // Sin puntos (no ha terminado ninguna partida, o el torneo no los publica) el orden de Lichess no es una clasificación: se da como lista de jugadores.
+    const conPuntos = t.jugadores.some((j) => j.score != null);
+    const datosDe = (j) => {
+      const puesto = conPuntos && j.rank ? j.rank : null;
+      return { puesto, puntos: conPuntos ? puntosDichos(j.score || 0) : '', jugadas: partidasDichas(j.played || 0), elo: eloDicho(j) };
+    };
+
+    if (uno) {
+      const j = t.jugadores.find((x) => idDe(x) === uno); if (!j) { A.reemplazar('clasificacion/' + tid); return; }
+      ultimaPosicion = uno; A.titulo(j.name);
+      const x = datosDe(j), rend = TIPOS_FIDE.filter(([k]) => j.performances && j.performances[k]);
+      // Lo que se pregunta siempre, en una sola frase y lo primero que se oye: puesto, puntos y Elo.
+      const frase = mayus1([x.puesto ? 'puesto ' + x.puesto + ' de ' + t.jugadores.length : '', x.puntos ? x.puntos + ' en ' + x.jugadas : x.jugadas, x.elo].filter(Boolean).join('. ').replace(/\. (\S)/g, (q, c) => '. ' + c.toUpperCase())) + '.';
+      const resumen = el('p', { class: 'estado', tabindex: '-1', text: j.name + '. ' + frase });
+      const fila = (k, v) => (v ? el('p', null, el('span', { class: 'nota', text: k + ': ' }), String(v)) : null);
+      const lista = el('ul', { class: 'lista' }), nota = el('p', { class: 'nota', role: 'status', text: 'Buscando sus partidas…' });
+      A.poner(resumen, el('section', { class: 'bloque datosJugador' },
+        fila('Título', j.title ? mayus1(A.tituloDicho(j.title)) : ''), fila('Elo', j.rating), fila('País', j.fed ? A.paisDicho(j.fed) : ''), fila('Equipo', j.team),
+        rend.map(([k, n]) => fila('Rendimiento' + (rend.length > 1 ? ' en ' + n : ''), j.performances[k].rating + (j.performances[k].isUncertain ? ' (provisional)' : ''))),
+        conPuntos ? (j.tiebreaks || []).map((d) => fila(desempate(d), num(d.points))) : null),
+      el('h2', { text: 'Sus partidas' }), nota, lista);
+      A.foco = resumen;
+      // Las partidas se añaden después, sin avisar ni mover el sitio del lector.
+      partidasDe(tid, j, sigue).then(async (ps) => {
+        await A.libre(); if (!sigue()) return;
+        nota.textContent = ps.length ? partidasDichas(ps.length) + '.' : 'Todavía no ha jugado ninguna partida.';
+        lista.replaceChildren(...ps.map(({ r, g, i, rival }) => {
+          const ronda = A.nombreRonda(r.name), est = estadoPara(g, i), color = i === 0 ? 'con blancas' : 'con negras';
+          return el('li', null, el('button', { type: 'button', class: 'tarjeta' + (g.status === '*' ? ' viva' : ''), 'aria-label': ronda + ', ' + color + ' contra ' + rival.name + (rival.rating ? ', ' + rival.rating : '') + '. ' + mayus1(est) + '.', onclick: () => A.ir('partida/' + r.id + '/' + g.id) },
+            el('strong', { text: nombreCorto(rival) }), el('span', { class: 'sub', text: ronda + ' · ' + color + ' · ' + est })));
+        }));
+      }, (e) => { if (sigue()) nota.textContent = A.mensajeDeError(e); });
+      return;
+    }
+
+    const lista = el('ul', { class: 'lista posiciones' }), equipos = Array.isArray(t.equipos) && t.equipos.length ? t.equipos : null;
+    const tarjeta = (j) => {
+      const x = datosDe(j), id = idDe(j);
+      return el('li', null, el('button', { type: 'button', class: 'tarjeta puesto', 'data-p': id, onclick: () => A.ir('clasificacion/' + tid + '/' + encodeURIComponent(id)),
+        'aria-label': [(x.puesto ? x.puesto + ', ' : '') + j.name, x.puntos ? mayus1(x.puntos) + ' en ' + x.jugadas : j.rating ? 'Elo ' + j.rating : '', mayus1(x.elo)].filter(Boolean).join('. ') + '.' },
+      el('span', { class: 'num', text: x.puesto || '' }), el('strong', { text: nombreCorto(j) }), el('span', { class: 'pts', text: conPuntos ? puntosVistos(j.score || 0) : '' }),
+      el('span', { class: 'sub', text: [A.paisDicho(j.fed), partidasDichas(j.played || 0), eloVisto(j)].filter(Boolean).join(' · ') })));
+    };
+    const verEquipo = async (q) => {
+      const d = await A.pedirReciente('/api/broadcast/' + tid, 'json', 60000).catch(() => null), ronda = (id) => { const r = d && (d.rounds || []).find((y) => y.id === id); return r ? A.nombreRonda(r.name) + ', ' : ''; };
+      if (!sigue()) return;
+      A.ventana(q.name, [el('p', { text: puntosDichos(q.mp) + ' de encuentro y ' + puntosDichos(q.gp) + ' de tablero.' + (q.averageRating ? ' Elo medio: ' + q.averageRating + '.' : '') }), el('h3', { text: 'Encuentros' }),
+        el('div', { class: 'columna' }, (q.matches || []).map((m) => el('p', { text: ronda(m.roundId) + 'contra ' + m.opponent + ': ' + (m.points === '1' ? 'ganado' : m.points === '0' ? 'perdido' : m.points ? 'empatado' : 'sin terminar') + (m.gp != null ? ', ' + puntosDichos(m.gp) : '') + '.' }))),
+        el('h3', { text: 'Jugadores' }), el('div', { class: 'columna' }, (q.players || []).map((j) => el('p', { text: j.name + (j.rating ? ', ' + j.rating : '') + (j.score != null ? ': ' + puntosDichos(j.score) + ' en ' + partidasDichas(j.played || 0) : '') + '.' })))], null, 'datos');
+    };
+    const tarjetaEquipo = (q, i) => el('li', null, el('button', { type: 'button', class: 'tarjeta puesto', onclick: () => verEquipo(q), 'aria-label': (i + 1) + ', ' + q.name + '. ' + puntosDichos(q.mp) + ' de encuentro, ' + puntosDichos(q.gp) + ' de tablero.' },
+      el('span', { class: 'num', text: i + 1 }), el('strong', { text: q.name }), el('span', { class: 'pts', text: puntosVistos(q.mp) }), el('span', { class: 'sub', text: num(q.gp) + ' puntos de tablero' })));
+    let ver = 'jugadores';
+    const cab = el('h2', { class: 'cabSeccion' });
+    const pintar = () => { cab.textContent = ver === 'equipos' ? 'Clasificación por equipos' : conPuntos ? 'Clasificación' : 'Jugadores'; lista.replaceChildren(...(ver === 'equipos' ? equipos.map(tarjetaEquipo) : t.jugadores.map(tarjeta))); };
+    const bs = [['jugadores', 'Jugadores'], ['equipos', 'Equipos']].map(([k, n]) => el('button', { type: 'button', text: n, onclick: () => { ver = k; marcar(); pintar(); A.decir(cab.textContent + '.'); } }));
+    const marcar = () => bs.forEach((b, i) => { const si = ver === ['jugadores', 'equipos'][i]; b.classList.toggle('activo', si); b.setAttribute('aria-label', b.textContent + (si ? ', sección abierta' : '')); });
+    marcar(); pintar();
+    if (!conPuntos) A.titulo('Jugadores');
+    A.poner(nombre ? el('p', { class: 'nota', text: nombre }) : null, equipos ? el('div', { class: 'secciones' }, bs) : null, cab,
+      el('p', { class: 'nota', text: (conPuntos ? 'Calculada por Lichess; puede variar respecto a la oficial. ' : 'Todavía no hay puntos. ') + 'Datos del ' + A.fechaYHora(t.hora) + '.' }), lista, enLichess());
+    if (ultimaPosicion) { A.foco = [...lista.querySelectorAll('[data-p]')].find((b) => b.dataset.p === ultimaPosicion) || null; ultimaPosicion = null; }
   };
 
   // ---------- Partidas de la ronda ya traídas ----------
@@ -354,6 +506,7 @@
           i > 0 ? { texto: 'El torneo hasta esta ronda', valor: 'hasta' } : null, torneoTerminado(rondas) ? { texto: 'El torneo completo', valor: 'todo' } : null]);
         if (que) exportarDeTorneo(rd.tour, rondas, rid, que);
       },
+      clasificacion: sinRed || !rd || !rd.tour ? null : () => A.ir('clasificacion/' + rd.tour.id),
       guardar: () => (vig.sucia() ? vig.guardar('bases') : enBases()),
       // Todo lo que Lichess da de la partida, de cada jugador y del torneo. Solo datos reales: lo que no viene, no sale.
       datos() {
@@ -420,14 +573,17 @@
           const termina = g2.status !== '*';
           if (!termina) A.portapapeles.cambiar(ruta, { pgn: pgnOficial() });
           if (termina) { L.vivo = false; L.tags.Result = g2.status.replace('½-½', '1/2-1/2'); A.portapapeles.cambiar(ruta, { estado: g2.status, pgn: pgnOficial() }); }
-          // En la última jugada, el tablero sigue la partida y la jugada nueva se dice. Repasando jugadas no se avisa ni se mueve nada (decisión de Daniel):
-          // el aviso le quitaba el sitio al lector. La jugada queda añadida a la lista y «Final» lleva a ella.
+          // En la última jugada, el tablero sigue la partida y la jugada nueva se dice. Repasando jugadas no se mueve nada: solo se oye cuál ha sido, con su número y su bando
+          // («42 blancas, torre Eva cinco»), en un aviso tranquilo que espera a que el lector termine (Daniel, 17/12/2026). «Final» lleva a ella.
           if (s.nuevas.length && estabaAlFinal) {
             // Puede llegar más de una jugada a la vez: se dicen todas. Solo si son muchas (la aplicación ha estado en segundo plano) se dice cuántas y la última.
-            const todas = s.nuevas, dicho = todas.length > 10 ? todas.length + ' jugadas nuevas. Última: ' + v.textoDe(s.ultimo) : (todas.length === 1 && !A.hablando() ? 'Nueva jugada: ' : '') + todas.map((x) => v.textoDe(x)).join(' ');
+            const todas = s.nuevas, dicho = todas.length > 10 ? todas.length + ' jugadas nuevas. Última: ' + v.textoDe(s.ultimo) : todas.map((x) => v.textoDe(x)).join(' ');
             v.irA(s.ultimo, { adelante: true, directo: dicho });
           }
-          else if (!soloCrece || termina) v.pintar();
+          else {
+            if (!soloCrece || termina) v.pintar();
+            if (s.nuevas.length > 4) A.decirSeguido('La partida va por la ' + v.conBando(s.ultimo), 80, true); else for (const x of s.nuevas) A.decirSeguido(v.conBando(x), 80, true);
+          }
           if (termina) setTimeout(() => { if (sigue()) A.decirSeguido('Partida terminada: ' + A.resultadoDicho(g2.status) + '.'); }, 400);
         }
       } catch (e) { if (sigue() && !document.hidden) sinLinea(); /* se reintenta en la próxima vuelta */ } finally { ocupado = false; }
@@ -681,7 +837,7 @@
     });
     function pintar() { a.ops.forEach(([v, n], i) => { const si = aj[a.k] === v; botones[i].classList.toggle('activo', si); botones[i].setAttribute('aria-label', A.conMarca(n, si)); }); }
     pintar();
-    A.poner(a.k === 'tamTab' ? el('p', { class: 'nota', text: 'Máximo ocupa la pantalla de lado a lado. Los demás tamaños dejan más sitio a las jugadas. Para ver solo el tablero, sin notación, usa «Ver solo el tablero» en el menú de la partida.' }) : null,
+    A.poner(a.k === 'tamTab' ? el('p', { class: 'nota', text: 'Máximo ocupa la pantalla de lado a lado. Los demás tamaños dejan más sitio a las jugadas. Para ver solo el tablero, sin notación, usa «Ver solo el tablero» en el menú de la partida, dentro de «Tablero y ajustes».' }) : null,
       el('ul', { class: 'lista' }, botones.map((b) => el('li', null, b))));
     A.foco = botones[a.ops.findIndex((x) => x[0] === aj[a.k])] || null;
   };

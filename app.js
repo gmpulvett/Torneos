@@ -97,10 +97,12 @@
   function decir(texto, op) {
     op = op || {};
     // Lo que el usuario pide en el momento pasa por delante de lo que quedaba por decir de la partida en directo.
-    if (op.ya) { cola = []; }
+    // Las que llegan mientras se repasa («42 blancas, torre…») esperan su turno: se dicen en cuanto hay un hueco.
+    if (op.ya) { cola = cola.filter((x) => x.fija); }
     const espera = op.espera != null ? op.espera : 80, p = () => el('p', { text: texto + (++vuelta % 2 ? '\u200B' : '') });
     clearTimeout(relojCalma); relojCalma = null;
     if (calma.firstChild) calma.replaceChildren();
+    ocupar(texto, espera);
     if (op.ya) {
       clearTimeout(relojYa); if (cortes.firstChild) cortes.replaceChildren();
       relojYa = setTimeout(() => { relojYa = null; ocupar(texto); cortes.replaceChildren(p()); }, espera);
@@ -111,20 +113,23 @@
    * El teléfono no avisa de cuándo termina de hablar el lector, así que se calcula por lo largo del texto. Lo que llega mientras habla espera y sale junto, en un solo aviso.
    */
   let cola = [], hablandoHasta = 0, relojCola = null;
-  function decirSeguido(texto, espera) {
-    cola.push(texto); if (relojCola) return;
+  function decirSeguido(texto, espera, fija) {
+    cola.push({ texto, fija: !!fija });
+    // Repasando, si se han juntado muchas, bastan las cuatro últimas.
+    const fijas = cola.filter((x) => x.fija); if (fijas.length > 4) cola.splice(cola.indexOf(fijas[0]), 1);
+    if (relojCola) return;
     const soltar = () => {
       const falta = hablandoHasta - performance.now();
       if (falta > 0) { relojCola = setTimeout(soltar, falta); return; }
       relojCola = null; if (!cola.length) return;
-      const t = cola.join(' '); cola = []; hablandoHasta = performance.now() + 500 + t.length * 72;
+      const t = cola.map((x) => x.texto).join(' '); cola = []; hablandoHasta = performance.now() + 500 + t.length * 72;
       clearTimeout(relojCalma); relojCalma = null;
       calma.replaceChildren(el('p', { text: t + (++vuelta % 2 ? '\u200B' : '') }));
     };
     relojCola = setTimeout(soltar, espera || 80);
   }
   // Cualquier otra cosa que se diga también cuenta, para que una jugada en directo no la corte (como mucho, doce segundos).
-  function ocupar(t) { hablandoHasta = performance.now() + Math.min(12000, 500 + t.length * 72); }
+  function ocupar(t, antes) { hablandoHasta = performance.now() + (antes || 0) + Math.min(12000, 500 + t.length * 72); }
   const hablando = () => cola.length > 0 || performance.now() < hablandoHasta;
   /** Nombre de una opción con su estado dentro, para que el lector lo diga una sola vez y sin palabras de más. */
   const conMarca = (texto, si) => texto + (si ? ', verificado' : ', no verificado');
@@ -135,23 +140,26 @@
   let abierta = -1e4;
   let alCerrarDlg = null, cierresPropios = 0;
   // El aviso de cierre llega con retraso: los cierres hechos por la app se atienden al momento y aquí solo los del usuario (Escape).
-  dlg.addEventListener('close', () => { if (cierresPropios > 0) { cierresPropios--; return; } const f = alCerrarDlg; alCerrarDlg = null; if (f) f(); });
-  function cerrarVentana() { if (!dlg.open) return; const f = alCerrarDlg; alCerrarDlg = null; cierresPropios++; dlg.close(); if (f) f(); }
+  dlg.addEventListener('close', () => { if (cierresPropios > 0) { cierresPropios--; return; } const f = alCerrarDlg; alCerrarDlg = null; if (f) f(false); });
+  // todo: se ha pulsado la X (o fuera de la ventana): se cierra del todo, sin volver al menú del que se venía.
+  function cerrarVentana(todo) { if (!dlg.open) return; const f = alCerrarDlg; alCerrarDlg = null; cierresPropios++; dlg.close(); if (f) f(todo === true); }
+  const cerrarDelTodo = () => cerrarVentana(true);
   /** Abre una ventana con título y contenido. Devuelve la función que la cierra. */
   function ventana(titulo, contenido, alCerrar, clase, volver) {
     cerrarVentana();
     alCerrarDlg = alCerrar || null; dlg.className = clase || '';
     // Lo que queda libre fuera de la ventana es un botón de verdad que la cierra: así el lector también puede tocar fuera. No se monta con la caja, para que se pueda pulsar sin dudas.
     dlg.replaceChildren(el('div', { class: 'caja' },
-      el('div', { class: 'cabDialogo' }, el('h2', { id: 'dlgTitulo', tabindex: '-1', text: String(titulo).replace(/_+/g, ' ') }),
-        // Una ventana abierta desde un menú no se «cierra»: se vuelve al menú. El botón lo dice y lo enseña.
-        volver ? el('button', { type: 'button', class: 'icono conTexto', 'aria-label': volver, onclick: cerrarVentana }, icono('anterior'), el('span', { 'aria-hidden': 'true', text: 'Volver' }))
-          : el('button', { type: 'button', class: 'icono', 'aria-label': 'Cerrar', onclick: cerrarVentana }, iconoCerrar())),
+      el('div', { class: 'cabDialogo' },
+        // Una ventana abierta desde un menú tiene dos salidas: Volver, a la izquierda, regresa a ese menú; la X, arriba a la derecha en todas, lo cierra todo.
+        volver ? el('button', { type: 'button', class: 'icono conTexto', 'aria-label': volver, onclick: () => cerrarVentana() }, icono('anterior'), el('span', { 'aria-hidden': 'true', text: 'Volver' })) : null,
+        el('h2', { id: 'dlgTitulo', tabindex: '-1', text: String(titulo).replace(/_+/g, ' ') }),
+        el('button', { type: 'button', class: 'icono', 'aria-label': 'Cerrar', onclick: cerrarDelTodo }, iconoCerrar())),
       ...[].concat(contenido).flat().filter((x) => x != null && x !== false)),
-      el('button', { type: 'button', class: 'fuera', 'aria-label': volver || (clase === 'hoja' ? 'Cerrar el menú' : 'Cerrar'), onclick: cerrarVentana }));
+      el('button', { type: 'button', class: 'fuera', 'aria-label': 'Cerrar', onclick: cerrarDelTodo }));
     dlg.showModal(); abierta = performance.now();
     // El lector se coloca en lo primero que se puede pulsar del contenido (la primera opción de una lista); si la ventana solo es para leer, en su título.
-    const primera = dlg.querySelector('.caja > :not(.cabDialogo) button:not([disabled]), .caja > :not(.cabDialogo) a[href], .caja > button:not([disabled])');
+    const primera = clase !== 'datos' && dlg.querySelector('.caja > :not(.cabDialogo) button:not([disabled]), .caja > :not(.cabDialogo) a[href], .caja > button:not([disabled])');
     (primera || $('#dlgTitulo')).focus();
     return cerrarVentana;
   }
@@ -300,7 +308,7 @@
   // sentido: 1, se avanza a una pantalla nueva; 0, se sustituye la actual; -1, se vuelve atrás. Lo fija quien navega; si no lo fija nadie (gesto de atrás del teléfono), se mira la pila.
   let turno = 0, salir = null, sentido = null, sentidoHora = 0;
   function fijarSentido(v) { sentido = v; sentidoHora = Date.now(); }
-  const vista = $('#vista'), h1 = $('#titulo'), btnAtras = $('#btnAtras'), btnLeer = $('#btnLeer'), btnPartida = $('#btnPartida'), menu = $('#menu');
+  const vista = $('#vista'), h1 = $('#titulo'), btnAtras = $('#btnAtras'), btnLeer = $('#btnLeer'), btnPartida = $('#btnPartida'), btnCerrar = $('#btnCerrar'), menu = $('#menu');
   const btnPAnt = $('#bPartidaAnt'), btnPSig = $('#bPartidaSig');
   /** corto: lo que cabe en la barra de arriba cuando el título entero no cabe. */
   function titulo(t, corto) { h1.textContent = corto || t; document.title = t + ' · Ajedrez en vivo'; }
@@ -398,6 +406,7 @@
     if (salir) { try { salir(); } catch (e) { /* nada */ } salir = null; }
     if (menu.open) menu.close(); cerrarVentana();
     btnLeer.hidden = true; btnLeer.onclick = null; btnPartida.hidden = true; btnPartida.onclick = null; btnAtras.hidden = nombre === 'inicio';
+    btnCerrar.hidden = !DE_PASO.includes(nombre);
     btnPAnt.hidden = true; btnPAnt.onclick = null; btnPSig.hidden = true; btnPSig.onclick = null;
     for (const a of menu.querySelectorAll('nav a')) a.classList.toggle('aqui', a.getAttribute('href') === '#/' + (nombre === 'inicio' ? '' : CUELGA[nombre] || nombre));
     // Si lo nuevo no está listo en una décima de segundo, se quita lo anterior y se lleva el lector al título, sin esperar a que lleguen los datos.
@@ -440,6 +449,7 @@
   const DEL_MENU = ['bases', 'portapapeles', 'tiempo', 'clases', 'ajustes', 'ayuda', 'acerca'];
   // Pantallas que cuelgan de una sección del menú.
   const CUELGA = { busca: 'bases', reloj: 'tiempo', crono: 'tiempo', novedades: 'acerca', escaner: 'tablero' };
+  const DE_PASO = ['ajustes', 'ayuda', 'acerca', 'novedades', 'clases', 'portapapeles', 'tiempo', 'reloj', 'crono', 'bases', 'busca', 'base', 'clasificacion'];
   // abiertaDelMenu: la sección que se abrió desde ahí; a la que se llega por otro camino (los ajustes, desde una partida), Volver regresa a donde se estaba.
   let menuTras = null, abiertaDelMenu = null;
   function abrirMenu(seccion) {
@@ -458,8 +468,18 @@
     const p = aqui.split('/'); if (CUELGA[p[0]]) return CUELGA[p[0]];
     if ((p[0] === 'ajustes' || p[0] === 'ayuda' || p[0] === 'bases') && p.length > 1) return p.slice(0, -1).join('/');
     if (p[0] === 'base' || p[0] === 'juego') return 'bases';
+    if (p[0] === 'clasificacion') return p.length > 2 ? p.slice(0, 2).join('/') : 'torneo/' + p[1];
     return '';
   }
+  // La X de arriba a la derecha: en las secciones del menú y en todo lo que cuelga de ellas, sale de golpe a la pantalla en la que se estaba antes de entrar
+  // (la partida, si se vino de una partida; si no, los torneos), sin ir volviendo paso a paso.
+  btnCerrar.addEventListener('click', () => {
+    let i = pila.length - 1; while (i >= 0 && DE_PASO.includes(pila[i].split('/')[0])) i--;
+    abiertaDelMenu = null;
+    if (i < 0) { reemplazar(''); return; }
+    const pasos = pila.length - 1 - i;
+    conPermiso(pila[i], () => { pila.length = i + 2; fijarSentido(-1); history.go(-pasos); });
+  });
   btnAtras.addEventListener('click', () => {
     const aqui = rutaActual();
     if (pila.length > 1) conPermiso(pila[pila.length - 2], () => { if (DEL_MENU.includes(aqui) && abiertaDelMenu === aqui) menuTras = aqui; fijarSentido(-1); history.back(); });

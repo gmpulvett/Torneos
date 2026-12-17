@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-17",
+      "titulo": "Clasificación de los torneos, menús más cortos y botón Cerrar",
+      "texto": "Dentro de cada torneo hay un botón Clasificación, justo encima de la primera partida. Salen los jugadores con su puesto, sus puntos y el Elo que van ganando o perdiendo; al tocar a uno se abre su ficha, con sus desempates, su rendimiento y todas sus partidas. Si el torneo es por equipos, también están los equipos. Cuando repasas una partida en directo y llega una jugada, se dice cuál ha sido, por ejemplo «42 blancas, torre Eva cinco», sin mover el tablero. El menú de la partida es más corto, con dos apartados. Y todos los menús y ventanas tienen arriba a la derecha una X, Cerrar, que sale de golpe de todo."
+    },
+    {
+      "fecha": "2026-12-17",
       "titulo": "Escanear una partida con la cámara (en fase beta)",
       "texto": "En Tablero de análisis hay una opción nueva: «Escanear una partida con la cámara». Pones el tablero en una mesa y el móvil quieto, en un soporte o apoyado en algo, con las piezas en la posición inicial. La aplicación te guía con la voz hasta ver el tablero entero y después va apuntando las jugadas. Está en pruebas y puede fallar: si falla, en esa misma pantalla puedes compartir un informe de la prueba."
     },
@@ -102,6 +107,7 @@
       "texto": [
         "La pantalla de Torneos tiene cuatro secciones: En juego, Finalizados, Próximos y Buscar. En la sección En juego, los torneos que tienen partidas en vivo en ese momento salen siempre los primeros.",
         "Al entrar en un torneo ves las partidas de la ronda, mesa por mesa, con su estado: en juego o el resultado. Con «Mostrar todas las rondas» pasas a otra ronda.",
+        "El botón Clasificación está encima de la primera partida. De cada jugador se dice el puesto, los puntos, las partidas jugadas y el Elo que gana o pierde en el torneo. Al tocar un nombre dos veces se abre su ficha, con sus desempates y sus partidas. La clasificación la calcula Lichess y se actualiza cada pocos minutos: arriba dice de qué hora son los datos. También se llega desde el menú de la partida.",
         "Una partida en juego se abre en la posición actual y se va poniendo al día sola. Una partida terminada se abre en la posición inicial."
       ]
     },
@@ -114,7 +120,7 @@
         "Al pulsar Inicio vuelves a la posición inicial y el lector se coloca en Siguiente, para empezar a pasar jugadas.",
         "Al pasar una jugada suena la pieza y el lector dice la jugada. El número se dice solo en la jugada de las blancas.",
         "Reproducir pasa las jugadas solo. Su velocidad se elige en Ajustes generales, Preferencias.",
-        "En una partida en directo, si estás repasando jugadas y llega una nueva, el tablero no se mueve. El botón Final te lleva a la posición actual.",
+        "En una partida en directo, si estás repasando jugadas y llega una nueva, se dice cuál ha sido, con su número y su bando, y el tablero no se mueve. El botón Final te lleva a la posición actual.",
         "En la última jugada de una partida terminada se dice también cómo acabó: «Última jugada, ganan blancas», «ganan negras» o «tablas»."
       ]
     },
@@ -124,7 +130,7 @@
         "El botón Leer posición está arriba a la derecha. Dice dónde está cada pieza, primero las blancas y después las negras, y a quién le toca jugar. Puedes pulsarlo las veces que quieras.",
         "Encima del tablero están los dos jugadores: las blancas a la izquierda y las negras a la derecha. De cada uno se dice el nombre, el título, el Elo y el país. Al tocar dos veces a un jugador se oyen las piezas de su bando: a la izquierda, solo las blancas; a la derecha, solo las negras.",
         "Debajo de cada nombre está su reloj. El lector dice el bando y el tiempo, con minutos y segundos. Al tocarlo dos veces dice el tiempo de ese instante.",
-        "Debajo del tablero, a la derecha de la jugada, está el botón Resumen. Dice la última jugada, a quién le toca, los dos relojes y, si el motor está activado, su valoración y la jugada que propone. Si repasas una partida en directo, dice también cuántas jugadas va por delante.",
+        "Debajo del tablero, a la derecha de la jugada, está el botón Resumen. Dice la última jugada, a quién le toca, los dos relojes y, si el motor está activado, su valoración y la jugada que propone. Si repasas una partida en directo, dice en qué jugada estás y por cuál va la partida.",
         "En el menú de la partida, Datos de la partida reúne todo lo que se sabe de cada jugador, de la partida y del torneo."
       ]
     },
@@ -148,7 +154,7 @@
       "titulo": "Mover piezas y analizar por tu cuenta",
       "texto": [
         "Toca la pieza que quieres mover y después la casilla a la que va. Lo que muevas queda como una variante tuya, sin tocar la partida.",
-        "Al volver a pasar por una jugada que tiene variantes, Siguiente abre un cuadro para elegir: la línea principal primero y después línea uno, línea dos y las demás. Se puede quitar en el menú de la partida, en Ajustes rápidos.",
+        "Al volver a pasar por una jugada que tiene variantes, Siguiente abre un cuadro para elegir: la línea principal primero y después línea uno, línea dos y las demás. Se puede quitar en el menú de la partida, en «Tablero y ajustes».",
         "En el menú de la partida, arriba a la derecha, está Anotar esta jugada: comentarios, valoraciones, subir una variante a línea principal o borrarla.",
         "Al salir de una partida en la que has añadido algo se te pregunta si quieres guardarla, y dónde: en la carpeta y la base de datos que elijas. También puedes salir sin guardar, o cancelar y seguir en la partida. Para guardar sin salir, usa el menú de la partida. Si el teléfono cierra la aplicación con algo sin guardar, al abrirla otra vez se te ofrece seguir."
       ]
@@ -156,8 +162,8 @@
     {
       "titulo": "Compartir o guardar una partida",
       "texto": [
-        "En el menú de la partida, arriba a la derecha, «Compartir el PGN de esta partida» abre directamente el menú de compartir del teléfono.",
-        "En ese mismo menú, en Posición, hay tres opciones. «Compartir esta posición en FEN» abre el menú de compartir del teléfono para enviarla ya por WhatsApp, correo u otra aplicación. «Copiar esta posición en FEN» solo la guarda en el portapapeles, para pegarla tú donde quieras. «Compartir esta posición como imagen» envía una foto del tablero con las piezas y las letras y números de las casillas, visto como lo tienes en pantalla. El FEN es una línea de texto que describe la posición completa: cualquier programa de ajedrez la entiende.",
+        "En el menú de la partida, arriba a la derecha, entra en «Compartir y exportar». «Compartir el PGN de esta partida» abre directamente el menú de compartir del teléfono.",
+        "En ese mismo apartado hay tres opciones para la posición. «Compartir esta posición en FEN» abre el menú de compartir del teléfono para enviarla ya por WhatsApp, correo u otra aplicación. «Copiar esta posición en FEN» solo la guarda en el portapapeles, para pegarla tú donde quieras. «Compartir esta posición como imagen» envía una foto del tablero con las piezas y las letras y números de las casillas, visto como lo tienes en pantalla. El FEN es una línea de texto que describe la posición completa: cualquier programa de ajedrez la entiende.",
         "Para abrir una posición que te han enviado en FEN: cópiala, entra en Tablero de análisis desde el menú principal, pulsa «Pegar una posición en FEN» y pégala. Se abre una partida que empieza en esa posición; al salir se te pregunta si quieres guardarla.",
         "Si lo que te han enviado es una foto del tablero y no un FEN, la aplicación no puede leerla: monta la posición con «Colocar las piezas», en Tablero de análisis.",
         "Si has añadido algo tuyo a la partida, antes se te pregunta si la quieres con tus análisis o solo la partida original.",
@@ -198,7 +204,7 @@
       "texto": [
         "En Ajustes generales, Lectura, eliges si las jugadas se dicen en lenguaje normal o en lenguaje fonético: Ana, Bela, César, David, Eva, Félix, Gustavo y Héctor.",
         "En Ajustes generales, Tablero, están el tipo y el tamaño del tablero, el sonido de la pieza, la vibración y un botón para probar el sonido.",
-        "En el menú de la partida, «Ver solo el tablero» esconde las jugadas para dejar el tablero lo más grande posible."
+        "En el menú de la partida, dentro de «Tablero y ajustes», «Ver solo el tablero» esconde las jugadas para dejar el tablero lo más grande posible."
       ]
     },
     {

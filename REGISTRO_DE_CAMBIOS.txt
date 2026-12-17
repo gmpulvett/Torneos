@@ -298,3 +298,13 @@ V26 (17/12/2026, noche). SIN PUBLICAR todavía: hace falta el sí de Daniel.
 - 21:16, decidido por Daniel: el escáner deja de estar oculto y va en un solo sitio, Tablero de análisis, con el rótulo «en fase beta». Se publica.
   «Deshacer» desaparece (deshacer es borrar): «Volver una jugada atrás» no borra; al jugar otra cosa se dice «Nueva variante»; «Borrar la jugada X» quita de verdad la que se acaba de dejar atrás o, si no, la última.
   Informe de la prueba: escaner.js lleva un diario de la sesión (sessionStorage dc.escDiario) y la primera pantalla ofrece «Compartir el informe de la última prueba». No se envía nada solo.
+
+V27 (17/12/2026, 22:46). Pedido de Daniel.
+- Directo repasando: la jugada nueva se dice («42 blancas, torre Eva cinco») con un aviso tranquilo en la cola de decirSeguido (fija: no la borra pasar jugadas; como mucho cuatro). Cambia la decisión del 15/12.
+  En la última jugada ya no se dice «Nueva jugada:» delante. Resumen: «Estás en la 20 blancas…», «La partida va por la 42 negras…» (antes, cuántas medias jugadas faltaban).
+- Clasificación (vistas.js R.clasificacion, rutas clasificacion/TORNEO y clasificacion/TORNEO/JUGADOR): puesto, puntos, partidas, Elo, rendimiento, desempates, sus partidas y equipos. Nada se calcula aquí: datos de Lichess.
+  /broadcast/ID/players y /teams/standings no llevan cabecera CORS (en lila, HttpFilter solo la pone en /api/), así que la tarea .github/workflows/clasificaciones.yml los copia a la rama «datos»
+  y la aplicación los lee de raw.githubusercontent.com. La aplicación prueba antes con Lichess, una vez por sesión. GitHub para las tareas programadas tras 60 días sin actividad en el repositorio.
+- Información del torneo: jugadores destacados y enlaces oficiales (página, clasificación, reglamento).
+- Menú de la partida en dos apartados (Compartir y exportar; Tablero y ajustes); fuera Girar, que ya está en la barra. X «Cerrar» en todas las ventanas (cierra todo) además de Volver (al menú);
+  X en la barra (btnCerrar) en las secciones del menú y lo que cuelga de ellas (DE_PASO): vuelve de golpe a la pantalla de antes.

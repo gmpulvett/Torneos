@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ajedrez en vivo">
 <title>Ajedrez en vivo</title>
-<link rel="manifest" href="manifest.webmanifest?v=26">
-<link rel="icon" href="iconos/icono-192.png?v=26">
-<link rel="apple-touch-icon" href="iconos/icono-180.png?v=26">
-<link rel="stylesheet" href="estilos.css?v=26">
+<link rel="manifest" href="manifest.webmanifest?v=27">
+<link rel="icon" href="iconos/icono-192.png?v=27">
+<link rel="apple-touch-icon" href="iconos/icono-180.png?v=27">
+<link rel="stylesheet" href="estilos.css?v=27">
 </head>
 <body>
 <div id="aviso" class="soloLector" role="status" aria-live="polite"></div>
@@ -34,6 +34,9 @@
   <button id="btnLeer" class="icono realce" type="button" aria-label="Leer posición" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>
   </button>
+  <button id="btnCerrar" class="icono" type="button" aria-label="Cerrar" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
   <button id="btnPartida" class="icono" type="button" aria-label="Menú de la partida" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true" class="puntos"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01"/></svg>
   </button>
@@ -54,19 +57,19 @@
     <a href="#/acerca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v5.500M12 7.500v.01M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg>Información</a>
   </nav>
   </div>
-  <button type="button" class="fuera" data-cerrar aria-label="Cerrar el menú"></button>
+  <button type="button" class="fuera" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </dialog>
 <dialog id="dlg" aria-labelledby="dlgTitulo"></dialog>
-<script src="lib/chess.js?v=26"></script>
-<script src="nucleo.js?v=26"></script>
-<script src="aperturas.js?v=26"></script>
-<script src="piezas.js?v=26"></script>
-<script src="sonido.js?v=26"></script>
-<script src="motor.js?v=26"></script>
-<script src="app.js?v=26"></script>
-<script src="partida.js?v=26"></script>
-<script src="vistas.js?v=26"></script>
-<script src="zip.js?v=26"></script>
-<script src="bases.js?v=26"></script>
+<script src="lib/chess.js?v=27"></script>
+<script src="nucleo.js?v=27"></script>
+<script src="aperturas.js?v=27"></script>
+<script src="piezas.js?v=27"></script>
+<script src="sonido.js?v=27"></script>
+<script src="motor.js?v=27"></script>
+<script src="app.js?v=27"></script>
+<script src="partida.js?v=27"></script>
+<script src="vistas.js?v=27"></script>
+<script src="zip.js?v=27"></script>
+<script src="bases.js?v=27"></script>
 </body>
 </html>

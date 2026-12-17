@@ -167,10 +167,12 @@
     const estado = el('p', { class: 'estado', tabindex: '-1' }, estadoVisto, estadoDicho);
     /** Todo lo que importa de la posición en la que se está, de una vez: la jugada, a quién le toca, los relojes y, con el motor activado, su valoración y su jugada. */
     function resumen() {
-      const n = P.nodo, p = [n.padre ? 'Última jugada: ' + N.decirConNumero(n, aj.fonetico) + '.' : 'Posición inicial.'], u = N.ultimoOficial(P.arbol), fin = finDicho(n);
-      let faltan = 0; if (vivo() && enLineaOficial(n)) for (let x = u; x && x !== n; x = x.padre) faltan++;
+      const n = P.nodo, u = N.ultimoOficial(P.arbol), fin = finDicho(n);
+      // Repasando una partida en juego, se dice dónde se está y, después, por dónde va la partida de verdad: el número, quién ha movido y la jugada.
+      const detras = vivo() && u.padre && u !== n;
+      const p = [!n.padre ? 'Posición inicial.' : detras ? 'Estás en la ' + conBando(n) : 'Última jugada: ' + N.decirConNumero(n, aj.fonetico) + '.'];
       p.push(fin || (n.fen.split(' ')[1] === 'w' ? 'Juegan las blancas.' : 'Juegan las negras.'));
-      if (faltan) p.push('La partida va ' + (faltan === 1 ? 'una jugada' : faltan + ' jugadas') + ' por delante.');
+      if (detras) p.push('La partida va por la ' + conBando(u));
       const r = cfg.relojes ? cfg.relojes(n) : null;
       for (const c of ['w', 'b']) if (r && r[c] != null) p.push(J[c].rotulo + ': ' + A.relojDicho(r[c]) + '.');
       if (P.motor) {
@@ -283,6 +285,8 @@
       return 'Última jugada, ' + r + '.';
     }
     const ultimaDicha = () => finDicho(P.nodo) || 'Es la última jugada.';
+    /** «42 blancas, torre Eva cinco.» Para hablar de una jugada que no es la que se tiene delante: con su número y su bando, sea de quien sea. */
+    const conBando = (n) => n.num + (n.color === 'w' ? ' blancas, ' : ' negras, ') + N.decirJugada(n, aj.fonetico) + '.';
     /** Lo que dice el lector al pasar a una jugada: el número solo en la de las blancas. */
     function textoDe(n) {
       if (!n.padre) return 'Posición inicial.' + (aj.leerComentarios && n.coment ? ' ' + n.coment : '');
@@ -612,23 +616,24 @@
     }
 
     // ----- Menú de la partida (arriba a la derecha) -----
+    /** Lo que hace una ventana abierta desde el menú de la partida al cerrarse con Volver: regresar a ese menú, sobre la misma opción. Con la X se cierra todo. */
+    const volverAlMenu = (opcion) => (todo) => { if (!todo) setTimeout(() => { if (raiz.isConnected && !document.querySelector('#dlg[open]')) abrirMenu(opcion); }, 0); };
     function verDatos() {
       // Se abre desde el menú de la partida y, al salir, se vuelve a ese menú, sobre la misma opción.
-      const alSalir = () => setTimeout(() => { if (raiz.isConnected && !document.querySelector('#dlg[open]')) abrirMenu('Datos de la partida'); }, 0);
       const fila = ([k, v]) => el('p', null, el('span', { class: 'nota', text: k + ': ' }), v);
       const vale = (x) => x && x[1] != null && x[1] !== '';
       let d = cfg.datos ? cfg.datos() : [];
       // Lista simple (bases propias) o por apartados (retransmisiones): Blancas, Negras, Partida y Torneo.
       if (d.length && !d[0].titulo) d = [{ titulo: '', filas: d }];
       const cajas = d.map((ap) => ({ ap, caja: el('div', { class: 'columna' }, ap.filas.filter(vale).map(fila)) })).filter((x) => x.caja.firstChild || x.ap.fide);
-      A.ventana('Datos de la partida', cajas.length ? cajas.map((x) => [x.ap.titulo ? el('h3', { text: x.ap.titulo }) : null, x.caja]) : [el('p', { class: 'nota', text: 'Esta partida no trae más datos.' })], alSalir, 'datos', 'Volver al menú de la partida');
+      A.ventana('Datos de la partida', cajas.length ? cajas.map((x) => [x.ap.titulo ? el('h3', { text: x.ap.titulo }) : null, x.caja]) : [el('p', { class: 'nota', text: 'Esta partida no trae más datos.' })], volverAlMenu('Datos de la partida'), 'datos', 'Volver al menú de la partida');
       // La ficha de la FIDE llega después y se añade en silencio a su jugador.
       for (const x of cajas) if (x.ap.fide && cfg.datosFide) cfg.datosFide(x.ap.fide).then((fs) => { if (x.caja.isConnected) x.caja.append(...fs.filter(vale).map((f) => fila([f[0], String(f[1])]))); }).catch(() => {});
     }
     function abrirMenu(enfocar) {
       // Las piezas de la imagen para compartir se preparan al abrir este menú, no al abrir la partida.
       setTimeout(prepararFiguras, 300);
-      const cerrarY = (f) => () => { A.cerrarVentana(); f(); };
+      const cerrarY = (f) => () => { A.cerrarVentana(true); f(); };
       const orden = (texto, f, clase, apagado) => el('button', { type: 'button', class: clase || '', text: texto, disabled: !!apagado, onclick: cerrarY(f) });
       // Ajuste rápido: un solo botón que dice su estado y lo cambia con un toque, sin cerrar el menú.
       const rapido = (k, t, despues) => {
@@ -636,20 +641,25 @@
         b.addEventListener('click', () => { A.ponerAjuste(k, !aj[k]); pinta(); A.decir(aj[k] ? 'Activado.' : 'Desactivado.'); if (despues) despues(); });
         pinta(); return b;
       };
-      const grupo = (t, ...bs) => { const l = bs.flat().filter(Boolean); return l.length ? [el('h3', { text: t }), el('div', { class: 'columna' }, l)] : []; };
-      const extras = (cfg.menu ? cfg.menu() : []).filter(Boolean);
-      A.ventana('Menú de la partida', [
-        grupo('Partida', orden('Compartir el PGN de esta partida', () => cfg.exportar && cfg.exportar()), cfg.exportarMas ? orden('Exportar la ronda o el torneo', cfg.exportarMas) : null,
-          cfg.guardar ? orden('Guardar en mis bases de datos', cfg.guardar) : null, (cfg.guardados ? cfg.guardados() : []).map((x) => orden(x.texto, x.accion)), orden('Anotar esta jugada', anotar), orden('Datos de la partida', verDatos),
-          extras.map((x) => orden(x.texto, x.accion, x.clase, x.desactivado))),
-        grupo('Posición', orden('Compartir esta posición en FEN', compartirFen), orden('Copiar esta posición en FEN', copiarFen), orden('Compartir esta posición como imagen', compartirImagen)),
-        grupo('Tablero', orden(aj.soloTablero ? 'Mostrar la notación' : 'Ver solo el tablero', alternarSolo), orden('Girar el tablero', girar)),
-        grupo('Ajustes rápidos', rapido('sonido', 'Sonido de la pieza al caer'), rapido('vibracion', 'Vibración al mover la pieza'),
+      const columna = (...bs) => el('div', { class: 'columna' }, bs.flat().filter(Boolean));
+      const lista = (xs) => (xs || []).filter(Boolean).map((x) => orden(x.texto, x.accion, x.clase, x.desactivado));
+      // Un apartado del menú: se abre en el mismo sitio, con Volver (al menú) y la X (cerrar todo).
+      const apartado = (nombre, hacer) => el('button', { type: 'button', class: 'abre', text: nombre, onclick: () => { A.cerrarVentana(true); A.ventana(nombre, hacer(), volverAlMenu(nombre), 'hoja', 'Volver al menú de la partida'); } });
+      const guardar = [cfg.guardar ? orden('Guardar en mis bases de datos', cfg.guardar) : null, lista(cfg.guardados && cfg.guardados())];
+      A.ventana('Menú de la partida', columna(
+        orden('Datos de la partida', verDatos),
+        cfg.clasificacion ? orden('Clasificación del torneo', cfg.clasificacion) : null,
+        orden('Anotar esta jugada', anotar),
+        guardar,
+        apartado('Compartir y exportar', () => columna(orden('Compartir el PGN de esta partida', () => cfg.exportar && cfg.exportar()), cfg.exportarMas ? orden('Exportar la ronda o el torneo', cfg.exportarMas) : null,
+          orden('Compartir esta posición como imagen', compartirImagen), orden('Compartir esta posición en FEN', compartirFen), orden('Copiar esta posición en FEN', copiarFen))),
+        apartado('Tablero y ajustes', () => columna(orden(aj.soloTablero ? 'Mostrar la notación' : 'Ver solo el tablero', alternarSolo),
+          rapido('sonido', 'Sonido de la pieza al caer'), rapido('vibracion', 'Vibración al mover la pieza'),
           rapido('fonetico', 'Lenguaje fonético al leer las jugadas', () => { reconstruir(); pintar(); }),
           cfg.propia ? rapido('leerComentarios', 'Leer los comentarios de la partida', pintar) : null,
           rapido('cuadroVar', 'Cuadro para elegir la variante'),
-          orden('Todos los ajustes', () => A.ir('ajustes'))),
-      ].flat(), null, 'hoja');
+          orden('Todos los ajustes', () => A.ir('ajustes')))),
+        lista(cfg.menu && cfg.menu())), null, 'hoja');
       if (typeof enfocar === 'string') { const b = [...document.querySelectorAll('#dlg button')].find((x) => x.textContent === enfocar); if (b) b.focus(); }
     }
 
@@ -670,7 +680,7 @@
     const tic = setInterval(() => { if (vivo() && !document.hidden && !A.conVentana()) pintarRelojes(); }, 250);
 
     return {
-      raiz, P, irA, textoDe, insertar, reconstruir, anadir, pintar, pintarEstado,
+      raiz, P, irA, textoDe, conBando, insertar, reconstruir, anadir, pintar, pintarEstado,
       destruir() { document.documentElement.classList.remove('enPartida'); document.removeEventListener('focusin', alEnfocarOtro); document.removeEventListener('visibilitychange', alOcultar); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
     };
   };
