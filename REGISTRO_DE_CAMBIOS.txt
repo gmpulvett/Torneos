@@ -1,4 +1,4 @@
-REGISTRO DE CAMBIOS - Direct Chess (antes «Torneos en vivo»; aplicación web instalable). Solo para Claude.
+REGISTRO DE CAMBIOS - Ajedrez en vivo (antes «Direct Chess» y «Torneos en vivo»; aplicación web instalable). Solo para Claude.
 
 V1 (15/12/2026). Primera versión.
 - Tecnología: página web instalable (PWA), sin compilación. JavaScript simple en archivos sueltos:
@@ -226,3 +226,5 @@ V13 (17/12/2026). Fluidez, guardar o descartar, girar, opciones de las bases (pe
 - Opciones de base: compartir, añadir PGN, copia, copiar partidas en otra base. De carpeta: añadir un PGN.
 - Ventanas: los títulos largos ya no las sacan por un lado; sin guiones bajos. Volver de Ajustes abiertos desde una partida regresa a la partida, no al menú.
 - «Línea principal / Línea uno» en el cuadro de variantes: sin tocar; Daniel lo está pensando.
+
+V14 (17/12/2026). Nombre nuevo: «Ajedrez en vivo» (decidido por Daniel). Solo cambian los textos; la dirección web y lo guardado en el dispositivo son los mismos.

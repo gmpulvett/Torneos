@@ -240,7 +240,7 @@
   const vista = $('#vista'), h1 = $('#titulo'), btnAtras = $('#btnAtras'), btnLeer = $('#btnLeer'), btnPartida = $('#btnPartida'), menu = $('#menu');
   const btnPAnt = $('#bPartidaAnt'), btnPSig = $('#bPartidaSig');
   /** corto: lo que cabe en la barra de arriba cuando el título entero no cabe. */
-  function titulo(t, corto) { h1.textContent = corto || t; document.title = t + ' · Direct Chess'; }
+  function titulo(t, corto) { h1.textContent = corto || t; document.title = t + ' · Ajedrez en vivo'; }
   /** Pone el contenido de la pantalla (se saltan los huecos). */
   function poner(...hs) { estrenar(); vista.replaceChildren(...hs.flat().filter((x) => x != null && x !== false)); }
   /** Los nombres de ronda de Lichess vienen en inglés. */

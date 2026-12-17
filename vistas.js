@@ -649,7 +649,7 @@
     A.titulo('Información'); const c = await cargarContenido(); if (!sigue()) return;
     const d = c.desarrollador || {};
     A.poner(
-      el('section', { class: 'bloque' }, el('h2', { text: 'Direct Chess' }), el('p', { text: 'Aplicación gratuita para seguir torneos de ajedrez en directo, pensada para usarse con lector de pantalla y también sin él.' }),
+      el('section', { class: 'bloque' }, el('h2', { text: 'Ajedrez en vivo' }), el('p', { text: 'Aplicación gratuita para seguir torneos de ajedrez en directo, pensada para usarse con lector de pantalla y también sin él.' }),
         d.correo ? el('p', null, 'Desarrollador. Contacto: ', el('a', { href: 'mailto:' + d.correo, text: d.correo })) : null,
         d.apoyo && /^https:\/\//.test(d.apoyo) ? el('p', null, el('a', { href: d.apoyo, target: '_blank', rel: 'noopener', text: 'Apoyar el proyecto' })) : null),
       el('section', { class: 'bloque' }, el('h2', { text: 'Datos y licencias' }),

@@ -1,7 +1,7 @@
 // Guarda la aplicación para que abra al instante y sin conexión. Los datos de Lichess no se guardan: siempre van a la red.
 // Cómo llegan las versiones nuevas: la página (index.html) se pide siempre a la red, con un tope de espera corto; ella nombra cada archivo con su número de versión (?v=N).
 // Los archivos con número de versión se sirven de lo guardado sin preguntar a la red: abrir la aplicación cuesta una sola petición pequeña.
-const V = '13', CACHE = 'torneos-v' + V;
+const V = '14', CACHE = 'torneos-v' + V;
 const CON_VERSION = ['estilos.css', 'app.js', 'partida.js', 'vistas.js', 'bases.js', 'nucleo.js', 'aperturas.js', 'piezas.js', 'sonido.js', 'motor.js', 'lib/chess.js',
   'manifest.webmanifest', 'iconos/icono-192.png', 'iconos/icono-180.png'];
 const SUELTOS = ['./', 'index.html', 'contenido.json', 'iconos/icono-512.png'];

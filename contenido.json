@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-17",
+      "titulo": "Nombre nuevo: Ajedrez en vivo",
+      "texto": "La aplicación, que se llamaba Direct Chess, se llama ahora Ajedrez en vivo. Todo lo demás sigue igual, y lo que tengas guardado no cambia."
+    },
+    {
+      "fecha": "2026-12-17",
       "titulo": "Más rápida, y tú decides qué se guarda",
       "texto": "Los menús y las pantallas salen en el acto, sin animaciones. Al salir de una partida con cambios se te pregunta si quieres guardarla, dónde, o salir sin guardar; nada entra ya solo en tus bases. El Tablero de análisis abre directamente una partida nueva, una posición en FEN o una posición para montar. En la barra de la partida hay un botón para girar el tablero, y Anterior y Siguiente destacan en ámbar. Las opciones de cada base permiten compartirla, copiarla, añadirle partidas y llevar sus partidas a otra base."
     },
@@ -27,7 +32,7 @@
     },
     {
       "fecha": "2026-12-15",
-      "titulo": "Nace Direct Chess",
+      "titulo": "Nace Ajedrez en vivo",
       "texto": "Torneos de ajedrez en directo, con los datos de Lichess. Tablero que se oye y se toca con VoiceOver y TalkBack, motor de análisis, tus propias bases de datos en PGN, reloj de ajedrez y cronómetro de posiciones. Aquí se irá contando lo nuevo que llegue."
     }
   ],
