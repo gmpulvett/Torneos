@@ -228,7 +228,7 @@
             if (!prom) return;
           }
           const h = N.agregar(P.arbol, P.nodo, { from: P.sel, to: c, promotion: prom }, { mio: true });
-          if (h) { detenerRepro(); reconstruir(); irA(h, { adelante: true, aMano: true }); if (cfg.alEditar) cfg.alEditar(); }
+          if (h) { detenerRepro(); insertar(h); irA(h, { adelante: true, aMano: true }); if (cfg.alEditar) cfg.alEditar(); }
           return;
         }
         if (!pieza || pieza.color !== ch.turn()) { A.decir('Jugada ilegal.'); return; }
@@ -302,26 +302,52 @@
       const b = el('button', { type: 'button', class: n.mio ? 'mia' : '', text: visible(n, completo), 'aria-label': N.decirConNumero(n, aj.fonetico) + (signos ? ', ' + signos : '') + (aj.verEvals && n.ev != null ? ', ' + N.evalDicha(n.ev) : ''), onclick: () => irA(n) });
       P.botones.set(n.id, b); return b;
     }
+    /** Escribe una línea de jugadas dentro de «cont», con sus comentarios y, detrás de cada jugada, sus variantes entre paréntesis. */
+    function linea(cont, nodo, forzar) {
+      let n = nodo, f = forzar;
+      while (n) {
+        if (n.antes) { cont.append(el('span', { class: 'com', text: n.antes + ' ' })); f = true; }
+        cont.append(botonDeJugada(n, f), ' '); f = false;
+        if (aj.verEvals && n.ev != null) cont.append(el('span', { class: 'ev', 'aria-hidden': 'true', text: N.evalVisible(n.ev) + ' ' }));
+        const com = [n.comLi, n.coment].filter(Boolean).join(' ');
+        if (com) { cont.append(el('span', { class: 'com', text: com + ' ' })); f = true; }
+        if (n === N.siguiente(n.padre)) for (const v of n.padre.hijos) if (v !== n) { cont.append(variante(v)); f = true; }
+        n = N.siguiente(n);
+      }
+    }
+    function variante(v) { const s = el('span', { class: 'var' }, '('); linea(s, v, true); if (s.lastChild.nodeType === 3) s.lastChild.remove(); s.append(') '); return s; }
+    /**
+     * Una jugada que se acaba de hacer en el tablero: se añade en su sitio sin rehacer la notación. En un libro con cientos de jugadas, rehacerla entera
+     * hacía esperar y dejaba al lector sin el sitio en el que estaba.
+     */
+    function insertar(h) {
+      if (P.botones.has(h.id)) return;
+      const p = h.padre, bp = P.botones.get(p.id), prin = N.siguiente(p);
+      if (h.hijos.length || h.antes || h.coment || h.comLi) { reconstruir(); return; }
+      if (h === prin && p.hijos.length === 1 && bp) {
+        // Sigue al final de una línea: va detrás de lo último de esa línea (y, si es una variante, dentro de su paréntesis).
+        const cont = bp.parentNode, cierre = cont === jugadas ? null : cont.lastChild;
+        let previo = cierre ? cierre.previousSibling : cont.lastChild; while (previo && previo.nodeType === 3 && !previo.data.trim()) previo = previo.previousSibling;
+        const b = botonDeJugada(h, !previo || previo.nodeName !== 'BUTTON');
+        if (cierre) { cont.insertBefore(document.createTextNode(' '), cierre); cont.insertBefore(b, cierre); } else cont.append(b, ' ');
+        return;
+      }
+      const bm = h !== prin && P.botones.get(prin.id);
+      if (!bm) { reconstruir(); return; }
+      // Variante nueva: detrás de la jugada principal, de sus comentarios y de las variantes que ya tenía.
+      let x = bm.nextSibling; while (x && (x.nodeType === 3 ? !x.data.trim() : x.nodeName === 'SPAN' && !(x.classList.contains('com') && N.siguiente(prin) && N.siguiente(prin).antes && x.nextSibling === P.botones.get(N.siguiente(prin).id)))) x = x.nextSibling;
+      const ant = x ? x.previousSibling : bm.parentNode.lastChild; if (ant.nodeName === 'BUTTON') bm.parentNode.insertBefore(document.createTextNode(' '), x);
+      bm.parentNode.insertBefore(variante(h), x);
+      // La jugada principal que sigue, si es de negras, lleva ahora su número delante.
+      const s = N.siguiente(prin), bs = s && P.botones.get(s.id); if (bs && bs.textContent !== visible(s, true)) bs.textContent = visible(s, true);
+    }
     function reconstruir() {
       jugadas.replaceChildren(); P.botones.clear(); P.marcado = null;
       const intro = [P.arbol.raiz.comLi, P.arbol.raiz.coment].filter(Boolean).join(' ');
       if (intro) jugadas.append(el('span', { class: 'com', text: intro + ' ' }));
       const primero = N.siguiente(P.arbol.raiz);
       if (!primero) { jugadas.append(el('span', { class: 'nota', text: 'Todavía no hay jugadas.' })); return; }
-      (function linea(cont, nodo, forzar) {
-        let n = nodo, f = forzar;
-        while (n) {
-          if (n.antes) { cont.append(el('span', { class: 'com', text: n.antes + ' ' })); f = true; }
-          cont.append(botonDeJugada(n, f), ' '); f = false;
-          if (aj.verEvals && n.ev != null) cont.append(el('span', { class: 'ev', 'aria-hidden': 'true', text: N.evalVisible(n.ev) + ' ' }));
-          const com = [n.comLi, n.coment].filter(Boolean).join(' ');
-          if (com) { cont.append(el('span', { class: 'com', text: com + ' ' })); f = true; }
-          if (n === N.siguiente(n.padre)) for (const v of n.padre.hijos) if (v !== n) {
-            const s = el('span', { class: 'var' }, '('); linea(s, v, true); if (s.lastChild.nodeType === 3) s.lastChild.remove(); s.append(') '); cont.append(s); f = true;
-          }
-          n = N.siguiente(n);
-        }
-      })(jugadas, primero, true);
+      linea(jugadas, primero, true);
       marcarActual();
     }
     /**
@@ -503,7 +529,7 @@
     function jugarSugerida(i) {
       const l = P.lineas.filter((x) => x.fen === P.nodo.fen)[i], m = l && N.lineaDeMotor(P.nodo.fen, l.pv, 1)[0]; if (!m) return;
       const h = N.agregar(P.arbol, P.nodo, m.san, { mio: true });
-      if (h) { reconstruir(); irA(h, { adelante: true }); if (cfg.alEditar) cfg.alEditar(); }
+      if (h) { insertar(h); irA(h, { adelante: true }); if (cfg.alEditar) cfg.alEditar(); }
     }
 
     // ----- Anotar -----
@@ -619,7 +645,7 @@
     const tic = setInterval(() => { if (vivo() && !document.hidden && !A.conVentana()) pintarRelojes(); }, 250);
 
     return {
-      raiz, P, irA, textoDe, reconstruir, anadir, pintar, pintarEstado,
+      raiz, P, irA, textoDe, insertar, reconstruir, anadir, pintar, pintarEstado,
       destruir() { document.documentElement.classList.remove('enPartida'); document.removeEventListener('focusin', alEnfocarOtro); document.removeEventListener('visibilitychange', alOcultar); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
     };
   };

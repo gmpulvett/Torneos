@@ -255,13 +255,15 @@
   let esperaHasta = 0;
   async function pedir(ruta, tipo) {
     if (Date.now() < esperaHasta) throw new ErrorDeDatos('espera');
+    // Con mala cobertura una petición puede quedarse colgada un minuto: se corta antes, para que la aplicación lo diga o lo vuelva a intentar. Los torneos enteros pesan más.
+    const corte = new AbortController(), tope = setTimeout(() => corte.abort(), /\/broadcast\/[^-].*\.pgn$/.test(ruta) ? 60000 : 12000);
     let r;
-    try { r = await fetch('https://lichess.org' + ruta, { headers: { Accept: tipo === 'json' ? 'application/json' : 'application/x-chess-pgn' } }); }
-    catch (e) { throw new ErrorDeDatos('red'); }
+    try { r = await fetch('https://lichess.org' + ruta, { signal: corte.signal, headers: { Accept: tipo === 'json' ? 'application/json' : 'application/x-chess-pgn' } }); }
+    catch (e) { clearTimeout(tope); throw new ErrorDeDatos('red'); }
     if (r.status === 429) { esperaHasta = Date.now() + 61000; throw new ErrorDeDatos('espera'); }
     if (r.status === 404) throw new ErrorDeDatos('noExiste');
     if (!r.ok) throw new ErrorDeDatos('servidor');
-    return tipo === 'json' ? r.json() : r.text();
+    try { return await (tipo === 'json' ? r.json() : r.text()); } catch (e) { throw new ErrorDeDatos(corte.signal.aborted || e instanceof TypeError ? 'red' : 'servidor'); } finally { clearTimeout(tope); }
   }
   /**
    * Lo mismo, pero si se ha pedido hace menos de «ms» se da lo que ya se tenía, sin esperar a la red.
@@ -397,6 +399,8 @@
       if (!sigue()) return;
       estrenar(); vista.replaceChildren(el('p', { class: 'error', role: 'alert', text: mensajeDeError(e) }),
         el('button', { type: 'button', text: 'Reintentar', onclick: navegar }));
+      // Si fue por falta de conexión, en cuanto vuelve se carga solo.
+      if (e && e.tipo === 'red') window.addEventListener('online', () => { if (sigue()) navegar(); }, { once: true });
     }
     if (!sigue()) return;
     estrenar();

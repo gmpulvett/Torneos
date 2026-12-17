@@ -397,12 +397,16 @@
     A.decir((L.tags.White || 'Blancas') + ' contra ' + (L.tags.Black || 'Negras') + '. ' + (L.vivo ? 'Partida en juego. ' + (s.ultimo.padre ? 'Última jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.' : 'Todavía no hay jugadas.')
       : 'Partida terminada, ' + A.resultadoDicho(L.tags.Result) + '. Posición inicial.'));
 
-    let ocupado = false;
+    let ocupado = false, fallos = 0;
+    // Quien no ve la pantalla no tiene cómo saber que las jugadas han dejado de llegar: se le dice, una vez, y también cuando vuelven.
+    const sinLinea = () => { if (++fallos === 4) A.decirSeguido('Sin conexión con Lichess. Las jugadas nuevas no están llegando.'); };
+    const conLinea = () => { if (fallos >= 4) A.decirSeguido('Conexión recuperada.'); fallos = 0; };
     const mirar = async () => {
       if (!L.vivo || ocupado || document.hidden || A.conVentana()) return;
       ocupado = true;
       try {
         const n = await A.pedir(rutaRonda, 'json'); await A.libre(); if (!sigue()) return;
+        conLinea();
         A.anotarReciente(rutaRonda, n); rd.games = n.games || rd.games;
         const g2 = (n.games || []).find((x) => x.id === gid); if (!g2) return;
         const cambio = !L.g || g2.fen !== L.g.fen || g2.lastMove !== L.g.lastMove || g2.status !== L.g.status;
@@ -427,10 +431,12 @@
           else if (!soloCrece || termina) v.pintar();
           if (termina) setTimeout(() => { if (sigue()) A.decirSeguido('Partida terminada: ' + A.resultadoDicho(g2.status) + '.'); }, 400);
         }
-      } catch (e) { /* se reintenta en la próxima vuelta */ } finally { ocupado = false; }
+      } catch (e) { if (sigue() && !document.hidden) sinLinea(); /* se reintenta en la próxima vuelta */ } finally { ocupado = false; }
     };
     const sondeo = setInterval(mirar, 3000);
-    return () => { clearInterval(sondeo); vig.soltar(); v.destruir(); };
+    // Al volver a la aplicación se pregunta en el acto, sin esperar a la siguiente vuelta.
+    const alVolver = () => { if (!document.hidden) mirar(); }; document.addEventListener('visibilitychange', alVolver);
+    return () => { clearInterval(sondeo); document.removeEventListener('visibilitychange', alVolver); vig.soltar(); v.destruir(); };
   };
 
   R.analisis = async function () {

@@ -257,3 +257,8 @@ V19 (17/12/2026, pedido de las 15:04). Daniel confirma que con la V18 el menú y
 V20 (17/12/2026, 15:55). En directo, al pulsar Inicio se quedaba un par de segundos sin responder: era el primer toque y arrancaba el sonido. Ahora en ninguna partida arranca con un toque que no suena:
   solo al pasar a una jugada o con Final. Mientras no se haya hecho ninguna de las dos cosas, las jugadas que llegan en directo se dicen pero no suenan.
 - Motores: ni LC0 (2 posiciones por segundo en navegador) ni redes Maia de momento (decisión de Daniel). Dragon: comercial, no se puede distribuir.
+
+V21 (17/12/2026, 16:06). Revisión de velocidad de toda la aplicación (pedida por Daniel). Medido con procesador frenado 6 veces, 60 torneos, 100 mesas, base de 1500 y un libro de 1183 jugadas.
+- En reposo ninguna pantalla hace trabajo (salvo el reloj que corre y el motor). Todas las pantallas por debajo de 0,4 s en ese móvil lento, menos abrir el libro de 1183 jugadas (1,2 s: comprobar las jugadas).
+- Jugar una jugada en un libro rehacía toda la notación: ahora se inserta en su sitio (partida.js insertar, linea, variante).
+- Peticiones a Lichess con tope de 12 s (torneos enteros, 60). Antes una colgada paraba el directo. Aviso de conexión perdida (4 fallos seguidos) y recuperada. Recarga sola al volver la conexión. Al volver a la aplicación se consulta en el acto.

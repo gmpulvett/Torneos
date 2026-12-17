@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-17",
+      "titulo": "Revisión de velocidad y aviso si se corta la conexión",
+      "texto": "Al mover piezas en una partida o un libro largos, la jugada se añade en el acto. En una partida en directo, si se pierde la conexión con Lichess, la aplicación lo dice, y también cuando vuelve. Con mala cobertura ya no se queda esperando sin decir nada."
+    },
+    {
+      "fecha": "2026-12-17",
       "titulo": "En directo se leen todas las jugadas",
       "texto": "Si en una partida en directo se hacen varias jugadas muy seguidas, el lector las dice todas, una detrás de otra, aunque la voz se retrase un poco respecto al tablero. Además, las partidas se abren antes."
     },
