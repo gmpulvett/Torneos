@@ -3,7 +3,7 @@
     {
       "fecha": "2026-12-18",
       "titulo": "Dictar una partida por voz (en fase beta)",
-      "texto": "En Tablero de análisis hay una opción nueva: «Dictar una partida por voz». Pulsas «Empezar a dictar» y dices las jugadas, en lenguaje fonético («caballo Félix tres») o normal («caballo efe tres»). La aplicación repite cada jugada que apunta. Debajo del tablero hay un botón grande que dice «Dictado en curso»: con él paras y sigues cuando quieras. Al terminar, pulsas «Partida completada», pones los nombres y la guardas en tus bases. Las recomendaciones están en el botón «Cómo funciona». Además: al pasar la primera jugada de una partida ya no se salta a la segunda, y al activar el motor el lector se coloca en el nombre del motor, con las líneas a un gesto."
+      "texto": "En Tablero de análisis hay una opción nueva: «Dictar una partida por voz». Debajo del tablero hay un botón grande, Dictar: lo pulsas y dices una jugada o varias seguidas, en lenguaje fonético («caballo Félix tres») o normal («caballo efe tres»). Cuando callas, el teléfono deja de escuchar él solo y la aplicación repite lo que ha apuntado; para la jugada siguiente, vuelves a pulsar. Al terminar, pulsas «Partida completada», pones los nombres y la guardas en tus bases. Las recomendaciones están en el botón «Cómo funciona». Además: al pasar la primera jugada de una partida ya no se salta a la segunda, y al activar el motor el lector se coloca en el nombre del motor, con las líneas a un gesto."
     },
     {
       "fecha": "2026-12-17",
@@ -231,11 +231,12 @@
     {
       "titulo": "Dictar una partida por voz (en fase beta)",
       "texto": [
-        "Está en Tablero de análisis. Pulsa «Empezar a dictar» y di las jugadas desde la posición inicial. La aplicación repite cada jugada que apunta, con su número.",
-        "Debajo del tablero hay un botón grande. Mientras escucha dice «Dictado en curso. Pulsa para parar»; parado dice «Seguir dictando». Puedes parar y seguir las veces que quieras.",
+        "Está en Tablero de análisis. Debajo del tablero hay un botón grande, Dictar. Púlsalo y di una jugada, o varias seguidas, desde la posición inicial. Cuando callas, el teléfono deja de escuchar él solo y la aplicación repite lo que ha apuntado, con su número. Para la jugada siguiente, vuelve a pulsarlo.",
+        "Mientras el teléfono escucha, el lector de pantalla calla: es normal. Si no dices nada, a los pocos segundos deja de escuchar y lo avisa. El teléfono vibra al empezar a escuchar y al terminar.",
+        "La primera vez, el teléfono pide permiso para usar el micrófono y el reconocimiento de voz. Es un aviso del propio teléfono y solo sale una vez.",
         "Vale el lenguaje fonético y el normal; es preferible el fonético. Ejemplos: «Eva cuatro», «caballo Félix tres», «alfil por César seis», «Eva por David cinco», «caballo de Bela a David dos», «enroque corto», «Eva ocho, corona dama»; en normal, «caballo efe tres» o «de cinco».",
-        "Mejor con auriculares, hablando pausado y en un sitio sin ruido.",
-        "Con la voz puedes decir «atrás», que vuelve una jugada sin borrarla, y «borrar», que quita la última. En «Más opciones» puedes elegir una jugada de una lista o escribirla con el teclado.",
+        "Mejor con auriculares, hablando pausado y claro, y en un sitio sin ruido.",
+        "Con la voz puedes decir «atrás», que vuelve una jugada sin borrarla, y «borrar», que quita la última. En «Más opciones» puedes elegir una jugada de una lista, escribirla con el teclado o pedir que el teléfono vuelva a escuchar solo después de cada jugada.",
         "La partida solo se termina con el botón «Partida completada». El dictado lo hace el propio teléfono; según el modelo, la voz puede enviarse a Apple o a Google para reconocerla, igual que al dictar un mensaje."
       ]
     }

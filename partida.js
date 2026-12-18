@@ -661,7 +661,8 @@
         b.addEventListener('click', () => { A.ponerAjuste(k, !aj[k]); pinta(); A.decir(aj[k] ? 'Activado.' : 'Desactivado.'); if (despues) despues(); });
         pinta(); return b;
       };
-      const columna = (...bs) => el('div', { class: 'columna' }, bs.flat().filter(Boolean));
+      // flat(Infinity): «guardar» trae una lista dentro de otra; con un solo nivel, el botón de dentro salía escrito como «[object HTMLButtonElement]».
+      const columna = (...bs) => el('div', { class: 'columna' }, bs.flat(Infinity).filter(Boolean));
       const lista = (xs) => (xs || []).filter(Boolean).map((x) => orden(x.texto, x.accion, x.clase, x.desactivado));
       // Un apartado del menú: se abre en el mismo sitio, con Volver (al menú) y la X (cerrar todo).
       const apartado = (nombre, hacer) => el('button', { type: 'button', class: 'abre', text: nombre, onclick: () => { A.cerrarVentana(true); A.ventana(nombre, hacer(), volverAlMenu(nombre), 'hoja', 'Volver al menú de la partida'); } });
