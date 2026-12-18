@@ -308,3 +308,5 @@ V27 (17/12/2026, 22:46). Pedido de Daniel.
 - Información del torneo: jugadores destacados y enlaces oficiales (página, clasificación, reglamento).
 - Menú de la partida en dos apartados (Compartir y exportar; Tablero y ajustes); fuera Girar, que ya está en la barra. X «Cerrar» en todas las ventanas (cierra todo) además de Volver (al menú);
   X en la barra (btnCerrar) en las secciones del menú y lo que cuelga de ellas (DE_PASO): vuelve de golpe a la pantalla de antes.
+
+Clasificaciones (18/12/2026, 01:50, con el sí de Daniel): GitHub lanzaba la tarea cada 30-35 minutos. Ahora, con partidas en vivo, cada lanzamiento copia cada 5 minutos durante unos 50; sin partidas en vivo, una vez. La aplicación no cambia.

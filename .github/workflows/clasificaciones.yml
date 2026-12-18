@@ -1,4 +1,6 @@
-# Copia las clasificaciones de Lichess a la rama «datos» cada cinco minutos (GitHub puede retrasarlo). Ver tareas/clasificaciones.js.
+# Copia las clasificaciones de Lichess a la rama «datos». Ver tareas/clasificaciones.js.
+# GitHub lanza las tareas programadas con mucho retraso (en la práctica, cada media hora o más), así que, mientras haya partidas en vivo,
+# cada lanzamiento sigue trabajando unos 50 minutos y copia cada cinco. Sin partidas en vivo, copia una vez y termina.
 name: Clasificaciones
 on:
   schedule:
@@ -11,7 +13,7 @@ concurrency:
 jobs:
   copiar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 58
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,13 +22,20 @@ jobs:
       - name: Traer lo que ya había
         run: |
           git fetch --depth 1 origin datos && git worktree add --detach datos FETCH_HEAD || mkdir -p datos
-      - name: Pedir las clasificaciones a Lichess
-        run: node tareas/clasificaciones.js datos
-      - name: Guardar
+      - name: Copiar las clasificaciones, cada cinco minutos mientras haya partidas en vivo
+        env:
+          SENAL_VIVO: ${{ runner.temp }}/vivo
         run: |
-          rm -rf salida && mkdir salida && cp -r datos/c salida/
-          cd salida
-          git init -q -b datos
-          git config user.name 'clasificaciones' && git config user.email 'clasificaciones@users.noreply.github.com'
-          git add -A && git commit -q -m 'Clasificaciones de Lichess'
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" datos
+          git config --global user.name 'clasificaciones' && git config --global user.email 'clasificaciones@users.noreply.github.com'
+          inicio=$(date +%s)
+          while true; do
+            vuelta=$(date +%s); rm -f "$SENAL_VIVO"
+            node tareas/clasificaciones.js datos || echo 'Esta vuelta ha fallado; se sigue.'
+            rm -rf salida && mkdir salida && cp -r datos/c salida/
+            ( cd salida && git init -q -b datos && git add -A && git commit -q -m 'Clasificaciones de Lichess' \
+              && git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" datos ) || echo 'No se pudo guardar esta vuelta.'
+            [ -f "$SENAL_VIVO" ] || { echo 'Sin partidas en vivo: termina.'; break; }
+            siguiente=$((vuelta + 300))
+            [ $((siguiente - inicio)) -lt 3000 ] || { echo 'Fin de este turno.'; break; }
+            sleep $((siguiente - $(date +%s) > 0 ? siguiente - $(date +%s) : 0))
+          done

@@ -35,6 +35,8 @@ const valido = (id) => /^\w{8}$/.test(id || '');
   // Primero lo que está en vivo y, dentro de cada grupo, lo que lleva más tiempo sin renovarse: así todo llega a su turno aunque haya muchos torneos.
   const lista = [...cola.values()].map((x) => { const v = leer(x.id); return Object.assign(x, { antes: v ? v.hora : 0, conEquipos: x.tour ? !!x.tour.showTeamScores : !!(v && v.equipos) }); })
     .filter((x) => ahora - x.antes >= x.caduca).sort((a, b) => (a.caduca ? 1 : 0) - (b.caduca ? 1 : 0) || a.antes - b.antes);
+  // Si hay partidas en vivo se deja una señal: la tarea sigue entonces copiando cada cinco minutos (ver el .yml).
+  if (process.env.SENAL_VIVO && (top.active || []).some((t) => t.round && t.round.ongoing)) fs.writeFileSync(process.env.SENAL_VIVO, '1');
   let hechos = 0;
   for (const x of lista) {
     try {
