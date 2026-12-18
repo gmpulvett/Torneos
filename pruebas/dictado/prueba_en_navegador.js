@@ -14,7 +14,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   // Reconocedor de pega: la prueba le hace «oír» textos con window.oir(texto, firme, índice).
   await pag.addInitScript(() => {
     window.recs = [];
-    window.SpeechRecognition = class { constructor() { window.recs.push(this); this.en = false; } start() { this.en = true; window.recActual = this; } stop() { this.en = false; setTimeout(() => this.onend && this.onend(), 10); } abort() { this.en = false; } };
+    window.SpeechRecognition = class { constructor() { window.recs.push(this); this.en = false; } start() { if (window.negarReapertura && !window.conGesto) { setTimeout(() => this.onerror && this.onerror({ error: 'not-allowed' }), 30); return; } this.en = true; window.recActual = this; } stop() { this.en = false; setTimeout(() => this.onend && this.onend(), 10); } abort() { this.en = false; } };
     window.oir = (texto, firme, i) => { const r = window.recActual; if (!r || !r.en || !r.onresult) return false; const res = []; res[i || 0] = Object.assign([{ transcript: texto }], { isFinal: !!firme }); r.onresult({ resultIndex: i || 0, results: res }); return true; };
   });
   await pag.goto(URL0 + '#/tablero'); await espera(14000);     // la página se recarga sola una vez al tomar el mando el service worker
@@ -32,61 +32,91 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   await pulsa('#dicAyuda'); await espera(500);
   ok(/auriculares/.test(await pag.evaluate(() => document.querySelector('#dlg').textContent)), 'Cómo funciona no trae las recomendaciones');
   await pag.locator('#dlg button[aria-label="Cerrar"]').first().click(); await espera(500);
-  // Se escucha por turnos: se pulsa, se habla y, al callar, el micrófono se cierra solo y entonces se dice lo apuntado.
+  // Modo dictado: se pulsa una vez y queda en marcha hasta volver a pulsar. Por dentro, el micrófono se cierra para que el lector repita cada jugada y se vuelve a abrir solo.
   const abierto = () => pag.evaluate(() => !!(window.recActual && window.recActual.en));
   const rotulo = () => pag.evaluate(() => document.querySelector('#dicMicro').textContent);
+  const cuantos = () => pag.evaluate(() => window.recs.length);
+  const hastaAbierto = async () => { for (let i = 0; i < 80 && !(await abierto()); i++) await espera(100); return abierto(); };
   await pulsa('#dicEmpezar'); await espera(300);
-  ok(await abierto() && await rotulo() === 'Escuchando. Pulsa para parar', 'no se pone a escuchar');
+  ok(await abierto() && await rotulo() === 'Dictado en curso. Pulsa para parar', 'no se pone a dictar: ' + await rotulo());
   ok(await pag.evaluate(() => document.activeElement && document.activeElement.id) === 'dicMicro', 'el foco no va al botón de dictar');
   ok(await pag.evaluate(() => document.querySelector('#dicMicro').getAttribute('aria-label')) === 'Dictar', 'el botón cambia de nombre para el lector');
   ok(await pag.evaluate(() => { const t = document.querySelector('.escTablero'), b = document.querySelector('#dicMicro'); return !!(t.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); }), 'el botón no está debajo del tablero');
-  // El lector lee el botón y el micrófono lo oye; luego la jugada, a trozos
-  await pag.evaluate(() => window.oir('dictar botón', false, 0)); await espera(400);
-  await pag.evaluate(() => window.oir('dictar botón Eva', false, 0)); await espera(400);
-  await pag.evaluate(() => window.oir('dictar botón Eva cuatro', false, 0)); await espera(900);
-  ok(await abierto() && !/1, Eva cuatro/.test(await estado()), 'apunta o cierra antes de que se calle');
-  await espera(1000); ok(!(await abierto()), 'el micrófono no se cierra al callar');
-  ok(!/1, Eva cuatro/.test(await dichoYa()), 'dice la jugada sin dar el respiro tras cerrar el micrófono');
-  await espera(1000); ok(/^1, Eva cuatro\./.test(await estado()) && /1, Eva cuatro/.test(await dichoYa()), 'no apunta Eva cuatro: ' + await estado());
-  ok(await rotulo() === 'Pulsa para dictar', 'rótulo tras el turno: ' + await rotulo());
-  ok(await pag.evaluate(() => window.recs.length) === 1, 'vuelve a escuchar solo sin haberlo pedido');
-  // Otro turno: ráfaga con palabras mal oídas, texto firme
-  const turno = async (texto, firme) => { await pulsa('#dicMicro'); await espera(300); await pag.evaluate(([t, f]) => window.oir(t, f, 0), [texto, firme !== false]); await espera(firme === false ? 2700 : 1100); };
-  await turno('César cinco caballos Félix 3 caballo sésar 6 al fil vela 5');
+  // Una jugada a trozos, con el lector leyendo el botón de fondo
+  await pag.evaluate(() => window.oir('dictar botón', false, 0)); await espera(300);
+  await pag.evaluate(() => window.oir('dictar botón Eva', false, 0)); await espera(300);
+  await pag.evaluate(() => window.oir('dictar botón Eva cuatro', false, 0)); await espera(700);
+  ok(await abierto() && !/1, Eva cuatro/.test(await estado()), 'apunta antes de la pausa');
+  await espera(700); ok(!(await abierto()), 'el micrófono no se aparta para que hable el lector');
+  await espera(800); ok(/^1, Eva cuatro\./.test(await estado()) && /1, Eva cuatro/.test(await dichoYa()), 'no apunta Eva cuatro: ' + await estado());
+  ok(await rotulo() === 'Dictado en curso. Pulsa para parar', 'el modo se apaga tras una jugada');
+  ok(await hastaAbierto(), 'no vuelve a escuchar solo tras la jugada');
+  // El lector todavía está acabando de decir la jugada cuando se reabre el micrófono: su eco no cuenta ni provoca avisos
+  await pag.evaluate(() => window.oir('Eva cuatro', true, 0)); await espera(1200);
+  ok(/^1, Eva cuatro\./.test(await estado()) && await hastaAbierto(), 'el eco del lector cuenta como jugada o da aviso: ' + await estado());
+  // Decir una jugada con el dictado en marcha (texto firme)
+  const di = async (texto, firme) => { await hastaAbierto(); await espera(1500); await pag.evaluate(([t, f]) => window.oir(t, f, 0), [texto, firme !== false]); await espera(firme === false ? 2100 : 900); };
+  await di('César cinco caballos Félix 3 caballo sésar 6 al fil vela 5');
   ok(/1, negras, César cinco\. 2, caballo Félix tres\. 2, negras, caballo César seis\. 3, alfil Bela cinco\./.test(await estado()), 'ráfaga: ' + await estado());
-  await turno('Ana seis alfil Ana cuatro caballo Félix seis enroque corto');
+  await di('Ana seis alfil Ana cuatro caballo Félix seis enroque corto');
   ok(/5, enroque corto\./.test(await estado()), 'enroque: ' + await estado());
-  // Nadie habla: se cierra solo a los 7 segundos y lo dice
-  await pulsa('#dicMicro'); await espera(6000); ok(await abierto(), 'se cierra antes de tiempo');
-  await espera(2200); ok(!(await abierto()) && /No he oído nada/.test(await estado()), 'sin voz no se cierra o no avisa: ' + await estado());
-  // El teléfono cierra el reconocimiento por su cuenta con una jugada a medio confirmar
-  await pulsa('#dicMicro'); await espera(300); await pag.evaluate(() => window.oir('Eva seis', false, 0)); await pag.evaluate(() => { const r = window.recActual; r.en = false; r.onend(); }); await espera(1100);
-  ok(/5, negras, Eva seis/.test(await estado()), 'cierre del teléfono: ' + await estado());
-  // Pulsar mientras escucha: se cierra y se apunta lo dicho
-  await pulsa('#dicMicro'); await espera(300); await pag.evaluate(() => window.oir('David cuatro', false, 0)); await pulsa('#dicMicro'); await espera(1100);
-  ok(!(await abierto()) && /6, David cuatro/.test(await estado()), 'parar con el botón: ' + await estado());
-  await turno('torre Ana ocho'); ok(/No he entendido/.test(await estado()), 'jugada ilegal sin aviso: ' + await estado());
+  // Mucho rato callado: el teléfono cierra la escucha varias veces y el dictado NO se apaga ni dice nada
+  await hastaAbierto(); const antesSil = await estado(), n1 = await cuantos();
+  for (let k = 0; k < 4; k++) { await hastaAbierto(); await espera(1200); await pag.evaluate(() => { const r = window.recActual; r.en = false; r.onend(); }); await espera(300); }
+  ok(await hastaAbierto() && await cuantos() >= n1 + 4, 'callado, no se reabre');
+  ok(await estado() === antesSil && await rotulo() === 'Dictado en curso. Pulsa para parar', 'callado, se apaga o avisa: ' + await estado());
+  await di('Eva seis'); ok(/5, negras, Eva seis/.test(await estado()), 'tras el silencio: ' + await estado());
+  await di('David cuatro', false); ok(/6, David cuatro/.test(await estado()), 'jugada sin texto firme: ' + await estado());
+  await di('torre Ana ocho'); ok(/No he entendido/.test(await estado()) && await hastaAbierto(), 'jugada ilegal: ' + await estado());
+  // Botones con el dictado en marcha: funcionan y el dictado sigue
+  await hastaAbierto(); await pulsa('#dicBorrar'); await espera(600);
+  ok(/^Borrada David cuatro/.test(await estado()) && !(await abierto()), 'borrar con el botón: ' + await estado());
+  ok(await hastaAbierto() && await rotulo() === 'Dictado en curso. Pulsa para parar', 'tras el botón el dictado no sigue');
+  await pulsa('#dicAtras'); await espera(600); ok(/^Atrás\. Estás después de 5, enroque corto/.test(await estado()), 'atrás con el botón: ' + await estado());
+  await di('Bela cinco'); ok(/^Nueva variante\. 5, negras, Bela cinco/.test(await estado()), 'variante: ' + await estado());
   // Órdenes de voz
-  await turno('borrar'); ok(/^Borrada David cuatro/.test(await estado()), 'borrar: ' + await estado());
-  await turno('borrar'); await turno('atrás');
-  ok(/^Atrás\. Estás después de 4, negras, caballo Félix seis/.test(await estado()), 'atrás: ' + await estado());
-  await turno('David tres'); ok(/^Nueva variante\. 5, David tres/.test(await estado()), 'variante: ' + await estado());
-  await turno('borrar'); await turno('enroque corto'); ok(/^5, enroque corto/.test(await estado()), 'volver a la línea: ' + await estado());
-  await turno('b5'); ok(/5, negras, Bela cinco/.test(await estado()), 'b5: ' + await estado());
-  // Sin permiso: lo dice y no se queda escuchando
-  await pulsa('#dicMicro'); await espera(300); await pag.evaluate(() => window.recActual.onerror({ error: 'not-allowed' })); await espera(1100);
-  ok(!(await abierto()) && /No hay permiso/.test(await estado()), 'sin permiso: ' + await estado());
-  // Dictado seguido (opción): tras repetir la jugada vuelve a escuchar solo; si no oye nada, se para
-  await pulsa('#dicMas'); await espera(500); await pag.locator('#dlg button', { hasText: 'Volver a escuchar solo' }).click(); await espera(600);
-  const n0 = await pag.evaluate(() => window.recs.length);
-  await turno('Héctor tres'); ok(/6, Héctor tres/.test(await estado()), 'seguido, primera: ' + await estado());
-  await espera(2500); ok(await abierto() && await pag.evaluate(() => window.recs.length) === n0 + 2, 'no vuelve a escuchar solo');
-  await pag.evaluate(() => window.oir('borrar', true, 0)); await espera(1100); ok(/^Borrada Héctor tres/.test(await estado()), 'seguido, orden: ' + await estado());
-  await espera(14000); ok(!(await abierto()) && /No he oído nada/.test(await estado()), 'el dictado seguido no se para');
-  await espera(6000); ok(!(await abierto()), 'el dictado seguido vuelve a abrirse tras no oír nada');
-  await pulsa('#dicMas'); await espera(500); await pag.locator('#dlg button', { hasText: 'Volver a escuchar solo' }).click(); await espera(600);
+  await di('borrar'); ok(/^Borrada Bela cinco/.test(await estado()), 'borrar de voz: ' + await estado());
+  await di('Eva seis'); await di('atrás'); ok(/^Atrás\./.test(await estado()), 'atrás de voz: ' + await estado());
+  await di('b5'); ok(/5, negras, Bela cinco/.test(await estado()), 'b5: ' + await estado());
+  // Parar con el botón, y seguir
+  await hastaAbierto(); await pulsa('#dicMicro'); await espera(900);
+  ok(!(await abierto()) && await rotulo() === 'Seguir dictando' && /^Dictado parado\. La última jugada es 5, negras, Bela cinco/.test(await estado()), 'parar: ' + await rotulo() + ' / ' + await estado());
+  await espera(4000); ok(!(await abierto()), 'parado, vuelve a abrir el micrófono');
+  await pulsa('#dicMicro'); await espera(300); ok(await abierto(), 'no sigue al volver a pulsar');
+  await di('Héctor tres'); ok(/6, Héctor tres/.test(await estado()), 'tras seguir: ' + await estado());
+  await di('borrar');
+  // El teléfono no deja abrir el micrófono: se para y lo dice
+  await hastaAbierto(); await espera(1800); await pag.evaluate(() => window.recActual.onerror({ error: 'not-allowed' })); await espera(1000);
+  ok(!(await abierto()) && /no deja usar el micrófono/.test(await estado()) && await rotulo() === 'Seguir dictando', 'sin permiso: ' + await estado());
+  // El micrófono que se cierra nada más abrirse, una y otra vez: se para y lo dice, no se queda en un bucle
+  await pulsa('#dicMicro'); await espera(200);
+  for (let k = 0; k < 6; k++) { if (await abierto()) await pag.evaluate(() => { const r = window.recActual; r.en = false; r.onend(); }); await espera(650); }
+  await espera(900); ok(!(await abierto()) && /no deja mantener el micrófono abierto/.test(await estado()), 'bucle de cierres: ' + await estado());
+  // Un teléfono que no deja reabrir el micrófono sin una pulsación: se pasa a una sola escucha larga y el dictado sigue en marcha
+  const pulsaConGesto = async (sel) => { await pag.evaluate((x) => { window.conGesto = true; document.querySelector(x).click(); window.conGesto = false; }, sel); };
+  await pag.evaluate(() => { window.negarReapertura = true; });
+  await pulsaConGesto('#dicMicro'); await espera(300); ok(await abierto(), 'no arranca tras el bucle');
+  await espera(1500); await pag.evaluate(() => window.oir('Héctor tres', true, 0)); await espera(4500);
+  ok(/Pulsa Dictar otra vez para seguir/.test(await estado()) && await rotulo() === 'Seguir dictando', 'sin reapertura no avisa: ' + await estado());
+  await pulsaConGesto('#dicMicro'); await espera(400);
+  ok(await abierto() && await pag.evaluate(() => window.recActual.continuous === true), 'no pasa a escucha larga');
+  await pag.evaluate(() => window.oir('Héctor', false, 0)); await espera(300); await pag.evaluate(() => window.oir('Héctor seis', false, 0)); await espera(900);
+  ok(/6, negras, Héctor seis/.test(await estado()) && await abierto(), 'escucha larga, jugada al vuelo: ' + await estado());
+  // el lector repite la jugada y el micrófono, que sigue abierto, lo oye: no cuenta ni da aviso
+  await pag.evaluate(() => window.oir('Héctor seis', true, 0)); await pag.evaluate(() => window.oir('6 negras Héctor seis', true, 1)); await espera(700);
+  ok(/6, negras, Héctor seis\.$/.test((await estado()).trim()), 'escucha larga, eco: ' + await estado());
+  await espera(4000);
+  await pag.evaluate(() => window.oir('David cuatro Gustavo seis', true, 2)); await espera(500);
+  ok(/7, David cuatro\. 7, negras, Gustavo seis\./.test(await estado()) && await abierto(), 'escucha larga, ráfaga: ' + await estado());
+  await pag.evaluate(() => window.oir('torre Ana ocho', true, 3)); await espera(500); ok(/No he entendido/.test(await estado()), 'escucha larga, ilegal: ' + await estado());
+  await pag.evaluate(() => window.oir('no he entendido torre Ana ocho', true, 4)); await espera(500); ok(/^No he entendido «torre ana ocho»\.$/.test(await estado()), 'escucha larga, eco del aviso: ' + await estado());
+  await pulsa('#dicBorrar'); await espera(500); ok(/^Borrada Gustavo seis/.test(await estado()) && await abierto(), 'escucha larga, botón: ' + await estado());
+  await pulsa('#dicBorrar'); await espera(500); await pulsa('#dicBorrar'); await espera(500); await pulsa('#dicBorrar'); await espera(500);
+  ok(/La última es 5, negras, Bela cinco/.test(await estado()), 'escucha larga, borrar tres: ' + await estado());
+  await pag.evaluate(() => { window.negarReapertura = false; });
   // Escribir, desde Más opciones
-  await pulsa('#dicMas'); await espera(500); await pag.locator('#dlg button', { hasText: 'Escribir las jugadas con el teclado' }).click(); await espera(500);
+  await pulsa('#dicMas'); await espera(500); ok(!(await abierto()) && await rotulo() === 'Seguir dictando', 'Más opciones no para el dictado');
+  await pag.locator('#dlg button', { hasText: 'Escribir las jugadas con el teclado' }).click(); await espera(500);
   await pag.fill('#dicCampo', 'Ab3 d6 c3'); await pag.dispatchEvent('#dicCampo', 'input'); await espera(1500);
   ok(/6, alfil Bela tres\. 6, negras, David seis\. 7, César tres\./.test(await estado()), 'campo: ' + await estado());
   ok(await pag.inputValue('#dicCampo') === '', 'el campo no se vacía');

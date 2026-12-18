@@ -31,6 +31,23 @@ caso('caballos', INI, 'caballos Félix tres', 'Nf3');
 caso('cabayo', INI, 'cabayo Félix tres', 'Nf3');
 caso('éctor', INI, 'éctor cuatro', 'h4');
 caso('sésar', INI, 'sésar cuatro', 'c4');
+// Como lo escribe el dictado de un teléfono
+caso('eba', INI, 'eba cuatro', 'e4');
+caso('Eva4 pegado', INI, 'Eva4 César5 caballo F3', 'e4 c5 Nf3');
+caso('cabello', INI, 'cabello Félix tres', 'Nf3');
+caso('cesa', INI, 'cesa cuatro', 'c4');
+caso('al filo', fenTras('e4 e5'), 'al filo César cuatro', 'Bc4');
+caso('el fil', fenTras('e4 e5'), 'el fil César cuatro', 'Bc4');
+caso('rei', fenTras('e4 e5'), 'rei Eva dos', 'Ke2');
+caso('el roque', 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1', 'el roque corto', 'O-O');
+caso('en rock largo', 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1', 'en rock largo', 'O-O-O');
+caso('enrroque', 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1', 'enrroque corto', 'O-O');
+caso('mayúsculas del teléfono', INI, 'E4. C5. Caballo F3. D6. D4.', 'e4 c5 Nf3 d6 d4');
+caso('con puntos y comas', INI, 'Eva cuatro. César cinco, caballo Félix tres.', 'e4 c5 Nf3');
+caso('Alfil C4', fenTras('e4 e5'), 'Alfil C4', 'Bc4');
+caso('Dama H5', fenTras('e4 e5'), 'Dama H5', 'Qh5');
+caso('Torre A3', fenTras('a4 a5'), 'Torre A3', 'Ra3');
+caso('Cf3 no se separa', INI, 'Cf3', 'Nf3');
 // Una palabra rara delante de un peón: no se apunta el peón (podía ser la pieza)
 { const r = caso('rara + peón', fenTras('e4 e5'), 'alfombra César cuatro', ''); if (!r.duda) { mal++; console.log('MAL  falta la duda'); } else bien++; }
 caso('rara + pieza', INI, 'pues caballo Félix tres', 'Nf3');

@@ -19,8 +19,8 @@
       por: ['por', 'captura', 'toma', 'come', 'x'],
       enroque: ['enroque', 'enroca', 'enrocar', 'enroco', 'roque'], corto: ['corto', 'corta'], largo: ['largo', 'larga'],
       corona: ['corona', 'coronando', 'promociona', 'promocion', 'igual'],
-      sobran: ['jaque', 'mate', 'mas', 'la', 'el', 'al', 'del', 'en', 'columna', 'fila', 'paso', 'y', 'con', 'juega', 'jugada', 'blancas', 'negras', 'numero', 'casilla', 'dictar', 'dictando', 'dictado', 'boton', 'escuchando', 'pulsa', 'para', 'parar'],
-      juntar: [[/\bal\s+f(il|in|i)\b/g, 'alfil'], [/\ben\s+roque\b/g, 'enroque'], [/\bcaba\s+(yo|llo)\b/g, 'caballo']],
+      sobran: ['jaque', 'mate', 'mas', 'la', 'el', 'al', 'del', 'en', 'columna', 'fila', 'paso', 'y', 'con', 'juega', 'jugada', 'blancas', 'negras', 'numero', 'casilla', 'curso', 'dictar', 'dictando', 'dictado', 'boton', 'escuchando', 'pulsa', 'para', 'parar'],
+      juntar: [[/\b(al|el|a)\s+f(ilo|il|in|i)\b/g, 'alfil'], [/\b(en|el|un)\s+r+o(que|ck|c|k)\b/g, 'enroque'], [/\benrr+oque\b/g, 'enroque'], [/\bcaba\s+(yo|llo)\b/g, 'caballo'], [/\bpe\s+on\b/g, 'peon']],
       atras: ['atras', 'vuelve', 'volver'], borrar: ['borrar', 'borra', 'borrala'],
     },
   };
@@ -29,7 +29,7 @@
   /** Cómo suena una palabra, más o menos: para reconocer «vela» o «bella» como «Bela» sin una lista de fallos. */
   function suena(w) {
     return llano(w).replace(/ch/g, '1').replace(/h/g, '').replace(/v/g, 'b').replace(/ll/g, 'y').replace(/qu/g, 'k').replace(/c(?=[ei])/g, 's').replace(/c/g, 'k')
-      .replace(/[zx]/g, 's').replace(/(.)\1+/g, '$1');
+      .replace(/[zx]/g, 's').replace(/y$/, 'i').replace(/(.)\1+/g, '$1');
   }
   function distancia(a, b) {
     const f = []; for (let j = 0; j <= b.length; j++) f[j] = j;
@@ -54,8 +54,8 @@
     for (const w of I.atras) pon(w, { t: 'CMD', v: 'atras' });
     for (const w of I.borrar) pon(w, { t: 'CMD', v: 'borrar' });
     for (const w of I.sobran) pon(w, { t: 'IGN' });
-    const son = []; for (const [w, f] of d) if (f.t !== 'IGN' && w.length >= 4) son.push([suena(w), f]);
-    const T = { I, d, son }; tablas.set(cod, T); return T;
+    const son = [], igual = new Map(); for (const [w, f] of d) if (f.t !== 'IGN') { if (w.length >= 4) son.push([suena(w), f]); if (w.length >= 3 && !igual.has(suena(w))) igual.set(suena(w), f); }
+    const T = { I, d, son, igual }; tablas.set(cod, T); return T;
   }
 
   /** Una palabra escrita como en la notación: «e4», «Cf3», «exd5», «Tad1», «e8=D», «O-O». Devuelve sus fichas, o null. */
@@ -93,6 +93,8 @@
     let ll = ' ' + llano(t) + ' ';
     for (const [de, a] of I.juntar) ll = ll.replace(de, a);
     // Se trabaja con las palabras tal como llegaron (por las mayúsculas de «Cf3») emparejadas con su forma llana; si al juntar cambió el número de palabras, solo con la llana.
+    const pegada = (x) => x.replace(/(^|\s)([^\s\d]{3,})([1-8])(?=\s|$)/g, (todo, a, b, c) => (notacion(b + c, I) ? todo : a + b + ' ' + c));
+    t = pegada(t); ll = pegada(ll);
     const crudas = t.trim().split(/\s+/).filter(Boolean), llanas = ll.trim().split(/\s+/).filter(Boolean);
     const pares = crudas.length === llanas.length ? crudas.map((c, i) => [c, llanas[i]]) : llanas.map((x) => [x, x]);
     const fs = [];
@@ -111,6 +113,7 @@
       if (/^\d+$/.test(w)) { fs.push({ t: 'IGN', w }); continue; }
       // Palabra que no es del vocabulario: la que suena casi igual, si hay una sola y la palabra no es muy corta.
       const s = suena(w), tope = s.length >= 7 ? 2 : 1; let mejor = null, d1 = 9, empate = false;
+      if (w.length >= 3 && T.igual.has(s)) { fs.push(Object.assign({ w, parecida: true }, T.igual.get(s))); continue; }
       if (s.length >= 4) for (const [k, fk] of T.son) { const d = distancia(s, k); if (d < d1) { d1 = d; mejor = fk; empate = false; } else if (d === d1 && fk.v !== mejor.v) empate = true; }
       if (mejor && d1 <= tope && !empate) fs.push(Object.assign({ w, parecida: true }, mejor)); else fs.push({ t: '?', w });
     }
@@ -275,8 +278,8 @@
     const bMicro = el('button', { type: 'button', class: 'destacado', id: 'dicMicro', text: 'Empezar a dictar', onclick: alternar });
     let dictadoAlgo = false;
     const campo = el('input', { id: 'dicCampo', type: 'text', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done' });
-    const bAtras = el('button', { type: 'button', id: 'dicAtras', text: 'Volver una jugada atrás', onclick: () => atras() });
-    const bBorrar = el('button', { type: 'button', id: 'dicBorrar', text: 'Borrar la última jugada', onclick: () => borrar() });
+    const bAtras = el('button', { type: 'button', id: 'dicAtras', text: 'Volver una jugada atrás', onclick: () => conPausa(() => atras()) });
+    const bBorrar = el('button', { type: 'button', id: 'dicBorrar', text: 'Borrar la última jugada', onclick: () => conPausa(() => borrar()) });
 
     // Diario de la sesión: lo que entendió el teléfono y lo que se apuntó. No sale del móvil si no se comparte a mano.
     const diario = (() => { try { return JSON.parse(sessionStorage.getItem('dc.dicDiario') || '[]'); } catch (e) { return []; } })();
@@ -288,7 +291,8 @@
       try { await navigator.clipboard.writeText(t); A.decir('Informe copiado. Pégalo en un mensaje.', { ya: true }); } catch (e) { A.ventana('Informe del dictado', [el('p', { class: 'nota', text: 'Copia este texto y envíalo.' }), el('textarea', { text: t, readonly: '' })]); }
     }
 
-    function decir(t, ya) { estado.textContent = t; A.decir(t, ya ? { ya: true } : undefined); }
+    let ultimoAviso = '', ultimoAvisoEn = 0;
+    function decir(t, ya) { estado.textContent = t; ultimoAviso = t; ultimoAvisoEn = performance.now(); A.decir(t, ya ? { ya: true } : undefined); }
     function eco(n) { ecos.push({ pieza: n.piece, a: n.to, enroque: /^O-O/.test(n.san) ? n.san.replace(/[+#]/g, '') : '', hasta: performance.now() + 1200 + N.decirJugada(n, aj.fonetico).length * 80 }); if (ecos.length > 12) ecos.shift(); }
     function esEco(m) { const ahora = performance.now(); return ecos.some((e) => ahora < e.hasta && (e.enroque ? e.enroque === m.san.replace(/[+#]/g, '') : e.pieza === m.piece && e.a === m.to)); }
 
@@ -316,7 +320,7 @@
       const fin = new N.Chess(nodo.fen);
       if (fin.isCheckmate()) t += ' Jaque mate. Cuando quieras, pulsa Partida completada.';
       else if (fin.isStalemate()) t += ' Rey ahogado: tablas. Cuando quieras, pulsa Partida completada.';
-      estado.textContent = t; A.decir(t, { ya: true, espera: 120 });
+      estado.textContent = t; ultimoAviso = t; ultimoAvisoEn = performance.now(); A.decir(t, { ya: true, espera: 120 });
     }
     function atras(deVoz) {
       if (!nodo.padre) { decir('Estás en la posición inicial.', true); return; }
@@ -356,22 +360,37 @@
     }
 
     // ----- Micrófono -----
-    // Se escucha por turnos, nunca de continuo: se pulsa el botón, se dicen una o varias jugadas y, al callar, el micrófono SE CIERRA; solo entonces se repite lo apuntado.
-    // Motivo (prueba de Daniel en su iPhone, 18/12/2026): con el micrófono abierto el iPhone deja al lector de pantalla sin voz; al dejarlo abierto sin fin, el teléfono quedó mudo.
-    // Por eso el micrófono tiene siempre un tope: sin oír nada, 7 segundos; tras la última palabra, 1,6; en total, 25.
-    const SIN_VOZ = 7000, TRAS_HABLAR = 1600, TOPE = 25000, RESPIRO = 700;
-    let turno = 0, relojSilencio = null, relojTope = null, textoOido = '', sesionCambiada = false, seguido = false, relojSeguido = null;
+    // MODO DICTADO (pedido de Daniel, 18/12/2026, 13:18): se pulsa el botón una vez y el dictado queda en marcha hasta que se vuelve a pulsar. No se apaga por estar callado.
+    // Por dentro va por turnos, porque en el iPhone el lector de pantalla calla mientras el micrófono está abierto (prueba de Daniel con la V28: el teléfono quedó mudo):
+    // el micrófono escucha; cuando oye algo, se cierra lo justo para apuntarlo y para que el lector lo repita, y se vuelve a abrir solo. Si nadie habla, se reabre sin decir nada.
+    // Los demás botones (atrás, borrar…) funcionan con el dictado en marcha: el micrófono se aparta mientras el lector contesta y luego sigue.
+    const TRAS_HABLAR = 1100, TOPE = 60000, RESPIRO = 650;
+    let modo = false, turno = 0, relojSilencio = null, relojTope = null, textoOido = '', sesionCambiada = false, relojReabrir = null;
+    let abiertoEn = 0, primeraPalabraEn = 0, fallosSeguidos = 0;
+    // Si el teléfono no deja reabrir el micrófono sin una pulsación, se pasa a una sola escucha larga (el micrófono no se cierra entre jugadas).
+    let escuchaLarga = false, deReapertura = false;
     function pintarMicro() {
-      // Un solo botón, siempre en el mismo sitio, debajo del tablero. Para el lector se llama siempre igual («Dictar»): si cambiara de nombre al abrir el micrófono, el lector lo leería y el micrófono lo oiría.
-      bMicro.textContent = escuchando ? 'Escuchando. Pulsa para parar' : dictadoAlgo ? 'Pulsa para dictar' : 'Empezar a dictar';
+      // Un solo botón, siempre en el mismo sitio, debajo del tablero. Para el lector se llama siempre igual («Dictar»): si cambiara de nombre con el micrófono abierto, el lector lo leería y el micrófono lo oiría.
+      bMicro.textContent = modo ? 'Dictado en curso. Pulsa para parar' : dictadoAlgo ? 'Seguir dictando' : 'Empezar a dictar';
       bMicro.setAttribute('aria-label', 'Dictar');
-      bMicro.classList.toggle('activo', escuchando);
+      bMicro.classList.toggle('activo', modo);
     }
     async function pedirVela() { try { if (navigator.wakeLock && !vela && document.visibilityState === 'visible') { vela = await navigator.wakeLock.request('screen'); vela.addEventListener('release', () => { vela = null; }); } } catch (e) { vela = null; } }
     function soltarVela() { if (vela) { try { vela.release(); } catch (e) { /* nada */ } vela = null; } }
+    /** Cuánto tarda el lector en decir un texto, más o menos. */
+    const duraDecir = (t) => 500 + String(t || '').length * 70;
+    /** ¿Lo oído es el propio lector repitiendo el último aviso? Solo si llegó nada más abrir el micrófono y todas sus palabras estaban en ese aviso. */
+    function esEcoDelAviso(t) {
+      if (!ultimoAviso || !primeraPalabraEn || primeraPalabraEn - abiertoEn > 1300) return false;
+      return todoDicho(t);
+    }
+    /** ¿Todas las palabras oídas estaban en lo último que dijo la aplicación? */
+    function todoDicho(t) { const dichas = new Set(suenaPalabras(ultimoAviso)), oidas = suenaPalabras(t); return oidas.length > 0 && oidas.every((w) => dichas.has(w)); }
+    const suenaPalabras = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9ñ ]+/g, ' ').split(/\s+/).filter(Boolean)
+      .map((w) => ({ 1: 'uno', 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis', 7: 'siete', 8: 'ocho' }[w] || w));
     /** Cierra el micrófono del todo. Devuelve lo que se había oído. */
     function cerrarMicro() {
-      clearTimeout(relojSilencio); clearTimeout(relojTope); relojSilencio = relojTope = null;
+      clearTimeout(relojSilencio); clearTimeout(relojTope); clearTimeout(relojReabrir); relojSilencio = relojTope = relojReabrir = null;
       const r = rec, t = textoOido; rec = null; textoOido = ''; escuchando = false; turno++;
       if (r) {
         r.onresult = r.onerror = r.onend = null;
@@ -379,67 +398,111 @@
         // Por si «parar» no basta para soltar el micrófono.
         setTimeout(() => { try { r.abort(); } catch (e) { /* ya cerrado */ } }, 400);
       }
-      pintarMicro(); if (A.vibrar) A.vibrar();
       return t;
     }
-    /** Fin de un turno: micrófono cerrado y, tras un respiro para que el teléfono devuelva la voz al lector, se apunta y se dice lo oído. */
-    function terminarTurno(motivo, aviso) {
-      const t = cerrarMicro().trim(); apunta('turno cerrado (' + motivo + '): «' + t + '»');
+    /** Con el dictado en marcha, vuelve a abrir el micrófono dentro de un rato (lo que tarde el lector en decir lo suyo). */
+    function reabrir(dentroDe) {
+      clearTimeout(relojReabrir); relojReabrir = null;
+      if (!modo || !vivo) return;
+      relojReabrir = setTimeout(() => { relojReabrir = null; if (modo && vivo && !escuchando && !A.conVentana()) escuchar(true); }, dentroDe);
+    }
+    /** Apaga el modo dictado (botón, error que no tiene arreglo, salir de la pantalla). */
+    function apagarModo(aviso) {
+      const estaba = modo; modo = false; cerrarMicro(); soltarVela(); pintarMicro();
+      if (estaba) { apunta('dictado parado' + (aviso ? ': ' + aviso : '')); if (A.vibrar) A.vibrar(); }
+      if (aviso) setTimeout(() => { if (vivo) decir(aviso, true); }, RESPIRO);
+    }
+    /** Fin de un turno de escucha: el micrófono se cierra; si se oyó algo, se apunta y se dice; y, con el dictado en marcha, se vuelve a abrir. */
+    function terminarTurno(motivo) {
+      const eco = esEcoDelAviso(textoOido), t = cerrarMicro().trim(), duro = performance.now() - abiertoEn;
+      if (t) apunta('oído (' + motivo + '): «' + t + '»' + (eco ? ' — eco del lector, no cuenta' : ''));
+      // El teléfono que cierra el micrófono nada más abrirlo, una y otra vez, no deja dictar seguido: se para y se dice.
+      if (!t && duro < 900) { if (++fallosSeguidos >= 5) { apunta('el micrófono se cierra solo ' + fallosSeguidos + ' veces seguidas (' + motivo + ')'); apagarModo('El dictado se ha parado: el teléfono no deja mantener el micrófono abierto. Pulsa Dictar para seguir.'); return; } } else fallosSeguidos = 0;
+      if (!t || eco) { reabrir(t ? 150 : duro < 900 ? 500 : 120); return; }
       setTimeout(() => {
         if (!vivo) return;
-        if (aviso) { seguido && apunta('dictado seguido: se para'); decir(aviso, true); return; }
-        if (!t) { decir('No he oído nada. Pulsa Dictar y di la jugada.', true); return; }
-        const antes = nodo; trozo('turno' + turno, t, true);
-        // Dictado seguido (opción): tras decir lo apuntado, se vuelve a escuchar solo. Si no se entendió nada, se para, para no quedarse en un bucle.
-        if (seguido && nodo !== antes) { clearTimeout(relojSeguido); relojSeguido = setTimeout(() => { if (vivo && seguido && !escuchando) escuchar(true); }, 600 + estado.textContent.length * 75); }
+        trozo('turno' + turno, t, true);
+        reabrir(duraDecir(estado.textContent));
       }, RESPIRO);
     }
-    function escuchar(solo) {
-      if (!Rec) { apunta('sin reconocedor de voz en la página'); decir('Este teléfono no deja usar el dictado por voz desde la aplicación. En Más opciones puedes escribir las jugadas.', true); return; }
-      clearTimeout(relojSeguido); ecos.length = 0;
+    function escuchar(reapertura) {
+      clearTimeout(relojReabrir); relojReabrir = null; if (!escuchaLarga) ecos.length = 0; deReapertura = !!reapertura;
       // El sonido de las piezas pone el teléfono en modo «solo reproducir», que no deja grabar: mientras se dicta se le deja elegir al teléfono.
       try { if (navigator.audioSession && navigator.audioSession.type === 'playback') { navigator.audioSession.type = 'auto'; sesionCambiada = true; } } catch (e) { /* como esté */ }
       let mio;
       try {
-        mio = rec = new Rec(); rec.lang = IDIOMAS[idioma].voz; rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 1;
-      } catch (e) { rec = null; apunta('no se crea el reconocedor: ' + (e && e.message)); decir('No se ha podido poner en marcha el dictado. En Más opciones puedes escribir las jugadas.', true); return; }
-      const miTurno = ++turno; textoOido = ''; escuchando = true; dictadoAlgo = true; pintarMicro(); pedirVela(); if (A.vibrar) A.vibrar();
-      apunta('micrófono abierto' + (solo ? ' (dictado seguido)' : ''));
-      estado.textContent = 'Escuchando. Di la jugada.';
-      const vale = () => rec === mio && turno === miTurno;
+        mio = rec = new Rec(); rec.lang = IDIOMAS[idioma].voz; rec.continuous = escuchaLarga; rec.interimResults = true; rec.maxAlternatives = 1;
+      } catch (e) { rec = null; apunta('no se crea el reconocedor: ' + (e && e.message)); apagarModo('No se ha podido poner en marcha el dictado. En Más opciones puedes escribir las jugadas.'); return; }
+      const miTurno = ++turno; textoOido = ''; escuchando = true; abiertoEn = performance.now(); primeraPalabraEn = 0;
+      const vale = () => rec === mio && turno === miTurno, serie = 'larga' + miTurno;
+      /** El teléfono no deja abrir el micrófono sin una pulsación: desde ahora, una sola escucha larga por pulsación. */
+      const sinReabrir = (que) => {
+        if (!deReapertura || escuchaLarga || performance.now() - abiertoEn > 1500) return false;
+        escuchaLarga = true; apunta('el teléfono no deja reabrir el micrófono solo (' + que + '): se pasa a escucha larga');
+        apagarModo('Pulsa Dictar otra vez para seguir.'); return true;
+      };
       rec.onresult = (ev) => {
         if (!vale()) return;
+        fallosSeguidos = 0;
+        if (escuchaLarga) {
+          // Escucha larga: el micrófono no se cierra. Cada trozo crece mientras se habla y se atiende desde donde se quedó; lo que repite el lector no cuenta.
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const x = ev.results[i], t = x[0].transcript, c = serie + ':' + i;
+            let st = porTrozo.get(c); if (!st) { st = { hecho: 0, reloj: null, visto: '', nace: performance.now() }; porTrozo.set(c, st); }
+            if (ultimoAviso && st.nace - ultimoAvisoEn < duraDecir(ultimoAviso) + 1500 && todoDicho(t)) { if (x.isFinal) apunta('eco del lector, no cuenta: «' + t.trim() + '»'); continue; }
+            if (x.isFinal) apunta('oído: «' + t.trim() + '»');
+            trozo(c, t, x.isFinal);
+          }
+          return;
+        }
         let t = '', firme = true; for (let i = 0; i < ev.results.length; i++) { t += ev.results[i][0].transcript + ' '; if (!ev.results[i].isFinal) firme = false; }
+        if (!primeraPalabraEn && t.trim()) primeraPalabraEn = performance.now();
         textoOido = t; oido.textContent = 'Oído: ' + t.trim();
         clearTimeout(relojSilencio);
-        if (firme) terminarTurno('texto firme'); else relojSilencio = setTimeout(() => { if (vale()) terminarTurno('silencio tras hablar'); }, TRAS_HABLAR);
+        if (firme) terminarTurno('texto firme'); else relojSilencio = setTimeout(() => { if (vale()) terminarTurno('pausa al hablar'); }, TRAS_HABLAR);
       };
       rec.onerror = (ev) => {
         if (!vale()) return;
-        const e = ev.error; apunta('error del reconocedor: ' + e);
-        if (e === 'not-allowed' || e === 'service-not-allowed') terminarTurno(e, solo ? 'El teléfono no deja volver a escuchar solo. Pulsa Dictar para cada jugada.' : 'No hay permiso para usar el micrófono o el reconocimiento de voz. Dáselo en los ajustes del teléfono. En Más opciones puedes escribir las jugadas.');
-        else if (e === 'network') terminarTurno(e, 'El dictado del teléfono necesita conexión y ahora no responde. En Más opciones puedes escribir las jugadas.');
-        else if (e === 'language-not-supported') terminarTurno(e, 'El dictado de este teléfono no tiene este idioma.');
-        else if (e !== 'no-speech' && e !== 'aborted') terminarTurno(e, 'El dictado ha fallado. Pulsa Dictar para probar otra vez.');
+        const e = ev.error; if (e !== 'no-speech' && e !== 'aborted') apunta('error del reconocedor: ' + e);
+        if ((e === 'not-allowed' || e === 'service-not-allowed') && sinReabrir(e)) return;
+        if ((e === 'not-allowed' || e === 'service-not-allowed') && escuchaLarga && deReapertura) { apagarModo('El dictado se ha parado. Pulsa Dictar para seguir.'); return; }
+        if (e === 'not-allowed' || e === 'service-not-allowed') apagarModo('El teléfono no deja usar el micrófono. Pulsa Dictar otra vez; si no va, dale permiso al micrófono y al reconocimiento de voz en los ajustes del teléfono.');
+        else if (e === 'network') apagarModo('El dictado del teléfono necesita conexión y ahora no responde. En Más opciones puedes escribir las jugadas.');
+        else if (e === 'language-not-supported') apagarModo('El dictado de este teléfono no tiene este idioma.');
       };
-      // El teléfono lo cierra solo al dejar de hablar: es el final normal del turno.
-      rec.onend = () => { if (vale()) terminarTurno('lo cierra el teléfono'); };
-      relojSilencio = setTimeout(() => { if (vale()) terminarTurno('nadie habla'); }, SIN_VOZ);
-      relojTope = setTimeout(() => { if (vale()) terminarTurno('tope de tiempo'); }, TOPE);
-      try { rec.start(); } catch (e) { apunta('no arranca: ' + (e && e.message)); terminarTurno('no arranca', solo ? 'El teléfono no deja volver a escuchar solo. Pulsa Dictar para cada jugada.' : 'No se ha podido poner en marcha el dictado. En Más opciones puedes escribir las jugadas.'); }
+      // El teléfono cierra la escucha él solo cada poco (al callar): se vuelve a abrir, sin decir nada.
+      rec.onend = () => {
+        if (!vale()) return;
+        if (!escuchaLarga) { terminarTurno('lo cierra el teléfono'); return; }
+        // Escucha larga que el teléfono ha cerrado: se intenta abrir otra; si no deja, se para y se dice.
+        const duro = performance.now() - abiertoEn; cerrarMicro(); apunta('el teléfono cierra la escucha larga a los ' + Math.round(duro / 1000) + ' s');
+        if (duro < 900 && ++fallosSeguidos >= 3) { apagarModo('El dictado se ha parado. Pulsa Dictar para seguir.'); return; }
+        reabrir(200);
+      };
+      // Para el informe: cuánto tarda el teléfono en empezar a escuchar de verdad (si es mucho, se pierde la primera palabra).
+      if (!deReapertura) rec.onaudiostart = () => { if (vale()) apunta('micrófono listo a los ' + Math.round(performance.now() - abiertoEn) + ' ms'); };
+      if (!escuchaLarga) relojTope = setTimeout(() => { if (vale()) terminarTurno('renovar la escucha'); }, TOPE);
+      try { rec.start(); } catch (e) {
+        apunta('no arranca: ' + (e && e.message));
+        if (sinReabrir('no arranca')) return;
+        apagarModo(escuchaLarga && deReapertura ? 'El dictado se ha parado. Pulsa Dictar para seguir.' : 'No se ha podido poner en marcha el dictado. Pulsa Dictar para probar otra vez.');
+      }
     }
-    function parar() {
-      clearTimeout(relojSeguido); relojSeguido = null;
-      if (escuchando || rec) cerrarMicro();
-      for (const s of porTrozo.values()) clearTimeout(s.reloj); porTrozo.clear();
-      soltarVela();
-    }
+    function parar() { apagarModo(''); for (const s of porTrozo.values()) clearTimeout(s.reloj); porTrozo.clear(); }
     function alternar() {
-      // Pulsar mientras escucha: se cierra el micrófono y se apunta lo que ya se hubiera dicho.
-      if (escuchando) { clearTimeout(relojSeguido); terminarTurno('botón'); return; }
-      escuchar(false);
+      if (modo) { apagarModo('Dictado parado.' + (nodo.padre ? ' La última jugada es ' + dicha(nodo) + '.' : '')); return; }
+      if (!Rec) { apunta('sin reconocedor de voz en la página'); decir('Este teléfono no deja usar el dictado por voz desde la aplicación. En Más opciones puedes escribir las jugadas.', true); return; }
+      modo = true; dictadoAlgo = true; fallosSeguidos = 0; ultimoAviso = ''; pintarMicro(); pedirVela(); if (A.vibrar) A.vibrar();
+      apunta('dictado en marcha'); estado.textContent = 'Dictado en curso. Di las jugadas.';
+      escuchar();
     }
-    const alVolver = () => { if (document.visibilityState !== 'visible' && (escuchando || relojSeguido)) { parar(); apunta('micrófono cerrado al salir de la aplicación'); estado.textContent = 'Dictado parado.'; } };
+    /** Un botón pulsado con el dictado en marcha: el micrófono se aparta mientras el lector contesta y después sigue escuchando. */
+    function conPausa(hacer) {
+      if (!modo || escuchaLarga) { hacer(); return; }
+      cerrarMicro(); apunta('botón con el dictado en marcha');
+      setTimeout(() => { if (!vivo) return; hacer(); reabrir(duraDecir(estado.textContent)); }, 250);
+    }
+    const alVolver = () => { if (document.visibilityState !== 'visible' && modo) { apagarModo(''); apunta('dictado parado al salir de la aplicación'); estado.textContent = 'Dictado parado.'; } };
     document.addEventListener('visibilitychange', alVolver);
 
     // ----- Campo de texto: escribir, o dictar con el micrófono del teclado -----
@@ -475,11 +538,13 @@
         el('ul', { class: 'escLista' },
           el('li', { text: 'Mejor con auriculares: sin ellos, el micrófono puede oír al lector de pantalla.' }),
           el('li', { text: 'Vale el lenguaje fonético y el normal. Es preferible el fonético: se entiende mejor.' }),
-          el('li', { text: 'Habla pausado y claro. Puedes decir una jugada o varias seguidas.' }),
+          el('li', { text: 'Habla pausado y claro, y espera a oír cada jugada repetida antes de decir la siguiente.' }),
           el('li', { text: 'Busca un sitio sin ruido.' })),
         el('h3', { text: 'El botón de dictar' }),
-        el('p', { text: 'Está siempre debajo del tablero. Púlsalo y di una jugada, o varias seguidas. Cuando callas, el teléfono deja de escuchar él solo y la aplicación repite lo que ha apuntado. Para la jugada siguiente, vuelve a pulsarlo.' }),
-        el('p', { text: 'Mientras el teléfono escucha, el lector de pantalla calla: es normal. Si no dices nada, a los pocos segundos deja de escuchar y lo avisa. El teléfono vibra al empezar a escuchar y al terminar.' }),
+        el('p', { text: 'Está siempre debajo del tablero. Púlsalo una vez y el dictado queda en marcha: di las jugadas, una a una o varias seguidas, con las pausas que quieras. No se apaga aunque estés un rato callado. Para parar, vuelve a pulsarlo; para seguir, otra vez.' }),
+        el('p', { text: 'Después de cada jugada, la aplicación la repite con su número. Espera a oírla antes de decir la siguiente.' }),
+        el('p', { text: 'Con el dictado en marcha puedes pulsar «Volver una jugada atrás» y «Borrar la jugada»: el dictado sigue después. «Partida completada» y «Más opciones» paran el dictado.' }),
+        el('p', { text: 'En algunos teléfonos, mientras el micrófono escucha, el lector de pantalla suena muy bajo o calla si no llevas auriculares. Si te pasa, pulsa el botón de dictar, que es el grande de debajo del tablero, para parar.' }),
         el('p', { text: 'La primera vez, el teléfono pide permiso para usar el micrófono y el reconocimiento de voz. Es un aviso del propio teléfono y solo sale una vez.' }),
         el('h3', { text: 'Cómo se dicen las jugadas' }),
         el('p', { text: 'En lenguaje fonético las columnas son Ana, Bela, César, David, Eva, Félix, Gustavo y Héctor. Ejemplos: «Eva cuatro», «caballo Félix tres», «alfil por César seis», «Eva por David cinco», «enroque corto», «enroque largo», «Eva ocho, corona dama».' }),
@@ -501,14 +566,14 @@
       campo.focus();
     }
     async function masOpciones() {
+      // Las ventanas necesitan al lector: el dictado se para; después se sigue con el botón Dictar.
+      if (modo) apagarModo('');
       const que = await A.elegir('Más opciones', [
         { texto: 'Añadir una jugada a mano', valor: 'lista' },
         { texto: 'Escribir las jugadas con el teclado', valor: 'escribir' },
-        { texto: A.conEstado('Volver a escuchar solo después de cada jugada', seguido), valor: 'seguido' },
         { texto: 'Cómo funciona', valor: 'ayuda' },
         diario.length ? { texto: 'Compartir el informe de la prueba', valor: 'informe' } : null]);
       if (que === 'lista') anadir(); else if (que === 'escribir') escribir(); else if (que === 'ayuda') ayuda(); else if (que === 'informe') compartirInforme();
-      else if (que === 'seguido') { seguido = !seguido; apunta('dictado seguido: ' + seguido); decir(seguido ? 'Activado. Después de repetir cada jugada, el teléfono vuelve a escuchar solo. Si no oye nada, se para.' : 'Desactivado.', true); }
     }
 
     // ----- Terminar: datos de la partida -----
@@ -528,6 +593,7 @@
       return rutaBorrador;
     }
     async function terminar() {
+      if (modo) apagarModo('');
       if (!arbol.raiz.hijos.length) { decir('Todavía no hay ninguna jugada apuntada.', true); return; }
       if (!(await A.confirmar('Partida completada', 'Se para el dictado y se pasa a los datos de la partida. Tiene ' + Math.ceil(N.finalDeLinea(arbol.raiz).ply / 2) + ' jugadas.', 'Terminar la partida'))) return;
       parar(); guardarBorrador();

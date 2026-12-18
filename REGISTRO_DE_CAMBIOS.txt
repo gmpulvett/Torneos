@@ -349,3 +349,16 @@ V29 (18/12/2026, 12:45). Tras la primera prueba de Daniel de la V28 en su iPhone
 V30 (18/12/2026, 13:10). Daniel no entendía que en una partida nueva el jugador de blancas se llamara «Análisis» (era un apaño: ese nombre servía de título en las listas).
 - Las partidas nuevas ya no llevan nombre de blancas: los jugadores salen como «Blancas» y «Negras» (el lector dice «Blancas.», no «Blancas: Blancas.»).
 - En las listas, una partida sin nombres se titula por su motivo («Análisis», «Posición») y ese motivo no se repite al lado. Las guardadas antes con «Análisis» de blancas se ven igual que las nuevas.
+
+V31 (18/12/2026, 13:45). Tras la prueba de Daniel de la V29/V30 en su iPhone (informe del dictado: reconocedor sí, abierto desde el icono; VoiceOver volvió al cerrarse el micrófono;
+  oyó «Cuatro» en vez de «Eva cuatro»; tres turnos sin oír nada; una jugada apuntada). Su queja: tener que pulsar Dictar para cada jugada. Quiere pulsar una vez y que quede en modo dictado hasta volver a pulsar,
+  sin apagarse por estar callado, y con los demás botones funcionando.
+- MODO DICTADO: una pulsación lo pone en marcha y otra lo para. No se apaga por silencio. Por dentro sigue por turnos (el micrófono se aparta para que el lector repita la jugada y se reabre solo: reabrir, duraDecir);
+  si nadie habla, el teléfono cierra la escucha y se reabre sin decir nada. «Volver una jugada atrás» y «Borrar la jugada» funcionan con el dictado en marcha (conPausa). «Partida completada» y «Más opciones» lo paran.
+  Fuera la opción «Volver a escuchar solo» (ahora es lo normal) y el aviso «No he oído nada».
+- Eco del lector: lo que se oye nada más reabrir el micrófono y está entero en el último aviso no cuenta (esEcoDelAviso, todoDicho): ni jugadas repetidas ni cadena de «No he entendido».
+- Reserva: si el teléfono no deja reabrir el micrófono sin una pulsación (error al arrancar en una reapertura), se pasa a ESCUCHA LARGA (continuous = true; el micrófono no se cierra entre jugadas; se atiende el texto según crece).
+  Se dice «Pulsa Dictar otra vez para seguir» una vez. Si el micrófono se cierra solo cinco veces seguidas nada más abrirse, el dictado se para y lo dice.
+- Entender: palabras cortas por sonido exacto («eba», «rei»), «al filo», «el fil», «el roque», «en rock», «enrroque», palabra y cifra pegadas («Eva4»). 16 casos nuevos (170 en total).
+- Informe: «micrófono listo a los N ms» en la primera escucha; «oído (motivo): texto»; avisos de eco; paso a escucha larga.
+- SIN COMPROBAR en iPhone: que el micrófono se reabra solo sin pulsación (si no, entra la escucha larga) y cómo suena VoiceOver con el micrófono abierto en escucha larga.
