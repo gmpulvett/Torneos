@@ -795,11 +795,13 @@
   const nombreDeOpcion = (a) => { const o = a.ops.find((x) => x[0] === aj[a.k]); return o ? o[1] : ''; };
   let ultimoAjuste = '';
 
+  // Solo la inicial en minúscula: «Ajustes de análisis de Lichess», no «de lichess».
+  const minus = (t) => t.charAt(0).toLowerCase() + t.slice(1);
   R.ajustes = async function (args) {
     const ap = APARTADOS.find((x) => x[0] === args[0]);
     if (!ap) {
       A.titulo('Ajustes generales');
-      const filas = APARTADOS.map(([clave, nombre, lista]) => el('li', null, el('button', { type: 'button', class: 'tarjeta', 'data-k': clave, 'aria-label': 'Ajustes de ' + nombre.toLowerCase(), onclick: () => { ultimoAjuste = clave; A.ir('ajustes/' + clave); } },
+      const filas = APARTADOS.map(([clave, nombre, lista]) => el('li', null, el('button', { type: 'button', class: 'tarjeta', 'data-k': clave, 'aria-label': 'Ajustes de ' + minus(nombre), onclick: () => { ultimoAjuste = clave; A.ir('ajustes/' + clave); } },
         el('strong', { text: nombre }), el('span', { class: 'sub', 'aria-hidden': 'true', text: lista.filter((x) => x.k).map((x) => x.t.split(/[:,]/)[0]).join(' · ') }))));
       A.poner(el('ul', { class: 'lista' }, filas));
       A.foco = A.vista.querySelector('[data-k="' + ultimoAjuste + '"]');
@@ -807,7 +809,7 @@
     }
     const [clave, nombre, lista, nota] = ap, a = lista.find((x) => x.k === args[1] && x.ops);
     if (!a) {
-      A.titulo('Ajustes de ' + nombre.toLowerCase());
+      A.titulo('Ajustes de ' + minus(nombre));
       const filas = lista.map((x) => {
         if (x.accion) return el('li', null, el('button', { type: 'button', class: 'tarjeta ajusteFila', text: x.t, onclick: x.accion }));
         const b = el('button', { type: 'button', class: 'tarjeta ajusteFila', 'data-k': x.k });

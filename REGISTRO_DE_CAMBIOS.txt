@@ -338,3 +338,10 @@ V29 (18/12/2026, 12:45). Tras la primera prueba de Daniel de la V28 en su iPhone
   Portada y ayuda: avisan de que la primera vez el teléfono pide permiso (aviso del sistema, no se puede quitar; en Android es el del micrófono de Chrome).
   SIN COMPROBAR en iPhone real: que con el micrófono cerrado VoiceOver recupere la voz, y si el modo seguido puede reabrir el micrófono sin una pulsación.
 - Menú de la partida: con una sola opción de guardado salía un texto «[object HTMLButtonElement]» (lista dentro de otra lista en columna(); venía de la V27). Ahora flat(Infinity).
+- 12:40, revisión de todos los menús pedida por Daniel antes de publicar. Herramienta nueva: pruebas/menus/recorrer_menus.js (recorre las pantallas que no necesitan Lichess, pulsa cada botón y apunta cada ventana con su texto y lo que dice el lector).
+  Sin textos rotos ni errores de página. Arreglado: «Ajustes de análisis de lichess» (ahora «Lichess»); guardar una partida se llama igual en todas partes («Guardar en mis bases de datos»: opción y ventana);
+  en el dictado, «Añadir una jugada a mano», como en el escáner. Reglas que ya se cumplían: «, activado/desactivado» para lo que se alterna y «, verificado/no verificado» para elegir una; X «Cerrar» en todas las ventanas;
+  «Volver» en lo que cuelga del menú de la partida; «Más opciones» para lo que se usa poco; «Cómo funciona» en escáner y dictado.
+  Apuntado sin tocar (nombres que Daniel ya conoce; decide él): las mismas tres acciones se llaman distinto en Tablero de análisis («Pegar una posición en FEN», «Colocar las piezas») y en Opciones de la base
+  («Posición nueva desde un FEN», «Posición nueva colocando las piezas»); «Exportar PGN» en el torneo frente a «Compartir el PGN» en partida y base; en una partida nueva el jugador blanco se llama «Análisis».
+  No recorrido por la herramienta: pantallas de torneos (necesitan Lichess; revisadas leyendo el código).

@@ -91,7 +91,7 @@
     for (;;) {
       const aqui = id ? await nodo(id) : null;
       const hs = (await hijosDe(id)).sort(porNombre);
-      const que = await A.elegir('Guardar en mis bases', [
+      const que = await A.elegir('Guardar en mis bases de datos', [
         ...hs.map((n) => ({ texto: (n.tipo === 'carpeta' ? 'Carpeta: ' : 'Base de datos: ') + n.nombre, dicho: (n.tipo === 'carpeta' ? 'Carpeta: ' : 'Base de datos: ') + dichoDe(n.nombre), valor: n })),
         { texto: 'Crear aquí una base de datos nueva', valor: 'nueva', clase: hs.length ? '' : 'destacado' }, { texto: 'Crear aquí una carpeta nueva', valor: 'carpeta' },
         aqui ? { texto: 'Volver a la carpeta anterior', valor: 'subir' } : null,
@@ -804,7 +804,7 @@
       // Al guardarla sin salir, pasa a ser una partida más de su base.
       alGuardar(vig) {
         const y = (donde) => async () => { if (await vig.guardar(donde)) { A.sinGuardia(); A.reemplazar('juego/' + ultima); } };
-        return b ? [{ texto: 'Guardar en ' + dichoDe(b.nombre), accion: y('base') }, { texto: 'Guardar en otro sitio', accion: y('otra') }] : [{ texto: 'Guardar la partida', accion: y('otra') }];
+        return b ? [{ texto: 'Guardar en ' + dichoDe(b.nombre), accion: y('base') }, { texto: 'Guardar en otro sitio', accion: y('otra') }] : [{ texto: 'Guardar en mis bases de datos', accion: y('otra') }];
       },
       dicho: nombre + '.',
     });

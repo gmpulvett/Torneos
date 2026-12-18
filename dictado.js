@@ -487,7 +487,7 @@
         el('p', { text: 'Si dos piezas iguales pueden ir a la misma casilla, di de dónde sale: «caballo de Bela a David dos», «torre de Ana a David uno».' }),
         el('h3', { text: 'Corregir' }),
         el('p', { text: 'Di «atrás», o pulsa «Volver una jugada atrás», para retroceder una jugada sin borrarla; si después dices otra jugada, queda como variante. Di «borrar», o pulsa «Borrar la jugada», para quitar la última.' }),
-        el('p', { text: 'Si una jugada no hay forma de que la entienda, en «Más opciones» puedes elegirla de una lista o escribirla con el teclado («e4», «Cf3»).' }),
+        el('p', { text: 'Si una jugada no hay forma de que la entienda, en «Más opciones» puedes añadirla a mano, eligiéndola de una lista, o escribirla con el teclado («e4», «Cf3»).' }),
         el('h3', { text: 'Terminar' }),
         el('p', { text: 'La partida solo se termina con el botón «Partida completada», nunca con la voz. Si sales sin terminar, la partida queda en el Portapapeles.' }),
         el('p', { class: 'nota', text: 'El dictado lo hace el propio teléfono. Según el modelo, la voz puede enviarse a los servidores de Apple o de Google para reconocerla, igual que al dictar un mensaje.' })]);
@@ -502,7 +502,7 @@
     }
     async function masOpciones() {
       const que = await A.elegir('Más opciones', [
-        { texto: 'Añadir una jugada eligiéndola de una lista', valor: 'lista' },
+        { texto: 'Añadir una jugada a mano', valor: 'lista' },
         { texto: 'Escribir las jugadas con el teclado', valor: 'escribir' },
         { texto: A.conEstado('Volver a escuchar solo después de cada jugada', seguido), valor: 'seguido' },
         { texto: 'Cómo funciona', valor: 'ayuda' },
