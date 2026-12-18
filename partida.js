@@ -76,7 +76,8 @@
     const MUDO = '\u200B', mudos = [];
     function botonMudo(dibujo, texto, accion) {
       // En la primera pulsación el botón acaba de quedarse sin nombre y el lector lo repasa un instante: la jugada se dice un poco después, para que no se la coma.
-      const b = boton(dibujo, texto, texto, () => { P.esperaExtra = b.getAttribute('aria-label') === MUDO ? 0 : 450; callar(); accion(); P.esperaExtra = 0; });
+      // Mientras el sonido arranca por primera vez (iPhone), la jugada que se acaba de pedir todavía no se ha dicho: otra pulsación la pisaría y se oiría solo la segunda.
+      const b = boton(dibujo, texto, texto, () => { if (P.arrancando) return; P.esperaExtra = b.getAttribute('aria-label') === MUDO ? 0 : 450; callar(); accion(); P.esperaExtra = 0; });
       let vuelve = null;
       function hablar() { clearTimeout(vuelve); vuelve = null; if (b.getAttribute('aria-label') !== texto) { b.setAttribute('aria-label', texto); b.removeAttribute('aria-roledescription'); } }
       function callar() {
@@ -191,7 +192,7 @@
     // El motor está siempre en el mismo sitio, justo debajo del tablero y de la línea de la jugada, y no cambia de tamaño:
     // sus botones no aparecen ni desaparecen al pasar jugadas (mientras calcula dicen «calculando»), y solo se les cambia el texto.
     // Así el dedo los encuentra siempre en el mismo punto de la pantalla. Su título es un encabezado: se llega también con el rotor.
-    const motorInfo = el('h2', { class: 'nota', text: 'Calculando…' });
+    const motorInfo = el('h2', { class: 'nota', tabindex: '-1', text: 'Calculando…' });
     const NUMEROS = ['Uno', 'Dos', 'Tres', 'Cuatro'];
     const bLineas = NUMEROS.map((x, i) => {
       const san = el('strong'), val = el('span', { class: 'val' }), sigue = el('span', { class: 'sigue' });
@@ -422,7 +423,19 @@
         if (op.aMano && conDedo) setTimeout(() => { if (estado.isConnected) estado.focus({ preventScroll: true }); }, espera);
         // Jugadas que llegan en directo: todas, en fila, sin cortar la anterior.
         else if (op.directo) A.decirSeguido(op.directo, espera);
-        else { const fin = finDicho(P.nodo); A.decir((op.prefijo || '') + textoDe(P.nodo) + (fin ? ' ' + fin : ''), { ya: true, espera: espera + (P.esperaExtra || 0) }); }
+        else {
+          const fin = finDicho(P.nodo), texto = (op.prefijo || '') + textoDe(P.nodo) + (fin ? ' ' + fin : ''), extra = P.esperaExtra || 0;
+          // Si este toque acaba de poner en marcha el sonido, la jugada se dice cuando el sonido ya anda: antes, el iPhone se la comía.
+          const arr = aj.sonido && P.nodo.padre && window.Sonido.arranque ? window.Sonido.arranque() : null;
+          if (arr) {
+            const dicho = P.nodo, vez = (P.arrancando = (P.arrancando || 0) + 1);
+            arr.then((ms) => {
+              if (P.arrancando !== vez) return;
+              P.arrancando = 0; A.apuntar('sonido arrancado en ' + ms + ' ms; la jugada se dice despues');
+              if (P.nodo === dicho && nav.isConnected) A.decir(texto, { ya: true, espera: Math.max(80, espera + extra - ms) });
+            });
+          } else A.decir(texto, { ya: true, espera: espera + extra });
+        }
       }
       if (P.motor) window.Motor.analizar(P.nodo.fen);
     }
@@ -495,7 +508,14 @@
           if (falta <= 0) { ultimaPintura = Date.now(); pintarMotor(); }
           else if (!pinturaPendiente) pinturaPendiente = setTimeout(() => { pinturaPendiente = null; ultimaPintura = Date.now(); pintarMotor(); }, falta);
         }, () => { P.motor = false; pintarMotor(); sitioDelMotor(); A.decir('El motor no ha podido arrancar en este dispositivo.'); },
-        (nombre) => { pintarMotor(); if (!dicho) { dicho = true; A.decir('Motor activado: ' + nombre + '. Sus jugadas están justo debajo del tablero.'); } });
+        (nombre) => {
+          pintarMotor(); if (dicho) return; dicho = true;
+          // Al activarlo, el lector va al nombre del motor (pedido de Daniel, 18/12/2026): un gesto a la derecha y está en la línea uno, otro y en la dos; a la izquierda, de vuelta al nombre.
+          // El propio lector dice el nombre al llegar; solo se lleva si sigue en el botón Motor (si el motor tardó en cargar y ya está en otra cosa, no se le mueve).
+          const a = document.activeElement;
+          if (P.motor && !A.conVentana() && (a === bMotor || !a || a === document.body)) motorInfo.focus({ preventScroll: true });
+          else A.decir('Motor activado: ' + nombre + '.');
+        });
         window.Motor.analizar(P.nodo.fen); pintarMotor(); sitioDelMotor();
         // Con el dedo, la página vuelve arriba: el motor queda a la vista entre el tablero y la barra de abajo, en su sitio de siempre.
         if (conDedo) window.scrollTo(0, 0);

@@ -854,13 +854,19 @@
   const guion = (nombre) => new Promise((ok, mal) => {
     if (document.querySelector('script[data-guion="' + nombre + '"]')) { ok(); return; }
     const s = document.createElement('script'); s.src = nombre + (version ? '?v=' + version : ''); s.dataset.guion = nombre;
-    s.onload = () => ok(); s.onerror = () => { s.remove(); mal(new Error('No se ha podido cargar el escáner. Comprueba la conexión.')); };
+    s.onload = () => ok(); s.onerror = () => { s.remove(); mal(new Error('No se ha podido cargar esta función. Comprueba la conexión.')); };
     document.head.append(s);
   });
   R.escaner = async function (args, sigue) {
     A.titulo('Escanear partida (beta)', 'Escanear partida'); A.cargando('Preparando el escáner');
     await guion('vision.js'); await guion('escaner.js'); if (!sigue()) return;
     return window.Escaner.abrir(args, sigue);
+  };
+  // Dictar una partida por voz (en pruebas). También desde Tablero de análisis, y su archivo también se trae solo al entrar.
+  R.dictar = async function (args, sigue) {
+    A.titulo('Dictar partida (beta)', 'Dictar partida'); A.cargando('Preparando el dictado');
+    await guion('dictado.js'); if (!sigue()) return;
+    return window.Dictado.abrir(args, sigue);
   };
   R.novedades = async function (args, sigue) {
     A.titulo('Novedades'); const c = await cargarContenido(); if (!sigue()) return;

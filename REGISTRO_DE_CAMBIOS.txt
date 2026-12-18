@@ -310,3 +310,18 @@ V27 (17/12/2026, 22:46). Pedido de Daniel.
   X en la barra (btnCerrar) en las secciones del menú y lo que cuelga de ellas (DE_PASO): vuelve de golpe a la pantalla de antes.
 
 Clasificaciones (18/12/2026, 01:50, con el sí de Daniel): GitHub lanzaba la tarea cada 30-35 minutos. Ahora, con partidas en vivo, cada lanzamiento copia cada 5 minutos durante unos 50; sin partidas en vivo, una vez. La aplicación no cambia.
+
+V28 (18/12/2026, mediodía). Pedido de Daniel.
+- Primera jugada que no se oía (pulsaba Inicio, luego Siguiente, «se quedaba pillado» y al volver a pulsar se oía ya la segunda). Causa más probable (no comprobada en iPhone real): ese Siguiente es el primer toque
+  que arranca el sonido (desde la V20 Inicio ya no lo arranca); el iPhone tarda en cambiar de modo de sonido y mientras tanto se come lo que el lector iba a decir. Ahora sonido.js arranque() da una promesa que se cumple
+  cuando el reloj del sonido avanza de verdad (tope 3 s) y partida.js irA dice la jugada entonces; mientras tanto (P.arrancando) Inicio, Anterior, Siguiente y Final no atienden pulsaciones.
+  En el informe de rapidez queda «sonido arrancado en N ms». Si siguiera pasando, pedir ese informe.
+- Motor: al activarlo, el foco va al nombre del motor (h2 con tabindex -1); ya no se dice la frase «Sus jugadas están justo debajo del tablero». Si el motor tarda en cargar y el lector ya no está en el botón Motor, no se le mueve y se dice «Motor activado: nombre».
+- Dictar una partida por voz (beta): Tablero de análisis, ruta #/dictar, archivo dictado.js (se trae al entrar). Parte sin pantalla: Dictado.entender(fen, texto, { idioma, desde }) -> jugadas legales.
+  Fonético y normal, notación escrita (Cf3, exd5, O-O, e8=D), ráfagas, palabras parecidas por cómo suenan (sin lista de fallos), «al fil», origen por columna, fila o casilla, coronación (dama si no se dice), al paso.
+  Prudencia: una palabra no entendida delante de un peón no apunta el peón; una pieza sin jugada legal se lleva su casilla; «por» exige captura. Idiomas: tabla IDIOMAS (solo «es»); otro idioma = otra tabla.
+  Pantalla: SpeechRecognition del teléfono (continuo, con resultados al vuelo: 450 ms de texto quieto, 1300 si puede seguir: «enroque», coronar sin pieza, «Eva por David»), se reanuda solo al cortarse; eco del lector descartado;
+  órdenes «atrás» y «borrar» (solo en texto firme); campo de texto para escribir o dictar con el teclado (1,1 s o Intro); lista de jugadas a mano; Partida completada -> datos -> partida nueva sin guardar (nueva/dicXXXX) y Portapapeles.
+  Diario en sessionStorage dc.dicDiario e «Compartir el informe de la última prueba» (dice si hay reconocedor en la página y si se abrió desde el icono).
+  Pruebas: pruebas/dictado (prueba_entender.js: 154 casos y 41 partidas, fonético y normal; prueba_en_navegador.js: reconocedor de pega, sonido frenado y foco del motor: 35 comprobaciones).
+  SIN COMPROBAR: iPhone real, VoiceOver, si Safari da reconocedor a la aplicación abierta desde el icono (si no, queda el campo de texto), calidad del reconocimiento con su voz, Android.

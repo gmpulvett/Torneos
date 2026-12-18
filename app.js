@@ -448,7 +448,7 @@
   // Las secciones que se abren desde el menú principal: su botón Volver devuelve al menú.
   const DEL_MENU = ['bases', 'portapapeles', 'tiempo', 'clases', 'ajustes', 'ayuda', 'acerca'];
   // Pantallas que cuelgan de una sección del menú.
-  const CUELGA = { busca: 'bases', reloj: 'tiempo', crono: 'tiempo', novedades: 'acerca', escaner: 'tablero' };
+  const CUELGA = { busca: 'bases', reloj: 'tiempo', crono: 'tiempo', novedades: 'acerca', escaner: 'tablero', dictar: 'tablero' };
   const DE_PASO = ['ajustes', 'ayuda', 'acerca', 'novedades', 'clases', 'portapapeles', 'tiempo', 'reloj', 'crono', 'bases', 'busca', 'base', 'clasificacion'];
   // abiertaDelMenu: la sección que se abrió desde ahí; a la que se llega por otro camino (los ajustes, desde una partida), Volver regresa a donde se estaba.
   let menuTras = null, abiertaDelMenu = null;

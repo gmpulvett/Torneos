@@ -115,7 +115,7 @@
     if (!ctx || ctx.state !== 'running' || !marcaReloj) return false;
     return performance.now() - marcaReloj > 600 && ctx.currentTime - marcaAudio < 0.05;
   }
-  function rehacer() { try { ctx.close(); } catch (e) { /* ya cerrado */ } ctx = null; despierto = false; hechos = {}; preparando = false; marcaReloj = 0; rehechos++; }
+  function rehacer() { try { ctx.close(); } catch (e) { /* ya cerrado */ } ctx = null; despierto = false; firme = false; hechos = {}; preparando = false; marcaReloj = 0; rehechos++; }
   function contexto() {
     if (!ctx) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
@@ -135,6 +135,32 @@
     if (!despierto) { try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); despierto = true; } catch (e) { /* se reintenta */ } }
     preparar();
     return c;
+  }
+  /**
+   * La primera vez que arranca el sonido, el iPhone tarda (a veces un par de segundos) y mientras tanto corta o se salta lo que el lector iba a decir:
+   * la primera jugada se perdía y, al volver a pulsar, se oía ya la segunda. Quien va a decir algo justo después de arrancarlo pregunta aquí:
+   * null si el sonido ya estaba firme (lo normal); si no, una promesa que se cumple cuando su reloj avanza de verdad (o a los tres segundos, pase lo que pase),
+   * con los milisegundos que ha tardado.
+   */
+  let firme = false, enArranque = null;
+  function arranque() {
+    if (!ctx) return null;
+    if (ctx.state !== 'running') firme = false;
+    if (firme) return null;
+    if (!enArranque) {
+      const c = ctx, t0 = performance.now(), c0 = c.currentTime;
+      enArranque = new Promise((ok) => {
+        const mirar = () => {
+          const pasa = performance.now() - t0, anda = ctx === c && c.state === 'running' && c.currentTime - c0 > 0.04;
+          if (anda || ctx !== c || pasa > 3000) {
+            // Un respiro más: al iPhone le queda cambiar de modo de sonido cuando el reloj ya anda. Si ha arrancado al instante (ordenador, Android), casi nada.
+            setTimeout(() => { firme = ctx === c && c.state === 'running'; enArranque = null; ok(Math.round(performance.now() - t0)); }, pasa > 250 ? 350 : 60);
+          } else setTimeout(mirar, 40);
+        };
+        setTimeout(mirar, 40);
+      });
+    }
+    return enArranque;
   }
   // Los golpes se fabrican de antemano, de uno en uno y en ratos libres, para que al pasar una jugada solo haya que hacerlos sonar.
   let preparando = false;
@@ -176,7 +202,7 @@
   let toma = 0;
   window.Sonido = {
     /** Se llama en el primer toque: los móviles no dejan sonar nada antes. */
-    despertar, vibrar,
+    despertar, vibrar, arranque,
     /** Para la prueba de Ajustes: en qué estado está el sonido de este dispositivo. */
     estado() { const c = contexto(); return !c ? 'sin' : c.state; },
     esApple,
