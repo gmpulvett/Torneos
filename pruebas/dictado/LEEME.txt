@@ -1,8 +1,28 @@
-Pruebas del dictado por voz (dictado.js)
+Pruebas del dictado por voz (dictado.js y voz.js)
 
 1. Sin pantalla: node pruebas/dictado/prueba_entender.js
-   Textos dictados o escritos -> jugadas. Casos sueltos y 41 partidas dictadas jugada a jugada y en ráfagas, en fonético y en normal.
-2. En navegador (Chrome, iPhone simulado), con un reconocedor de voz de pega:
+   Textos dictados o escritos -> jugadas (casos sueltos y 41 partidas, en fonético y en normal) y las funciones del reconocedor propio:
+   frases a medias, limpieza de la charla y los ruidos, gramática, frases de las jugadas legales y repaso.
+
+2. La pantalla, en navegador (Chrome, iPhone simulado), con un reconocedor de pega (la prueba decide lo que «oye»):
    python3 -m http.server 8123        (en la raíz del repositorio)
    NODE_PATH=/opt/npm-tools/node_modules node pruebas/dictado/prueba_en_navegador.js
    Comprueba también la primera jugada con el sonido arrancando despacio y el foco al activar el motor.
+
+3. De principio a fin con el reconocedor de verdad: Chrome con un micrófono de pega que «dice» un archivo de sonido.
+   node pruebas/dictado/hacer_frases.js > frases.json
+   python3 pruebas/dictado/hacer_audio.py frases.json opera fonetico VOZ.onnx opera.wav        (voz sintética Piper: pip install piper-tts)
+   NODE_PATH=/opt/npm-tools/node_modules node pruebas/dictado/prueba_con_voz.js opera.wav "e4 e5 Nf3 ..."
+   Con PARTIDA = guion, hacer_audio.py dice una lista de pasos (charla, jugadas partidas en dos, silencios largos, órdenes).
+
+4. Banco de medida del reconocedor (carpeta banco): partidas enteras dictadas por varias voces, jugada a jugada, mucho más deprisa que en tiempo real.
+   python3 pruebas/dictado/banco/hacer.py frases.json opera fonetico VOZ.onnx salida        (da salida.wav y salida.json, con el momento de cada jugada)
+   Con el servidor del punto 2 en marcha y los archivos de sonido dentro de pruebas/dictado/banco:
+   cd pruebas/dictado/banco; NODE_PATH=/opt/npm-tools/node_modules DET=1 NEG=1 node banco.js fonetico 0.5 salida ...
+   Cuenta las jugadas apuntadas bien, las apuntadas MAL y las no apuntadas. NEG=1 hace además la prueba al revés: la misma frase en una posición donde esa jugada
+   no es legal, para comprobar que el repaso no se inventa otra. charla.py y charla.js: una conversación corriente, para contar las jugadas apuntadas por error.
+
+Voces usadas (no están en el repositorio): las de Piper en español que publica k2-fsa/sherpa-onnx en GitHub (releases, tts-models):
+es_ES-davefx, es_ES-sharvard, es_ES-carlfm, es_MX-ald, es_MX-claude y es_AR-daniela.
+
+Sin comprobar aquí, porque hace falta el teléfono: el micrófono de un iPhone o de un Android de verdad, VoiceOver y TalkBack, y voces humanas.

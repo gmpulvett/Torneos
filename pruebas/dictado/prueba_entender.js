@@ -110,7 +110,7 @@ caso('eco con negras', INI, 'Eva cuatro uno negras Eva cuatro César cinco 2 cab
 // Texto que crece: se sigue desde la ficha en la que se quedó
 { const a = D.entender(INI, 'Eva cuatro'); const b = D.entender(fenTras('e4'), 'Eva cuatro César cinco', { desde: a.jugadas[0].fin }); if (b.jugadas.map((x) => x.jugada.san).join(' ') === 'c5') bien++; else { mal++; console.log('MAL  texto que crece', b); } }
 // Órdenes
-for (const [t, o] of [['atrás', 'atras'], ['borrar', 'borrar'], ['Borra.', 'borrar'], ['volver', 'atras']]) { const r = D.entender(INI, t); if (r.orden === o && !r.jugadas.length) bien++; else { mal++; console.log('MAL  orden', t, r); } }
+for (const [t, o] of [['atrás', 'atras'], ['borrar', 'borrar'], ['Borra.', 'borrar'], ['volver atrás', 'atras'], ['borrar la jugada', 'borrar'], ['volver', null], ['volver la jugada', null]]) { const r = D.entender(INI, t); if (r.orden === o && !r.jugadas.length) bien++; else { mal++; console.log('MAL  orden', t, r); } }
 { const r = D.entender(INI, 'Eva cuatro atrás'); if (!r.orden && r.jugadas.length === 1) bien++; else { mal++; console.log('MAL  orden mezclada con jugada', r); } }
 // Nada que entender
 caso('charla', INI, 'hola qué tal estás', '');
@@ -142,5 +142,69 @@ for (const fon of [true, false]) for (const pgn of PARTIDAS) {
     if (sale !== debe) { fallos++; console.log('MAL  ráfaga ' + (fon ? 'fonética' : 'normal') + ' «' + dichos.join(' ') + '» -> ' + sale); }
   }
   if (fallos) mal += fallos; else bien++;
+}
+
+// ----- Reconocedor propio (versión 33): frases a medias, limpieza, gramática, repaso -----
+const vale = (c, t) => { if (c) bien++; else { mal++; console.log('MAL  ' + t); } };
+const oye = (fen, t, sin, modo) => { const r = D.oir(fen, t, 'es', sin, modo || 'fonetico'); return { s: r.jugadas.map((x) => x.san).join(' '), p: r.pendiente, a: r.aviso, o: r.orden }; };
+{
+  let r = oye(INI, 'eva cuatro'); vale(r.s === 'e4' && !r.p && !r.a, 'oir: jugada entera');
+  r = oye(INI, 'caballo'); vale(!r.s && r.p && r.p.texto === 'caballo' && !r.p.lenta && !r.a, 'oir: media jugada espera');
+  r = oye(INI, 'caballo félix tres'); vale(r.s === 'Nf3', 'oir: las dos mitades juntas');
+  r = oye(INI, 'eva cuatro caballo'); vale(r.s === 'e4' && r.p && r.p.texto === 'caballo', 'oir: jugada y media');
+  r = oye(INI, 'caballo félix siete'); vale(!r.s && !r.p && /No he entendido «caballo felix siete»/.test(r.a), 'oir: jugada imposible, aviso ya: ' + r.a);
+  r = oye(INI, '[unk] eva cuatro'); vale(!r.s && /No te he entendido bien/.test(r.a), 'oir: ruido pegado a un peón: ' + r.a);
+  r = oye(INI, '[unk] caballo félix tres'); vale(r.s === 'Nf3', 'oir: ruido delante de una pieza');
+  r = oye(INI, 'a cuatro'); vale(!r.s, 'oir: en fonético «a cuatro» no es Ana cuatro: ' + r.s);
+  r = oye(INI, 'a cuatro', false, 'normal'); vale(r.s === 'a4', 'oir: con letras «a cuatro» sí');
+  r = oye(INI, 'caballo de bela a césar tres'); vale(r.s === 'Nc3', 'oir: de… a… en fonético: ' + r.s);
+  const DOS = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';
+  r = oye(DOS, 'enroque'); vale(!r.s && r.p && /di cuál/.test(r.p.aviso), 'oir: enroque sin lado espera');
+  r = oye(DOS, 'enroque largo'); vale(r.s === 'O-O-O', 'oir: enroque largo');
+  const COR = '8/4P1k1/8/8/8/8/8/4K3 w - - 0 1';
+  r = oye(COR, 'eva ocho'); vale(!r.s && r.p && r.p.lenta && r.p.texto === 'eva ocho', 'oir: coronación espera la pieza');
+  r = oye(COR, 'eva ocho', true); vale(/^e8=Q/.test(r.s), 'oir: coronación sin espera: dama');
+  r = oye(COR, 'eva ocho caballo'); vale(/^e8=N/.test(r.s), 'oir: coronación con pieza');
+  // De viva voz, lo que no se entiende corta la frase: las jugadas de detrás ya no se apuntan
+  r = oye(INI, 'eva cuatro torre ana ocho eva cinco'); vale(r.s === 'e4' && /torre ana ocho eva cinco/.test(r.a), 'oir: corta en lo que no entiende: ' + r.s + ' / ' + r.a);
+  r = oye(INI, 'eva cuatro eva cinco [unk] caballo félix tres'); vale(r.s === 'e4 e5' && /caballo felix tres/.test(r.a), 'oir: corta en el ruido de en medio: ' + r.s);
+  const P11 = 'r2q1rk1/1p1nbppp/p2pbn2/4p3/4P1P1/1NN1BP2/PPPQ3P/2KR1B1R b - - 0 11';
+  r = oye(P11, 'vela cinco gustavo cinco'); vale(r.s === 'b5 g5', 'oir: «vela» es Bela: ' + r.s);
+  r = oye(P11, 'dama cinco gustavo cinco'); vale(!r.s, 'oir: una jugada mal oída no deja apuntar la siguiente a quien no le toca: ' + r.s);
+  r = oye(P11, 'bela cinco gustavo cinco bela cuatro'); vale(r.s === 'b5 g5 b4', 'oir: tres seguidas');
+  r = oye(P11, 'de la cinco gustavo cinco de la cuatro'); vale(r.s === 'b5 g5 b4', 'oir: «de la cinco» es «Bela cinco»: ' + r.s);
+  r = oye(INI, 'caballo de la fila uno a césar tres'); vale(!r.s || r.s === 'Nc3', 'oir: «de la fila» sigue siendo la fila');
+  // Números de jugada leídos de la planilla
+  r = oye(INI, 'uno eva cuatro eva cinco dos caballo félix tres'); vale(r.s === 'e4 e5 Nf3', 'oir: con números de jugada: ' + r.s);
+  r = oye(P11, 'once bela cinco doce gustavo cinco'); vale(r.s === 'b5 g5', 'oir: números de jugada altos: ' + r.s);
+  r = oye(INI, 'treinta y uno eva cuatro'); vale(r.s === 'e4', 'oir: «treinta y uno» delante');
+  r = oye(INI, 'volver atrás'); vale(r.o === 'atras', 'oir: volver atrás'); r = oye(INI, 'borrar la jugada'); vale(r.o === 'borrar', 'oir: borrar la jugada');
+  // limpiar: charla, ruidos y palabras poco seguras
+  const P = (t) => { let x = 0; return t.split(' ').map((w) => { const m = /^(.*?)\((.*)\)$/.exec(w), sep = /^_/.test(w) ? 1 : 0; x += 0.4 + sep; return { word: (m ? m[1] : w).replace(/^_/, ''), conf: m ? +m[2] : 1, start: x, end: x + 0.38 }; }); };
+  const lim = (t) => D.limpiar('', P(t), null, 'es', 'fonetico');
+  vale(lim('eva cuatro') === 'eva cuatro', 'limpiar: jugada');
+  vale(lim('bueno pues eva cuatro') === '', 'limpiar: dos palabras ajenas, no cuenta');
+  vale(lim('espera un momento que me llaman') === '', 'limpiar: charla');
+  vale(lim('vale torre por david siete') === '[unk] torre por david siete', 'limpiar: una palabra ajena pegada queda como ruido: ' + lim('vale torre por david siete'));
+  vale(lim('vale _torre por david siete') === 'torre por david siete', 'limpiar: una palabra ajena suelta se quita');
+  vale(lim('trece torre por david siete') === 'trece torre por david siete' && lim('trece') === '' && lim('treinta y uno') !== '' && lim('trece vale veinte') === '', 'limpiar: los números de jugada pasan, pero solos no son nada');
+  vale(lim('eva cuatro(0.3)') === 'eva', 'limpiar: palabra poco segura');
+  vale(lim('[unk]') === '' && lim('vale') === '', 'limpiar: solo ruido');
+  // gramática: frases con forma de jugada, sin letras en fonético, con relleno que no se parece a las órdenes
+  const gf = D.gramatica('es', 'fonetico'), gn = D.gramatica('es', 'normal');
+  vale(gf.includes('caballo félix tres') && gf.includes('eva por david') && gf.includes('enroque largo') && gf.includes('volver atrás') && gf.includes('eva ocho corona dama'), 'gramática: frases de jugada');
+  vale(!gf.includes('e cuatro') && !gf.includes('caballo efe tres') && gn.includes('caballo efe tres') && !gn.includes('caballo félix tres'), 'gramática: cada lenguaje por su lado');
+  vale(gf.includes('trece') && gf.includes('catorce') && gf.includes('espera') && !gf.includes('detrás') && !gf.includes('caballos') && !gn.includes('que') && !gn.includes('se'), 'gramática: relleno podado');
+  // frases legales: cada jugada legal tiene frase y cada frase se entiende como su jugada
+  let malas = 0, total = 0;
+  for (let k = 0; k < 6; k++) { const az = azarDe(900 + k), c = new N.Chess(); let n = 0; while (!c.isGameOver() && n < 90) { const fen = c.fen(); if (n % 6 === 0) for (const modo of ['fonetico', 'normal']) { const vistas = new Set(); for (const f of D.frasesLegales(fen, 'es', modo)) { total++; const x = D.oir(fen, f, 'es', true, modo); if (x.jugadas.length !== 1 || x.aviso) malas++; else vistas.add(x.jugadas[0].san); } for (const m of new N.Chess(fen).moves()) if (!vistas.has(m)) malas++; } const ms = c.moves(); c.move(ms[Math.floor(az() * ms.length)]); n++; } }
+  vale(malas === 0 && total > 3000, 'frases legales: ' + malas + ' fallos en ' + total + ' frases');
+  // repaso: solo vale si no contradice lo oído claro
+  const j = (san) => new N.Chess(INI).move(san);
+  vale(D.casaElRepaso(P('cuatro'), P('eva cuatro'), 'es', null, j('e4')), 'repaso: añade la palabra que faltaba');
+  vale(!D.casaElRepaso(P('caballo félix seis'), P('caballo félix tres'), 'es', null, j('Nf3')), 'repaso: no cambia un número claro');
+  vale(D.casaElRepaso(P('caballo félix seis(0.4)'), P('caballo félix tres'), 'es', null, j('Nf3')), 'repaso: cambia un número dudoso');
+  vale(!D.casaElRepaso(P('cuatro'), P('eva(0.4) cuatro'), 'es', null, j('e4')), 'repaso: no vale si él tampoco está seguro');
+  vale(!D.casaElRepaso(P('caballo por félix tres'), P('caballo félix tres'), 'es', null, j('Nf3')), 'repaso: «por» claro pide captura');
 }
 console.log(bien + ' correctas, ' + mal + ' fallidas'); process.exit(mal ? 1 : 0);

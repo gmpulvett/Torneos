@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-18",
+      "titulo": "Dictado por voz rehecho: ya no depende del dictado del teléfono",
+      "texto": "El dictado de partidas (Tablero de análisis, «Dictar una partida por voz») lleva ahora su propio reconocedor de voz, hecho solo para jugadas de ajedrez. Pulsas Dictar una vez y queda escuchando hasta que lo pares, sin cortes. Las columnas se dicen con su nombre: «Eva cuatro», «caballo Félix tres». Si hablas de otra cosa, no apunta nada. La primera vez descarga el reconocedor, unos 40 megas; después funciona también sin internet, y nada de lo que dices sale del teléfono. Se recomienda usar auriculares con micrófono."
+    },
+    {
+      "fecha": "2026-12-18",
       "titulo": "Dictar una partida por voz (en fase beta)",
       "texto": "En Tablero de análisis hay una opción nueva: «Dictar una partida por voz». Debajo del tablero hay un botón grande, Dictar: lo pulsas una vez y el dictado queda en marcha hasta que lo vuelvas a pulsar. Dices las jugadas, en lenguaje fonético («caballo Félix tres») o normal («caballo efe tres»), y la aplicación repite cada una al apuntarla. Con el dictado en marcha puedes volver una jugada atrás o borrar la última. Al terminar, pulsas «Partida completada», pones los nombres y la guardas en tus bases. Las recomendaciones están en el botón «Cómo funciona». Además: al pasar la primera jugada de una partida ya no se salta a la segunda, y al activar el motor el lector se coloca en el nombre del motor, con las líneas a un gesto."
     },
@@ -233,11 +238,12 @@
       "texto": [
         "Está en Tablero de análisis. Debajo del tablero hay un botón grande, Dictar. Púlsalo una vez y el dictado queda en marcha: di las jugadas desde la posición inicial, una a una o varias seguidas, con las pausas que quieras. No se apaga aunque estés un rato callado. Para parar, vuelve a pulsarlo.",
         "Después de cada jugada, la aplicación la repite con su número.",
-        "Con el dictado en marcha puedes pulsar «Volver una jugada atrás» y «Borrar la jugada». También puedes decir «atrás» y «borrar». «Partida completada» y «Más opciones» paran el dictado.",
-        "Vale el lenguaje fonético y el normal; es preferible el fonético. Ejemplos: «Eva cuatro», «caballo Félix tres», «alfil por César seis», «Eva por David cinco», «caballo de Bela a David dos», «enroque corto», «Eva ocho, corona dama»; en normal, «caballo efe tres» o «de cinco».",
-        "Mejor con auriculares, hablando pausado y claro, y en un sitio sin ruido. En iPhone y iPad, sin auriculares, el lector de pantalla suena muy bajo o calla mientras el dictado está en marcha: las jugadas se apuntan igual, y al parar el dictado el lector vuelve. Si el teléfono corta el dictado por su cuenta, la aplicación lo dice: pulsa el botón para seguir.",
-        "La primera vez, el teléfono pide permiso para usar el micrófono y el reconocimiento de voz. Es un aviso del propio teléfono y solo sale una vez.",
-        "En «Más opciones» puedes añadir una jugada a mano o escribirla con el teclado. La partida solo se termina con el botón «Partida completada». El dictado lo hace el propio teléfono; según el modelo, la voz puede enviarse a Apple o a Google para reconocerla, igual que al dictar un mensaje."
+        "Las columnas se dicen con su nombre: Ana, Bela, César, David, Eva, Félix, Gustavo y Héctor. Ejemplos: «Eva cuatro», «caballo Félix tres», «alfil por César seis», «Eva por David cinco», «caballo de Bela a David dos», «enroque corto», «Eva ocho, corona dama». De viva voz no vale decir la letra de la columna («e cuatro»): las letras suenan casi igual y se confunden.",
+        "Di solo las jugadas. Si mientras tanto hablas de otra cosa, la aplicación no apunta nada.",
+        "Con el dictado en marcha puedes pulsar «Volver una jugada atrás» y «Borrar la jugada». También puedes decir «volver atrás» y «borrar jugada». «Partida completada» y «Más opciones» paran el dictado.",
+        "Mejor con auriculares con micrófono, hablando pausado y claro, y en un sitio sin ruido. En iPhone y iPad, sin auriculares, el teléfono baja el volumen del lector de pantalla mientras el micrófono está abierto: las jugadas se apuntan igual, y al parar el dictado el volumen vuelve.",
+        "La primera vez, el teléfono pide permiso para usar el micrófono y la aplicación descarga su reconocedor de voz, unos 40 megas. Queda guardado, y desde entonces el dictado funciona también sin internet. La voz se reconoce dentro del teléfono: nada de lo que dices se envía a ningún sitio.",
+        "En «Más opciones» puedes añadir una jugada a mano o escribirla con el teclado («e4», «Cf3»). La partida solo se termina con el botón «Partida completada»."
       ]
     }
   ],

@@ -1,0 +1,9 @@
+Reconocimiento de voz dentro de la aplicación (dictado de partidas). Nada de lo que se dice sale del teléfono.
+
+- vosk.worker.js y vosk.wasm: Vosk para navegador, del paquete @lichess-org/vosk-browser 0.0.3 (https://github.com/lichess-org/vosk-browser),
+  derivado de vosk-browser de Ciaran O'Reilly (https://github.com/ccoreilly/vosk-browser). Licencia Apache 2.0.
+  Vosk (https://github.com/alphacep/vosk-api), de Alpha Cephei Inc., licencia Apache 2.0. Lleva dentro Kaldi (Apache 2.0) y OpenFst (Apache 2.0).
+  Cambios hechos aquí en vosk.worker.js: un aviso de progreso de la descarga del modelo, y seguir adelante si el teléfono no deja guardar o leer el modelo.
+- modelo-es.tar.gz: modelo «vosk-model-small-es-0.42», de Alpha Cephei Inc. (https://alphacephei.com/vosk/models), licencia Apache 2.0. Sin cambios; solo empaquetado de nuevo.
+
+Texto de la licencia Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0

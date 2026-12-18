@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><title>banco</title><script>
+let w, cola = [], n = 0;
+window.cargar = () => new Promise((ok, mal) => {
+  w = new Worker('../../../voz/vosk.worker.js', { type: 'module' });
+  w.onmessage = (e) => { const m = e.data; if (!m) return; if (m.event === 'load') ok(m.result); else if (m.event === 'result') { vistos[m.recognizerId] = (vistos[m.recognizerId] || 0) + 1; cola.push({ id: m.recognizerId, text: m.result.text, result: m.result.result || [] }); } else if (m.event === 'partialresult') vistos[m.recognizerId] = (vistos[m.recognizerId] || 0) + 1; else if (m.event === 'error') console.error('VOSK', m.error); };
+  w.onerror = (e) => mal(String(e.message));
+  w.postMessage({ action: 'set', key: 'logLevel', value: -1 });
+  w.postMessage({ action: 'load', modelUrl: new URL('../../../voz/modelo-es.tar.gz', location.href).href, wasmUrl: new URL('../../../voz/vosk.wasm', location.href).href });
+});
+const pcms = {};
+window.repasar = async (url, t0, t1, grammar) => {
+  const { pcm, f } = pcms[url], a = Math.max(0, Math.floor(t0 * f)), b = Math.min(pcm.length, Math.ceil(t1 * f)), id = 'x' + (++n), antes = cola.length, T0 = performance.now();
+  const c = new Float32Array(b - a + Math.floor(0.7 * f)); c.set(pcm.subarray(a, b));
+  w.postMessage({ action: 'create', recognizerId: id, sampleRate: f, grammar }); w.postMessage({ action: 'set', recognizerId: id, key: 'words', value: true });
+  w.postMessage({ action: 'audioChunk', recognizerId: id, data: c, sampleRate: f }, [c.buffer]); w.postMessage({ action: 'retrieveFinalResult', recognizerId: id }); w.postMessage({ action: 'remove', recognizerId: id });
+  // Llegan dos respuestas de este reconocedor: la del trozo de sonido y la del final.
+  while ((vistos[id] || 0) < 2 && performance.now() - T0 < 8000) await new Promise((ok) => setTimeout(ok, 15));
+  const r = cola.filter((x) => x.id === id); return { ms: Math.round(performance.now() - T0), result: [].concat(...r.map((x) => x.result)), text: r.map((x) => x.text).join(' ').trim() };
+};
+const vistos = {};
+window.pasar = async (url, grammar, trozo) => {
+  const ab = await (await fetch(url)).arrayBuffer(), dv = new DataView(ab); let p = 12, f = 16000, ini = 44, fin = ab.byteLength;
+  while (p < ab.byteLength - 8) { const id = String.fromCharCode(dv.getUint8(p), dv.getUint8(p + 1), dv.getUint8(p + 2), dv.getUint8(p + 3)), tam = dv.getUint32(p + 4, true); if (id === 'fmt ') f = dv.getUint32(p + 12, true); if (id === 'data') { ini = p + 8; fin = Math.min(ab.byteLength, ini + tam); break; } p += 8 + tam + (tam & 1); }
+  const pcm = new Int16Array(ab.slice(ini, fin)), id = 'r' + (++n); cola = []; pcms[url] = { pcm, f };
+  w.postMessage({ action: 'create', recognizerId: id, sampleRate: f, grammar }); w.postMessage({ action: 'set', recognizerId: id, key: 'words', value: true });
+  const T = trozo || 1365;
+  for (let i = 0; i < pcm.length; i += T) { const c = new Float32Array(pcm.subarray(i, i + T)); w.postMessage({ action: 'audioChunk', recognizerId: id, data: c, sampleRate: f }, [c.buffer]); }
+  w.postMessage({ action: 'retrieveFinalResult', recognizerId: id });
+  let antes = -1, quieto = 0; while (quieto < 6) { await new Promise((ok) => setTimeout(ok, 500)); if (cola.length === antes) quieto++; else { quieto = 0; antes = cola.length; } }
+  w.postMessage({ action: 'remove', recognizerId: id });
+  return cola.filter((x) => x.id === id);
+};
+</script>

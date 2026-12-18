@@ -372,3 +372,38 @@ V32 (18/12/2026, 16:55). Informe de Daniel con la V31 en su iPhone (16:36): tras
 - Para probar: localStorage dc.dicModo = «turnos» o «larga». Informe: «micrófono listo» en cada escucha larga y «el teléfono cierra la escucha larga a los N s».
 - SIN COMPROBAR: cuánto aguanta el iPhone una escucha larga en silencio, y si las jugadas siguientes a la primera se oyen.
 - Si esto tampoco vale: dejar el dictado del teléfono y reconocer la voz dentro de la aplicación (micrófono como en una llamada + modelo propio de vocabulario cerrado, tipo Vosk). Trabajo de un chat aparte.
+
+V33 (18/12/2026, noche). Dictado por voz rehecho. Decisión de Daniel (19:37): que funcione de verdad, como mínimo con auriculares, o se quita.
+- YA NO SE USA EL DICTADO DEL TELÉFONO (SpeechRecognition). Lo medido en su iPhone con las V28 a V32 no tenía arreglo desde una página: el micrófono reabierto sin pulsación no oye,
+  la primera escucha tarda 7 a 10 s y, como entiende cualquier palabra del idioma, daba «Que cuatro» por «Eva cuatro».
+- Reconocedor propio, dentro de la aplicación (archivo nuevo voz.js y carpeta voz): el micrófono se abre UNA vez con getUserMedia, como en una llamada, y no se cierra ni se reabre hasta
+  que se pulsa parar; la voz se reconoce en el teléfono con Vosk (WebAssembly; el mismo que usa Lichess para mover con la voz), modelo español pequeño 0.42. Licencias Apache 2.0: voz/LICENCIAS.txt.
+  Se descarga la primera vez (3 megas de programa y 40 de modelo, con el progreso dicho) y queda guardado: el programa en la caché «voz-1» de sw.js y el modelo, ya descomprimido,
+  en IndexedDB (lo guarda Vosk; sw.js no lo guarda otra vez). Después funciona sin conexión (pruebas/dictado/prueba_sin_internet.js). Nada de lo que se dice sale del teléfono.
+  vosk.worker.js lleva dos añadidos (buscar «Añadido en»): avisa del progreso de la descarga y sigue adelante si el teléfono no deja guardar o leer el modelo.
+- Gramática cerrada (dictado.js, gramatica): el reconocedor solo puede oír frases con forma de jugada, en lenguaje fonético (unas 1200), los números de jugada («doce, caballo…»),
+  las órdenes y un RELLENO de unas 800 palabras corrientes. El relleno es lo que evita las jugadas inventadas: sin él, una conversación cualquiera se encajaba en palabras de ajedrez
+  (2 jugadas falsas y 22 «No he entendido» en 80 s de charla); con él, 0 y 0. Una frase con dos o más palabras que no son de ajedrez no cuenta (limpiar). Del relleno se quitan
+  las palabras que suenan casi como una de ajedrez o como una orden (rellenoDe).
+- SOLO LENGUAJE FONÉTICO de viva voz. Medido con seis voces sintéticas (España, México, Argentina; pruebas/dictado/banco): fonético, 1543 jugadas bien de 1558 (99,0 %), 1 equivocada y 14 sin apuntar;
+  con letras («e cuatro»), 83,5 % bien y 0,8 % equivocadas; los dos a la vez, peor que cada uno por separado («Eva» dicho deprisa pasa por «a»). Por eso las letras no se ofrecen
+  (queda localStorage dc.dicLetras = '1' para pruebas). Escribiendo con el teclado siguen valiendo las dos formas. Portada, «Cómo funciona», Ayuda y Novedades lo dicen.
+- REPASO (voz.js repasar; dictado.js frasesLegales, casaElRepaso): si una frase no da jugada pero tiene palabras de ajedrez, el mismo trozo de sonido (se guardan los últimos 14 s) se reconoce
+  otra vez pudiendo oír solo las jugadas legales de la posición. Vale si da una sola jugada, con seguridad de 0,6 o más en cada palabra, y no contradice lo que la primera escucha oyó claro
+  (pieza, columna, número, «por»). Rescata 27 de las 1558. Al revés (la frase en una posición donde esa jugada no es legal): 1484 pruebas, 0 jugadas inventadas.
+- Frases a medias (oir): el reconocedor corta a los 0,5 s de silencio; «caballo… Félix tres» llega en dos frases y se juntan (espera 4 s). La coronación sin pieza y el enroque sin lado
+  esperan 1,4 s por si sigue la frase. Lo que no se entiende DESPUÉS de una jugada corta la frase: las de detrás no se apuntan (entender, op.estricto), para no apuntar una jugada a quien no le toca.
+  «de la cinco» se lee «Bela cinco». Un número delante de la jugada que coincide con el que toca, o un número alto, es el número de la jugada y se deja pasar.
+- Eco del lector (sin auriculares): la confirmación lleva el número delante («13, torre por David siete»), así que es eco lo que empieza por un número o por algo que no es de ajedrez
+  y repite la confirmación; la misma frase sin nada delante es una jugada (recaptura con las mismas palabras). Tras un botón o una orden («Borrada…», «Atrás…») es eco un trozo seguido de esa respuesta.
+- Órdenes de voz: «volver atrás» y «borrar jugada» (las formas largas se reconocen mejor que «atrás» y «borrar» sueltas, que siguen valiendo). «volver» sola ya no es orden: suena como «borrar».
+  «borrar» solo se cumple con seguridad de 0,8 o más. Los botones funcionan con el dictado en marcha, sin cerrar el micrófono.
+- Pantalla: mismo botón grande. «Preparando el dictado. Pulsa para cancelar» mientras carga; a la segunda frase seguida no entendida recuerda, una sola vez, los nombres de las columnas.
+  Vibración al apuntar. Informe: micrófono (frecuencia, vía, estado del sonido), tiempo de carga, cada frase con su seguridad y el nivel del micrófono, repasos, y cada 30 s sin frases
+  el nivel que llega (si es 0, el fallo es del micrófono y no del reconocedor).
+- iPhone: el sonido se crea dentro de la pulsación y, si el teléfono lo para al abrir el micrófono, se rehace; el modo de sonido pasa a «play-and-record» mientras se dicta y vuelve al salir.
+  Lo que NO tiene arreglo desde una página (fallo 218012 de WebKit, sigue en iOS 18): con el micrófono abierto y sin auriculares, el iPhone baja el volumen de todo lo demás, también del lector.
+- Pruebas: prueba_entender.js (217), prueba_en_navegador.js (104, pantalla con reconocedor de pega), prueba_con_voz.js (de principio a fin, Chrome con micrófono de pega y voz sintética:
+  partida entera 33 de 33; 52 de 52 con ruido de fondo; 52 de 52 leyendo los números de jugada; guion con charla, 40 s de silencio, órdenes y eco), prueba_sin_internet.js, banco, menús.
+- SIN COMPROBAR (hace falta el teléfono): micrófono real de iPhone y Android, VoiceOver y TalkBack, voces de personas, memoria y velocidad del reconocedor en el móvil, y si el iPhone
+  deja el micrófono abierto muchos minutos. Si algo falla: Más opciones, «Compartir el informe de la prueba».

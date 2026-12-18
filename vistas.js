@@ -867,7 +867,7 @@
   // Dictar una partida por voz (en pruebas). También desde Tablero de análisis, y su archivo también se trae solo al entrar.
   R.dictar = async function (args, sigue) {
     A.titulo('Dictar partida (beta)', 'Dictar partida'); A.cargando('Preparando el dictado');
-    await guion('dictado.js'); if (!sigue()) return;
+    await guion('voz.js'); await guion('dictado.js'); if (!sigue()) return;
     return window.Dictado.abrir(args, sigue);
   };
   R.novedades = async function (args, sigue) {
