@@ -142,7 +142,7 @@
    */
   function crearNueva(base, fen) {
     const hoy = new Date().toISOString().slice(0, 10).replace(/-/g, '.'), ruta = 'nueva/' + Date.now().toString(36);
-    const pgn = N.escribirPGN(N.nuevoArbol(fen), { Event: fen ? 'Posición' : 'Análisis', Date: hoy, White: 'Análisis', Black: '?' }, { mios: true });
+    const pgn = N.escribirPGN(N.nuevoArbol(fen), { Event: fen ? 'Posición' : 'Análisis', Date: hoy, White: '?', Black: '?' }, { mios: true });
     // Una partida nueva sin ninguna jugada no es nada que guardar; una posición traída de fuera, sí.
     A.borradores.poner(ruta, { titulo: fen ? 'Posición nueva' : 'Partida nueva', base: base || 0, sucia: !!fen, pgn });
     return ruta;
@@ -484,8 +484,8 @@
       lista.append(...halladas.slice(0, 200).map(([p, b]) => {
         const fecha = sinDato((p.fecha || '').replace(/\.\?\?/g, '')) ? '' : p.fecha.replace(/\.\?\?/g, ''), evento = sinDato(p.evento) ? '' : p.evento, res = p.resultado === '*' ? '' : p.resultado;
         return el('li', null, el('button', { type: 'button', class: 'tarjeta', 'data-j': p.id, onclick: () => { busqueda.ultima = p.id; A.ir('juego/' + p.id); },
-          'aria-label': [tituloDe(p, res ? ' contra ' : ', '), res ? A.resultadoDicho(res) : '', fecha, evento, ecoDe(p).split('').join(' '), 'Base: ' + dichoDe(b.nombre)].filter(Boolean).join('. ') + '.' },
-        el('strong', { text: tituloDe(p) }), el('span', { class: 'sub', text: [res, ecoDe(p), evento, fecha].filter(Boolean).join(' · ') }), el('span', { class: 'sub', text: 'Base: ' + b.nombre })));
+          'aria-label': [tituloDe(p, res ? ' contra ' : ', '), res ? A.resultadoDicho(res) : '', fecha, eventoAparte(p), ecoDe(p).split('').join(' '), 'Base: ' + dichoDe(b.nombre)].filter(Boolean).join('. ') + '.' },
+        el('strong', { text: tituloDe(p) }), el('span', { class: 'sub', text: [res, ecoDe(p), eventoAparte(p), fecha].filter(Boolean).join(' · ') }), el('span', { class: 'sub', text: 'Base: ' + b.nombre })));
       }));
     }
     if (busqueda.texto) { await buscar(); if (!sigue()) return; }
@@ -613,7 +613,9 @@
   const etiqueta = (p, nombre) => { const m = new RegExp('^\\[' + nombre + '\\s+"([^"]*)"\\]', 'm').exec(p.pgn); return m && !/^\?*$/.test(m[1]) ? m[1] : ''; };
   const sinDato = (t) => !t || /^\?+$/.test(t);
   /** El título de una partida: «Blancas – Negras»; en los capítulos de un libro (sin negras), solo el título. */
-  const tituloDe = (p, sep) => (sinDato(p.negras) ? p.blancas : sinDato(p.blancas) ? p.negras : p.blancas + (sep || ' – ') + p.negras);
+  /** El torneo o motivo, salvo cuando ya está puesto como título (partida sin nombres): no se dice dos veces. */
+  const eventoAparte = (p) => (sinDato(p.evento) || (sinDato(p.blancas) && sinDato(p.negras)) ? '' : p.evento);
+  const tituloDe = (p, sep) => (sinDato(p.negras) && sinDato(p.blancas) ? (sinDato(p.evento) ? 'Partida sin nombres' : p.evento) : sinDato(p.negras) ? p.blancas : sinDato(p.blancas) ? p.negras : p.blancas + (sep || ' – ') + p.negras);
   /** Las primeras jugadas y el principio del primer comentario, en una línea. */
   function arranque(p) {
     if (p.ini == null) {
@@ -650,9 +652,9 @@
       const fecha = sinDato((p.fecha || '').replace(/\.\?\?/g, '')) ? '' : p.fecha.replace(/\.\?\?/g, ''), evento = sinDato(p.evento) ? '' : p.evento;
       return el('li', null, el('button', { type: 'button', class: 'tarjeta', 'data-j': p.id, onclick: () => { ultimaJugada = p.id; A.ir('juego/' + p.id); },
         // Sin resultado suele ser el capítulo de un libro («Línea 2, 5.c4 – 6.Cc3»): ni «contra» ni «sin resultado».
-        'aria-label': [pos + '. ' + tituloDe(p, p.resultado === '*' ? ', ' : ' contra '), p.resultado === '*' ? '' : A.resultadoDicho(p.resultado), fecha, evento, ecoDe(p).split('').join(' ')].filter(Boolean).join('. ') },
+        'aria-label': [pos + '. ' + tituloDe(p, p.resultado === '*' ? ', ' : ' contra '), p.resultado === '*' ? '' : A.resultadoDicho(p.resultado), fecha, eventoAparte(p), ecoDe(p).split('').join(' ')].filter(Boolean).join('. ') },
       el('strong', { text: pos + '. ' + tituloDe(p) }),
-      el('span', { class: 'sub', text: [p.resultado === '*' ? '' : p.resultado, ecoDe(p), evento, fecha].filter(Boolean).join(' · ') }),
+      el('span', { class: 'sub', text: [p.resultado === '*' ? '' : p.resultado, ecoDe(p), eventoAparte(p), fecha].filter(Boolean).join(' · ') }),
       arranque(p) ? el('span', { class: 'sub arranque', text: arranque(p) }) : null));
     }
     const casa = (p) => (grupo ? MODOS[grupo.modo].de(p).includes(grupo.valor) : !texto || coincide(p, llano(texto)));
@@ -731,7 +733,7 @@
     const vig = A.vigilar({ ruta: o.ruta, sucia: o.sucia, dato: () => o.dato(pgnDe()), titulo: o.aviso, opciones: o.opciones, guardar: (donde) => o.guardar(donde, pgnDe()) });
     const v = A.visor({
       arbol, tags, nodo: arbol.raiz, propia: true, vecinas: o.vecinas || null,
-      jugadores: { w: { nombre: tags.White, titulo: tags.WhiteTitle, elo: tags.WhiteElo }, b: { nombre: tags.Black, titulo: tags.BlackTitle, elo: tags.BlackElo } },
+      jugadores: { w: { nombre: tags.White === 'Análisis' && (!tags.Black || tags.Black === '?') ? '?' : tags.White, titulo: tags.WhiteTitle, elo: tags.WhiteElo }, b: { nombre: tags.Black, titulo: tags.BlackTitle, elo: tags.BlackElo } },
       relojes(n) { const r = { w: null, b: null, corre: null }; for (let x = n; x.padre && (r.w == null || r.b == null); x = x.padre) if (x.clk != null && r[x.color] == null) r[x.color] = x.clk; return r.w == null && r.b == null ? null : r; },
       alEditar: vig.tocar,
       exportar() { A.exportar({ titulo: 'Compartir la partida', nombre: N.nombreDeArchivo(o.titulo), preparar: async () => ({ hay: { mios: N.tieneMias(arbol), tiempos: N.tieneTiempos(arbol) }, generar: (op) => N.escribirPGN(arbol, tags, op) }) }); },

@@ -345,3 +345,7 @@ V29 (18/12/2026, 12:45). Tras la primera prueba de Daniel de la V28 en su iPhone
   Apuntado sin tocar (nombres que Daniel ya conoce; decide él): las mismas tres acciones se llaman distinto en Tablero de análisis («Pegar una posición en FEN», «Colocar las piezas») y en Opciones de la base
   («Posición nueva desde un FEN», «Posición nueva colocando las piezas»); «Exportar PGN» en el torneo frente a «Compartir el PGN» en partida y base; en una partida nueva el jugador blanco se llama «Análisis».
   No recorrido por la herramienta: pantallas de torneos (necesitan Lichess; revisadas leyendo el código).
+
+V30 (18/12/2026, 13:10). Daniel no entendía que en una partida nueva el jugador de blancas se llamara «Análisis» (era un apaño: ese nombre servía de título en las listas).
+- Las partidas nuevas ya no llevan nombre de blancas: los jugadores salen como «Blancas» y «Negras» (el lector dice «Blancas.», no «Blancas: Blancas.»).
+- En las listas, una partida sin nombres se titula por su motivo («Análisis», «Posición») y ese motivo no se repite al lado. Las guardadas antes con «Análisis» de blancas se ven igual que las nuevas.
