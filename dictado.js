@@ -272,7 +272,8 @@
     const mini = tableroPequeno();
     const lineaJugadas = el('p', { class: 'escJugadas nota', 'aria-hidden': 'true' });
     const oido = el('p', { class: 'nota dicOido', 'aria-hidden': 'true' });
-    const bMicro = Rec ? el('button', { type: 'button', class: 'destacado', id: 'dicMicro', text: 'Empezar a dictar', onclick: alternar }) : null;
+    const bMicro = el('button', { type: 'button', class: 'destacado', id: 'dicMicro', text: 'Empezar a dictar', onclick: alternar });
+    let dictadoAlgo = false, sordoHasta = 0;
     const campo = el('input', { id: 'dicCampo', type: 'text', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done' });
     const bAtras = el('button', { type: 'button', id: 'dicAtras', text: 'Volver una jugada atrás', onclick: () => atras() });
     const bBorrar = el('button', { type: 'button', id: 'dicBorrar', text: 'Borrar la última jugada', onclick: () => borrar() });
@@ -356,8 +357,8 @@
 
     // ----- Micrófono -----
     function pintarMicro() {
-      if (!bMicro) return;
-      bMicro.textContent = escuchando ? 'Parar el dictado' : 'Empezar a dictar';
+      // Un solo botón, siempre en el mismo sitio, debajo del tablero: dice si se está dictando y con él se para y se sigue.
+      bMicro.textContent = escuchando ? 'Dictado en curso. Pulsa para parar' : dictadoAlgo ? 'Seguir dictando' : 'Empezar a dictar';
       bMicro.classList.toggle('activo', escuchando);
     }
     async function pedirVela() { try { if (navigator.wakeLock && !vela && document.visibilityState === 'visible') { vela = await navigator.wakeLock.request('screen'); vela.addEventListener('release', () => { vela = null; }); } } catch (e) { vela = null; } }
@@ -369,24 +370,29 @@
         rec.onresult = (ev) => {
           if (rec !== mio || !escuchando) return;
           fallosSeguidos = 0;
-          for (let i = ev.resultIndex; i < ev.results.length; i++) { const x = ev.results[i]; trozo(serie + ':' + i, x[0].transcript, x.isFinal); if (x.isFinal) apunta('oído «' + x[0].transcript.trim() + '»'); }
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const x = ev.results[i];
+            // Lo que se oye mientras el lector dice «Dictando» no son jugadas: esas palabras se dan por atendidas.
+            if (performance.now() < sordoHasta) { porTrozo.set(serie + ':' + i, { hecho: fichasDe(x[0].transcript, idioma).length, reloj: null, visto: '' }); continue; }
+            trozo(serie + ':' + i, x[0].transcript, x.isFinal); if (x.isFinal) apunta('oído «' + x[0].transcript.trim() + '»');
+          }
         };
         rec.onerror = (ev) => {
           if (rec !== mio) return;
           const e = ev.error; apunta('error del reconocedor: ' + e);
-          if (e === 'not-allowed' || e === 'service-not-allowed') { parar(); decir('No hay permiso para usar el micrófono o el dictado. Puedes dictar con el micrófono del teclado en el campo de texto.', true); }
-          else if (e === 'network') { parar(); decir('El dictado del teléfono necesita conexión y ahora no responde. Puedes escribir las jugadas en el campo de texto.', true); }
+          if (e === 'not-allowed' || e === 'service-not-allowed') { parar(); decir('No hay permiso para usar el micrófono o el dictado. Dáselo en los ajustes del teléfono. En Más opciones puedes escribir las jugadas.', true); }
+          else if (e === 'network') { parar(); decir('El dictado del teléfono necesita conexión y ahora no responde. En Más opciones puedes escribir las jugadas.', true); }
           else if (e === 'language-not-supported') { parar(); decir('El dictado de este teléfono no tiene este idioma.', true); }
         };
         // El teléfono corta el dictado tras unos segundos de silencio: se vuelve a poner solo mientras el botón siga en «Parar».
         rec.onend = () => {
           if (rec !== mio || !escuchando || !vivo) return;
           const corto = performance.now() - ultimoArranque < 1200; fallosSeguidos = corto ? fallosSeguidos + 1 : 0;
-          if (fallosSeguidos >= 4) { parar(); decir('El dictado se ha parado y no vuelve a arrancar. Pulsa Empezar a dictar, o usa el campo de texto.', true); return; }
+          if (fallosSeguidos >= 4) { parar(); decir('El dictado se ha parado. Pulsa Seguir dictando.', true); return; }
           setTimeout(() => { if (escuchando && vivo && rec === mio) arrancar(); }, corto ? 600 : 150);
         };
         ultimoArranque = performance.now(); rec.start();
-      } catch (e) { apunta('no arranca: ' + (e && e.message)); parar(); decir('No se ha podido poner en marcha el dictado. Puedes usar el campo de texto.', true); }
+      } catch (e) { apunta('no arranca: ' + (e && e.message)); parar(); decir('No se ha podido poner en marcha el dictado. En Más opciones puedes escribir las jugadas.', true); }
     }
     function parar() {
       escuchando = false; const r = rec; rec = null;
@@ -396,10 +402,11 @@
     }
     function alternar() {
       if (escuchando) { parar(); apunta('dictado parado'); decir('Dictado parado.' + (nodo.padre ? ' La última jugada es ' + dicha(nodo) + '.' : ''), true); return; }
-      escuchando = true; fallosSeguidos = 0; pintarMicro(); pedirVela(); apunta('dictado en marcha');
+      if (!Rec) { apunta('sin reconocedor de voz en la página'); decir('Este teléfono no deja usar el dictado por voz desde la aplicación. En Más opciones puedes escribir las jugadas.', true); return; }
+      escuchando = true; dictadoAlgo = true; fallosSeguidos = 0; pintarMicro(); pedirVela(); apunta('dictado en marcha');
       decir('Dictando. Di las jugadas.', true);
-      // Se arranca un instante después, para que el micrófono no recoja este aviso.
-      setTimeout(() => { if (escuchando && vivo) arrancar(); }, 1500);
+      // El micrófono se abre dentro de la misma pulsación (algunos teléfonos no lo permiten después); lo que oiga mientras suena este aviso no cuenta.
+      sordoHasta = performance.now() + 1600; arrancar();
     }
     const alVolver = () => { if (document.visibilityState !== 'visible' && escuchando) { parar(); apunta('dictado parado al salir de la aplicación'); estado.textContent = 'Dictado parado.'; } };
     document.addEventListener('visibilitychange', alVolver);
@@ -430,12 +437,43 @@
     }
     function ayuda() {
       A.ventana('Cómo funciona', [
-        el('p', { text: 'Pulsa «Empezar a dictar» y di las jugadas, una a una o varias seguidas. La aplicación repite cada jugada que apunta, con su número. Para terminar de dictar, pulsa el mismo botón.' }),
-        el('p', { text: 'Vale el lenguaje fonético y el normal. Por ejemplo: «Eva cuatro», «caballo Félix tres», «alfil por César seis», «Eva por David cinco», «caballo de Bela a David dos», «torre de Ana a David uno», «enroque corto», «Eva ocho, corona dama». También «caballo efe tres» o «de cuatro».' }),
-        el('p', { text: 'Con la voz también puedes decir «atrás» (vuelve una jugada sin borrarla) y «borrar» (quita la última jugada). La partida solo se termina con el botón «Partida completada».' }),
-        el('p', { text: 'En el campo de texto puedes escribir las jugadas («e4 c5 Cf3») o dictarlas con el micrófono del teclado: es otra forma de hacer lo mismo, por si el botón de dictar no está o no va bien en tu teléfono.' }),
-        el('p', { text: 'Mejor con auriculares: sin ellos, el micrófono puede oír al lector de pantalla repitiendo la jugada.' }),
+        el('p', { class: 'nota', text: 'Función en fase beta: está en pruebas y puede fallar.' }),
+        el('h3', { text: 'Qué hace' }),
+        el('p', { text: 'Dices las jugadas de una partida, desde la posición inicial, y la aplicación las apunta. Repite cada jugada que apunta, con su número. Al terminar puedes poner los nombres y el resultado, repasarla, anotarla y guardarla en tus bases de datos.' }),
+        el('h3', { text: 'Recomendaciones' }),
+        el('ul', { class: 'escLista' },
+          el('li', { text: 'Mejor con auriculares: sin ellos, el micrófono puede oír al lector de pantalla.' }),
+          el('li', { text: 'Vale el lenguaje fonético y el normal. Es preferible el fonético: se entiende mejor.' }),
+          el('li', { text: 'Habla pausado, jugada a jugada, y espera a oír la jugada repetida antes de decir la siguiente. También puedes decir varias seguidas.' }),
+          el('li', { text: 'Busca un sitio sin ruido.' })),
+        el('h3', { text: 'El botón de dictar' }),
+        el('p', { text: 'Está siempre debajo del tablero. Mientras escucha dice «Dictado en curso. Pulsa para parar». Parado dice «Seguir dictando»: puedes parar y seguir las veces que quieras; la partida no se pierde.' }),
+        el('h3', { text: 'Cómo se dicen las jugadas' }),
+        el('p', { text: 'En lenguaje fonético las columnas son Ana, Bela, César, David, Eva, Félix, Gustavo y Héctor. Ejemplos: «Eva cuatro», «caballo Félix tres», «alfil por César seis», «Eva por David cinco», «enroque corto», «enroque largo», «Eva ocho, corona dama».' }),
+        el('p', { text: 'En lenguaje normal se dice la letra de la columna: «e cuatro», «caballo efe tres», «alfil por ce seis», «de cinco».' }),
+        el('p', { text: 'Si dos piezas iguales pueden ir a la misma casilla, di de dónde sale: «caballo de Bela a David dos», «torre de Ana a David uno».' }),
+        el('h3', { text: 'Corregir' }),
+        el('p', { text: 'Di «atrás», o pulsa «Volver una jugada atrás», para retroceder una jugada sin borrarla; si después dices otra jugada, queda como variante. Di «borrar», o pulsa «Borrar la jugada», para quitar la última.' }),
+        el('p', { text: 'Si una jugada no hay forma de que la entienda, en «Más opciones» puedes elegirla de una lista o escribirla con el teclado («e4», «Cf3»).' }),
+        el('h3', { text: 'Terminar' }),
+        el('p', { text: 'La partida solo se termina con el botón «Partida completada», nunca con la voz. Si sales sin terminar, la partida queda en el Portapapeles.' }),
         el('p', { class: 'nota', text: 'El dictado lo hace el propio teléfono. Según el modelo, la voz puede enviarse a los servidores de Apple o de Google para reconocerla, igual que al dictar un mensaje.' })]);
+    }
+    // ----- Más opciones: lo que se usa poco -----
+    function escribir() {
+      campo.value = '';
+      A.ventana('Escribir las jugadas', [el('form', { class: 'columna', onsubmit: (ev) => { ev.preventDefault(); leerCampo(true); } },
+        el('label', { for: 'dicCampo', text: 'Jugadas, una o varias. Por ejemplo: e4 c5 Cf3' }), campo,
+        el('button', { type: 'submit', class: 'destacado', text: 'Apuntar' }))], null, 'texto');
+      campo.focus();
+    }
+    async function masOpciones() {
+      const que = await A.elegir('Más opciones', [
+        { texto: 'Añadir una jugada eligiéndola de una lista', valor: 'lista' },
+        { texto: 'Escribir las jugadas con el teclado', valor: 'escribir' },
+        { texto: 'Cómo funciona', valor: 'ayuda' },
+        diario.length ? { texto: 'Compartir el informe de la prueba', valor: 'informe' } : null]);
+      if (que === 'lista') anadir(); else if (que === 'escribir') escribir(); else if (que === 'ayuda') ayuda(); else if (que === 'informe') compartirInforme();
     }
 
     // ----- Terminar: datos de la partida -----
@@ -478,23 +516,28 @@
       const b = A.$('#dicBlancas'); if (b) b.focus({ preventScroll: true });
     }
 
-    // ----- La pantalla -----
+    // ----- Las dos pantallas -----
+    // Primero una portada corta, como la del escáner: qué es, que está en pruebas, y dos botones. Las explicaciones largas están en «Cómo funciona».
     const zona = el('div', { class: 'escaner dictado' });
-    zona.replaceChildren(...[
-      el('p', { class: 'nota', text: 'Función en fase beta: está en pruebas y puede fallar. Di las jugadas en lenguaje fonético o normal, desde la posición inicial; la aplicación repite cada una al apuntarla.' }),
-      bMicro,
-      Rec ? null : el('p', { class: 'nota', text: 'En este teléfono, o abriendo la aplicación desde el icono, no hay dictado directo. Usa el campo de texto con el micrófono del teclado.' }),
-      estado,
-      el('form', { class: 'columna', onsubmit: (ev) => { ev.preventDefault(); leerCampo(true); } },
-        el('label', { for: 'dicCampo', text: Rec ? 'O escribe las jugadas, o díctalas con el micrófono del teclado' : 'Escribe las jugadas, o díctalas con el micrófono del teclado' }), campo),
-      el('div', { class: 'escArriba' }, mini.caja), lineaJugadas, oido,
-      el('div', { class: 'columna' }, bAtras, bBorrar,
-        el('button', { type: 'button', id: 'dicAnadir', text: 'Añadir una jugada eligiéndola de una lista', onclick: anadir }),
-        el('button', { type: 'button', id: 'dicTerminar', class: 'destacado', text: 'Partida completada', onclick: terminar }),
-        el('button', { type: 'button', text: 'Cómo funciona', onclick: ayuda }),
-        diario.length ? el('button', { type: 'button', id: 'dicInforme', text: 'Compartir el informe de la última prueba', onclick: compartirInforme }) : null)].filter(Boolean));
-    A.poner(zona); pintar(); apunta('--- pantalla de dictado abierta; reconocedor: ' + (Rec ? 'sí' : 'no') + '; ' + (root.matchMedia && root.matchMedia('(display-mode: standalone)').matches ? 'icono' : 'navegador'));
-    estado.textContent = 'Preparado. Posición inicial.';
+    function portada() {
+      zona.replaceChildren(
+        el('p', { class: 'nota', text: 'Función en fase beta: está en pruebas y puede fallar.' }),
+        el('p', { text: 'Di las jugadas de una partida y la aplicación las apunta. Vale el lenguaje fonético y el normal.' }),
+        el('div', { class: 'columna' },
+          el('button', { type: 'button', class: 'destacado', id: 'dicEmpezar', text: 'Empezar a dictar', onclick: () => { pantallaDeDictado(); alternar(); bMicro.focus({ preventScroll: true }); } }),
+          el('button', { type: 'button', id: 'dicAyuda', text: 'Cómo funciona', onclick: ayuda })));
+    }
+    function pantallaDeDictado() {
+      zona.replaceChildren(
+        estado,
+        el('div', { class: 'escArriba' }, mini.caja), lineaJugadas,
+        bMicro, oido,
+        el('div', { class: 'columna' }, bAtras, bBorrar,
+          el('button', { type: 'button', id: 'dicTerminar', class: 'destacado', text: 'Partida completada', onclick: terminar }),
+          el('button', { type: 'button', id: 'dicMas', text: 'Más opciones', onclick: masOpciones })));
+      pintar(); pintarMicro();
+    }
+    portada(); A.poner(zona); apunta('--- pantalla de dictado abierta; reconocedor: ' + (Rec ? 'sí' : 'no') + '; ' + (root.matchMedia && root.matchMedia('(display-mode: standalone)').matches ? 'icono' : 'navegador'));
     return function salir() {
       vivo = false; parar(); clearTimeout(relojCampo); document.removeEventListener('visibilitychange', alVolver);
       if (!terminada && arbol.raiz.hijos.length && guardarBorrador()) A.decir('La partida dictada queda en el Portapapeles.', { espera: 900 });

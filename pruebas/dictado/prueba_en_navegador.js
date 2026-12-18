@@ -25,21 +25,30 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   // ----- Entrar desde Tablero de análisis -----
   const fila = pag.locator('button.tarjeta', { hasText: 'Dictar una partida por voz' });
   ok(await fila.count() === 1, 'no está la opción en Tablero de análisis'); await espera(600); await fila.click(); await espera(1500);
-  ok(await pag.locator('#dicMicro').count() === 1, 'no sale el botón de dictar');
+  // Portada corta: aviso de beta, una frase y dos botones. Las explicaciones, en «Cómo funciona».
+  ok(await pag.evaluate(() => document.activeElement && document.activeElement.id) === 'dicEmpezar', 'el foco no va a Empezar a dictar');
+  ok(await pag.evaluate(() => document.querySelector('.dictado').textContent.length) < 260, 'la portada tiene demasiado texto');
+  ok(await pag.locator('#dicCampo').count() === 0, 'el campo de texto está a la vista');
+  await pulsa('#dicAyuda'); await espera(500);
+  ok(/auriculares/.test(await pag.evaluate(() => document.querySelector('#dlg').textContent)), 'Cómo funciona no trae las recomendaciones');
+  await pag.locator('#dlg button[aria-label="Cerrar"]').first().click(); await espera(500);
+  await pulsa('#dicEmpezar'); await espera(300);
+  // Lo que se oye mientras suena el aviso «Dictando» no cuenta
+  await pag.evaluate(() => window.oir('dictando di las jugadas', false, 0)); await espera(1700);
+  ok(await pag.evaluate(() => document.querySelector('#dicMicro').textContent) === 'Dictado en curso. Pulsa para parar', 'el botón no dice Dictado en curso');
   ok(await pag.evaluate(() => document.activeElement && document.activeElement.id) === 'dicMicro', 'el foco no va al botón de dictar');
-  await espera(500); await pulsa('#dicMicro'); await espera(1800);
-  ok(await pag.evaluate(() => document.querySelector('#dicMicro').textContent) === 'Parar el dictado', 'el botón no pasa a Parar');
+  ok(await pag.evaluate(() => { const t = document.querySelector('.escTablero'), b = document.querySelector('#dicMicro'); return !!(t.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); }), 'el botón no está debajo del tablero');
   // Texto que crece mientras se habla
-  await pag.evaluate(() => window.oir('Eva', false, 0)); await espera(600);
+  await pag.evaluate(() => window.oir('dictando di las jugadas Eva', false, 0)); await espera(600);
   ok(!/Eva cuatro/.test(await estado()), 'apunta con media jugada');
-  await pag.evaluate(() => window.oir('Eva cuatro', false, 0)); await espera(200);
+  await pag.evaluate(() => window.oir('dictando di las jugadas Eva cuatro', false, 0)); await espera(200);
   ok(!/1, Eva cuatro/.test(await estado()), 'apunta sin esperar a que el texto se asiente');
   await espera(500); ok(/^1, Eva cuatro\./.test(await estado()), 'no apunta Eva cuatro: ' + await estado());
   // El lector repite la jugada y el micrófono la oye: no cuenta. Luego la respuesta.
-  await pag.evaluate(() => window.oir('Eva cuatro 1 Eva cuatro', false, 0)); await espera(700);
-  await pag.evaluate(() => window.oir('Eva cuatro 1 Eva cuatro César cinco', false, 0)); await espera(700);
+  await pag.evaluate(() => window.oir('dictando di las jugadas Eva cuatro 1 Eva cuatro', false, 0)); await espera(700);
+  await pag.evaluate(() => window.oir('dictando di las jugadas Eva cuatro 1 Eva cuatro César cinco', false, 0)); await espera(700);
   ok(/^1, negras, César cinco\./.test(await estado()), 'tras el eco no apunta César cinco: ' + await estado());
-  await pag.evaluate(() => window.oir('Eva cuatro 1 Eva cuatro César cinco', true, 0)); await espera(300);
+  await pag.evaluate(() => window.oir('dictando di las jugadas Eva cuatro 1 Eva cuatro César cinco', true, 0)); await espera(300);
   ok(/César cinco/.test(await estado()), 'el texto firme repite o rompe algo: ' + await estado());
   // Trozo nuevo, firme, en ráfaga, con palabras mal oídas
   await pag.evaluate(() => window.oir(' caballos Félix 3 caballo sésar 6 al fil vela 5', true, 1)); await espera(300);
@@ -73,13 +82,19 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(/5, negras, Bela cinco/.test(await estado()), 'tras reanudar: ' + await estado());
   // Parar, y el campo de texto (escrito y con espera)
   await pulsa('#dicMicro'); await espera(300);
-  ok(await pag.evaluate(() => document.querySelector('#dicMicro').textContent) === 'Empezar a dictar', 'no para');
+  ok(await pag.evaluate(() => document.querySelector('#dicMicro').textContent) === 'Seguir dictando', 'no para');
   ok(!(await pag.evaluate(() => window.oir('Héctor tres', true, 0))) || !/Héctor/.test(await estado()), 'sigue apuntando parado');
+  // Seguir y volver a parar; después, escribir desde Más opciones
+  await pulsa('#dicMicro'); await espera(1800); await pag.evaluate(() => window.oir('Héctor tres', true, 0)); await espera(300);
+  ok(/6, Héctor tres/.test(await estado()), 'no sigue dictando: ' + await estado());
+  await pag.evaluate(() => window.oir('borrar', true, 1)); await espera(300); await pulsa('#dicMicro'); await espera(300);
+  await pulsa('#dicMas'); await espera(500); await pag.locator('#dlg button', { hasText: 'Escribir las jugadas con el teclado' }).click(); await espera(500);
   await pag.fill('#dicCampo', 'Ab3 d6 c3'); await pag.dispatchEvent('#dicCampo', 'input'); await espera(1500);
   ok(/6, alfil Bela tres\. 6, negras, David seis\. 7, César tres\./.test(await estado()), 'campo: ' + await estado());
   ok(await pag.inputValue('#dicCampo') === '', 'el campo no se vacía');
   await pag.fill('#dicCampo', 'e6'); await pag.press('#dicCampo', 'Enter'); await espera(400);
   ok(/7, negras, Eva seis/.test(await estado()), 'campo con Intro: ' + await estado());
+  await pag.locator('#dlg button[aria-label="Cerrar"]').first().click(); await espera(500);
   // Terminar y abrir la partida
   await pulsa('#dicTerminar'); await espera(900);
   await pag.locator('dialog button', { hasText: 'Terminar la partida' }).click(); await espera(900);

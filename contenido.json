@@ -3,7 +3,7 @@
     {
       "fecha": "2026-12-18",
       "titulo": "Dictar una partida por voz (en fase beta)",
-      "texto": "En Tablero de análisis hay una opción nueva: «Dictar una partida por voz». Pulsas «Empezar a dictar» y dices las jugadas, una a una o varias seguidas, en lenguaje fonético («caballo Félix tres») o normal («caballo efe tres»). La aplicación repite cada jugada que apunta. También puedes decir «atrás» y «borrar», escribir las jugadas o dictarlas con el micrófono del teclado. Al terminar, pulsas «Partida completada», pones los nombres y la guardas en tus bases. Además: al pasar la primera jugada de una partida ya no se salta a la segunda, y al activar el motor el lector se coloca en el nombre del motor, con las líneas a un gesto."
+      "texto": "En Tablero de análisis hay una opción nueva: «Dictar una partida por voz». Pulsas «Empezar a dictar» y dices las jugadas, en lenguaje fonético («caballo Félix tres») o normal («caballo efe tres»). La aplicación repite cada jugada que apunta. Debajo del tablero hay un botón grande que dice «Dictado en curso»: con él paras y sigues cuando quieras. Al terminar, pulsas «Partida completada», pones los nombres y la guardas en tus bases. Las recomendaciones están en el botón «Cómo funciona». Además: al pasar la primera jugada de una partida ya no se salta a la segunda, y al activar el motor el lector se coloca en el nombre del motor, con las líneas a un gesto."
     },
     {
       "fecha": "2026-12-17",
@@ -231,12 +231,12 @@
     {
       "titulo": "Dictar una partida por voz (en fase beta)",
       "texto": [
-        "Está en Tablero de análisis. Pulsa «Empezar a dictar» y di las jugadas desde la posición inicial, una a una o varias seguidas. La aplicación repite cada jugada que apunta, con su número. El mismo botón para el dictado.",
-        "Vale el lenguaje fonético y el normal: «Eva cuatro», «caballo Félix tres», «alfil por César seis», «Eva por David cinco», «caballo de Bela a David dos», «enroque corto», «Eva ocho, corona dama»; también «caballo efe tres» o «de cuatro».",
-        "Con la voz puedes decir «atrás», que vuelve una jugada sin borrarla, y «borrar», que quita la última. Si después de volver atrás dices otra jugada, queda como variante. La partida solo se termina con el botón «Partida completada».",
-        "Debajo hay un campo de texto: ahí puedes escribir las jugadas («e4 c5 Cf3») o dictarlas con el micrófono del teclado. Sirve igual, por si el botón de dictar no aparece o no va bien en tu teléfono.",
-        "Si una jugada no hay forma de que la entienda, «Añadir una jugada eligiéndola de una lista» la pone a mano. Mejor con auriculares: sin ellos, el micrófono puede oír al lector repitiendo la jugada.",
-        "El dictado lo hace el propio teléfono; según el modelo, la voz puede enviarse a Apple o a Google para reconocerla, igual que al dictar un mensaje."
+        "Está en Tablero de análisis. Pulsa «Empezar a dictar» y di las jugadas desde la posición inicial. La aplicación repite cada jugada que apunta, con su número.",
+        "Debajo del tablero hay un botón grande. Mientras escucha dice «Dictado en curso. Pulsa para parar»; parado dice «Seguir dictando». Puedes parar y seguir las veces que quieras.",
+        "Vale el lenguaje fonético y el normal; es preferible el fonético. Ejemplos: «Eva cuatro», «caballo Félix tres», «alfil por César seis», «Eva por David cinco», «caballo de Bela a David dos», «enroque corto», «Eva ocho, corona dama»; en normal, «caballo efe tres» o «de cinco».",
+        "Mejor con auriculares, hablando pausado y en un sitio sin ruido.",
+        "Con la voz puedes decir «atrás», que vuelve una jugada sin borrarla, y «borrar», que quita la última. En «Más opciones» puedes elegir una jugada de una lista o escribirla con el teclado.",
+        "La partida solo se termina con el botón «Partida completada». El dictado lo hace el propio teléfono; según el modelo, la voz puede enviarse a Apple o a Google para reconocerla, igual que al dictar un mensaje."
       ]
     }
   ],

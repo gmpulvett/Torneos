@@ -532,3 +532,8 @@ a.enlaceFila { display: flex; align-items: center; min-height: 48px; font-weight
 #dlg.texto .cabDialogo { top: calc(-14px - env(safe-area-inset-top, 0px)); margin-top: calc(-14px - env(safe-area-inset-top, 0px)); padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
 .fila.deDos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .fila.deDos button { padding-inline: 8px; }
+
+/* Dictar una partida por voz: el botón de dictar, grande y siempre debajo del tablero. */
+.dictado #dicMicro { min-height: 76px; font-size: 1.15rem; }
+.dictado .dicOido { min-height: 1.4em; margin: 0; }
+.dictado .escArriba { justify-content: center; }

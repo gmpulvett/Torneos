@@ -325,3 +325,7 @@ V28 (18/12/2026, mediodía). Pedido de Daniel.
   Diario en sessionStorage dc.dicDiario e «Compartir el informe de la última prueba» (dice si hay reconocedor en la página y si se abrió desde el icono).
   Pruebas: pruebas/dictado (prueba_entender.js: 154 casos y 41 partidas, fonético y normal; prueba_en_navegador.js: reconocedor de pega, sonido frenado y foco del motor: 35 comprobaciones).
   SIN COMPROBAR: iPhone real, VoiceOver, si Safari da reconocedor a la aplicación abierta desde el icono (si no, queda el campo de texto), calidad del reconocimiento con su voz, Android.
+- 12:15, pedido de Daniel antes de publicar: es para todo el mundo, sin pantallas llenas de texto. Portada corta como la del escáner (aviso de beta, una frase, «Empezar a dictar» y «Cómo funciona», que lleva todas
+  las explicaciones y recomendaciones: auriculares, preferible el fonético, hablar pausado). Pantalla de dictado: tablero y, debajo, un botón grande siempre en el mismo sitio («Dictado en curso. Pulsa para parar» / «Seguir dictando»);
+  después Volver una jugada atrás, Borrar la jugada, Partida completada y Más opciones (elegir de una lista, escribir con el teclado, cómo funciona, informe). El campo de texto ya no está a la vista.
+  El botón sale siempre; si el teléfono no da reconocedor de voz a la página, al pulsarlo lo dice. El micrófono se abre dentro de la misma pulsación y lo que oiga en los primeros 1,6 s (el aviso «Dictando») no cuenta.
