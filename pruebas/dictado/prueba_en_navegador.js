@@ -8,16 +8,17 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
   const nav = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
   const ctx = await nav.newContext({ ...devices['iPhone 13'] });
-  const pag = await ctx.newPage();
+  let pag = await ctx.newPage();
   const errores = []; pag.on('pageerror', (e) => errores.push(String(e)));
-  await pag.route(/lichess|githubusercontent/, (r) => r.abort());
+  await ctx.route(/lichess|githubusercontent/, (r) => r.abort());
   // Reconocedor de pega: la prueba le hace «oír» textos con window.oir(texto, firme, índice).
-  await pag.addInitScript(() => {
+  await ctx.addInitScript(() => {
     window.recs = [];
     window.SpeechRecognition = class { constructor() { window.recs.push(this); this.en = false; } start() { if (window.negarReapertura && !window.conGesto) { setTimeout(() => this.onerror && this.onerror({ error: 'not-allowed' }), 30); return; } this.en = true; window.recActual = this; } stop() { this.en = false; setTimeout(() => this.onend && this.onend(), 10); } abort() { this.en = false; } };
     window.oir = (texto, firme, i) => { const r = window.recActual; if (!r || !r.en || !r.onresult) return false; const res = []; res[i || 0] = Object.assign([{ transcript: texto }], { isFinal: !!firme }); r.onresult({ resultIndex: i || 0, results: res }); return true; };
   });
-  await pag.goto(URL0 + '#/tablero'); await espera(14000);     // la página se recarga sola una vez al tomar el mando el service worker
+  await pag.goto(URL0 + '#/tablero'); await espera(14000);
+  await pag.evaluate(() => localStorage.setItem('dc.dicModo', 'turnos'));   // lo de iPhone (escucha larga desde el principio) va en la última parte de la prueba     // la página se recarga sola una vez al tomar el mando el service worker
   const estado = () => pag.evaluate(() => (document.querySelector('#dicEstado') || {}).textContent || '');
   const dichoYa = () => pag.evaluate(() => document.querySelector('#avisoYa').textContent.replace(/\u200B/g, ''));
   const pulsa = async (sel) => { await pag.evaluate((s) => document.querySelector(s).click(), sel); };
@@ -158,6 +159,30 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   console.log('   rótulo del motor: ' + foco);
   const sig = await pag.evaluate(() => { const h = document.querySelector('.sugerida h2'), b = document.querySelector('.sugerida .lineasMotor button:not([hidden])'); return !!(h && b && (h.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)) && b.getAttribute('aria-label'); });
   ok(sig && /^uno|^1/i.test(sig), 'lo siguiente al nombre no es la línea uno: ' + sig);
+  // ----- iPhone: escucha larga desde la primera pulsación, sin reabrir nunca el micrófono por su cuenta -----
+  await pag.evaluate(() => localStorage.removeItem('dc.dicModo'));
+  const viejo = pag; await viejo.close();
+  pag = await ctx.newPage(); pag.on('pageerror', (e) => errores.push(String(e)));
+  await pag.goto(URL0 + '#/dictar'); await espera(4000);
+  await pulsa('#dicEmpezar'); await espera(400);
+  const abierto2 = () => pag.evaluate(() => !!(window.recActual && window.recActual.en));
+  ok(await abierto2() && await pag.evaluate(() => window.recActual.continuous === true), 'iPhone: no empieza en escucha larga');
+  const nRec = await pag.evaluate(() => window.recs.length);
+  await pag.evaluate(() => window.oir('Eva cuatro', false, 0)); await espera(800);
+  ok(/^1, Eva cuatro/.test(await estado()) && await abierto2(), 'iPhone: primera jugada: ' + await estado());
+  await pag.evaluate(() => window.oir('Eva cuatro', true, 0)); await pag.evaluate(() => window.oir(' uno Eva cuatro', true, 1)); await espera(4500);
+  await pag.evaluate(() => window.oir(' Eva cinco', false, 2)); await espera(800);
+  await pag.evaluate(() => window.oir(' Eva cinco caballo Félix tres', false, 2)); await espera(800);
+  ok(/2, caballo Félix tres/.test(await estado()) && await abierto2(), 'iPhone: jugadas seguidas sin cerrar el micrófono: ' + await estado());
+  ok(await pag.evaluate(() => window.recs.length) === nRec, 'iPhone: reabre el micrófono por su cuenta');
+  await pulsa('#dicBorrar'); await espera(500); ok(/^Borrada caballo Félix tres/.test(await estado()) && await abierto2(), 'iPhone: borrar con el dictado en marcha: ' + await estado());
+  // el teléfono corta la escucha: se para, lo dice y NO reabre
+  await pag.evaluate(() => { const r = window.recActual; r.en = false; r.onend(); }); await espera(1200);
+  ok(/El dictado se ha parado\. Pulsa Dictar para seguir/.test(await estado()) && await pag.evaluate(() => document.querySelector('#dicMicro').textContent) === 'Seguir dictando', 'iPhone: corte del teléfono: ' + await estado());
+  await espera(3000); ok(await pag.evaluate(() => window.recs.length) === nRec && !(await abierto2()), 'iPhone: tras el corte reabre solo');
+  await pulsa('#dicMicro'); await espera(400); await pag.evaluate(() => window.oir('caballo Félix tres', true, 0)); await espera(500);
+  ok(/2, caballo Félix tres/.test(await estado()), 'iPhone: seguir tras el corte: ' + await estado());
+  await pulsa('#dicMicro'); await espera(900); ok(!(await abierto2()) && /^Dictado parado/.test(await estado()), 'iPhone: parar: ' + await estado());
   ok(!errores.length, 'errores de la página: ' + errores.join(' | '));
   console.log(bien + ' correctas, ' + mal + ' fallidas');
   await nav.close(); process.exit(mal ? 1 : 0);

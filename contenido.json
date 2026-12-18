@@ -232,10 +232,10 @@
       "titulo": "Dictar una partida por voz (en fase beta)",
       "texto": [
         "Está en Tablero de análisis. Debajo del tablero hay un botón grande, Dictar. Púlsalo una vez y el dictado queda en marcha: di las jugadas desde la posición inicial, una a una o varias seguidas, con las pausas que quieras. No se apaga aunque estés un rato callado. Para parar, vuelve a pulsarlo.",
-        "Después de cada jugada, la aplicación la repite con su número. Espera a oírla antes de decir la siguiente.",
+        "Después de cada jugada, la aplicación la repite con su número.",
         "Con el dictado en marcha puedes pulsar «Volver una jugada atrás» y «Borrar la jugada». También puedes decir «atrás» y «borrar». «Partida completada» y «Más opciones» paran el dictado.",
         "Vale el lenguaje fonético y el normal; es preferible el fonético. Ejemplos: «Eva cuatro», «caballo Félix tres», «alfil por César seis», «Eva por David cinco», «caballo de Bela a David dos», «enroque corto», «Eva ocho, corona dama»; en normal, «caballo efe tres» o «de cinco».",
-        "Mejor con auriculares, hablando pausado y claro, y en un sitio sin ruido. En algunos teléfonos, sin auriculares, el lector de pantalla suena muy bajo o calla mientras el micrófono escucha.",
+        "Mejor con auriculares, hablando pausado y claro, y en un sitio sin ruido. En iPhone y iPad, sin auriculares, el lector de pantalla suena muy bajo o calla mientras el dictado está en marcha: las jugadas se apuntan igual, y al parar el dictado el lector vuelve. Si el teléfono corta el dictado por su cuenta, la aplicación lo dice: pulsa el botón para seguir.",
         "La primera vez, el teléfono pide permiso para usar el micrófono y el reconocimiento de voz. Es un aviso del propio teléfono y solo sale una vez.",
         "En «Más opciones» puedes añadir una jugada a mano o escribirla con el teclado. La partida solo se termina con el botón «Partida completada». El dictado lo hace el propio teléfono; según el modelo, la voz puede enviarse a Apple o a Google para reconocerla, igual que al dictar un mensaje."
       ]

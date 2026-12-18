@@ -362,3 +362,13 @@ V31 (18/12/2026, 13:45). Tras la prueba de Daniel de la V29/V30 en su iPhone (in
 - Entender: palabras cortas por sonido exacto («eba», «rei»), «al filo», «el fil», «el roque», «en rock», «enrroque», palabra y cifra pegadas («Eva4»). 16 casos nuevos (170 en total).
 - Informe: «micrófono listo a los N ms» en la primera escucha; «oído (motivo): texto»; avisos de eco; paso a escucha larga.
 - SIN COMPROBAR en iPhone: que el micrófono se reabra solo sin pulsación (si no, entra la escucha larga) y cómo suena VoiceOver con el micrófono abierto en escucha larga.
+
+V32 (18/12/2026, 16:55). Informe de Daniel con la V31 en su iPhone (16:36): tras cada pulsación se oyó bien la primera jugada («Eva cuatro» a los 4 s, «David cuatro» a los 4 s), y después nada más,
+  durante 18 y 28 segundos, sin ningún error. Dos pulsaciones no oyeron nada en 10 y 13 s. La primera vez el micrófono tardó 9,9 s en estar listo (permiso); las demás, 0,2 a 1 s.
+  Conclusión: en iPhone (aplicación abierta desde el icono) el micrófono reabierto SIN pulsación arranca sin error pero no oye. Los turnos no sirven allí.
+- En iPhone y iPad (Sonido.esApple), ESCUCHA LARGA desde la primera pulsación: una sola escucha (continuous = true), el micrófono no se cierra entre jugadas y nunca se reabre solo.
+  Si el teléfono corta la escucha, el dictado se para y lo dice («El dictado se ha parado. Pulsa Dictar para seguir»). En los demás teléfonos, turnos como en la V31.
+  Coste conocido: en iPhone, con el micrófono abierto y sin auriculares, VoiceOver suena muy bajo o calla (lo que pasó con la V28); las jugadas se apuntan igual. Lo dice «Cómo funciona».
+- Para probar: localStorage dc.dicModo = «turnos» o «larga». Informe: «micrófono listo» en cada escucha larga y «el teléfono cierra la escucha larga a los N s».
+- SIN COMPROBAR: cuánto aguanta el iPhone una escucha larga en silencio, y si las jugadas siguientes a la primera se oyen.
+- Si esto tampoco vale: dejar el dictado del teléfono y reconocer la voz dentro de la aplicación (micrófono como en una llamada + modelo propio de vocabulario cerrado, tipo Vosk). Trabajo de un chat aparte.

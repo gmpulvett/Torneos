@@ -367,8 +367,14 @@
     const TRAS_HABLAR = 1100, TOPE = 60000, RESPIRO = 650;
     let modo = false, turno = 0, relojSilencio = null, relojTope = null, textoOido = '', sesionCambiada = false, relojReabrir = null;
     let abiertoEn = 0, primeraPalabraEn = 0, fallosSeguidos = 0;
-    // Si el teléfono no deja reabrir el micrófono sin una pulsación, se pasa a una sola escucha larga (el micrófono no se cierra entre jugadas).
-    let escuchaLarga = false, deReapertura = false;
+    // ESCUCHA LARGA: una sola escucha por pulsación; el micrófono no se cierra entre jugadas ni se reabre solo.
+    // En iPhone y iPad es la única forma (informe de Daniel con la V31, 18/12/2026, 16:36): tras cada pulsación se oyó bien la primera jugada («Eva cuatro», «David cuatro»), pero el micrófono
+    // reabierto sin pulsación ya no oyó nada más, y sin dar ningún error. Así que en Apple no se reabre nunca: si el teléfono corta la escucha, el dictado se para y lo dice.
+    // En los demás teléfonos se va por turnos (el micrófono se aparta mientras el lector repite la jugada) y solo se pasa a escucha larga si el teléfono no deja reabrir.
+    // Para probar: localStorage dc.dicModo = «turnos» o «larga» fuerza una u otra.
+    const forzado = (() => { try { return localStorage.getItem('dc.dicModo') || ''; } catch (e) { return ''; } })();
+    const soloConPulsacion = forzado ? forzado === 'larga' : !!(root.Sonido && root.Sonido.esApple);
+    let escuchaLarga = soloConPulsacion, deReapertura = false;
     function pintarMicro() {
       // Un solo botón, siempre en el mismo sitio, debajo del tablero. Para el lector se llama siempre igual («Dictar»): si cambiara de nombre con el micrófono abierto, el lector lo leería y el micrófono lo oiría.
       bMicro.textContent = modo ? 'Dictado en curso. Pulsa para parar' : dictadoAlgo ? 'Seguir dictando' : 'Empezar a dictar';
@@ -476,11 +482,11 @@
         if (!escuchaLarga) { terminarTurno('lo cierra el teléfono'); return; }
         // Escucha larga que el teléfono ha cerrado: se intenta abrir otra; si no deja, se para y se dice.
         const duro = performance.now() - abiertoEn; cerrarMicro(); apunta('el teléfono cierra la escucha larga a los ' + Math.round(duro / 1000) + ' s');
-        if (duro < 900 && ++fallosSeguidos >= 3) { apagarModo('El dictado se ha parado. Pulsa Dictar para seguir.'); return; }
+        if (soloConPulsacion || (duro < 900 && ++fallosSeguidos >= 3)) { apagarModo('El dictado se ha parado. Pulsa Dictar para seguir.'); return; }
         reabrir(200);
       };
       // Para el informe: cuánto tarda el teléfono en empezar a escuchar de verdad (si es mucho, se pierde la primera palabra).
-      if (!deReapertura) rec.onaudiostart = () => { if (vale()) apunta('micrófono listo a los ' + Math.round(performance.now() - abiertoEn) + ' ms'); };
+      if (!deReapertura || escuchaLarga) rec.onaudiostart = () => { if (vale()) apunta('micrófono listo a los ' + Math.round(performance.now() - abiertoEn) + ' ms'); };
       if (!escuchaLarga) relojTope = setTimeout(() => { if (vale()) terminarTurno('renovar la escucha'); }, TOPE);
       try { rec.start(); } catch (e) {
         apunta('no arranca: ' + (e && e.message));
@@ -536,15 +542,16 @@
         el('p', { text: 'Dices las jugadas de una partida, desde la posición inicial, y la aplicación las apunta. Repite cada jugada que apunta, con su número. Al terminar puedes poner los nombres y el resultado, repasarla, anotarla y guardarla en tus bases de datos.' }),
         el('h3', { text: 'Recomendaciones' }),
         el('ul', { class: 'escLista' },
-          el('li', { text: 'Mejor con auriculares: sin ellos, el micrófono puede oír al lector de pantalla.' }),
+          el('li', { text: 'Mejor con auriculares, sobre todo en iPhone: así se oye al lector repetir cada jugada.' }),
           el('li', { text: 'Vale el lenguaje fonético y el normal. Es preferible el fonético: se entiende mejor.' }),
-          el('li', { text: 'Habla pausado y claro, y espera a oír cada jugada repetida antes de decir la siguiente.' }),
+          el('li', { text: 'Habla pausado y claro, dejando un momento entre jugada y jugada.' }),
           el('li', { text: 'Busca un sitio sin ruido.' })),
         el('h3', { text: 'El botón de dictar' }),
         el('p', { text: 'Está siempre debajo del tablero. Púlsalo una vez y el dictado queda en marcha: di las jugadas, una a una o varias seguidas, con las pausas que quieras. No se apaga aunque estés un rato callado. Para parar, vuelve a pulsarlo; para seguir, otra vez.' }),
-        el('p', { text: 'Después de cada jugada, la aplicación la repite con su número. Espera a oírla antes de decir la siguiente.' }),
+        el('p', { text: 'Después de cada jugada, la aplicación la repite con su número.' }),
         el('p', { text: 'Con el dictado en marcha puedes pulsar «Volver una jugada atrás» y «Borrar la jugada»: el dictado sigue después. «Partida completada» y «Más opciones» paran el dictado.' }),
-        el('p', { text: 'En algunos teléfonos, mientras el micrófono escucha, el lector de pantalla suena muy bajo o calla si no llevas auriculares. Si te pasa, pulsa el botón de dictar, que es el grande de debajo del tablero, para parar.' }),
+        el('p', { text: 'En iPhone y iPad, mientras el dictado está en marcha, el lector de pantalla suena muy bajo o calla si no llevas auriculares: las jugadas se apuntan igual. Con auriculares se oye cada jugada repetida. Para volver a oír al lector, para el dictado con el botón grande de debajo del tablero.' }),
+        el('p', { text: 'Si el teléfono corta el dictado por su cuenta, la aplicación lo dice: pulsa el botón para seguir.' }),
         el('p', { text: 'La primera vez, el teléfono pide permiso para usar el micrófono y el reconocimiento de voz. Es un aviso del propio teléfono y solo sale una vez.' }),
         el('h3', { text: 'Cómo se dicen las jugadas' }),
         el('p', { text: 'En lenguaje fonético las columnas son Ana, Bela, César, David, Eva, Félix, Gustavo y Héctor. Ejemplos: «Eva cuatro», «caballo Félix tres», «alfil por César seis», «Eva por David cinco», «enroque corto», «enroque largo», «Eva ocho, corona dama».' }),
