@@ -67,16 +67,19 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(await abierto() && await rotulo() === EN_CURSO, 'el dictado se apaga tras una jugada');
   // El lector repite la jugada con su número delante y el micrófono lo oye: no cuenta
   await di('uno eva cuatro'); ok(/^1, Eva cuatro\./.test(await estado()), 'el eco del lector cuenta: ' + await estado());
-  await di('eva cinco caballo félix tres caballo césar seis'); ok(/1, negras, Eva cinco\. 2, caballo Félix tres\. 2, negras, caballo César seis\./.test(await estado()), 'varias seguidas: ' + await estado());
+  await di('eva cinco caballo félix tres caballo césar seis'); ok(/Eva cinco\. 2, caballo Félix tres\. caballo César seis\./.test(await estado()), 'varias seguidas: ' + await estado());
   // La misma frase dos veces seguidas es una jugada de verdad cuando no lleva nada delante (blancas toman en Eva cinco y negras retoman en Eva cinco)
   await di('caballo por eva cinco'); ok(/3, caballo por Eva cinco/.test(await estado()), 'captura: ' + await estado());
-  await di('caballo por eva cinco'); ok(/3, negras, caballo por Eva cinco/.test(await estado()), 'la recaptura con las mismas palabras se toma por eco: ' + await estado());
+  await di('caballo por eva cinco'); ok(/^caballo por Eva cinco\./.test(await estado()), 'la recaptura con las mismas palabras se toma por eco: ' + await estado());
   // …pero con el número delante es el lector
-  await di('tres caballo por eva cinco'); ok(/3, negras, caballo por Eva cinco\.$/.test((await estado()).trim()), 'eco con número: ' + await estado());
+  await di('tres caballo por eva cinco'); ok(/^caballo por Eva cinco\.$/.test((await estado()).trim()), 'eco con número: ' + await estado());
   await espera(4500);
   // Una jugada dicha despacio llega en dos frases: se juntan
-  await di('alfil', 700); ok(/3, negras, caballo por Eva cinco/.test(await estado()), 'media jugada da aviso antes de tiempo: ' + await estado());
+  await di('alfil', 700); ok(/^caballo por Eva cinco\.$/.test((await estado()).trim()), 'media jugada da aviso antes de tiempo: ' + await estado());
   await di('césar cuatro'); ok(/4, alfil César cuatro/.test(await estado()), 'no junta las dos mitades: ' + await estado());
+  // El eco del lector también puede llegar partido: el número en una frase y la jugada en la siguiente
+  await di('cuatro', 300); await di('alfil césar cuatro'); ok(/^4, alfil César cuatro\.$/.test((await estado()).trim()), 'eco partido en dos frases: ' + await estado());
+  await espera(4500);
   // Media jugada que no sigue: a los cuatro segundos lo dice
   await di('dama', 4600); ok(/No he entendido «dama»/.test(await estado()), 'media jugada sin acabar: ' + await estado());
   // Charla: dos o más palabras que no son de ajedrez no cuentan ni dan aviso
@@ -87,7 +90,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   // Repaso: lo que no da jugada se repasa contra las jugadas legales; si el repaso la da y casa con lo oído, se apunta
   let nRep = await pag.evaluate(() => window.pega.repasos.length);
   await pag.evaluate(() => { window.pega.repaso = 'dama eva siete'; }); await di('dama siete', 700);
-  ok(/4, negras, dama Eva siete/.test(await estado()) && await pag.evaluate(() => window.pega.repasos.length) === nRep + 1, 'el repaso no rescata la jugada: ' + await estado());
+  ok(/^dama Eva siete\./.test(await estado()) && await pag.evaluate(() => window.pega.repasos.length) === nRep + 1, 'el repaso no rescata la jugada: ' + await estado());
   // …pero no si contradice lo que se oyó claro (se oyó «tres», el repaso propone «seis»)
   await pag.evaluate(() => { window.pega.repaso = 'caballo césar seis'; }); await di('caballo tres', 4700);
   ok(/No he entendido «caballo tres»/.test(await estado()), 'el repaso cambia una palabra clara: ' + await estado());
@@ -101,9 +104,9 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   await di('torre ana siete', 700); ok(/No he entendido «torre ana siete»\. Di las columnas con su nombre/.test(await estado()), 'no da la pista a la segunda: ' + await estado());
   await di('torre ana seis', 700); ok(/^No he entendido «torre ana seis»\.$/.test(await estado()), 'repite la pista: ' + await estado());
   // Una palabra rara pegada a un peón: mejor no apuntar el peón
-  await di('vale david seis', 700); ok(!/5, negras, David seis/.test(await estado()), 'apunta un peón tras una palabra no entendida: ' + await estado());
+  await di('vale david seis', 700); ok(!/^David seis/.test(await estado()), 'apunta un peón tras una palabra no entendida: ' + await estado());
   await espera(4000);
-  await di('cinco david seis'); ok(/5, negras, David seis/.test(await estado()), 'peón, con su número de jugada delante: ' + await estado());
+  await di('cinco david seis'); ok(/^David seis\./.test(await estado()), 'peón, con su número de jugada delante: ' + await estado());
   await di('enroque corto'); ok(/6, enroque corto/.test(await estado()), 'enroque: ' + await estado());
   // Botones con el dictado en marcha: funcionan y el micrófono ni se cierra ni se reabre
   await pulsa('#dicBorrar'); await espera(500); ok(/^Borrada enroque corto/.test(await estado()) && await abierto(), 'borrar con el botón: ' + await estado());
@@ -116,11 +119,11 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   await pulsa('#dicAtras'); await espera(500); ok(/^Atrás\. Estás después de 5, caballo César tres/.test(await estado()) && await abierto(), 'atrás con el botón: ' + await estado());
   await di('atrás'); ok(/^Atrás\. Estás después de 5, caballo César tres/.test(await estado()), 'el eco de «Atrás» vuelve a retroceder: ' + await estado());
   await espera(7000);
-  await di('bela cinco'); ok(/^Nueva variante\. 5, negras, Bela cinco/.test(await estado()), 'variante: ' + await estado());
+  await di('bela cinco'); ok(/^Nueva variante\. Bela cinco/.test(await estado()), 'variante: ' + await estado());
   // Órdenes de voz
   await di('borrar'); ok(/^Borrada Bela cinco/.test(await estado()), 'borrar de voz: ' + await estado());
   await di('david seis'); await di('atrás'); ok(/^Atrás\./.test(await estado()), 'atrás de voz: ' + await estado());
-  await di('david seis'); ok(/5, negras, David seis/.test(await estado()) && await pag.evaluate(() => window.pega.veces) === 1, 'tras las órdenes: ' + await estado());
+  await di('david seis'); ok(/^David seis\./.test(await estado()) && await pag.evaluate(() => window.pega.veces) === 1, 'tras las órdenes: ' + await estado());
   // Parar con el botón, y seguir
   await pulsa('#dicMicro'); await espera(900);
   ok(!(await abierto()) && await rotulo() === 'Seguir dictando' && /^Dictado parado\. La última jugada es 5, negras, David seis/.test(await estado()), 'parar: ' + await rotulo() + ' / ' + await estado());
@@ -141,15 +144,15 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   await pag.evaluate(() => { window.pega.tardaMotor = 0; });
   // Más opciones: para el dictado; no ofrece decir las columnas con letras (se confunden demasiado); escribir sí
   await pulsa('#dicMicro'); await espera(500); ok(await abierto(), 'no arranca tras cancelar');
-  await di('alfil david siete'); ok(/6, negras, alfil David siete/.test(await estado()), 'jugada tras cancelar: ' + await estado());
+  await di('alfil david siete'); ok(/^alfil David siete\./.test(await estado()), 'jugada tras cancelar: ' + await estado());
   await pulsa('#dicMas'); await espera(500); ok(!(await abierto()) && await rotulo() === 'Seguir dictando', 'Más opciones no para el dictado');
   ok(await pag.locator('#dlg button', { hasText: 'letras' }).count() === 0, 'se ofrece dictar con letras');
   await pag.locator('#dlg button', { hasText: 'Escribir las jugadas con el teclado' }).click(); await espera(500);
   await pag.fill('#dicCampo', 'Ab5 a6 Aa4'); await pag.dispatchEvent('#dicCampo', 'input'); await espera(1500);
-  ok(/7, alfil Bela cinco\. 7, negras, Ana seis\. 8, alfil Ana cuatro\./.test(await estado()), 'campo: ' + await estado());
+  ok(/7, alfil Bela cinco\. Ana seis\. 8, alfil Ana cuatro\./.test(await estado()), 'campo: ' + await estado());
   ok(await pag.inputValue('#dicCampo') === '', 'el campo no se vacía');
   await pag.fill('#dicCampo', 'h6'); await pag.press('#dicCampo', 'Enter'); await espera(400);
-  ok(/8, negras, Héctor seis/.test(await estado()), 'campo con Intro: ' + await estado());
+  ok(/^Héctor seis\./.test(await estado()), 'campo con Intro: ' + await estado());
   await pag.locator('#dlg button[aria-label="Cerrar"]').first().click(); await espera(500);
   // Terminar y abrir la partida
   await pulsa('#dicTerminar'); await espera(900);

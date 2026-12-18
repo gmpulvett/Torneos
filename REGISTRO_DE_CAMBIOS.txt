@@ -409,3 +409,16 @@ V33 (18/12/2026, noche). Dictado por voz rehecho. Decisión de Daniel (19:37): q
   La voz sintética más difícil (argentina, muy rápida) se queda en un 90 %: se come «Eva» al principio de la frase. No apunta jugadas equivocadas: dice que no ha entendido.
 - SIN COMPROBAR (hace falta el teléfono): micrófono real de iPhone y Android, VoiceOver y TalkBack, voces de personas, memoria y velocidad del reconocedor en el móvil, y si el iPhone
   deja el micrófono abierto muchos minutos. Si algo falla: Más opciones, «Compartir el informe de la prueba».
+
+V34 (19/12/2026, 00:05). Primera prueba de Daniel de la V33 en su iPhone, sin auriculares (informe de las 23:36): 21 jugadas dictadas, todas bien a la primera, seguridad 1,00;
+  micrófono abierto a los 5,2 s (con el permiso), reconocedor descargado y listo a los 7 s. Le gustó. Pidió:
+- Al apuntar, el número solo delante de la jugada de blancas («1, Eva cuatro»; «César cinco»), como en el resto de la aplicación (dictado.js dichaAlApuntar).
+  Las respuestas de Atrás, Borrar y Parar siguen diciendo el número y «negras», porque ahí hace falta saber dónde se está.
+- Algo más de rapidez: una frase se da por acabada a los 0,3 s de silencio en vez de 0,5 (voz.js CONF; vosk.worker.js admite ajustes propios y los pone en lugar de los del modelo),
+  la búsqueda del reconocedor es algo más ligera (beam 10, 3000 activos) y la confirmación se dice 60 ms antes. Medido en el banco (381 jugadas): acierta lo mismo.
+  Probado y descartado: apuntar con el texto «al vuelo»; el reconocedor no da la última palabra hasta casi el final de la frase, así que no adelanta nada.
+- Con el dictado en marcha, VoiceOver se quedaba «pillado» y costaba llegar a los botones. Causa probable: la línea «Oyendo…» se reescribía unas doce veces por segundo.
+  Ahora la pantalla no se toca mientras se habla; «Oído:» cambia solo al acabar cada frase. SIN COMPROBAR en su iPhone.
+- El eco del lector también se reconoce cuando llega partido en dos frases (el número en una y la jugada en la siguiente).
+- Sin tocar, a propósito: la primera jugada de una partida terminada que dijo «W…» en vez de la jugada (Oro contra Mareco). No se reproduce aquí y Daniel pidió no arriesgar;
+  si vuelve a pasar, pedirle Información, «Compartir el informe de rapidez».

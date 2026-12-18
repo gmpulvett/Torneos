@@ -6,9 +6,13 @@
 // Solo se carga al entrar en la pantalla de dictado.
 (function (root) {
   'use strict';
-  const V = '1';   // cambia solo si cambian los archivos de la carpeta voz (no con cada versión de la aplicación)
+  const V = '2';   // cambia solo si cambian los archivos de la carpeta voz (no con cada versión de la aplicación)
   const BASE = new URL('voz/', document.baseURI).href;
   const MODELOS = { es: 'modelo-es.tar.gz' };
+  // Ajustes del reconocedor, en lugar de los que trae el modelo. Lo que cambia: una frase se da por acabada a los 0,3 s de silencio (el modelo trae 0,5), para que la jugada
+  // se apunte antes, y la búsqueda es algo más ligera (beam 10 y 3000 activos, por 11 y 4000), para cargar menos el teléfono. Medido en el banco: acierta lo mismo.
+  const CONF = ['--min-active=200', '--max-active=3000', '--beam=10.0', '--lattice-beam=4.0', '--acoustic-scale=1.0', '--frame-subsampling-factor=3', '--endpoint.silence-phones=1:2:3:4:5:6:7:8:9:10',
+    '--endpoint.rule2.min-trailing-silence=0.3', '--endpoint.rule3.min-trailing-silence=0.8', '--endpoint.rule4.min-trailing-silence=1.6'].join('\n') + '\n';
   const AC = root.AudioContext || root.webkitAudioContext;
 
   let obrero = null, carga = null, idiomaCargado = '', alProgreso = null;
@@ -18,6 +22,7 @@
   const GUARDA = 14;
   let anillo = [], muestras = 0, frecuenciaDada = 16000;
   const repasos = new Map(), avisos = [];
+  let ultimoParcial = '';
 
   function disponible() {
     return !!(root.Worker && root.WebAssembly && root.indexedDB && AC && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
@@ -31,8 +36,8 @@
     const rp = m.recognizerId && repasos.get(m.recognizerId);
     if (rp) { if (m.event === 'result' && m.result) { rp.texto.push(m.result.text || ''); rp.palabras = rp.palabras.concat(m.result.result || []); } if (++rp.vistos >= 2) rp.fin(); return; }
     if (!oyente || m.recognizerId !== recId || !m.result) return;
-    if (m.event === 'partialresult') { if (oyente.alParcial) oyente.alParcial(m.result.partial || ''); }
-    else if (m.event === 'result') { if (oyente.alFinal) oyente.alFinal(m.result.text || '', m.result.result || []); }
+    if (m.event === 'partialresult') { const t = m.result.partial || ''; if (oyente.alParcial && t !== ultimoParcial) { ultimoParcial = t; oyente.alParcial(t); } }
+    else if (m.event === 'result') { ultimoParcial = ''; if (oyente.alFinal) oyente.alFinal(m.result.text || '', m.result.result || []); }
   }
 
   /** Trae el reconocedor y el modelo del idioma (la primera vez, de internet; después, de lo guardado). progreso(hecho, total) solo se llama si hay descarga. */
@@ -54,7 +59,7 @@
       w.onerror = (e) => { mal(new Error((e && e.message) || 'no arranca el reconocedor')); };
       w.postMessage({ action: 'set', key: 'logLevel', value: -1 });
       // La dirección del modelo no lleva número de versión: el reconocedor guarda el modelo con ese nombre y, si cambiara, lo volvería a descargar.
-      w.postMessage({ action: 'load', modelUrl: BASE + archivo, wasmUrl: BASE + 'vosk.wasm' });
+      w.postMessage({ action: 'load', modelUrl: BASE + archivo, wasmUrl: BASE + 'vosk.wasm', conf: CONF });
     });
     mia.catch(() => { if (carga === mia) soltarObrero(); });
     return mia;

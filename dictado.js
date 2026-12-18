@@ -493,6 +493,8 @@
   const mayus = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   /** La jugada tal como se dice, con su número delante siempre. */
   function dicha(n) { return n.num + (n.color === 'b' ? ', negras, ' : ', ') + N.decirJugada(n, aj.fonetico); }
+  /** La jugada al apuntarla, como en el resto de la aplicación: el número solo delante de la de blancas («1, Eva cuatro»; «César cinco»). Pedido de Daniel, 18/12/2026. */
+  function dichaAlApuntar(n) { return (n.color === 'b' ? '' : n.num + ', ') + N.decirJugada(n, aj.fonetico); }
 
   function tableroPequeno() {
     const caja = el('div', { class: 'escTablero', 'aria-hidden': 'true' }), cs = [];
@@ -532,7 +534,7 @@
     const t0 = performance.now();
     function apunta(t) { diario.push(((performance.now() - t0) / 1000).toFixed(1) + ' ' + t); if (diario.length > 500) diario.splice(0, diario.length - 500); try { sessionStorage.setItem('dc.dicDiario', JSON.stringify(diario)); } catch (e) { /* sin sitio */ } }
     async function compartirInforme() {
-      const t = 'Informe del dictado de Ajedrez en vivo (beta)\n' + new Date().toLocaleString('es') + '\n' + navigator.userAgent + '\nReconocedor de voz propio de la aplicación (versión 33): ' + (root.Voz && root.Voz.disponible() ? 'se puede usar' : 'NO se puede usar en este navegador') + '\n' + diario.join('\n');
+      const t = 'Informe del dictado de Ajedrez en vivo (beta)\n' + new Date().toLocaleString('es') + '\n' + navigator.userAgent + '\nReconocedor de voz propio de la aplicación (versión 34): ' + (root.Voz && root.Voz.disponible() ? 'se puede usar' : 'NO se puede usar en este navegador') + '\n' + diario.join('\n');
       if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(t); A.decir('Informe copiado. Pégalo en un mensaje.', { ya: true }); } catch (e) { A.ventana('Informe del dictado', [el('p', { class: 'nota', text: 'Copia este texto y envíalo.' }), el('textarea', { text: t, readonly: '' })]); }
     }
@@ -555,7 +557,7 @@
         const variante = nodo.hijos.length > 0 && !nodo.hijos.some((x) => x.from === m.from && x.to === m.to && (x.promotion || '') === (m.promotion || ''));
         const h = N.agregar(arbol, nodo, { from: m.from, to: m.to, promotion: m.promotion }, { mio: true });
         if (!h) break;
-        nodo = h; dichas.push((variante ? 'Nueva variante. ' : '') + dicha(h));
+        nodo = h; dichas.push((variante ? 'Nueva variante. ' : '') + dichaAlApuntar(h));
       }
       if (!dichas.length) return;
       apunta(origen + ': ' + lista.map((m) => m.san).join(' '));
@@ -566,7 +568,7 @@
       const fin = new N.Chess(nodo.fen);
       if (fin.isCheckmate()) t += ' Jaque mate. Cuando quieras, pulsa Partida completada.';
       else if (fin.isStalemate()) t += ' Rey ahogado: tablas. Cuando quieras, pulsa Partida completada.';
-      estado.textContent = t; ultimoAviso = t; ultimoAvisoEn = performance.now(); avisoDeJugada = true; A.decir(t, { ya: true, espera: 120 });
+      estado.textContent = t; ultimoAviso = t; ultimoAvisoEn = performance.now(); avisoDeJugada = true; A.decir(t, { ya: true, espera: 60 });
     }
     function atras(deVoz) {
       if (!nodo.padre) { decir('Estás en la posición inicial.', true); return; }
@@ -661,8 +663,10 @@
       // Si lo último dicho no fue una jugada sino la respuesta a un botón o a una orden («Borrada caballo Félix tres. La última es…», «Atrás. Estás después de…»), es eco lo que
       // repite un trozo seguido de esa respuesta, palabra por palabra: si se tomara por bueno, se volvería a apuntar la jugada recién borrada o se retrocedería otra vez.
       // (Otra jugada hecha con palabras sueltas de la respuesta, como «caballo César tres» tras borrar «caballo César seis», no es un trozo seguido y se apunta.)
-      const oidas = (datos || []).map((x) => x.word).filter((w) => w !== '[unk]').join(' ');
-      if (ultimoAviso && performance.now() - ultimoAvisoEn < duraDecir(ultimoAviso) + 1500 && (avisoDeJugada ? esEcoDelLector(datos) : trozoDicho(oidas))) { apunta('eco del lector, no cuenta: «' + texto + '»'); return; }
+      // (Si el número llegó en una frase aparte y estaba esperando, «tres… alfil César cuatro», cuenta con lo de ahora.)
+      const conLoDeAntes = (pend && !pend.lenta && pend.datos ? pend.datos : []).concat(datos || []);
+      const oidas = conLoDeAntes.map((x) => x.word).filter((w) => w !== '[unk]').join(' ');
+      if (ultimoAviso && performance.now() - ultimoAvisoEn < duraDecir(ultimoAviso) + 1500 && (avisoDeJugada ? esEcoDelLector(conLoDeAntes) : trozoDicho(oidas))) { soltarPend(); apunta('eco del lector, no cuenta: «' + oidas + '»'); return; }
       apunta('oído: «' + t + '» (seguridad ' + minima.toFixed(2) + ', nivel ' + n.pico.toFixed(2) + ')');
       const p = soltarPend(), junto = (p ? p.texto + ' ' : '') + t, todas = (p && p.datos ? p.datos : []).concat(datos || []);
       const s = oir(nodo.fen, junto, idioma, false, modoVoz);
@@ -686,10 +690,9 @@
     }
     /** El reconocedor da una frase por terminada (medio segundo de silencio). Las frases se atienden de una en una, en orden. */
     function alFinal(texto, datos) { fila = fila.then(() => frase(texto, datos)).catch((e) => apunta('error al atender una frase: ' + ((e && e.message) || e))); }
-    /** Mientras se habla: lo que estaba esperando sigue esperando. */
+    /** Mientras se habla: lo que estaba esperando sigue esperando. (No se toca la pantalla: cambiarla varias veces por segundo deja al lector de pantalla sin atender los botones.) */
     function alParcial(t) {
       if (!t || !modo) return;
-      oido.textContent = 'Oyendo: ' + t.replace(/\[unk\]/g, '…');
       if (pend) { clearTimeout(relojPend); relojPend = setTimeout(vencePend, Math.max(pend.espera, 2500)); }
     }
     /** Apaga el modo dictado (botón, micrófono que se corta, salir de la pantalla). Lo que estaba esperando se apunta antes. */
@@ -893,7 +896,7 @@
           el('button', { type: 'button', id: 'dicMas', text: 'Más opciones', onclick: masOpciones })));
       pintar(); pintarMicro();
     }
-    portada(); A.poner(zona); apunta('--- pantalla de dictado abierta (versión 33); reconocedor propio: ' + (root.Voz && root.Voz.disponible() ? 'sí' : 'no') + '; ' + (root.matchMedia && root.matchMedia('(display-mode: standalone)').matches ? 'icono' : 'navegador'));
+    portada(); A.poner(zona); apunta('--- pantalla de dictado abierta (versión 34); reconocedor propio: ' + (root.Voz && root.Voz.disponible() ? 'sí' : 'no') + '; ' + (root.matchMedia && root.matchMedia('(display-mode: standalone)').matches ? 'icono' : 'navegador'));
     return function salir() {
       vivo = false; parar(); clearTimeout(relojCampo);
       document.removeEventListener('visibilitychange', alVolver);

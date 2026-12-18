@@ -1,5 +1,5 @@
 // Vosk para navegador, de @lichess-org/vosk-browser 0.0.3 (derivado de vosk-browser, de Ciaran O'Reilly). Licencia Apache 2.0: ver LICENCIAS.txt.
-// Cambios respecto del original (buscar «Añadido en»): el aviso de progreso de la descarga del modelo, y seguir adelante si el teléfono no deja guardar o leer el modelo.
+// Cambios respecto del original (buscar «Añadido en»): el aviso de progreso de la descarga del modelo, seguir adelante si el teléfono no deja guardar o leer el modelo, y ajustes propios del reconocedor.
 var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
@@ -4936,6 +4936,8 @@ var RecognizerWorker = class {
     this.logger.debug(JSON.stringify(message));
     if (ClientMessage.isLoadMessage(message)) {
       const { modelUrl, wasmUrl } = message;
+      // Añadido en «Ajedrez en vivo»: ajustes del reconocedor (cuánto silencio da una frase por acabada, entre otros) que sustituyen a los del modelo.
+      this.confPropia = message.conf || "";
       if (!modelUrl) {
         ctx.postMessage({
           event: "error",
@@ -5019,6 +5021,7 @@ var RecognizerWorker = class {
       // Añadido en «Ajedrez en vivo»: si el teléfono no tiene sitio para guardar el modelo, se usa igual esta vez (la próxima se descargará otra vez).
       return this.module.syncFilesystem(false).catch((e) => { self.postMessage({ event: "aviso", texto: "no se puede guardar el modelo: " + e }); });
     }).then(() => {
+      if (this.confPropia) { try { this.module.FS.writeFile(modelPath + "/conf/model.conf", this.confPropia); } catch (e) { self.postMessage({ event: "aviso", texto: "no se pueden poner los ajustes propios: " + e }); } }
       this.logger.verbose(`Creating model`);
       this.model = new this.module.Model(modelPath);
       this.logger.verbose(`Model created`);
