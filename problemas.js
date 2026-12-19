@@ -1,18 +1,21 @@
 // Problemas de Lichess: por tema y por nivel, guardados en el teléfono. Sin cuenta y sin internet (salvo la primera descarga).
 // Los problemas salen de la colección pública de Lichess (database.lichess.org, de uso libre, CC0); los prepara tareas/problemas.py y están en la carpeta «problemas».
-// Los temas y los niveles van en el mismo orden y con los mismos nombres que en el programa del ordenador.
+// Los temas y los niveles van en el mismo orden y con los mismos nombres que en el programa del ordenador. Además van los 13 temas más nuevos de Lichess, que el programa todavía no tiene,
+// cada uno junto a los de su clase (pedido de Daniel, 19/12/2026) y con el nombre que les da Lichess en español.
 (function () {
   'use strict';
   const A = window.App, N = A.N, el = A.el, aj = A.aj;
   const conDedo = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-  const TEMAS = [['mix', 'Cualquier tema, mezclados'], ['fork', 'Ataque doble'], ['pin', 'Clavada'], ['skewer', 'Enfilada'], ['discoveredAttack', 'Ataque a la descubierta'], ['doubleCheck', 'Jaque doble'],
+  const TEMAS = [['mix', 'Cualquier tema, mezclados'], ['fork', 'Ataque doble'], ['pin', 'Clavada'], ['skewer', 'Enfilada'], ['discoveredAttack', 'Ataque a la descubierta'], ['discoveredCheck', 'Jaque a la descubierta'], ['doubleCheck', 'Jaque doble'],
     ['deflection', 'Desviación'], ['attraction', 'Atracción'], ['capturingDefender', 'Eliminación del defensor'], ['interference', 'Interferencia'], ['clearance', 'Despeje'], ['intermezzo', 'Jugada intermedia'],
-    ['xRayAttack', 'Rayos X'], ['sacrifice', 'Sacrificio'], ['quietMove', 'Jugada tranquila'], ['defensiveMove', 'Jugada defensiva'], ['hangingPiece', 'Pieza colgada'], ['trappedPiece', 'Pieza atrapada'],
+    ['xRayAttack', 'Rayos X'], ['collinearMove', 'Movimiento colineal'], ['sacrifice', 'Sacrificio'], ['quietMove', 'Jugada tranquila'], ['defensiveMove', 'Jugada defensiva'], ['hangingPiece', 'Pieza colgada'], ['trappedPiece', 'Pieza atrapada'],
     ['zugzwang', 'Zugzwang'], ['exposedKing', 'Rey expuesto'], ['kingsideAttack', 'Ataque en el flanco de rey'], ['queensideAttack', 'Ataque en el flanco de dama'], ['attackingF2F7', 'Ataque a f2 o f7'],
     ['advancedPawn', 'Peón avanzado'], ['promotion', 'Coronación'], ['underPromotion', 'Coronación menor'], ['enPassant', 'Captura al paso'], ['castling', 'Enroque'], ['mate', 'Mate'], ['mateIn1', 'Mate en una'],
     ['mateIn2', 'Mate en dos'], ['mateIn3', 'Mate en tres'], ['mateIn4', 'Mate en cuatro'], ['mateIn5', 'Mate en cinco o más'], ['backRankMate', 'Mate del pasillo'], ['smotheredMate', 'Mate de la coz'],
     ['anastasiaMate', 'Mate de Anastasia'], ['arabianMate', 'Mate árabe'], ['bodenMate', 'Mate de Boden'], ['doubleBishopMate', 'Mate de los dos alfiles'], ['dovetailMate', 'Mate de cola de milano'],
-    ['hookMate', 'Mate del gancho'], ['opening', 'Apertura'], ['middlegame', 'Medio juego'], ['endgame', 'Final'], ['pawnEndgame', 'Final de peones'], ['rookEndgame', 'Final de torres'],
+    ['hookMate', 'Mate del gancho'], ['operaMate', 'Mate de la ópera'], ['pillsburysMate', 'Mate de Pillsbury'], ['morphysMate', 'Mate de Morphy'], ['epauletteMate', 'Mate de las hombreras'],
+    ['cornerMate', 'Mate de la esquina'], ['swallowstailMate', 'Mate de cola de golondrina'], ['triangleMate', 'Mate del triángulo'], ['blindSwineMate', 'Mate del cerdo ciego'],
+    ['killBoxMate', 'Mate del recuadro mortal'], ['vukovicMate', 'Mate de Vukovic'], ['balestraMate', 'Mate de alfil y dama'], ['opening', 'Apertura'], ['middlegame', 'Medio juego'], ['endgame', 'Final'], ['pawnEndgame', 'Final de peones'], ['rookEndgame', 'Final de torres'],
     ['bishopEndgame', 'Final de alfiles'], ['knightEndgame', 'Final de caballos'], ['queenEndgame', 'Final de damas'], ['queenRookEndgame', 'Final de dama y torre'], ['oneMove', 'De una sola jugada'],
     ['short', 'Cortos, de dos jugadas'], ['long', 'Largos, de tres jugadas'], ['veryLong', 'Muy largos, de cuatro jugadas o más'], ['advantage', 'Conseguir ventaja'], ['crushing', 'Conseguir ventaja decisiva'],
     ['equality', 'Igualar una posición inferior'], ['master', 'De partidas de maestros'], ['masterVsMaster', 'De partidas entre maestros'], ['superGM', 'De partidas de supergrandes maestros']];

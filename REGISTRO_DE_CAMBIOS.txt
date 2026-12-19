@@ -500,3 +500,8 @@ V38 (19/12/2026). Problemas de Lichess. Pedido de Daniel: como en el programa de
 - Pruebas: pruebas/problemas/validar.js (todas las jugadas de los 59.767 con chess.js: 0 fallos), prueba_problemas.js iphone|android (36 comprobaciones cada uno, todas bien), prueba_sin_internet.js (con sw.js).
   recorrer_menus y comparar_foco: sin errores de página.
 - SIN COMPROBAR: VoiceOver y TalkBack reales (sobre todo, que tras la jugada buena el lector lea la línea del problema una sola vez y que al pasar solo al siguiente no se pise con la casilla).
+- AÑADIDO el mismo día (17:21, pedido de Daniel: «todos los que Lichess ofrece»): los 13 temas nuevos de Lichess. Ahora son 74 temas, 72.498 problemas (50.617 distintos), 6,2 megas.
+  Sitio: «Jaque a la descubierta» detrás de «Ataque a la descubierta»; «Movimiento colineal» detrás de «Rayos X»; los once mates detrás de «Mate del gancho» (de la ópera, de Pillsbury, de Morphy,
+  de las hombreras, de la esquina, de cola de golondrina, del triángulo, del cerdo ciego, del recuadro mortal, de Vukovic, de alfil y dama). Nombres: los de Lichess en español.
+  Ya no queda ningún tema de la colección de Lichess fuera. Daniel los quiere también, más adelante, en el programa de escritorio (TemasDeProblemas).
+  Pruebas repetidas: validar 0 fallos; iphone y android 36 de 36; sin internet, 74 archivos guardados.
