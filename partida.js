@@ -559,18 +559,34 @@
       if (P.conVoz) { try { window.speechSynthesis.cancel(); } catch (e) { /* nada */ } }
       if (P.repro) { clearTimeout(P.repro); P.repro = null; P.conVoz = false; pintarRepro(); }
     }
+    /** Un texto largo, en trozos por frases (de unas 220 letras como mucho): algunos teléfonos cortan la voz en las frases muy largas. */
+    function trozos(texto) {
+      const fr = String(texto).match(/[^.!?;:]+[.!?;:]*\s*/g) || [texto], out = [];
+      for (const f of fr) {
+        if (out.length && (out[out.length - 1] + f).length <= 220) out[out.length - 1] += f;
+        else if (f.length <= 220) out.push(f);
+        else for (let k = 0; k < f.length; ) { let c = f.lastIndexOf(' ', k + 220); if (c <= k) c = k + 220; out.push(f.slice(k, c)); k = c; }
+      }
+      return out.map((x) => x.trim()).filter(Boolean);
+    }
+    /** Dice un texto con la voz del teléfono, entero aunque tenga mil palabras, y avisa al terminar el último trozo. */
     function hablarRepro(texto, alAcabar) {
-      const vez = turnoRepro;
-      let hecho = false, guarda = null;
-      const fin = () => { if (hecho) return; hecho = true; clearTimeout(guarda); if (vez === turnoRepro && P.repro) alAcabar(); };
-      try {
-        const u = new SpeechSynthesisUtterance(texto), v = A.vozElegida();
-        if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-ES';
-        u.rate = aj.velRepVoz || 1; u.onend = fin; u.onerror = fin;
-        window.speechSynthesis.speak(u);
-        // Por si el teléfono no avisara del final (pasa a veces): se sigue igual, con mucho margen.
-        guarda = setTimeout(fin, 4000 + texto.length * 250);
-      } catch (e) { fin(); }
+      const vez = turnoRepro, partes = trozos(texto);
+      const siguiente = (k) => {
+        if (vez !== turnoRepro || !P.repro) return;
+        if (k >= partes.length) { alAcabar(); return; }
+        let hecho = false, guarda = null;
+        const fin = () => { if (hecho) return; hecho = true; clearTimeout(guarda); siguiente(k + 1); };
+        try {
+          const u = new SpeechSynthesisUtterance(partes[k]), v = A.vozElegida();
+          if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-ES';
+          u.rate = aj.velRepVoz || 1; u.onend = fin; u.onerror = fin;
+          window.speechSynthesis.speak(u);
+          // Por si el teléfono no avisara del final de un trozo (pasa a veces): se sigue igual, con mucho margen.
+          guarda = setTimeout(fin, 4000 + partes[k].length * 250 / (aj.velRepVoz || 1));
+        } catch (e) { fin(); }
+      };
+      siguiente(0);
     }
     const HABLA = 72;
     function esperaRepro(n) {

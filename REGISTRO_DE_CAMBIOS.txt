@@ -586,3 +586,7 @@ V46 (19/12/2026). Comentarios largos que se cortaban, fin de variante y voz solo
 - La voz del teléfono en la reproducción solo se usa si la partida tiene al menos un comentario (Daniel, 23:16). Sin comentarios, el lector de siempre al ritmo elegido.
 - Pruebas: prueba_variantes.js iphone y android, todo bien (comentario largo entero y Siguiente sin nombre a los 9,5 s; fin de variante; sin comentarios no hay voz del teléfono).
   Directo, menús y torneo: sin errores.
+- Añadido antes de publicar (Daniel, 23:31: ¿y un comentario de 1000 palabras?): en la reproducción, la voz del teléfono dice los textos en trozos por frases de hasta 220 letras
+  (partida.js trozos/hablarRepro), encadenados, porque algunos teléfonos cortan la voz en frases muy largas. Comprobado: 1.121 palabras en 31 trozos, sin perder nada.
+  Al pasar jugadas a mano, el comentario lo dice el lector entero (el aviso no tiene límite de largo y el botón Siguiente no recupera su nombre mientras se puede estar diciendo).
+- PUBLICADA el 19/12/2026 con el sí de Daniel (23:31).
