@@ -605,3 +605,4 @@ V48 (20/12/2026). «Leer posición» tardaba y se cortaba. Informe de rapidez de
   y cortó la lectura. Iba por el aviso tranquilo (#aviso, role=status), que VoiceOver deja para después y en iPhone puede hacerle repetir el botón.
 - Ahora «Leer posición», Resumen y tocar a un jugador van por el aviso que corta (A.decir con ya: true, 250 ms; LECTURA en partida.js), como las jugadas.
 - Pruebas: los tres van a #avisoYa en iPhone y Android simulados; variantes, directo, menús y problemas sin errores. SIN COMPROBAR con VoiceOver real.
+- PUBLICADA el 20/12/2026 con el sí de Daniel (00:15).
