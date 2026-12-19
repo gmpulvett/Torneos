@@ -307,14 +307,14 @@
     const conBando = (n) => n.num + (n.color === 'w' ? ' blancas, ' : ' negras, ') + N.decirJugada(n, aj.fonetico) + '.';
     /** Lo que dice el lector al pasar a una jugada: el número solo en la de las blancas. */
     function textoDe(n) {
-      if (!n.padre) return 'Posición inicial.' + (aj.leerComentarios && n.coment ? ' ' + conPunto(n.coment) : '') + (n.hijos.length > 1 && !P.soloPrincipal ? ' ' + n.hijos.length + ' continuaciones.' : '');
+      if (!n.padre) return 'Posición inicial.' + (aj.leerComentarios && n.coment ? ' ' + conPunto(n.coment) : '') + '';
       const p = [];
       if (aj.leerComentarios && n.antes) p.push(conPunto(n.antes));
       let j = N.decirConNumero(n, aj.fonetico);
       const s = N.signosDichos(n); if (s) j += ', ' + s;
       if (aj.verEvals && n.ev != null) j += ', ' + N.evalDicha(n.ev);
       p.push(j + '.');
-      if (n.hijos.length > 1 && !P.soloPrincipal) p.push(n.hijos.length + ' continuaciones.');
+      // Sin «N continuaciones» (Daniel, 19/12/2026, 22:35): al pulsar Siguiente ya sale el cuadro; el aviso antes sobraba.
       const c = comentDe(n);
       return p.join(' ') + (c ? ' ' + c : '');
     }
@@ -520,7 +520,7 @@
       let x = P.nodo;
       while (x.padre && !empiezaVariante(x)) x = x.padre;
       if (!x.padre) { A.decir('Línea principal.'); return; }
-      // Al punto de la variante: la jugada desde la que salen la principal y las variantes. Se dice solo esa jugada y cuántas continuaciones tiene (nombres y frases cortas: Daniel, 19/12/2026).
+      // Al punto de la variante: la jugada desde la que salen la principal y las variantes. Se dice solo esa jugada (nombres y frases cortas: Daniel, 19/12/2026).
       // El lector se queda en este botón, para poder seguir subiendo.
       irA(x.padre);
     }

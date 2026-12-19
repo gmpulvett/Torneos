@@ -57,12 +57,12 @@ const ok = (cond, texto) => { console.log((cond ? 'BIEN  ' : 'MAL   ') + texto);
   ok(/Gustavo seis/.test(await ultimo()), 'dentro de la sub-subvariante: 2... Gustavo seis');
   await limpiar(); await pulsar('Atrás');
   ok(/caballo Félix seis/.test(await ultimo()), 'primer toque: al punto de 2.c4 / 2.Cf3 (después de 1... caballo Félix seis) — ' + await ultimo());
-  ok(/2 continuaciones/.test(await ultimo()), 'dice cuántas continuaciones hay');
+  ok(!/continuaciones/.test(await ultimo()), 'no dice cuántas continuaciones hay');
   ok(/Atrás/.test(await foco()), 'el lector se queda en el botón');
   await pulsar('Atrás');
-  ok(/David cuatro/.test(await ultimo()) && /2 continuaciones/.test(await ultimo()), 'segundo toque: al punto de 1... David cinco / 1... caballo Félix seis (después de 1. David cuatro) — ' + await ultimo());
+  ok(/David cuatro/.test(await ultimo()), 'segundo toque: al punto de 1... David cinco / 1... caballo Félix seis (después de 1. David cuatro) — ' + await ultimo());
   await pulsar('Atrás');
-  ok(/Posición inicial/.test(await ultimo()) && /2 continuaciones/.test(await ultimo()), 'tercer toque: a la posición inicial, donde están 1. Eva cuatro y 1. David cuatro — ' + await ultimo());
+  ok(/Posición inicial/.test(await ultimo()), 'tercer toque: a la posición inicial, donde están 1. Eva cuatro y 1. David cuatro — ' + await ultimo());
   await pulsar('Atrás');
   ok(/^Línea principal\./.test(await ultimo()), 'cuarto toque: ya en la línea principal');
   // En la línea principal, más adelante

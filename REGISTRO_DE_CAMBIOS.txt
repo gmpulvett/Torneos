@@ -551,3 +551,7 @@ V42 (19/12/2026). Cuadro de variantes e «Ignorar variantes»; nada al entrar en
 - Partida de torneo: al entrar no se dice nada (quitados «En juego. Última jugada…» y el título oculto con los nombres). La última jugada, con Resumen; en el tablero, la línea amarilla fina.
   Sin conexión, solo el aviso que ya estaba en pantalla.
 - Pruebas: prueba_variantes.js iphone y android, todo bien; directo, menús y comparar_foco sin errores.
+
+V43 (19/12/2026). Sin el aviso «N continuaciones». Pedido de Daniel (22:35), publicada con su permiso dado en el pedido.
+- Ya no se dice «2 continuaciones» ni «3 continuaciones» al llegar a una jugada con variantes (tampoco en la posición inicial ni con el botón Atrás): al pulsar Siguiente ya sale el cuadro.
+  La fila visual «Continuaciones:» de la pantalla sigue igual. Pruebas: prueba_variantes.js iphone y android, todo bien.
