@@ -507,3 +507,11 @@ V38 (19/12/2026). Problemas de Lichess. Pedido de Daniel: como en el programa de
   Pruebas repetidas: validar 0 fallos; iphone y android 36 de 36; sin internet, 74 archivos guardados.
 - La sección se llama «Problemas» en el menú y en el título (Daniel, 17:32: no hace falta que diga «de Lichess»). Que son de Lichess se dice en Novedades e Información.
 - PUBLICADA el 19/12/2026 con el sí de Daniel (17:32), sabiendo él que falta la prueba con VoiceOver y TalkBack reales.
+
+V39 (19/12/2026). Problemas: la respuesta del rival no se oía con VoiceOver real (Daniel, 17:54: movió dama por Héctor dos, el blanco jugó torre Félix uno y no se dijo).
+- Causa: tras la jugada a mano, la V38 llevaba el lector a la línea del problema (estado.focus) para que la leyera él; llegaba casi un segundo después del toque y VoiceOver no la leyó.
+- Ahora todo lo que pasa en un problema se dice por el aviso del lector (A.decir, ya: true), como las jugadas del resto de la aplicación: «Correcto. El rival responde …. Te toca.»,
+  «Resuelto…» con el enunciado del siguiente, y el problema resuelto. Tras una jugada a mano se espera 350 ms. El lector no se mueve de la casilla.
+- Repetir dice ahora la ÚLTIMA respuesta del rival (S.rivalUlt), no la del principio del problema: sirve para volver a oírla.
+- Al girarse el tablero para el problema siguiente (bando contrario), el lector se queda en la casilla del mismo sitio de la pantalla (antes se quedaba sin foco).
+- Pruebas: prueba_problemas.js iphone y android, 38 de 38. SIN COMPROBAR con VoiceOver ni TalkBack reales.

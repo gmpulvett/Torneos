@@ -5,7 +5,6 @@
 (function () {
   'use strict';
   const A = window.App, N = A.N, el = A.el, aj = A.aj;
-  const conDedo = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   const TEMAS = [['mix', 'Cualquier tema, mezclados'], ['fork', 'Ataque doble'], ['pin', 'Clavada'], ['skewer', 'Enfilada'], ['discoveredAttack', 'Ataque a la descubierta'], ['discoveredCheck', 'Jaque a la descubierta'], ['doubleCheck', 'Jaque doble'],
     ['deflection', 'Desviación'], ['attraction', 'Atracción'], ['capturingDefender', 'Eliminación del defensor'], ['interference', 'Interferencia'], ['clearance', 'Despeje'], ['intermezzo', 'Jugada intermedia'],
     ['xRayAttack', 'Rayos X'], ['collinearMove', 'Movimiento colineal'], ['sacrifice', 'Sacrificio'], ['quietMove', 'Jugada tranquila'], ['defensiveMove', 'Jugada defensiva'], ['hangingPiece', 'Pieza colgada'], ['trappedPiece', 'Pieza atrapada'],
@@ -206,6 +205,8 @@
       el('div', { class: 'zona' }, el('div', { class: 'filaTablero' }, tab)), nav, el('div', { class: 'panel' }, estado, detalle));
 
     function crearCasillas() {
+      // Si el lector estaba en una casilla, al rehacer el tablero (se gira cuando el problema siguiente es del otro bando) se queda en la casilla del mismo sitio de la pantalla.
+      const sitio = [...tab.children].indexOf(document.activeElement);
       tab.replaceChildren(); cas = {};
       const filas = orient === 'w' ? [8, 7, 6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6, 7, 8], cols = orient === 'w' ? 'abcdefgh' : 'hgfedcba';
       filas.forEach((f, i) => [...cols].forEach((c, j) => {
@@ -216,6 +217,7 @@
         cas[nombre] = b; tab.append(b);
       }));
       raiz.classList.toggle('girado', orient === 'b');
+      if (sitio >= 0 && tab.children[sitio]) tab.children[sitio].focus({ preventScroll: true });
     }
     function pintar() {
       const mapa = {}; for (const p of N.piezasDe(S.ch.fen())) mapa[p.casilla] = p;
@@ -235,7 +237,7 @@
     }
     const juegan = () => (S.bando === 'w' ? 'Juegan las blancas.' : 'Juegan las negras.');
     /** Lo que se dice al abrir el problema: como en el programa del ordenador, el nivel, quién juega y la última jugada del rival. */
-    const enunciado = () => 'Problema ' + (S.numero + 1) + ', nivel ' + S.nivel + '. ' + (resuelto ? '' : juegan() + ' ') + 'Última jugada del rival: ' + N.decirJugada(S.rival0, aj.fonetico) + '.';
+    const enunciado = () => 'Problema ' + (S.numero + 1) + ', nivel ' + S.nivel + '. ' + (resuelto ? '' : juegan() + ' ') + 'Última jugada del rival: ' + N.decirJugada(S.rivalUlt, aj.fonetico) + '.';
     const cabecera = () => 'Problema ' + (S.numero + 1) + ' de ' + lista.length + ' · nivel ' + S.nivel + ' · ' + (S.bando === 'w' ? 'juegan blancas' : 'juegan negras');
     function suena(m) {
       if (aj.sonido) { window.Sonido.despertar(); window.Sonido.pieza(m.san.startsWith('O-O') ? 'enroque' : m.captured ? 'captura' : 'jugada'); }
@@ -244,13 +246,13 @@
     /** En el iPhone, la primera vez que arranca el sonido se come lo que el lector iba a decir: se espera a que ande. */
     async function sonidoFirme() { const p = !A.esAndroid && aj.sonido && window.Sonido.arranque ? window.Sonido.arranque() : null; if (p) await p; }
     /**
-     * Dice lo que ha pasado. Tras una jugada hecha con el dedo, el lector está sobre la casilla de llegada, que acaba de cambiar: se le lleva a la línea del problema,
-     * que dice justo eso (igual que en las partidas). En los demás casos, por el aviso.
+     * Dice lo que ha pasado, siempre por el aviso del lector, que es por donde se dicen las jugadas en toda la aplicación.
+     * (La V38 llevaba el lector a la línea del problema para que la leyera él: con VoiceOver real no decía nada y la respuesta del rival se quedaba sin oír. Daniel, 19/12/2026.)
+     * Tras una jugada hecha con el dedo se espera un instante: el lector está sobre la casilla de llegada, que acaba de cambiar, y lo dicho antes de tiempo se lo comería.
      */
     function contar(loDicho, loVisto, aMano) {
       dicho.textContent = loDicho; detalle.textContent = loVisto || '';
-      if (aMano && conDedo && document.activeElement !== estado && !A.conVentana()) estado.focus({ preventScroll: true });
-      else A.decir(loDicho, { ya: true });
+      A.decir(loDicho, { ya: true, espera: aMano ? 350 : 80 });
     }
 
     function poner(i, prefijo, aMano) {
@@ -258,7 +260,7 @@
       let p = null; while (i < lista.length && !(p = preparar(lista[i]))) i++;
       apuntar(tema, n, (m) => { m[0] = i; });
       if (!p) { terminado(); return; }
-      S = p; S.numero = i; S.rival0 = p.rival; sel = null; destinos = []; conAyuda = false; resuelto = false; ocupado = false; ultima = p.rival; vez++;
+      S = p; S.numero = i; S.rival0 = p.rival; S.rivalUlt = p.rival; sel = null; destinos = []; conAyuda = false; resuelto = false; ocupado = false; ultima = p.rival; vez++;
       if (orient !== S.bando || !tab.firstChild) { orient = S.bando; crearCasillas(); }
       J.w.poner(S.bando === 'w'); J.b.poner(S.bando === 'b');
       visto.textContent = cabecera(); bSig.classList.remove('activo');
@@ -335,7 +337,7 @@
       const u = S.solucion[S.paso]; let r = null;
       try { r = ch.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); } catch (e) { r = null; }
       if (!r) { ocupado = false; pasar('Este problema tiene un fallo y se salta.', true); return; }
-      S.paso++; ultima = r; suena(r); pintar();
+      S.paso++; ultima = r; S.rivalUlt = r; suena(r); pintar();
       await espera(r.san.startsWith('O-O') ? 400 : 250); if (!vivo || esta !== vez) return;
       ocupado = false;
       contar('Correcto. El rival responde ' + N.decirJugada(r, aj.fonetico) + '. Te toca.', 'Correcto. El rival responde ' + N.sanVisible(r.san) + '.', true);
