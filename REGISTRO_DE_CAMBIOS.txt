@@ -470,3 +470,5 @@ V37 (19/12/2026). Android con TalkBack. Pedido de Daniel: que en Android se lea 
 - Ajuste de Android «Callar el nombre de Siguiente y Anterior después de pulsarlos» (aj.mudosAndroid, desactivado de fábrica): activado, los cuatro botones se quedan mudos como en iPhone.
   De fábrica conservan el nombre: con doble toque TalkBack no lo repite; solo lo dice si se vuelve a tocar el botón con el dedo. Cuál va mejor con TalkBack real, SIN COMPROBAR.
 - REGLA de Daniel (19/12/2026): desde ahora, cada ajuste de la aplicación se hace y se prueba pensando en iPhone y en Android a la vez.
+- pruebas/android/comparar_foco.js: 15 pantallas, menú principal, partida nueva, jugada a mano, motor y menú de la partida, en iPhone y Android simulados:
+  el foco cae en el mismo sitio y cada botón dice lo mismo en los dos; la única diferencia es el ajuste «Sonar aunque el iPhone esté en silencio» (solo iPhone). Ningún control sin nombre.
