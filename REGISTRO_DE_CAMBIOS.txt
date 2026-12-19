@@ -577,3 +577,12 @@ V45 (19/12/2026). Reproducción automática con la voz del teléfono. Pedido de 
 - Nota de Lectura corregida (ya no habla de «línea uno, línea dos»).
 - Pruebas: prueba_variantes.js iphone y android con voz simulada (todo bien: elección la primera vez, tiempos exactos, voz y velocidad elegidas, sin doble lectura, la segunda vez no pregunta).
   Directo, menús, comparar_foco y torneo: sin errores. SIN COMPROBAR en iPhone y Android reales: speechSynthesis con VoiceOver o TalkBack encendidos.
+
+V46 (19/12/2026). Comentarios largos que se cortaban, fin de variante y voz solo con comentarios. Pedido de Daniel (23:12 a 23:16).
+- Comentario largo cortado al pasar jugadas a mano con VoiceOver (Daniel: se cortó en «2613»). Causa probable: el botón Siguiente recupera su nombre a los 8 s de pulsarlo y VoiceOver,
+  que está sobre él, lo anuncia y corta lo que decía; desde la V41 el comentario empieza medio segundo más tarde y los largos llegaban a esos 8 s. Ahora no recupera el nombre
+  mientras el lector puede estar hablando (P.hablaHasta: espera + pausa + letras de la jugada y del comentario × 170 ms + 1,5 s, pensado para voces lentas).
+- Final de una variante: Siguiente lleva el lector al botón Atrás y dice «Fin de la variante.»; Atrás vuelve al punto donde empieza la variante. En la línea principal, como siempre.
+- La voz del teléfono en la reproducción solo se usa si la partida tiene al menos un comentario (Daniel, 23:16). Sin comentarios, el lector de siempre al ritmo elegido.
+- Pruebas: prueba_variantes.js iphone y android, todo bien (comentario largo entero y Siguiente sin nombre a los 9,5 s; fin de variante; sin comentarios no hay voz del teléfono).
+  Directo, menús y torneo: sin errores.

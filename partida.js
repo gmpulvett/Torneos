@@ -85,7 +85,10 @@
       function callar() {
         for (const otro of mudos) if (otro !== hablar) otro();
         if (b.getAttribute('aria-label') !== MUDO) { b.setAttribute('aria-label', MUDO); b.setAttribute('aria-roledescription', MUDO); }
-        clearTimeout(vuelve); vuelve = setTimeout(hablar, 8000);
+        // A los ocho segundos recupera el nombre, pero nunca mientras el lector puede estar diciendo todavía la jugada o su comentario:
+        // al cambiar el nombre del botón en el que está, VoiceOver lo anuncia y corta lo que decía (Daniel, 19/12/2026: se cortaban los comentarios largos).
+        const tardio = () => { if (performance.now() < (P.hablaHasta || 0)) vuelve = setTimeout(tardio, 1000); else hablar(); };
+        clearTimeout(vuelve); vuelve = setTimeout(tardio, 8000);
       }
       b.addEventListener('blur', hablar); mudos.push(hablar);
       return b;
@@ -459,6 +462,8 @@
         else {
           // La jugada y su comentario van por separado: primero la jugada; el comentario, después y con una pausa, para que no se oigan pegados (Daniel, 19/12/2026).
           const fin = finDicho(P.nodo), coment = comentDe(P.nodo), texto = (op.prefijo || '') + jugadaDe(P.nodo) + (fin ? ' ' + fin : ''), extra = P.esperaExtra || 0;
+          // Hasta cuándo puede estar hablando el lector, contando voces lentas (170 ms por letra) y un margen.
+          P.hablaHasta = performance.now() + espera + extra + PAUSA_COMENT + (texto.length + coment.length) * 170 + 1500;
           const conComent = (t0) => { if (coment) { const dicho = P.nodo; P.relojComent = setTimeout(() => { if (P.nodo === dicho && nav.isConnected) A.decir(coment, { cola: true }); }, t0 + PAUSA_COMENT); } };
           // Si este toque acaba de poner en marcha el sonido, la jugada se dice cuando el sonido ya anda: antes, el iPhone se la comía.
           // En Android el sonido arranca al instante y no se come nada: no se espera (si el sistema no lo dejara arrancar, esa espera retrasaría tres segundos cada jugada).
@@ -489,7 +494,11 @@
     const CUANTAS = ['', 'Una', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve', 'Diez'];
     async function adelante() {
       const principal = N.siguiente(P.nodo);
-      if (!principal) { A.decir(ultimaDicha()); return; }
+      if (!principal) {
+        // Al final de una variante (Daniel, 19/12/2026): el lector pasa al botón Atrás, para volver con un toque al punto de las variantes.
+        if (enVariante(P.nodo) && !bVariantes.hidden) { bVariantes.focus({ preventScroll: true }); A.decir('Fin de la variante.', { espera: 700 }); return; }
+        A.decir(ultimaDicha()); return;
+      }
       // Al llegar a una jugada con variantes sale un cuadro para elegir la línea (Daniel, 19/12/2026): al abrirse dice cuántas líneas hay («Tres líneas»);
       // la primera es «Principal» y su jugada; las demás, solo su jugada, sin número. Abajo del todo, «Ignorar variantes»: desde ahí Siguiente va solo
       // por la principal, sin cuadro y sin avisar de continuaciones, hasta salir de esta partida. Igual en iPhone y Android, en bases propias y en torneos.
@@ -519,6 +528,7 @@
       if (x !== N.siguiente(x.padre)) return true;
       return !cfg.propia && !x.oficial && enLineaOficial(x.padre);
     }
+    function enVariante(n) { for (let x = n; x.padre; x = x.padre) if (empiezaVariante(x)) return true; return false; }
     function volverAVariantes() {
       detenerRepro();
       let x = P.nodo;
@@ -593,7 +603,8 @@
       if (!N.siguiente(P.nodo)) { A.decir(ultimaDicha()); return; }
       if (VOZ && !aj.vozReproElegida && conComentarios()) { elegirVozPrimeraVez(); return; }
       const ritmo = aj.velRepro * 1000;
-      P.conVoz = VOZ;
+      // La voz del teléfono solo en partidas con al menos un comentario (Daniel, 19/12/2026, 23:16). Sin comentarios, el lector de siempre al ritmo elegido.
+      P.conVoz = VOZ && conComentarios();
       if (P.conVoz) {
         // El iPhone solo deja hablar a la página si empieza con un toque: se le da una palabra vacía ahora, con el toque de Reproducir.
         try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); } catch (e) { P.conVoz = false; }

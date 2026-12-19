@@ -4,7 +4,7 @@ const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
 const modo = process.argv[2] || 'iphone';
 const PGN = '[Event "Prueba de variantes"]\n[White "Uno, Ana"]\n[Black "Dos, Bela"]\n[Result "1-0"]\n\n'
-  + '1. e4 (1. d4 d5 (1... Nf6 2. c4 (2. Nf3 g6) 2... e6) 2. c4) 1... e5 2. Nf3 {Desarrolla el caballo y ataca el peón.} 2... Nc6 3. Bb5 1-0\n';
+  + '1. e4 (1. d4 d5 (1... Nf6 2. c4 (2. Nf3 g6) 2... e6) 2. c4) 1... e5 2. Nf3 {Desarrolla el caballo y ataca el peón.} 2... Nc6 {1/2-1/2 Steinberg,N (2512)-Smirin,I (2613) Campeonato de Israel por Equipos 2018, Israel (7.1). Una partida muy instructiva sobre la estructura de peones en el centro.} 3. Bb5 1-0\n';
 let fallos = 0;
 const ok = (cond, texto) => { console.log((cond ? 'BIEN  ' : 'MAL   ') + texto); if (!cond) fallos++; };
 (async () => {
@@ -100,6 +100,25 @@ const ok = (cond, texto) => { console.log((cond ? 'BIEN  ' : 'MAL   ') + texto);
   await pulsar('Inicio'); await pulsar('Siguiente');
   ok(!(await p.evaluate(() => !!document.querySelector('dialog[open]'))) && !/continuaciones/.test(await ultimo()), 'después, Siguiente ya no abre el cuadro ni dice continuaciones — ' + await ultimo());
 
+  // ----- Comentario largo al pasar jugadas a mano: el botón Siguiente no recupera su nombre (y no corta al lector) mientras se puede estar diciendo -----
+  // Se vuelve a abrir la partida: «Ignorar variantes» vale hasta salir de ella.
+  await p.goto('http://localhost:8123/#/bases'); await z(1200);
+  await p.evaluate(() => [...document.querySelectorAll('#vista button')].find((b) => /variantes/i.test(b.textContent)).click()); await z(1200);
+  await p.evaluate(() => document.querySelector('#vista .lista button').click()); await z(2000);
+  await pulsar('Siguiente', 800); await elegir(0); await pulsar('Siguiente'); await pulsar('Siguiente');
+  await p.evaluate(() => { window.dichos = []; }); await pulsar('Siguiente', 9500);
+  const largo = await p.evaluate(() => ({ d: window.dichos.slice(), sig: document.querySelectorAll('.navPartida button')[2].getAttribute('aria-label') }));
+  console.log('  comentario largo: ' + JSON.stringify(largo.d));
+  ok(largo.d.some((x) => /^1\/2-1\/2 Steinberg.*centro\.$/.test(x)) && largo.sig === '\u200B', 'comentario largo entero y Siguiente sigue sin nombre a los 9,5 s (no corta al lector)');
+  // ----- Final de una variante: el lector pasa a Atrás -----
+  await pulsar('Inicio', 600); await pulsar('Siguiente', 800); await elegir(1); await pulsar('Siguiente', 800); await elegir(0); await pulsar('Siguiente');
+  await p.evaluate(() => { window.dichos = []; }); await pulsar('Siguiente', 1200);
+  console.log('  fin de variante: ' + JSON.stringify(await dichos()) + ' | foco: ' + await foco());
+  ok(/^Atrás$/.test(await foco()) && (await dichos()).includes('Fin de la variante.'), 'al final de una variante, «Fin de la variante» y el lector en Atrás');
+  await pulsar('Atrás');
+  ok(/Posición inicial/.test(await ultimo()), 'Atrás desde ahí: al punto donde empieza la variante 1. David cuatro (la posición inicial) — ' + await ultimo());
+  await pulsar('Inicio', 600);
+
   // ----- Reproducción con comentarios: voz del teléfono; la primera vez se eligen voz y velocidad -----
   await p.goto('http://localhost:8123/#/bases'); await z(1200);
   await p.evaluate(() => [...document.querySelectorAll('#vista button')].find((b) => /variantes/i.test(b.textContent)).click()); await z(1200);
@@ -130,10 +149,15 @@ const ok = (cond, texto) => { console.log((cond ? 'BIEN  ' : 'MAL   ') + texto);
   ok(!(await p.evaluate(() => !!document.querySelector('dialog[open]'))), 'la segunda vez ya no pregunta');
   await pulsar('Anterior', 500);
 
-  // ----- Partida nueva del Tablero de análisis (base propia): el botón está desde el principio -----
+  // ----- Partida sin comentarios: la reproducción no usa la voz del teléfono -----
   await p.goto('http://localhost:8123/#/tablero'); await z(1200);
   await p.evaluate(() => [...document.querySelectorAll('#vista button')].find((b) => /Partida nueva/.test(b.textContent)).click()); await z(1500);
-  ok(await p.evaluate(() => { const b = [...document.querySelectorAll('.navPartida button')].find((x) => x.getAttribute('aria-label') === 'Atrás'); return !!b && !b.hidden; }), 'partida nueva: el botón está a la vista');
+  const toca = async (c) => { await p.evaluate((n) => { const b = [...document.querySelectorAll('#tablero button')].find((x) => (x.getAttribute('aria-label') || '').startsWith(n)); b.click(); }, c); await z(700); };
+  ok(await p.evaluate(() => { const b = [...document.querySelectorAll('.navPartida button')].find((x) => x.getAttribute('aria-label') === 'Atrás'); return !!b && !b.hidden; }), 'partida nueva: el botón Atrás está a la vista');
+  await toca('Eva dos'); await toca('Eva cuatro'); await toca('Eva siete'); await toca('Eva cinco'); await pulsar('Inicio', 600);
+  await p.evaluate(() => { window.voz = []; window.dichos = []; }); await pulsar('Reproducir', 3500);
+  ok(!(await p.evaluate(() => window.voz.some((x) => x[0].trim() && x[0] !== '(cancelar)'))) && (await dichos()).some((d) => /Eva cinco/.test(d)), 'sin comentarios: lo dice el lector, no la voz del teléfono');
+
   console.log('Errores de página: ' + (err.length ? err.join(' | ') : 'ninguno'));
   console.log(fallos ? fallos + ' FALLOS' : 'Todo bien');
   await nav.close();
