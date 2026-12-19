@@ -90,6 +90,18 @@ const ok = (cond, texto) => { console.log((cond ? 'BIEN  ' : 'MAL   ') + texto);
   await pulsar('Inicio'); await pulsar('Siguiente');
   ok(!(await p.evaluate(() => !!document.querySelector('dialog[open]'))) && !/continuaciones/.test(await ultimo()), 'después, Siguiente ya no abre el cuadro ni dice continuaciones — ' + await ultimo());
 
+  // ----- Reproducción con comentarios: la jugada, el comentario entero y medio segundo; sin comentario, al ritmo elegido (aquí 1 s) -----
+  await p.goto('http://localhost:8123/#/bases'); await z(1200);
+  await p.evaluate(() => [...document.querySelectorAll('#vista button')].find((b) => /variantes/i.test(b.textContent)).click()); await z(1200);
+  await p.evaluate(() => { window.App.ponerAjuste('velRepro', 1); document.querySelector('#vista .lista button').click(); }); await z(2000);
+  await p.evaluate(() => { window.tiempos = []; }); await pulsar('Reproducir', 9000);
+  const rep = await p.evaluate(() => window.tiempos.map((x) => [x[1], x[2]]));
+  console.log('  reproducción: ' + JSON.stringify(rep.map((x, i) => x[0] + (i ? ' (+' + (x[1] - rep[i - 1][1]) + ' ms)' : ''))));
+  const iCom = rep.findIndex((x) => /^Desarrolla/.test(x[0])), sig = rep[iCom + 1];
+  ok(iCom > 0 && sig && /caballo César seis/.test(sig[0]) && sig[1] - rep[iCom][1] >= 'Desarrolla el caballo y ataca el peón.'.length * 72 + 400, 'reproducción: la jugada siguiente espera a que acabe el comentario y medio segundo');
+  const ab = rep.findIndex((x) => /Eva cinco/.test(x[0]));
+  ok(ab > 0 && rep[ab + 1] && rep[ab + 1][1] - rep[ab][1] < 1400, 'reproducción: sin comentario, al ritmo elegido (1 s)');
+
   // ----- Partida nueva del Tablero de análisis (base propia): el botón está desde el principio -----
   await p.goto('http://localhost:8123/#/tablero'); await z(1200);
   await p.evaluate(() => [...document.querySelectorAll('#vista button')].find((b) => /Partida nueva/.test(b.textContent)).click()); await z(1500);

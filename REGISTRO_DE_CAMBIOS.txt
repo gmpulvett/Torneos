@@ -555,3 +555,9 @@ V42 (19/12/2026). Cuadro de variantes e «Ignorar variantes»; nada al entrar en
 V43 (19/12/2026). Sin el aviso «N continuaciones». Pedido de Daniel (22:35), publicada con su permiso dado en el pedido.
 - Ya no se dice «2 continuaciones» ni «3 continuaciones» al llegar a una jugada con variantes (tampoco en la posición inicial ni con el botón Atrás): al pulsar Siguiente ya sale el cuadro.
   La fila visual «Continuaciones:» de la pantalla sigue igual. Pruebas: prueba_variantes.js iphone y android, todo bien.
+
+V44 (19/12/2026). Reproducción automática con comentarios. Pedido de Daniel (22:38).
+- La reproducción ya no corta los comentarios (partida.js esperaRepro): sin comentario, la jugada siguiente llega al ritmo elegido; con comentario (o comentario antes de la jugada),
+  se espera a que se digan la jugada y el comentario entero y medio segundo más, nunca menos que el ritmo. setTimeout encadenado en vez de setInterval.
+- Una web no sabe cuándo calla el lector: se calcula por la longitud del texto (HABLA = 72 ms por letra, como el resto de avisos). SIN COMPROBAR con la velocidad de voz real de Daniel.
+- Prueba en prueba_variantes.js (iphone y android): con velRepro 1 s, el comentario de 38 letras deja 4,4 s hasta la jugada siguiente; sin comentario, 1 s.

@@ -531,12 +531,31 @@
       bRepro.classList.toggle('activo', si); bRepro.setAttribute('aria-label', dicho);
       bRepro.replaceChildren(A.icono(si ? 'pausa' : 'reproducir'), el('span', { 'aria-hidden': 'true', text: si ? 'Pausar' : 'Reproducir' }));
     }
-    function detenerRepro() { if (P.repro) { clearInterval(P.repro); P.repro = null; pintarRepro(); } }
+    function detenerRepro() { if (P.repro) { clearTimeout(P.repro); P.repro = null; pintarRepro(); } }
+    /**
+     * Cuánto se espera en la reproducción antes de la jugada siguiente (Daniel, 19/12/2026, 22:38). Sin comentarios, el ritmo elegido en Ajustes.
+     * Con comentario, lo que tarda en decirse la jugada y el comentario completo y, después, medio segundo; nunca menos que el ritmo elegido.
+     * Una página web no puede saber cuándo calla el lector: se calcula por la longitud del texto, como el resto de avisos de la aplicación (HABLA ms por letra).
+     */
+    const HABLA = 72;
+    function esperaRepro(n) {
+      const ritmo = aj.velRepro * 1000, c = comentDe(n), antes = aj.leerComentarios && n.antes;
+      if (!c && !antes) return ritmo;
+      const jugada = 250 + jugadaDe(n).length * HABLA;
+      const fin = c ? Math.max(250 + 80 + PAUSA_COMENT, jugada) + c.length * HABLA : jugada;
+      return Math.max(ritmo, fin + 500);
+    }
     function alternarRepro() {
       if (P.repro) { detenerRepro(); A.decir('Reproducción en pausa.'); return; }
       if (!N.siguiente(P.nodo)) { A.decir(ultimaDicha()); return; }
-      const paso = () => { const s = N.siguiente(P.nodo); if (s) irA(s, { adelante: true }); if (!s || !N.siguiente(s)) detenerRepro(); };
-      P.repro = setInterval(paso, aj.velRepro * 1000); pintarRepro();
+      const paso = () => {
+        const s = N.siguiente(P.nodo);
+        if (s) irA(s, { adelante: true });
+        if (!s || !N.siguiente(s)) { detenerRepro(); return; }
+        P.repro = setTimeout(paso, esperaRepro(s));
+      };
+      // La primera jugada llega al ritmo elegido; si se arranca sobre una jugada con comentario, se deja terminarlo antes.
+      P.repro = setTimeout(paso, P.nodo.padre ? esperaRepro(P.nodo) : aj.velRepro * 1000); pintarRepro();
     }
 
     // ----- Flechas -----
