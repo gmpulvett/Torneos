@@ -505,3 +505,5 @@ V38 (19/12/2026). Problemas de Lichess. Pedido de Daniel: como en el programa de
   de las hombreras, de la esquina, de cola de golondrina, del triángulo, del cerdo ciego, del recuadro mortal, de Vukovic, de alfil y dama). Nombres: los de Lichess en español.
   Ya no queda ningún tema de la colección de Lichess fuera. Daniel los quiere también, más adelante, en el programa de escritorio (TemasDeProblemas).
   Pruebas repetidas: validar 0 fallos; iphone y android 36 de 36; sin internet, 74 archivos guardados.
+- La sección se llama «Problemas» en el menú y en el título (Daniel, 17:32: no hace falta que diga «de Lichess»). Que son de Lichess se dice en Novedades e Información.
+- PUBLICADA el 19/12/2026 con el sí de Daniel (17:32), sabiendo él que falta la prueba con VoiceOver y TalkBack reales.

@@ -106,7 +106,7 @@
   let ultimoTema = '';
   async function listas(args, sigue) {
     const tema = args[0] && nombreTema(args[0]) ? args[0] : '';
-    A.titulo(tema ? nombreTema(tema) : 'Problemas de Lichess', tema ? nombreTema(tema) : 'Problemas');
+    A.titulo(tema ? nombreTema(tema) : 'Problemas');
     A.cargando('Preparando los problemas');
     try { await traerIndice(); } catch (e) { if (sigue()) fallo(e.message); return; }
     if (!sigue()) return;

@@ -2,8 +2,8 @@
   "novedades": [
     {
       "fecha": "2026-12-19",
-      "titulo": "Problemas de Lichess",
-      "texto": "Nueva sección en el menú principal: Problemas de Lichess. Eliges un tema (ataque doble, clavada, mates, finales y muchos más) y un nivel, del más fácil al más difícil. Haces la jugada en el tablero: si es la buena, el rival responde y sigues; si no, te lo dice y pruebas otra. Al resolverlo sale el siguiente. La aplicación recuerda por dónde vas en cada tema y nivel. Los problemas se guardan en el teléfono la primera vez que entras y después funcionan sin internet. No hace falta cuenta de Lichess."
+      "titulo": "Problemas",
+      "texto": "Nueva sección en el menú principal: Problemas. Son problemas de la colección de Lichess. Eliges un tema (ataque doble, clavada, mates, finales y muchos más) y un nivel, del más fácil al más difícil. Haces la jugada en el tablero: si es la buena, el rival responde y sigues; si no, te lo dice y pruebas otra. Al resolverlo sale el siguiente. La aplicación recuerda por dónde vas en cada tema y nivel. Los problemas se guardan en el teléfono la primera vez que entras y después funcionan sin internet. No hace falta cuenta de Lichess."
     },
     {
       "fecha": "2026-12-18",
@@ -252,7 +252,7 @@
       ]
     },
     {
-      "titulo": "Problemas de Lichess",
+      "titulo": "Problemas",
       "texto": [
         "Está en el menú principal. La primera vez que entras, los problemas se guardan en el teléfono (hace falta internet solo esa vez); después funcionan sin conexión.",
         "Elige un tema y después un nivel. Hay cinco niveles, de «Los más fáciles» a «Los más difíciles», según la puntuación que cada problema tiene en Lichess. Arriba del todo, «Continuar» te lleva al último tema y nivel que usaste, por el problema en el que te quedaste.",

@@ -998,7 +998,7 @@
   };
   // Problemas de Lichess, guardados en el teléfono. Su archivo también se trae solo al entrar.
   R.problemas = async function (args, sigue) {
-    A.titulo('Problemas de Lichess', 'Problemas'); A.cargando('Preparando los problemas');
+    A.titulo('Problemas'); A.cargando('Preparando los problemas');
     await guion('problemas.js'); if (!sigue()) return;
     return window.Problemas.listas(args, sigue);
   };

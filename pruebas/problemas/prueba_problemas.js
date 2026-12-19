@@ -29,12 +29,12 @@ const cierto = (que, si, dato) => { if (si) bien++; else mal++; console.log((si 
 
   // Menú principal y lista de temas
   await p.goto('http://localhost:8123/#/tablero'); await z(900); await p.click('#btnMenu'); await z(500);
-  cierto('el menú principal tiene «Problemas de Lichess», detrás de Tablero de análisis', await p.evaluate(() => { const l = [...document.querySelectorAll('#menu nav a:not([hidden])')].map((a) => a.textContent.trim()); return l.indexOf('Problemas de Lichess') === l.indexOf('Tablero de análisis') + 1; }));
-  await p.evaluate(() => [...document.querySelectorAll('#menu nav a')].find((a) => a.textContent.trim() === 'Problemas de Lichess').click()); await z(1500);
+  cierto('el menú principal tiene «Problemas», detrás de Tablero de análisis', await p.evaluate(() => { const l = [...document.querySelectorAll('#menu nav a:not([hidden])')].map((a) => a.textContent.trim()); return l.indexOf('Problemas') === l.indexOf('Tablero de análisis') + 1; }));
+  await p.evaluate(() => [...document.querySelectorAll('#menu nav a')].find((a) => a.textContent.trim() === 'Problemas').click()); await z(1500);
   const temas = await p.evaluate(() => [...document.querySelectorAll('#vista .lista button')].map((b) => b.getAttribute('aria-label')));
   cierto('salen los 74 temas, el primero «Cualquier tema, mezclados» y el segundo «Ataque doble»', temas.length === 74 && temas[0].startsWith('Cualquier tema, mezclados. 2000 problemas') && temas[1].startsWith('Ataque doble. 1000 problemas'), temas.length + ': ' + temas.slice(0, 3).join(' / '));
   cierto('el lector cae en el primer tema', (await foco()).includes('Cualquier tema, mezclados'), await foco());
-  cierto('título de la pantalla', (await p.title()).startsWith('Problemas de Lichess'), await p.title());
+  cierto('título de la pantalla', (await p.title()).startsWith('Problemas ·'), await p.title());
   // Descarga completa al teléfono
   let bajado = null; for (let i = 0; i < 60 && !bajado; i++) { await z(500); bajado = await p.evaluate(() => localStorage.getItem('dc.probBajado')); }
   const enAlmacen = await p.evaluate(async () => (await (await caches.open('problemas-1')).keys()).length);
