@@ -429,3 +429,10 @@ V35 (19/12/2026). Pedido de Daniel: aviso de conexión y clasificación.
 - Clasificación, lista: se lee puesto, título, nombre, Elo, país y puntos. El Elo ganado o perdido sale solo en la ficha del jugador (al tocarlo), con desempates y partidas.
 - Ficha del jugador, «Sus partidas»: de la primera ronda (arriba) a la última jugada (abajo), ordenadas por fecha de la ronda o su número, sin fiarse del orden de Lichess.
 - SIN COMPROBAR con Lichess real ni VoiceOver.
+- Jugadas en directo lo más rápido posible (Daniel, 19/12/2026: «que sea lo más instantáneo posible, de forma permanente»):
+  conexión abierta con Lichess (/api/stream/broadcast/round/RONDA.pgn): Lichess manda la partida en cuanto cambia y la jugada se dice al instante, sin segunda petición.
+  Se vuelve a abrir sola si se corta (de 2 a 30 s), se cierra en segundo plano y se abre al volver; si en 90 s no llega nada (Lichess manda un espacio cada minuto), se abre otra.
+  Respaldo: la ronda se pregunta cada segundo (antes cada 3); con la conexión abierta funcionando, cada 5 s (solo relojes) y 0,25 y 1,5 s después de cada jugada.
+  Si la conexión abierta no da ningún dato en tres intentos seguidos, queda solo el respaldo de cada segundo. Lo ya llegado por la conexión no se pide otra vez.
+  Prueba: pruebas/directo/prueba_flujo.js (Lichess simulado; con FALLA=1, sin conexión abierta). Las dos, bien. SIN COMPROBAR con Lichess real: que Lichess deje abrir
+  esa conexión desde otra web (CORS) y que Safari del iPhone la mantenga. Si no la deja, funciona igual con el respaldo de cada segundo.

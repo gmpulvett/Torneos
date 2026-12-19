@@ -553,9 +553,9 @@
     A.decir((L.tags.White || 'Blancas') + ' contra ' + (L.tags.Black || 'Negras') + '. ' + (enJuegoSinRed ? 'Sin conexión: la partida está hasta donde la habías visto. ' + (s.ultimo.padre ? 'Última jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.' : '') : L.vivo ? 'Partida en juego. ' + (s.ultimo.padre ? 'Última jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.' : 'Todavía no hay jugadas.')
       : 'Partida terminada, ' + A.resultadoDicho(L.tags.Result) + '. Posición inicial.'));
 
-    let ocupado = false;
-    // Cortes cortos son normales y no se dicen. Solo si las jugadas llevan 3 minutos sin llegar se avisa, y se repite cada 3 minutos mientras siga así
-    // (Daniel, 19/12/2026). «Conexión recuperada» solo si antes se avisó del corte.
+    let ocupado = false, cerrado = false;
+    // Cortes cortos son normales y no se dicen. Solo si Lichess lleva 3 minutos seguidos sin contestar se dice «Conexión perdida», y se repite cada 3 minutos
+    // mientras siga así; que no haya jugada nueva (un jugador pensando) no cuenta (Daniel, 19/12/2026). «Conexión recuperada» solo si antes se dijo el corte.
     const CORTE = 180000;
     let caidaDesde = 0, avisadoEn = 0, ultimoIntento = 0;
     const sinLinea = () => {
@@ -566,6 +566,36 @@
       if (ahora - caidaDesde >= CORTE && (!avisadoEn || ahora - avisadoEn >= CORTE)) { avisadoEn = ahora; A.decirSeguido('Conexión perdida.'); }
     };
     const conLinea = () => { if (avisadoEn) A.decirSeguido('Conexión recuperada.'); caidaDesde = 0; avisadoEn = 0; ultimoIntento = Date.now(); };
+    const tablero = (fen) => String(fen || '').split(' ').slice(0, 2).join(' ');
+
+    /** Pone en la partida el PGN que acaba de llegar (por la conexión abierta o preguntando) y dice lo nuevo. estado: «*», «1-0», «0-1» o «½-½». */
+    let ultimoTexto = '';
+    const aplicar = (texto, estado) => {
+      if (texto === ultimoTexto) return; ultimoTexto = texto;
+      const linea = () => { const ids = []; for (let x = N.ultimoOficial(arbol); x.padre; x = x.padre) ids.push(x.id); return ids.reverse().join(','); };
+      const estabaAlFinal = v.P.nodo === N.ultimoOficial(arbol), antes = linea();
+      s = N.sincronizarOficial(arbol, texto, opSinc()); Object.assign(L.tags, s.tags);
+      // Lo normal: la partida sigue igual y trae jugadas nuevas al final. Entonces solo se añaden, sin tocar el resto de la pantalla.
+      const soloCrece = !aj.lichess && !aj.verEvals && linea() === [antes].concat(s.nuevas.map((x) => x.id)).filter((x) => x !== '').join(',');
+      if (soloCrece) { if (s.nuevas.length) v.anadir(s.nuevas); } else v.reconstruir();
+      const termina = estado !== '*';
+      if (!termina) A.portapapeles.cambiar(ruta, { pgn: pgnOficial() });
+      if (termina) { L.vivo = false; L.tags.Result = estado.replace('½-½', '1/2-1/2'); A.portapapeles.cambiar(ruta, { estado, pgn: pgnOficial() }); }
+      // En la última jugada, el tablero sigue la partida y la jugada nueva se dice. Repasando jugadas no se mueve nada: solo se oye cuál ha sido, con su número y su bando
+      // («42 blancas, torre Eva cinco»), en un aviso tranquilo que espera a que el lector termine (Daniel, 17/12/2026). «Final» lleva a ella.
+      if (s.nuevas.length && estabaAlFinal) {
+        // Puede llegar más de una jugada a la vez: se dicen todas. Solo si son muchas (la aplicación ha estado en segundo plano) se dice cuántas y la última.
+        const todas = s.nuevas, dicho = todas.length > 10 ? todas.length + ' jugadas nuevas. Última: ' + v.textoDe(s.ultimo) : todas.map((x) => v.textoDe(x)).join(' ');
+        v.irA(s.ultimo, { adelante: true, directo: dicho });
+      }
+      else {
+        if (!soloCrece || termina) v.pintar();
+        if (s.nuevas.length > 4) A.decirSeguido('La partida va por la ' + v.conBando(s.ultimo), 80, true); else for (const x of s.nuevas) A.decirSeguido(v.conBando(x), 80, true);
+      }
+      if (termina) setTimeout(() => { if (sigue()) A.decirSeguido('Partida terminada: ' + A.resultadoDicho(estado) + '.'); }, 400);
+    };
+
+    // Respaldo: se pregunta a Lichess por la ronda cada segundo, o cada 5 si la conexión abierta funciona (entonces solo sirve para los relojes y por si acaso).
     const mirar = async () => {
       if (!L.vivo || ocupado || document.hidden || A.conVentana()) return;
       ocupado = true;
@@ -576,38 +606,77 @@
         const g2 = (n.games || []).find((x) => x.id === gid); if (!g2) return;
         const cambio = !L.g || g2.fen !== L.g.fen || g2.lastMove !== L.g.lastMove || g2.status !== L.g.status;
         L.g = g2; L.llegada = Date.now(); fijarCaida();
-        if (cambio) {
-          const texto = await A.pedir(rutaPgn, 'pgn'); await A.libre(); if (!sigue()) return;
-          const linea = () => { const ids = []; for (let x = N.ultimoOficial(arbol); x.padre; x = x.padre) ids.push(x.id); return ids.reverse().join(','); };
-          const estabaAlFinal = v.P.nodo === N.ultimoOficial(arbol), antes = linea();
-          s = N.sincronizarOficial(arbol, texto, opSinc()); Object.assign(L.tags, s.tags);
-          // Lo normal: la partida sigue igual y trae jugadas nuevas al final. Entonces solo se añaden, sin tocar el resto de la pantalla.
-          const soloCrece = !aj.lichess && !aj.verEvals && linea() === [antes].concat(s.nuevas.map((x) => x.id)).filter((x) => x !== '').join(',');
-          if (soloCrece) { if (s.nuevas.length) v.anadir(s.nuevas); } else v.reconstruir();
-          const termina = g2.status !== '*';
-          if (!termina) A.portapapeles.cambiar(ruta, { pgn: pgnOficial() });
-          if (termina) { L.vivo = false; L.tags.Result = g2.status.replace('½-½', '1/2-1/2'); A.portapapeles.cambiar(ruta, { estado: g2.status, pgn: pgnOficial() }); }
-          // En la última jugada, el tablero sigue la partida y la jugada nueva se dice. Repasando jugadas no se mueve nada: solo se oye cuál ha sido, con su número y su bando
-          // («42 blancas, torre Eva cinco»), en un aviso tranquilo que espera a que el lector termine (Daniel, 17/12/2026). «Final» lleva a ella.
-          if (s.nuevas.length && estabaAlFinal) {
-            // Puede llegar más de una jugada a la vez: se dicen todas. Solo si son muchas (la aplicación ha estado en segundo plano) se dice cuántas y la última.
-            const todas = s.nuevas, dicho = todas.length > 10 ? todas.length + ' jugadas nuevas. Última: ' + v.textoDe(s.ultimo) : todas.map((x) => v.textoDe(x)).join(' ');
-            v.irA(s.ultimo, { adelante: true, directo: dicho });
-          }
-          else {
-            if (!soloCrece || termina) v.pintar();
-            if (s.nuevas.length > 4) A.decirSeguido('La partida va por la ' + v.conBando(s.ultimo), 80, true); else for (const x of s.nuevas) A.decirSeguido(v.conBando(x), 80, true);
-          }
-          if (termina) setTimeout(() => { if (sigue()) A.decirSeguido('Partida terminada: ' + A.resultadoDicho(g2.status) + '.'); }, 400);
-        }
+        // Si la jugada ya llegó por la conexión abierta, no hace falta pedir la partida otra vez.
+        const yaEsta = g2.status === '*' && g2.fen && tablero(N.ultimoOficial(arbol).fen) === tablero(g2.fen);
+        if (cambio && !yaEsta) { const texto = await A.pedir(rutaPgn, 'pgn'); await A.libre(); if (!sigue()) return; aplicar(texto, g2.status); }
       } catch (e) { if (sigue() && !document.hidden) sinLinea(); /* se reintenta en la próxima vuelta */ } finally { ocupado = false; }
     };
+
+    /**
+     * Conexión abierta con Lichess (/api/stream/broadcast/round/RONDA.pgn): Lichess manda el PGN de cada partida de la ronda en cuanto cambia, sin esperar a que se le pregunte.
+     * Es lo más rápido que hay. Al abrirla manda todas las partidas; después, cada partida que cambia. Solo se mira la nuestra.
+     * Si se corta, se vuelve a abrir sola; si no se puede abrir (tres intentos seguidos sin ningún dato), queda solo el respaldo de cada segundo.
+     */
+    let flujo = null, flujoVivo = false, espera = 2000, fallosFlujo = 0, pendiente = null, relojFlujo = 0, relojFlujo2 = 0;
+    const completa = (p) => /\]\s*\r?\n\r?\n[\s\S]*(?:^|\s)(1-0|0-1|1\/2-1\/2|\*)\s*$/.test(p);
+    const esLaNuestra = (p) => {
+      if (!p.includes(gid) && !(L.tags.White && p.includes(L.tags.White))) return false;
+      const t = N.leerEtiquetas(p), fin = '/' + gid;
+      if ([t.GameURL, t.ChapterURL, t.Site].some((u) => u && u.endsWith(fin))) return true;
+      return ![t.GameURL, t.ChapterURL].some(Boolean) && !!t.White && t.White === L.tags.White && t.Black === L.tags.Black;
+    };
+    const atender = () => {
+      if (!pendiente || cerrado || !sigue()) return;
+      // Mientras hay una ventana abierta o se está poniendo otra jugada, se espera un momento; se queda la última que haya llegado.
+      if (ocupado || A.conVentana() || !L.vivo) { if (L.vivo) setTimeout(atender, 150); return; }
+      const p = pendiente; pendiente = null; ocupado = true;
+      try {
+        const r = (N.leerEtiquetas(p).Result || '*').replace('1/2-1/2', '½-½');
+        aplicar(p, r === '1-0' || r === '0-1' || r === '½-½' ? r : '*'); conLinea();
+      } catch (e) { /* un PGN raro: lo arregla el respaldo */ } finally { ocupado = false; }
+      // Los relojes vienen con la ronda: se piden en seguida, sin pedir la partida otra vez.
+      clearTimeout(relojFlujo); clearTimeout(relojFlujo2); relojFlujo = setTimeout(mirar, 250); relojFlujo2 = setTimeout(mirar, 1500);
+    };
+    const abrirFlujo = async () => {
+      if (flujo || cerrado || !L.vivo || !sigue() || document.hidden || fallosFlujo >= 3 || !window.ReadableStream || !window.TextDecoder) return;
+      const corte = new AbortController(); flujo = corte;
+      let vigia = 0, datos = false;
+      // Lichess manda un espacio cada minuto aunque no pase nada: si en 90 segundos no llega nada, la conexión está muerta y se abre otra.
+      const rearmar = () => { clearTimeout(vigia); vigia = setTimeout(() => corte.abort(), 90000); };
+      try {
+        rearmar();
+        const r = await fetch('https://lichess.org/api/stream/broadcast/round/' + encodeURIComponent(rid) + '.pgn', { signal: corte.signal, headers: { Accept: 'application/x-chess-pgn' } });
+        if (!r.ok || !r.body) throw new Error('flujo ' + r.status);
+        const lector = r.body.getReader(), dec = new TextDecoder();
+        let buf = '';
+        for (;;) {
+          const { value, done } = await lector.read(); if (done) break;
+          rearmar();
+          if (!datos) { datos = true; flujoVivo = true; fallosFlujo = 0; espera = 2000; }
+          buf += dec.decode(value, { stream: true });
+          const partes = buf.split(/\r?\n\r?\n(?=\[)/);
+          buf = partes.pop();
+          if (completa(buf)) { partes.push(buf); buf = ''; }
+          // Si el bloque crece sin cerrarse (algo raro), se tira para no llenar la memoria.
+          if (buf.length > 2e6) buf = '';
+          for (const p of partes) if (esLaNuestra(p)) pendiente = p;
+          if (pendiente) atender();
+        }
+      } catch (e) { /* se corta, no hay conexión o Lichess no la da: se reintenta abajo */ }
+      finally { clearTimeout(vigia); if (flujo === corte) flujo = null; flujoVivo = false; }
+      if (!datos) fallosFlujo++;
+      if (!cerrado && sigue() && L.vivo && !document.hidden) { setTimeout(abrirFlujo, espera); espera = Math.min(espera * 2, 30000); }
+    };
+    const cerrarFlujo = () => { if (flujo) { const f = flujo; flujo = null; f.abort(); } };
+
     // Abierta sin conexión: en cuanto vuelve, se pone al día sola, si no se ha añadido nada propio.
     if (sinRed) window.addEventListener('online', () => { if (sigue() && !vig.sucia()) A.otraVez(); }, { once: true });
-    const sondeo = setInterval(mirar, 3000);
-    // Al volver a la aplicación se pregunta en el acto, sin esperar a la siguiente vuelta.
-    const alVolver = () => { if (!document.hidden) mirar(); }; document.addEventListener('visibilitychange', alVolver);
-    return () => { clearInterval(sondeo); document.removeEventListener('visibilitychange', alVolver); vig.soltar(); v.destruir(); };
+    let sondeo = 0;
+    const vuelta = () => { sondeo = setTimeout(async () => { await mirar(); if (!cerrado) vuelta(); }, flujoVivo ? 5000 : 1000); };
+    if (L.vivo) { abrirFlujo(); vuelta(); }
+    // En segundo plano el teléfono corta la conexión de todos modos: se cierra y, al volver, se abre otra y se pregunta en el acto.
+    const alVolver = () => { if (document.hidden) cerrarFlujo(); else { abrirFlujo(); mirar(); } }; document.addEventListener('visibilitychange', alVolver);
+    return () => { cerrado = true; clearTimeout(sondeo); clearTimeout(relojFlujo); clearTimeout(relojFlujo2); cerrarFlujo(); document.removeEventListener('visibilitychange', alVolver); vig.soltar(); v.destruir(); };
   };
 
 
