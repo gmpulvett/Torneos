@@ -446,3 +446,9 @@ V36 (19/12/2026). Ajuste «Jugadas al instante» (Ajustes generales, apartado nu
 - «Solo en rondas de hasta 30 tableros» (de fábrica, 'auto'): conexión abierta si la ronda tiene 30 partidas o menos; si no, solo el respaldo de cada segundo.
 - «Siempre»: conexión abierta en todas. «Nunca»: nunca se abre; se pregunta cada segundo. Pedido de Daniel por el gasto de datos en rondas grandes.
 - Prueba: pruebas/directo/prueba_flujo.js, también con NUNCA=1. Las tres, bien.
+- Sin conexión abierta, cada segundo se pide SOLO la partida que se sigue (/api/study/RONDA/PARTIDA.pgn), no la ronda entera: el gasto ya no crece con los tableros.
+  La ronda (relojes y estado) se pide justo después de cada jugada (0,25 y 1,5 s) y, si no, cada 10 s (cada 5 con la conexión abierta).
+- Relojes al segundo: con cada jugada nueva los dos relojes se ponen en el acto con el %clk de la partida y corre el del que piensa; después manda la ronda de Lichess.
+  Prueba: relojes 2:55/2:50 en el PGN -> en pantalla 2:54 / 2:50 al llegar la jugada y 2:52 / 2:50 tres segundos después.
+- Opciones con su explicación debajo (tercer dato de ops; el lector la dice tras el nombre): «Automático (recomendado)», «Siempre al instante», «Nunca al instante»,
+  con el gasto aproximado (cálculo sin medir: hasta unos 15 megas por hora, unos 50 con 100 tableros, unos 5).

@@ -542,3 +542,7 @@ a.enlaceFila { display: flex; align-items: center; min-height: 48px; font-weight
 .dictado .escTablero { max-width: max(150px, min(56vh, calc(100dvh - 500px - env(safe-area-inset-bottom, 0px)))); }
 .dictado .botonesDictado { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .dictado .botonesDictado button { padding-inline: 8px; min-height: 52px; }
+/* Opción de ajuste con explicación debajo (Jugadas al instante): el nombre y la marca en una línea; la explicación, entera, en la siguiente. */
+.opcionFila:has(.sub) { flex-wrap: wrap; }
+.opcionFila:has(.sub) strong { flex: 1 1 auto; }
+.opcionFila .sub { flex: 1 0 100%; order: 3; margin-top: 4px; font-size: .92rem; line-height: 1.35; }

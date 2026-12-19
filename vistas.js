@@ -579,6 +579,17 @@
       const soloCrece = !aj.lichess && !aj.verEvals && linea() === [antes].concat(s.nuevas.map((x) => x.id)).filter((x) => x !== '').join(',');
       if (soloCrece) { if (s.nuevas.length) v.anadir(s.nuevas); } else v.reconstruir();
       const termina = estado !== '*';
+      // Relojes al segundo (Daniel, 19/12/2026): con cada jugada nueva, los dos relojes se ponen en el acto con los tiempos que trae la propia partida (%clk),
+      // sin esperar a la ronda; el del que piensa empieza a bajar desde ese momento. En cuanto llega la ronda, manda la de Lichess (trae además cuánto lleva pensando).
+      if (s.nuevas.length && !termina) {
+        const ult = N.ultimoOficial(arbol), clkDe = (c) => { for (let n = ult; n.padre; n = n.padre) if (n.color === c && n.clk != null) return n.clk; return null; };
+        const cs = [clkDe('w'), clkDe('b')], antes = (L.g && L.g.players) || [];
+        if (cs[0] != null || cs[1] != null) {
+          L.g = Object.assign({}, L.g, { fen: ult.fen, lastMove: (ult.from || '') + (ult.to || '') + (ult.promotion || ''), thinkTime: 0,
+            players: [0, 1].map((i) => Object.assign({}, antes[i], cs[i] != null ? { clock: Math.round(cs[i] * 100) } : {})) });
+          L.cae = 0; fijarCaida();
+        }
+      }
       if (!termina) A.portapapeles.cambiar(ruta, { pgn: pgnOficial() });
       if (termina) { L.vivo = false; L.tags.Result = estado.replace('½-½', '1/2-1/2'); A.portapapeles.cambiar(ruta, { estado, pgn: pgnOficial() }); }
       // En la última jugada, el tablero sigue la partida y la jugada nueva se dice. Repasando jugadas no se mueve nada: solo se oye cuál ha sido, con su número y su bando
@@ -595,7 +606,7 @@
       if (termina) setTimeout(() => { if (sigue()) A.decirSeguido('Partida terminada: ' + A.resultadoDicho(estado) + '.'); }, 400);
     };
 
-    // Respaldo: se pregunta a Lichess por la ronda cada segundo, o cada 5 si la conexión abierta funciona (entonces solo sirve para los relojes y por si acaso).
+    // La ronda (relojes, estado de la partida): cada 5 s con la conexión abierta, cada 10 s sin ella, y siempre justo después de cada jugada nueva.
     const mirar = async () => {
       if (!L.vivo || ocupado || document.hidden || A.conVentana()) return;
       ocupado = true;
@@ -673,8 +684,20 @@
 
     // Abierta sin conexión: en cuanto vuelve, se pone al día sola, si no se ha añadido nada propio.
     if (sinRed) window.addEventListener('online', () => { if (sigue() && !vig.sucia()) A.otraVez(); }, { once: true });
-    let sondeo = 0;
-    const vuelta = () => { sondeo = setTimeout(async () => { await mirar(); if (!cerrado) vuelta(); }, flujoVivo ? 5000 : 1000); };
+    /**
+     * Sin conexión abierta: cada segundo se pide SOLO esta partida (unos pocos kilobytes), no la ronda entera, para que el gasto de datos no crezca con el número de tableros.
+     * Si ha cambiado, se pone y se dice al momento; la ronda (relojes y estado) se pide justo después de cada jugada y, si no, cada 10 segundos.
+     */
+    const mirarPgn = async () => {
+      if (!L.vivo || ocupado || document.hidden || A.conVentana()) return;
+      try {
+        const texto = await A.pedir(rutaPgn, 'pgn'); if (!sigue()) return;
+        conLinea();
+        if (texto !== ultimoTexto) { pendiente = texto; atender(); }
+      } catch (e) { if (sigue() && !document.hidden) sinLinea(); }
+    };
+    let sondeo = 0, vueltas = 0;
+    const vuelta = () => { sondeo = setTimeout(async () => { if (flujoVivo) await mirar(); else { vueltas++; await mirarPgn(); if (vueltas % 10 === 0) await mirar(); } if (!cerrado) vuelta(); }, flujoVivo ? 5000 : 1000); };
     if (L.vivo) { abrirFlujo(); vuelta(); }
     // En segundo plano el teléfono corta la conexión de todos modos: se cierra y, al volver, se abre otra y se pregunta en el acto.
     const alVolver = () => { if (document.hidden) cerrarFlujo(); else { abrirFlujo(); mirar(); } }; document.addEventListener('visibilitychange', alVolver);
@@ -862,8 +885,11 @@
       { k: 'flechas', t: 'Flechas del motor en el tablero' }].filter(Boolean),
     'El motor es Stockfish 19, en su versión ligera para móviles. Se activa con el botón Motor de cada partida y siempre empieza desactivado. No tiene tope de profundidad: cuanto más tiempo lo dejes en una posición, más profundiza. ' + NOTA_HILOS + ' La memoria del motor es la que usa para recordar lo que ya ha calculado: con más memoria aprovecha mejor los análisis largos; si el teléfono va justo de memoria, deja 16 o 32 megas. Las jugadas de cada línea se cuentan completas: seis jugadas son seis de las blancas y seis de las negras. En pantalla se ve la línea entera que quepa. Las flechas del motor son verdes; la línea amarilla fina marca la última jugada de la partida.'],
     ['directo', 'Partidas en directo', [
-      { k: 'alInstante', t: 'Jugadas al instante', ops: [['auto', 'Solo en rondas de hasta 30 tableros'], ['siempre', 'Siempre'], ['nunca', 'Nunca']] }],
-    'Al instante, Lichess manda cada jugada en cuanto la recibe, pero también manda entera cada partida de la ronda que cambia: en rondas con muchos tableros gasta bastantes datos móviles. Sin jugadas al instante, la aplicación pregunta a Lichess cada segundo: la jugada llega con uno o dos segundos de retraso y se gasta mucho menos. Con «Solo en rondas de hasta 30 tableros», que es lo que viene de fábrica, las rondas pequeñas van al instante y las grandes preguntan cada segundo. Con wifi el gasto no importa.'],
+      { k: 'alInstante', t: 'Jugadas al instante', ops: [
+        ['auto', 'Automático (recomendado)', 'Al instante en rondas de hasta 30 tableros; en las más grandes, con 1 o 2 segundos de retraso. Hasta unos 15 megas por hora.'],
+        ['siempre', 'Siempre al instante', 'En todos los torneos. En rondas grandes gasta mucho: con 100 tableros, unos 50 megas por hora. Mejor con wifi.'],
+        ['nunca', 'Nunca al instante', 'Con 1 o 2 segundos de retraso en todos los torneos. Gasta poco: unos 5 megas por hora.']] }],
+    'Gasto de datos móviles aproximado, siguiendo una partida. Con wifi no importa.'],
     ['lichess', 'Análisis de Lichess', [
       { k: 'lichess', t: 'Traer el análisis de Lichess' },
       { k: 'verEvals', t: 'Valoración de Lichess en cada jugada' }],
@@ -918,14 +944,16 @@
     }
     // Lista de opciones: una sola queda marcada.
     A.titulo(a.t);
-    const botones = a.ops.map(([v, n]) => {
+    const botones = a.ops.map(([v, n, ex]) => {
       const col = a.k === 'tablero' ? TABLEROS[v] : null;
       return el('button', { type: 'button', class: 'tarjeta opcionFila', onclick: () => {
         if (aj[a.k] === v) return;
         A.ponerAjuste(a.k, v); pintar(); A.decir(A.conMarca(n, true) + '.');
-      } }, col ? el('span', { class: 'm', 'aria-hidden': 'true', style: '--a:' + col[0] + ';--b:' + col[1] }) : null, el('strong', { text: n }), el('span', { class: 'marca', 'aria-hidden': 'true', text: '✓' }));
+      } }, col ? el('span', { class: 'm', 'aria-hidden': 'true', style: '--a:' + col[0] + ';--b:' + col[1] }) : null, el('strong', { text: n }), el('span', { class: 'marca', 'aria-hidden': 'true', text: '✓' }),
+        // Opciones con explicación (tercer dato): debajo del nombre, y el lector la dice después del nombre y de la marca.
+        ex ? el('span', { class: 'sub', 'aria-hidden': 'true', text: ex }) : null);
     });
-    function pintar() { a.ops.forEach(([v, n], i) => { const si = aj[a.k] === v; botones[i].classList.toggle('activo', si); botones[i].setAttribute('aria-label', A.conMarca(n, si)); }); }
+    function pintar() { a.ops.forEach(([v, n, ex], i) => { const si = aj[a.k] === v; botones[i].classList.toggle('activo', si); botones[i].setAttribute('aria-label', A.conMarca(n, si) + (ex ? '. ' + ex : '')); }); }
     pintar();
     A.poner(a.k === 'tamTab' ? el('p', { class: 'nota', text: 'Máximo ocupa la pantalla de lado a lado. Los demás tamaños dejan más sitio a las jugadas. Para ver solo el tablero, sin notación, usa «Ver solo el tablero» en el menú de la partida, dentro de «Tablero y ajustes».' }) : null,
       el('ul', { class: 'lista' }, botones.map((b) => el('li', null, b))));
