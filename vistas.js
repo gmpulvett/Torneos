@@ -563,7 +563,7 @@
       // Si la aplicación estuvo en segundo plano o dormida, el tiempo de corte empieza de nuevo.
       if (!caidaDesde || ahora - ultimoIntento > 30000) { caidaDesde = ahora; avisadoEn = 0; }
       ultimoIntento = ahora;
-      if (ahora - caidaDesde >= CORTE && (!avisadoEn || ahora - avisadoEn >= CORTE)) { avisadoEn = ahora; A.decirSeguido('Sin conexión con Lichess. Las jugadas nuevas no están llegando.'); }
+      if (ahora - caidaDesde >= CORTE && (!avisadoEn || ahora - avisadoEn >= CORTE)) { avisadoEn = ahora; A.decirSeguido('Conexión perdida.'); }
     };
     const conLinea = () => { if (avisadoEn) A.decirSeguido('Conexión recuperada.'); caidaDesde = 0; avisadoEn = 0; ultimoIntento = Date.now(); };
     const mirar = async () => {

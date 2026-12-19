@@ -424,7 +424,7 @@ V34 (19/12/2026, 00:05). Primera prueba de Daniel de la V33 en su iPhone, sin au
   si vuelve a pasar, pedirle Información, «Compartir el informe de rapidez».
 
 V35 (19/12/2026). Pedido de Daniel: aviso de conexión y clasificación.
-- Partida en directo: «Sin conexión con Lichess…» solo tras 3 minutos seguidos sin respuesta, y se repite cada 3 minutos mientras siga. Cortes cortos, callados.
+- Partida en directo: «Conexión perdida» solo tras 3 minutos seguidos sin respuesta, y se repite cada 3 minutos mientras siga. Cortes cortos, callados.
   «Conexión recuperada» solo si antes se dijo el aviso de corte. Si la aplicación estuvo en segundo plano o dormida (más de 30 s sin preguntar), la cuenta empieza de nuevo.
 - Clasificación, lista: se lee puesto, título, nombre, Elo, país y puntos. El Elo ganado o perdido sale solo en la ficha del jugador (al tocarlo), con desempates y partidas.
 - Ficha del jugador, «Sus partidas»: de la primera ronda (arriba) a la última jugada (abajo), ordenadas por fecha de la ronda o su número, sin fiarse del orden de Lichess.
