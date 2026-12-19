@@ -590,3 +590,11 @@ V46 (19/12/2026). Comentarios largos que se cortaban, fin de variante y voz solo
   (partida.js trozos/hablarRepro), encadenados, porque algunos teléfonos cortan la voz en frases muy largas. Comprobado: 1.121 palabras en 31 trozos, sin perder nada.
   Al pasar jugadas a mano, el comentario lo dice el lector entero (el aviso no tiene límite de largo y el botón Siguiente no recupera su nombre mientras se puede estar diciendo).
 - PUBLICADA el 19/12/2026 con el sí de Daniel (23:31).
+
+V47 (19/12/2026). Pulsaciones rápidas de Siguiente al empezar. Pedido de Daniel (23:39-23:40): «revisa todo, sin poner en riesgo lo que ya funciona».
+- En iPhone, mientras arranca el sonido con la primera jugada (hasta unos segundos), los toques en Inicio, Anterior, Siguiente y Final se ignoraban: la segunda pulsación se perdía.
+  Ahora se guarda la última y se hace 800 ms después de arrancar (P.pendiente en partida.js). Android no cambia (allí no hay esa espera).
+- Revisado, NO cambiado: la recarga sola tras una versión nueva (app.js controllerchange) no puede ocurrir después de haber tocado algo, así que no explica el foco perdido.
+  Lo de los nombres leídos y el foco perdido no se ha podido reproducir: queda pendiente del «informe de rapidez» (Información) justo después de que pase.
+  Descartado un vigilante que devuelva el foco a la barra: con VoiceOver podría quitar el foco al explorar la pantalla con el dedo.
+- Pruebas: dos pulsaciones con arranque lento simulado (iPhone: dice la primera y hace la segunda); variantes, directo, menús, foco, problemas y torneo: sin errores.
