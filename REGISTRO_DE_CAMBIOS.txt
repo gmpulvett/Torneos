@@ -606,3 +606,11 @@ V48 (20/12/2026). «Leer posición» tardaba y se cortaba. Informe de rapidez de
 - Ahora «Leer posición», Resumen y tocar a un jugador van por el aviso que corta (A.decir con ya: true, 250 ms; LECTURA en partida.js), como las jugadas.
 - Pruebas: los tres van a #avisoYa en iPhone y Android simulados; variantes, directo, menús y problemas sin errores. SIN COMPROBAR con VoiceOver real.
 - PUBLICADA el 20/12/2026 con el sí de Daniel (00:15).
+
+V49 (20/12/2026). «Leer posición» seguía cortándose en directo (informe V48 de Daniel, 00:21-00:30): la primera vez leyó cinco piezas y calló; la segunda, entera
+pero con pausas raras (entre «Gustavo dos» y «Héctor dos», entre «Félix siete», «Gustavo siete» y «Héctor siete»); al empezar se colaba «Leer posición, lee…».
+Daniel: antes funcionaba perfectamente; empezó después de los arreglos de hoy. Revisados los cambios V41-V48: ninguno toca «Leer posición» salvo la V48 (hecha tras su aviso con la V47).
+El texto que se manda es correcto (sin nada entre esas casillas). Sospechas: VoiceOver se traba con el repintado de los relojes cada segundo y repite el botón tras el toque.
+- partida.js leerLargo: mientras se lee la posición, el resumen o un jugador, los relojes no se repintan (P.lecturaHasta, 110 ms por letra, máximo 40 s); al pasar a otra jugada o al
+  terminar, vuelven al segundo exacto. El botón pulsado se queda sin nombre mientras se lee (como Siguiente) y lo recupera al salir de él o al terminar.
+- Pruebas: reloj quieto durante la lectura y al día después; botón sin nombre leyendo y con nombre al salir; variantes, directo, menús y foco sin errores. SIN COMPROBAR con VoiceOver real.

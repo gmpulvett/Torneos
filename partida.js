@@ -67,6 +67,27 @@
      * Ahora van por el aviso que corta, como las jugadas: se oyen al momento, enteras, y nada las pisa salvo otro toque.
      */
     const LECTURA = { ya: true, espera: 250 };
+    /**
+     * Lecturas largas pedidas con un toque (Leer posición, Resumen, un jugador). Daniel, 20/12/2026, partida en directo con VoiceOver: la posición se cortaba a las cinco piezas,
+     * tenía pausas raras entre piezas y al empezar se colaba un trozo del nombre del botón. Dos medidas:
+     *  - Mientras se lee, los relojes no se repintan (cambiaban cada segundo y VoiceOver se trababa); al terminar se ponen al segundo exacto.
+     *  - El botón pulsado se queda sin nombre mientras se lee, como Siguiente: VoiceOver ya no tiene qué volver a decir. Lo recupera al salir de él o al terminar la lectura.
+     */
+    const MUDO_L = '\u200B';
+    function leerLargo(texto, boton) {
+      const dura = Math.min(40000, 1000 + texto.length * 110);
+      P.lecturaHasta = performance.now() + 250 + dura;
+      if (boton && boton.getAttribute('aria-label') !== MUDO_L) {
+        const nombre = boton.getAttribute('aria-label');
+        boton.setAttribute('aria-label', MUDO_L); boton.setAttribute('aria-roledescription', MUDO_L);
+        let reloj = null;
+        const devolver = () => { clearTimeout(reloj); boton.removeEventListener('blur', devolver); if (boton.getAttribute('aria-label') === MUDO_L) { boton.setAttribute('aria-label', nombre); boton.removeAttribute('aria-roledescription'); } };
+        const mirar = () => { if (performance.now() < (P.lecturaHasta || 0)) reloj = setTimeout(mirar, 1000); else devolver(); };
+        boton.addEventListener('blur', devolver); reloj = setTimeout(mirar, 1000);
+        P.devolverNombres = (P.devolverNombres || []).concat(devolver);
+      }
+      A.decir(texto, LECTURA);
+    }
 
     // ----- Barra de moverse por la partida -----
     // Va fija abajo y nunca cambia: ni de sitio, ni de nombres, ni de estado.
@@ -162,7 +183,7 @@
       } }, el('span', { 'aria-hidden': 'true' }));
       const caja = el('div', { class: 'jug ' + (color === 'w' ? 'blancas' : 'negras') },
         // Al tocar al jugador se oyen las piezas de su bando: las blancas a la izquierda y las negras a la derecha.
-        el('button', { type: 'button', class: 'quien', 'aria-label': dicho, onclick: () => A.decir(N.describirPosicion(P.nodo.fen, aj.fonetico, color), LECTURA) }, el('span', { class: 'ficha', 'aria-hidden': 'true' }), el('span', { class: 'nombre', 'aria-hidden': 'true', text: apellidos }),
+        el('button', { type: 'button', class: 'quien', 'aria-label': dicho, onclick: (e) => leerLargo(N.describirPosicion(P.nodo.fen, aj.fonetico, color), e.currentTarget) }, el('span', { class: 'ficha', 'aria-hidden': 'true' }), el('span', { class: 'nombre', 'aria-hidden': 'true', text: apellidos }),
           dePila ? el('span', { class: 'datos pila', 'aria-hidden': 'true', text: dePila }) : null,
           cortos.length ? el('span', { class: 'datos', 'aria-hidden': 'true', text: cortos.join(' · ') }) : null), reloj);
       return { caja, reloj, rotulo: bando };
@@ -206,7 +227,7 @@
         const l = P.lineas.filter((x) => x.fen === n.fen)[0], m = l && N.lineaDeMotor(n.fen, l.pv, 1)[0];
         p.push(m ? 'Motor: ' + valorDicho(l) + ', ' + N.decirJugada(m, aj.fonetico) + '.' : 'El motor está calculando.');
       }
-      A.decir(p.join(' '), LECTURA);
+      leerLargo(p.join(' '), bResumen);
     }
     const bResumen = el('button', { type: 'button', class: 'resumen', text: 'Resumen', onclick: resumen });
     const enDirecto = el('span', { class: 'insignia', 'aria-hidden': 'true', hidden: true, text: 'En directo' });
@@ -446,6 +467,8 @@
     function irA(nodo, op) {
       op = op || {};
       clearTimeout(P.relojComent); P.relojComent = null;
+      // Pasar a otra jugada acaba la lectura larga que hubiera: los relojes vuelven a moverse.
+      P.lecturaHasta = 0;
       // Cualquier otra forma de moverse (Siguiente, Anterior, el tablero, el motor…) para la reproducción automática.
       if (!op.repro && P.repro) detenerRepro();
       P.nodo = nodo; P.sel = null; P.destinos = [];
@@ -869,7 +892,7 @@
     crearCasillas(); reconstruir(); pintar();
     A.btnLeer.hidden = false; A.btnPartida.hidden = false;
     if (V && V.total > 1) { A.btnPAnt.hidden = false; A.btnPSig.hidden = false; A.btnPAnt.onclick = () => otraPartida(-1); A.btnPSig.onclick = () => otraPartida(1); }
-    A.btnLeer.onclick = () => A.decir(N.describirPosicion(P.nodo.fen, aj.fonetico), LECTURA);
+    A.btnLeer.onclick = () => leerLargo(N.describirPosicion(P.nodo.fen, aj.fonetico), A.btnLeer);
     A.btnPartida.onclick = abrirMenu;
     document.documentElement.classList.add('enPartida');
     // Dónde se coloca el lector al abrir una partida: si está al principio, en Siguiente, para pasar jugadas; si está en juego, en Inicio, porque las jugadas nuevas se leen solas
@@ -878,11 +901,11 @@
     // Una partida sin jugadas es para mover: el lector va al tablero.
     else if (!A.focoSel) A.foco = raiz.querySelector('#tablero button');
     // Cuatro miradas por segundo: el reloj cambia en cuanto cambia el segundo, sin saltos ni segundos repetidos.
-    const tic = setInterval(() => { if (vivo() && !document.hidden && !A.conVentana()) pintarRelojes(); }, 250);
+    const tic = setInterval(() => { if (vivo() && !document.hidden && !A.conVentana() && !(performance.now() < (P.lecturaHasta || 0))) pintarRelojes(); }, 250);
 
     return {
       raiz, P, irA, textoDe, conBando, insertar, reconstruir, anadir, pintar, pintarEstado,
-      destruir() { document.documentElement.classList.remove('enPartida'); document.removeEventListener('focusin', alEnfocarOtro); document.removeEventListener('visibilitychange', alOcultar); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
+      destruir() { for (const f of P.devolverNombres || []) f(); document.documentElement.classList.remove('enPartida'); document.removeEventListener('focusin', alEnfocarOtro); document.removeEventListener('visibilitychange', alOcultar); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
     };
   };
 })();
