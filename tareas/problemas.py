@@ -31,13 +31,14 @@ for f in lector:
     n = nivel(r); m = mezcla(pid)
     # Entre los buenos, al azar (fijo): así cada nivel lleva problemas de toda su franja y no solo los más jugados.
     clave = (bueno, m if bueno else pop * 1000000 + min(veces, 999999), pid)
-    dato = (clave, r, pid, ' '.join(fen.split()[:4]), jug)
+    # Los problemas del tema «equality» no son de ganar, sino de igualar: se marcan con «|=» al final, para decirlo bien en cualquier tema en que salgan.
+    dato = (clave, r, pid, ' '.join(fen.split()[:4]), jug + ('|=' if 'equality' in temas else ''))
     for t in ['mix'] + [x for x in temas if x in conocidos]:
         h = montones[(t, n)]; tope = N_MIX if t == 'mix' else N
         if len(h) < tope: heapq.heappush(h, dato)
         elif clave > h[0][0]: heapq.heapreplace(h, dato)
 sal = sys.argv[1]; os.makedirs(sal, exist_ok=True)
-indice = {'fuente': 'database.lichess.org (CC0)', 'hecho': datetime.date.today().isoformat(), 'leidos': leidos, 'cortes': CORTES, 'temas': {}}
+indice = {'fuente': 'database.lichess.org (CC0)', 'hecho': datetime.date.today().isoformat() + '.2', 'leidos': leidos, 'cortes': CORTES, 'temas': {}}
 total = 0
 for t in TEMAS:
     cuenta = []

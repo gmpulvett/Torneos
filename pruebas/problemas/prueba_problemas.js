@@ -3,7 +3,7 @@
 const { chromium, devices } = require('playwright'), fs = require('fs'), path = require('path');
 const raizApp = path.join(__dirname, '..', '..'), modo = process.argv[2] || 'iphone';
 const Chess = new Function(fs.readFileSync(path.join(raizApp, 'lib/chess.js'), 'utf8') + '; return ChessLib;')().Chess;
-const problemasDe = (t, n) => fs.readFileSync(path.join(raizApp, 'problemas', t + '.txt'), 'utf8').split('\n').filter((f) => f[0] === String(n)).map((f) => { const m = /^(\d) (\S+) (\d+) ([^|]+)\|(.+)$/.exec(f); return { id: m[2], nivel: +m[3], fen: m[4] + ' 0 1', jugadas: m[5].split(' ') }; });
+const problemasDe = (t, n) => fs.readFileSync(path.join(raizApp, 'problemas', t + '.txt'), 'utf8').split('\n').filter((f) => f[0] === String(n)).map((f) => { const m = /^(\d) (\S+) (\d+) ([^|]+)\|(.+)$/.exec(f); return { id: m[2], nivel: +m[3], fen: m[4] + ' 0 1', jugadas: m[5].split('|')[0].split(' '), igualar: m[5].endsWith('|=') }; });
 let bien = 0, mal = 0;
 const cierto = (que, si, dato) => { if (si) bien++; else mal++; console.log((si ? 'bien  ' : 'FALLA ') + que + (dato != null ? ' → ' + String(dato).slice(0, 230) : '')); };
 (async () => {
@@ -49,11 +49,12 @@ const cierto = (que, si, dato) => { if (si) bien++; else mal++; console.log((si 
   const lista = problemasDe('fork', 2), P = lista[0], ch = new Chess(P.fen); const rival = ch.move({ from: P.jugadas[0].slice(0, 2), to: P.jugadas[0].slice(2, 4), promotion: P.jugadas[0][4] });
   const bando = ch.turn();
   let f = await foco();
-  cierto('al abrir, el lector va a la línea del problema: número, nivel, quién juega y última jugada del rival', f.startsWith('P «Problema 1, nivel ' + P.nivel + '. Juegan las ' + (bando === 'w' ? 'blancas' : 'negras') + '. Última jugada del rival: '), f);
+  const otro = bando === 'w' ? 'negro' : 'blanco', mio = bando === 'w' ? 'blancas' : 'negras';
+  cierto('al abrir, el lector va a la línea del problema: número, nivel, última jugada del otro bando por su color y «juegan y ganan»', f.startsWith('P «Problema 1, nivel ' + P.nivel + '. Última jugada del ' + otro + ': ') && f.endsWith('. Juegan ' + mio + ' y ganan.»'), f);
   cierto('no se dice nada más por el aviso al abrir', !(await oido()).replace(/\[foco\][^|]*/g, '').replace(/[| ]/g, ''), '');
   cierto('tablero con el bando que resuelve abajo', await p.evaluate((b) => document.querySelector('#tablero button').dataset.c === (b === 'w' ? 'a8' : 'h1'), bando));
   cierto('64 casillas con nombre y cuatro botones abajo con nombre', await p.evaluate(() => [...document.querySelectorAll('#tablero button')].every((b) => b.getAttribute('aria-label')) && [...document.querySelectorAll('.navPartida button')].map((b) => b.getAttribute('aria-label')).join('|') === 'Pista|Ver la solución|Decir el problema otra vez|Siguiente problema'));
-  cierto('en pantalla, notación normal', /^Problema 1 de 200 · nivel \d+ · juegan (blancas|negras)$/.test(await p.evaluate(() => document.querySelector('.estado span').textContent)) && (await p.evaluate(() => document.querySelector('.detalleProblema').textContent)).includes(rival.san.replace(/[KQRBN]/g, (l) => ({ K: 'R', Q: 'D', R: 'T', B: 'A', N: 'C' }[l]))), await p.evaluate(() => document.querySelector('.detalleProblema').textContent));
+  cierto('en pantalla, notación normal', /^Problema 1 de 200 · nivel \d+ · juegan (blancas|negras) y ganan$/.test(await p.evaluate(() => document.querySelector('.estado span').textContent)) && (await p.evaluate(() => document.querySelector('.detalleProblema').textContent)).includes(rival.san.replace(/[KQRBN]/g, (l) => ({ K: 'R', Q: 'D', R: 'T', B: 'A', N: 'C' }[l]))), await p.evaluate(() => document.querySelector('.detalleProblema').textContent));
   // Bandos y leer posición
   await pulsar('tu bando', 400); let o = await oido(); cierto('tocar tu bando dice solo tus piezas', /rey/i.test(o) && o.length > 20, o);
   await p.click('#btnLeer'); await z(400); o = await oido(); cierto('Leer posición dice las dos', /Blancas/i.test(o) && /Negras/i.test(o), o.slice(0, 120));
@@ -67,10 +68,10 @@ const cierto = (que, si, dato) => { if (si) bien++; else mal++; console.log((si 
   // Solución entera
   for (let i = 1; i < P.jugadas.length; i += 2) {
     await jugar(P.jugadas[i], i + 2 < P.jugadas.length ? 1600 : 2300); o = await oido(); f = await foco();
-    if (i + 2 < P.jugadas.length) cierto('jugada buena ' + ((i + 1) / 2) + ': el rival responde y se dice de una vez por el aviso, sin mover el lector de la casilla', /\|\| Correcto\. El rival responde .+\. Te toca\.$/.test(o) && !o.includes('[foco]') && f.startsWith('BUTTON'), o);
+    if (i + 2 < P.jugadas.length) cierto('jugada buena ' + ((i + 1) / 2) + ': el rival responde y se dice de una vez por el aviso, sin mover el lector de la casilla', /\|\| Correcto\. El (negro|blanco) responde .+\. Te toca\.$/.test(o) && !o.includes('[foco]') && f.startsWith('BUTTON'), o);
     else cierto('última jugada: resuelto (con ayuda, por la pista) y sale el siguiente, dicho todo junto', o.includes('Resuelto, con ayuda o con algún fallo. Problema 2, nivel ' + lista[1].nivel + '.') , o + ' ## foco ' + f);
     if (i + 2 >= P.jugadas.length) cierto('al girarse el tablero para el problema siguiente, el lector sigue en una casilla', f.startsWith('BUTTON') && / (uno|dos|tres|cuatro|cinco|seis|siete|ocho), /.test(f), f);
-    if (i === 1 && i + 2 < P.jugadas.length) { const resp = /El rival responde (.+)\. Te toca\./.exec(o); await pulsar('Decir el problema otra vez', 400); const r2 = await oido(); cierto('Repetir, a mitad del problema, dice la última respuesta del rival', !!resp && r2.includes('Última jugada del rival: ' + resp[1] + '.'), r2); await p.evaluate(() => document.querySelector('#tablero button').focus()); }
+    if (i === 1 && i + 2 < P.jugadas.length) { const resp = /El (?:negro|blanco) responde (.+)\. Te toca\./.exec(o); await pulsar('Decir el problema otra vez', 400); const r2 = await oido(); cierto('Repetir, a mitad del problema, dice la última respuesta del rival', !!resp && r2.includes('Última jugada del ' + otro + ': ' + resp[1] + '.'), r2); await p.evaluate(() => document.querySelector('#tablero button').focus()); }
   }
   let g = await guardado();
   cierto('queda apuntado: va por el segundo, uno resuelto con ayuda', g && JSON.stringify(g.p['fork/2']) === '[1,0,1]' && g.ult.join() === 'fork,2', JSON.stringify(g));
@@ -111,6 +112,9 @@ const cierto = (que, si, dato) => { if (si) bien++; else mal++; console.log((si 
     await p.reload(); await z(800); await p.goto('http://localhost:8123/#/problema/mateIn1/2'); await z(1800); await oido(); await jugar(dos.alt.from + dos.alt.to, 1500); o = await oido();
     cierto('un mate distinto del de la solución también vale', o.includes('Problema resuelto a la primera.'), o);
   } else console.log('aviso: no hay problema con dos mates para probar');
+  // Los problemas de igualar lo dicen
+  await p.goto('http://localhost:8123/#/problema/equality/2'); await z(1800); f = await foco();
+  cierto('un problema del tema «igualar» dice «juegan … e igualan»', /Juegan (blancas|negras) e igualan\.»$/.test(f), f);
   // Nivel terminado
   await p.evaluate(() => { const h = JSON.parse(localStorage.getItem('dc.problemas')); h.p['castling/1'] = [22, 20, 2]; localStorage.setItem('dc.problemas', JSON.stringify(h)); });
   await p.reload(); await z(800); await p.goto('http://localhost:8123/#/problema/castling/1'); await z(1800);

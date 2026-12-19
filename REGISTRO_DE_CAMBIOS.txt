@@ -516,3 +516,11 @@ V39 (19/12/2026). Problemas: la respuesta del rival no se oía con VoiceOver rea
 - Al girarse el tablero para el problema siguiente (bando contrario), el lector se queda en la casilla del mismo sitio de la pantalla (antes se quedaba sin foco).
 - Pruebas: prueba_problemas.js iphone y android, 38 de 38. SIN COMPROBAR con VoiceOver ni TalkBack reales.
 - PUBLICADA el 19/12/2026 con el sí de Daniel (18:05).
+
+V40 (19/12/2026). Problemas: cómo se nombra al otro bando y el enunciado. Pedido de Daniel (18:24) tras confirmar que la V39 ya dice la respuesta.
+- Ya no se dice «el rival»: «Correcto. El negro responde rey Héctor siete. Te toca.» (o «El blanco responde…»), también en Solución y en pantalla.
+- Enunciado: «Problema 7, nivel 1512. Última jugada del negro: torre David cinco. Juegan blancas y ganan.» (primero la última jugada, después quién juega).
+- Los problemas del tema de Lichess «equality» no son de ganar: dicen «Juegan blancas e igualan.». Para saberlo en cualquier tema, los datos llevan «|=» al final de la línea
+  (1.002 problemas; casi todos en el tema «Igualar una posición inferior»). indice.hecho pasa a «2026-12-19.2» para que los teléfonos que ya los tenían guardados los bajen otra vez.
+- Pruebas: validar 0 fallos; prueba_problemas.js iphone y android, 39 de 39; sin internet, bien.
+- PUBLICADA el 19/12/2026 con el permiso de Daniel dado en el mismo pedido («lo publicas directamente»).

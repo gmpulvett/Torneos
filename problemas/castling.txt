@@ -250,7 +250,7 @@
 3 GCccj 1898 r1b1k2r/pp1p1ppp/4p3/n3P3/3P2n1/2qB1N2/P2Q1PPP/R1B1K2R b KQkq -|c3a1 e1g1 a5b3 a2b3
 3 PeVTS 1898 r3k2r/pp3p1p/6p1/2p1b3/8/4PP2/P4P1P/1R1K1B1R w kq -|b1b7 e8c8 d1c2 c8b7
 3 75sfA 1900 r1bqk2r/pppp1ppp/5n2/4n3/2B5/2N5/PP2QPPP/R1B1K2R b KQkq -|d7d6 f2f4 c8g4 e2e3 e8g8 f4e5 f8e8 e1g1
-3 4bZma 1901 rnb1k2r/pp2q1pp/2pp1n2/1B2Pp2/1b1P4/2N2N2/PPP2PPP/R1BQK2R b KQkq -|c6b5 e1g1 d6e5 d4e5 b4c3 e5f6
+3 4bZma 1901 rnb1k2r/pp2q1pp/2pp1n2/1B2Pp2/1b1P4/2N2N2/PPP2PPP/R1BQK2R b KQkq -|c6b5 e1g1 d6e5 d4e5 b4c3 e5f6|=
 3 8lNeH 1901 r2k3r/1pq3pp/p3Qn2/4p3/8/1Bn5/PPP3PP/R3K2R b KQ -|c3e4 e1c1 f6d7 d1d7 c7d7 h1d1
 3 pxaoZ 1901 r3k2r/pR2pp1p/2n1b1p1/1BP5/5B2/4P3/P2b1PPP/4K2R w Kkq -|e1d2 e8c8 d2c3 c8b7
 3 sDZoO 1901 r3k2r/pp4bp/6p1/5p1P/2P5/4PpB1/P2K1P2/1R5R w kq -|b1b7 e8c8 d2c2 c8b7

@@ -256,10 +256,10 @@
       "texto": [
         "Está en el menú principal. La primera vez que entras, los problemas se guardan en el teléfono (hace falta internet solo esa vez); después funcionan sin conexión.",
         "Elige un tema y después un nivel. Hay cinco niveles, de «Los más fáciles» a «Los más difíciles», según la puntuación que cada problema tiene en Lichess. Arriba del todo, «Continuar» te lleva al último tema y nivel que usaste, por el problema en el que te quedaste.",
-        "Al abrir un problema se dice su nivel, quién juega y la última jugada del rival. El tablero sale con tu bando abajo. Para mover, toca tu pieza y después la casilla a la que va.",
-        "Si la jugada es la buena, el rival responde solo y se dice «Correcto», su respuesta y «Te toca». Si no lo es, la jugada no se hace y puedes probar otra.",
+        "Al abrir un problema se dice su nivel, la última jugada del otro bando y quién juega: «Última jugada del negro: torre David cinco. Juegan blancas y ganan». El tablero sale con tu bando abajo. Para mover, toca tu pieza y después la casilla a la que va.",
+        "Si la jugada es la buena, el otro bando responde solo y se dice, por ejemplo, «Correcto. El negro responde rey Héctor siete. Te toca». Si no lo es, la jugada no se hace y puedes probar otra.",
         "Al resolverlo se dice si ha sido a la primera o con ayuda o algún fallo, y sale el problema siguiente. Si prefieres que se quede en pantalla hasta que pulses Siguiente, cámbialo en Ajustes generales, Problemas.",
-        "Abajo hay cuatro botones: Pista dice qué pieza hay que mover; Solución dice las jugadas que faltan; Repetir vuelve a decir el problema; Siguiente pasa a otro sin resolver este.",
+        "Abajo hay cuatro botones: Pista dice qué pieza hay que mover; Solución dice las jugadas que faltan; Repetir vuelve a decir el problema, con la última jugada del otro bando; Siguiente pasa a otro sin resolver este.",
         "Arriba, Blancas y Negras dicen las piezas de cada bando, y el botón del altavoz lee la posición entera.",
         "Lo que llevas resuelto se guarda solo en este teléfono. No va en el respaldo de las bases: si cambias de teléfono o borras la aplicación, se empieza de nuevo."
       ]

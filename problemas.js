@@ -60,7 +60,8 @@
     const porNivel = [[], [], [], [], []];
     for (const fila of texto.split('\n')) {
       const m = /^(\d) (\S+) (\d+) ([^|]+)\|(.+)$/.exec(fila); if (!m) continue;
-      porNivel[+m[1]].push({ id: m[2], nivel: +m[3], fen: m[4] + ' 0 1', jugadas: m[5].trim().split(' ') });
+      const cola = m[5].trim().split('|');
+      porNivel[+m[1]].push({ id: m[2], nivel: +m[3], fen: m[4] + ' 0 1', jugadas: cola[0].trim().split(' '), igualar: cola[1] === '=' });
     }
     if (temasLeidos.size > 3) temasLeidos.delete(temasLeidos.keys().next().value);
     temasLeidos.set(t, porNivel); return porNivel;
@@ -167,7 +168,7 @@
     try {
       const ch = new N.Chess(p.fen), u = p.jugadas[0];
       const rival = ch.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); if (!rival) return null;
-      return { ch, rival, solucion: p.jugadas.slice(1), paso: 0, bando: ch.turn(), id: p.id, nivel: p.nivel };
+      return { ch, rival, solucion: p.jugadas.slice(1), paso: 0, bando: ch.turn(), id: p.id, nivel: p.nivel, igualar: !!p.igualar };
     } catch (e) { return null; }
   }
 
@@ -237,8 +238,12 @@
     }
     const juegan = () => (S.bando === 'w' ? 'Juegan las blancas.' : 'Juegan las negras.');
     /** Lo que se dice al abrir el problema: como en el programa del ordenador, el nivel, quién juega y la última jugada del rival. */
-    const enunciado = () => 'Problema ' + (S.numero + 1) + ', nivel ' + S.nivel + '. ' + (resuelto ? '' : juegan() + ' ') + 'Última jugada del rival: ' + N.decirJugada(S.rivalUlt, aj.fonetico) + '.';
-    const cabecera = () => 'Problema ' + (S.numero + 1) + ' de ' + lista.length + ' · nivel ' + S.nivel + ' · ' + (S.bando === 'w' ? 'juegan blancas' : 'juegan negras');
+    // Al otro bando se le llama por su color («el negro responde…», «última jugada del negro»), no «el rival» (Daniel, 19/12/2026).
+    const elOtro = () => (S.bando === 'w' ? 'negro' : 'blanco');
+    /** «Juegan blancas y ganan.» Los pocos problemas que son de salvar una posición inferior (tema de Lichess «igualar») lo dicen: «Juegan blancas e igualan.» */
+    const objetivo = () => 'Juegan ' + (S.bando === 'w' ? 'blancas' : 'negras') + (S.igualar ? ' e igualan.' : ' y ganan.');
+    const enunciado = () => 'Problema ' + (S.numero + 1) + ', nivel ' + S.nivel + '. Última jugada del ' + elOtro() + ': ' + N.decirJugada(S.rivalUlt, aj.fonetico) + '.' + (resuelto ? '' : ' ' + objetivo());
+    const cabecera = () => 'Problema ' + (S.numero + 1) + ' de ' + lista.length + ' · nivel ' + S.nivel + ' · ' + (S.bando === 'w' ? 'juegan blancas' : 'juegan negras') + (S.igualar ? ' e igualan' : ' y ganan');
     function suena(m) {
       if (aj.sonido) { window.Sonido.despertar(); window.Sonido.pieza(m.san.startsWith('O-O') ? 'enroque' : m.captured ? 'captura' : 'jugada'); }
       A.vibrar();
@@ -266,8 +271,9 @@
       visto.textContent = cabecera(); bSig.classList.remove('activo');
       pintar();
       const texto = (prefijo ? prefijo + ' ' : '') + enunciado();
-      if (prefijo != null) contar(texto, 'Última jugada del rival: ' + N.sanVisible(S.rival0.san), aMano);
-      else { dicho.textContent = texto; detalle.textContent = 'Última jugada del rival: ' + N.sanVisible(S.rival0.san); }
+      const ultimaVista = 'Última jugada del ' + elOtro() + ': ' + N.sanVisible(S.rival0.san);
+      if (prefijo != null) contar(texto, ultimaVista, aMano);
+      else { dicho.textContent = texto; detalle.textContent = ultimaVista; }
     }
     function terminado() {
       S = null; document.documentElement.classList.remove('enPartida'); A.btnLeer.hidden = true;
@@ -302,7 +308,7 @@
         if (!pieza || pieza.color !== ch.turn()) { A.decir('Jugada ilegal.'); return; }
       }
       if (!pieza) return;
-      if (pieza.color !== ch.turn()) { A.decir('Esa pieza es del rival. ' + juegan()); return; }
+      if (pieza.color !== ch.turn()) { A.decir('Esa pieza es del ' + elOtro() + '. ' + juegan()); return; }
       const ms = ch.moves({ square: c, verbose: true });
       if (!ms.length) { A.decir('Esa pieza no tiene jugadas.'); return; }
       sel = c; destinos = ms.map((m) => m.to); pintar();
@@ -340,7 +346,7 @@
       S.paso++; ultima = r; S.rivalUlt = r; suena(r); pintar();
       await espera(r.san.startsWith('O-O') ? 400 : 250); if (!vivo || esta !== vez) return;
       ocupado = false;
-      contar('Correcto. El rival responde ' + N.decirJugada(r, aj.fonetico) + '. Te toca.', 'Correcto. El rival responde ' + N.sanVisible(r.san) + '.', true);
+      contar('Correcto. El ' + elOtro() + ' responde ' + N.decirJugada(r, aj.fonetico) + '. Te toca.', 'Correcto. El ' + elOtro() + ' responde ' + N.sanVisible(r.san) + '.', true);
     }
     function pista() {
       if (!S || ocupado) return;
@@ -354,7 +360,7 @@
       const resto = S.solucion.slice(S.paso); if (resuelto || !resto.length) { A.decir('Problema resuelto.'); return; }
       conAyuda = true;
       const l = N.lineaDeMotor(S.ch.fen(), resto, 40);
-      A.decir('Solución: ' + l.map((x, i) => (i % 2 ? 'rival, ' : '') + N.decirJugada(x, aj.fonetico)).join('; ') + '.', { ya: true });
+      A.decir('Solución: ' + l.map((x, i) => (i % 2 ? elOtro() + ', ' : '') + N.decirJugada(x, aj.fonetico)).join('; ') + '.', { ya: true });
       detalle.textContent = 'Solución: ' + l.map((x) => N.sanVisible(x.san)).join(' ');
     }
 
