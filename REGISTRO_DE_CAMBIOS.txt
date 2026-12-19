@@ -467,3 +467,6 @@ V37 (19/12/2026). Android con TalkBack. Pedido de Daniel: que en Android se lea 
 - Repaso en Android simulado: ningún botón, enlace ni campo sin nombre en partida, torneos, bases, tablero, ajustes, reloj, ayuda, información y portapapeles. El foco cae donde en iPhone.
 - Prueba: pruebas/android/prueba_talkback.js [iphone|android|telefono]. Directo y menús, bien.
 - SIN COMPROBAR: TalkBack real. No se sabe si con «El lector de pantalla» ya dice las jugadas; con «La voz del teléfono» no depende de él.
+- Ajuste de Android «Callar el nombre de Siguiente y Anterior después de pulsarlos» (aj.mudosAndroid, desactivado de fábrica): activado, los cuatro botones se quedan mudos como en iPhone.
+  De fábrica conservan el nombre: con doble toque TalkBack no lo repite; solo lo dice si se vuelve a tocar el botón con el dedo. Cuál va mejor con TalkBack real, SIN COMPROBAR.
+- REGLA de Daniel (19/12/2026): desde ahora, cada ajuste de la aplicación se hace y se prueba pensando en iPhone y en Android a la vez.
