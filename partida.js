@@ -107,12 +107,12 @@
       if (f !== P.nodo) irA(f); else { if (vivo() && aj.sonido) window.Sonido.despertar(); A.decir(ultimaDicha()); }
     });
     /**
-     * Volver a las variantes (pedido de Daniel, 19/12/2026), como en su programa del ordenador: desde dentro de una variante, un toque lleva a la jugada
+     * Botón «Atrás»: volver a las variantes (pedido de Daniel, 19/12/2026; nombre elegido por él), como en su programa del ordenador: desde dentro de una variante, un toque lleva a la jugada
      * en la que empieza, donde están la línea principal y las variantes (Siguiente abre ahí el cuadro para elegir). Si esa variante estaba dentro de otra,
      * el toque siguiente lleva al punto de la de fuera, y así hasta la línea principal.
      * En las bases propias está siempre en la barra. En una partida de torneo aparece en cuanto el usuario mete su primera jugada (sin quitarle el sitio al lector).
      */
-    const bVariantes = boton('variantes', 'Variantes', 'Variantes', volverAVariantes);
+    const bVariantes = boton('variantes', 'Atrás', 'Atrás', volverAVariantes);
     bVariantes.classList.add('variantes');
     const bRepro = boton('reproducir', 'Reproducir', 'Reproducir la partida', alternarRepro);
     const bMotor = boton('motor', 'Motor', A.conEstado('Motor', false), alternarMotor);
@@ -314,10 +314,20 @@
       const s = N.signosDichos(n); if (s) j += ', ' + s;
       if (aj.verEvals && n.ev != null) j += ', ' + N.evalDicha(n.ev);
       p.push(j + '.');
-      if (aj.leerComentarios && n.comLi) p.push(conPunto(n.comLi));
-      if (aj.leerComentarios && n.coment) p.push(conPunto(n.coment));
       if (n.hijos.length > 1) p.push(n.hijos.length + ' continuaciones.');
-      return p.join(' ');
+      const c = comentDe(n);
+      return p.join(' ') + (c ? ' ' + c : '');
+    }
+    /** El comentario escrito detrás de la jugada, para decirlo aparte, tras una pausa. */
+    function comentDe(n) {
+      if (!aj.leerComentarios || !n.padre) return '';
+      return [n.comLi, n.coment].filter(Boolean).map(conPunto).join(' ');
+    }
+    /** La jugada sin su comentario de detrás (el de antes de la jugada sí va delante, pegado: es lo que la presenta). */
+    function jugadaDe(n) {
+      if (!n.padre) return textoDe(n);
+      const c = comentDe(n), t = textoDe(n);
+      return c ? t.slice(0, t.length - c.length - 1) : t;
     }
     function visible(n, completo) { return (n.color === 'w' ? n.num + '. ' : completo ? n.num + '... ' : '') + N.sanVisible(n.san) + N.signosVisibles(n); }
     function pintarEstado() {
@@ -426,6 +436,7 @@
      */
     function irA(nodo, op) {
       op = op || {};
+      clearTimeout(P.relojComent); P.relojComent = null;
       P.nodo = nodo; P.sel = null; P.destinos = [];
       if (!P.arbol.porId.has(nodo.id)) P.nodo = P.arbol.raiz;
       P.lineas = [];
@@ -442,7 +453,9 @@
         // Jugadas que llegan en directo: todas, en fila, sin cortar la anterior.
         else if (op.directo) A.decirSeguido(op.directo, espera);
         else {
-          const fin = finDicho(P.nodo), texto = (op.prefijo || '') + textoDe(P.nodo) + (fin ? ' ' + fin : ''), extra = P.esperaExtra || 0;
+          // La jugada y su comentario van por separado: primero la jugada; el comentario, después y con una pausa, para que no se oigan pegados (Daniel, 19/12/2026).
+          const fin = finDicho(P.nodo), coment = comentDe(P.nodo), texto = (op.prefijo || '') + jugadaDe(P.nodo) + (fin ? ' ' + fin : ''), extra = P.esperaExtra || 0;
+          const conComent = (t0) => { if (coment) { const dicho = P.nodo; P.relojComent = setTimeout(() => { if (P.nodo === dicho && nav.isConnected) A.decir(coment, { cola: true }); }, t0 + PAUSA_COMENT); } };
           // Si este toque acaba de poner en marcha el sonido, la jugada se dice cuando el sonido ya anda: antes, el iPhone se la comía.
           // En Android el sonido arranca al instante y no se come nada: no se espera (si el sistema no lo dejara arrancar, esa espera retrasaría tres segundos cada jugada).
           const arr = !A.esAndroid && aj.sonido && P.nodo.padre && window.Sonido.arranque ? window.Sonido.arranque() : null;
@@ -453,15 +466,19 @@
               P.arrancando = 0; A.apuntar('sonido arrancado en ' + ms + ' ms; la jugada se dice despues');
               // Al arrancar, el iPhone cambia su modo de sonido y VoiceOver vuelve a anunciar el botón en el que está (Daniel oyó «web») y se comía la primera jugada.
               // Se deja pasar ese anuncio antes de decirla. Solo pasa con la primera jugada después de abrir la aplicación o de volver a ella.
-              if (P.nodo === dicho && nav.isConnected) A.decir(texto, { ya: true, espera: Math.max(650, espera + extra - ms) });
+              const t = Math.max(650, espera + extra - ms);
+              if (P.nodo === dicho && nav.isConnected) { A.decir(texto, { ya: true, espera: t }); conComent(t); }
             });
-          } else A.decir(texto, { ya: true, espera: espera + extra });
+          } else { A.decir(texto, { ya: true, espera: espera + extra }); conComent(espera + extra); }
         }
       }
       if (P.motor) window.Motor.analizar(P.nodo.fen);
     }
 
     // ----- Siguiente jugada y cuadro de variantes -----
+    // Lo que pasa entre que se manda la jugada al lector y se manda su comentario. El lector termina antes la jugada y deja el comentario en espera
+    // (va por el aviso tranquilo, que no corta); si ya ha terminado, el silencio es esta pausa.
+    const PAUSA_COMENT = 500;
     const ORDINALES = ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
     /** Unas pocas jugadas de una línea, como se ven, para reconocerla en el cuadro. */
     function arranque(h) { const l = []; for (let n = h; n && l.length < 4; n = N.siguiente(n)) l.push(n); return N.textoDeLinea(l); }

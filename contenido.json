@@ -2,8 +2,8 @@
   "novedades": [
     {
       "fecha": "2026-12-19",
-      "titulo": "Botón Variantes",
-      "texto": "En la barra de abajo, junto a Siguiente, hay un botón nuevo: Variantes. Si estás dentro de una variante, te lleva a la jugada donde empieza, donde están la línea principal y las variantes. Si esa variante estaba dentro de otra, otro toque te lleva a la de fuera, y así hasta la línea principal. En tus bases de datos está siempre; en las partidas de los torneos aparece en cuanto metes tu primera jugada. Además, al abrir una partida ya no se leen sus datos: el lector va directo a Siguiente."
+      "titulo": "Botón Atrás",
+      "texto": "En la barra de abajo, junto a Siguiente, hay un botón nuevo: Atrás. Si estás dentro de una variante, te lleva a la jugada donde empieza, donde están la línea principal y las variantes. Si esa variante estaba dentro de otra, otro toque te lleva a la de fuera, y así hasta la línea principal. En tus bases de datos está siempre; en las partidas de los torneos aparece en cuanto metes tu primera jugada. Además, al abrir una partida ya no se leen sus datos: el lector va directo a Siguiente."
     },
     {
       "fecha": "2026-12-19",

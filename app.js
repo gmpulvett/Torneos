@@ -137,6 +137,8 @@
     clearTimeout(relojCalma); relojCalma = null;
     if (calma.firstChild) calma.replaceChildren();
     ocupar(texto, espera);
+    // op.cola (el comentario de una jugada): con la voz del teléfono se pone detrás de lo que esté diciendo, sin cortarlo.
+    if (op.cola && conVozDelTelefono()) { relojCalma = setTimeout(() => { relojCalma = null; ocupar(texto); hablarTelefono(texto); }, espera); return; }
     if (conVozDelTelefono()) {
       // Lo que se pide con un toque corta lo que la voz estuviera diciendo; se habla un instante después (cortar y hablar a la vez hace que Chrome se coma la frase).
       clearTimeout(relojYa); relojYa = null; if (cortes.firstChild) cortes.replaceChildren();

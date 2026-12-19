@@ -525,8 +525,8 @@ V40 (19/12/2026). Problemas: cómo se nombra al otro bando y el enunciado. Pedid
 - Pruebas: validar 0 fallos; prueba_problemas.js iphone y android, 39 de 39; sin internet, bien.
 - PUBLICADA el 19/12/2026 con el permiso de Daniel dado en el mismo pedido («lo publicas directamente»).
 
-V41 (19/12/2026). Botón «Variantes» y foco al abrir una partida. Pedido de Daniel (21:28 y 21:33).
-- Botón «Variantes» (nombre corto, pedido de Daniel) en la barra de abajo, entre Siguiente y Final (partida.js volverAVariantes). Desde dentro de una variante lleva a la jugada
+V41 (19/12/2026). Botón «Atrás» (volver a las variantes) y foco al abrir una partida. Pedido de Daniel (21:28 y 21:33).
+- Botón «Atrás» (nombre elegido por Daniel a las 21:44; antes «Variantes», demasiado largo) en la barra de abajo, entre Siguiente y Final (partida.js volverAVariantes). Desde dentro de una variante lleva a la jugada
   donde empieza (la que tiene la principal y las variantes); otro toque, al punto de la variante de fuera, y así hasta la línea principal, como en el programa del ordenador.
   Dice solo la jugada y cuántas continuaciones tiene («caballo Félix seis. 2 continuaciones.»); en la línea principal, «Línea principal.». El lector se queda en el botón.
   Bases propias y partidas nuevas: siempre. Partidas de torneos: aparece al meter la primera jugada propia (nodo.mio), sin mover el lector. Barra con ocho botones: clase conVar.
@@ -539,3 +539,7 @@ V41 (19/12/2026). Botón «Variantes» y foco al abrir una partida. Pedido de Da
   vuelve a anunciar el botón). SIN COMPROBAR con VoiceOver real.
 - Pruebas: pruebas/variantes/prueba_variantes.js iphone|android (todo bien). Ajustadas comparar_foco y prueba_talkback al botón nuevo (Motor es ahora el octavo).
   comparar_foco, prueba_flujo, recorrer_menus y prueba_problemas: sin errores.
+- Jugada con comentario (Daniel, 21:43: la jugada y el comentario se oían pegados, «casi una palabra»): se dicen por separado. La jugada (con el comentario de antes, si lo hay,
+  y «N continuaciones»), por el aviso que corta; el comentario de detrás, por el aviso tranquilo, 500 ms después (PAUSA_COMENT, partida.js). Si el lector sigue con la jugada,
+  el comentario espera a que acabe. Al pasar a otra jugada, el comentario pendiente no se dice. Android con «La voz del teléfono»: el comentario va detrás sin cortar (A.decir op.cola).
+  Prueba en prueba_variantes.js. SIN COMPROBAR con VoiceOver real: si medio segundo basta o hace falta más.
