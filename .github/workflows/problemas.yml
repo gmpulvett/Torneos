@@ -1,0 +1,25 @@
+# Prepara los problemas de Lichess para la aplicación y los deja en la rama «problemas-datos». Se lanza al subir a la rama «problemas-construir». No toca la aplicación publicada.
+name: Problemas
+on:
+  push:
+    branches: [problemas-construir]
+permissions:
+  contents: write
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer la colección de Lichess y elegir los problemas
+        run: |
+          sudo apt-get install -y -q zstd >/dev/null 2>&1 || true
+          curl -sSfL --retry 3 -o p.zst https://database.lichess.org/lichess_db_puzzle.csv.zst
+          ls -l p.zst
+          zstd -dc p.zst | python3 tareas/problemas.py salida/problemas
+          du -sh salida/problemas
+      - name: Guardar en la rama problemas-datos
+        run: |
+          git config --global user.name 'problemas' && git config --global user.email 'problemas@users.noreply.github.com'
+          cd salida && git init -q -b problemas-datos && git add -A && git commit -q -m 'Problemas de Lichess elegidos por tema y nivel'
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" problemas-datos
