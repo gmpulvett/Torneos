@@ -875,8 +875,14 @@
     ['lectura', 'Lectura', [
       { k: 'fonetico', t: 'Lenguaje con el que se lee la jugada', ops: [[false, 'Lenguaje normal'], [true, 'Lenguaje fonético']] },
       { k: 'leerComentarios', t: 'Leer los comentarios de la partida' },
-      { k: 'cuadroVar', t: 'Cuadro para elegir la variante' }],
-    'Los comentarios son los textos que traen los libros y las partidas comentadas de tus bases de datos: activado, al pasar a una jugada el lector dice también su comentario. Las retransmisiones no traen comentarios. El cuadro de variantes sale al pulsar Siguiente cuando una jugada tiene varias continuaciones, en tus bases y también en las partidas de torneos a las que has añadido variantes: la línea principal primero y después línea uno, línea dos y las demás.'],
+      { k: 'cuadroVar', t: 'Cuadro para elegir la variante' },
+      // Solo en Android. En iPhone y iPad estas tres líneas no existen.
+      A.esAndroid ? { k: 'vozAndroid', t: 'Quién dice las jugadas y los avisos', alElegir: () => A.callarTelefono(), ops: [
+        ['lector', 'El lector de pantalla (TalkBack)', 'Las jugadas, la posición y los avisos los dice TalkBack, con su voz y su velocidad.'],
+        ['telefono', 'La voz del teléfono', 'Elige esta si TalkBack no te dice las jugadas al pasarlas ni la posición al pulsar «Leer posición». Los dice la voz del teléfono; los botones y las listas los sigue leyendo TalkBack.']] } : null,
+      A.esAndroid ? { k: 'velVoz', t: 'Velocidad de la voz del teléfono', ops: [[0.8, 'Lenta'], [1, 'Normal'], [1.2, 'Algo rápida'], [1.5, 'Rápida'], [1.8, 'Muy rápida'], [2.2, 'Rapidísima'], [2.6, 'Casi al máximo'], [3, 'Al máximo']] } : null,
+      A.esAndroid ? { t: 'Probar la voz de las jugadas', accion: () => A.decir('Prueba de voz: ' + N.decirJugada({ san: 'Nf3', piece: 'n', from: 'g1', to: 'f3', color: 'w', flags: 'n' }, aj.fonetico) + '. Si has oído la jugada, todo está bien.') } : null].filter(Boolean),
+    (A.esAndroid ? 'Si al pulsar «Probar la voz de las jugadas» no oyes nada, cambia «Quién dice las jugadas y los avisos» a «La voz del teléfono» y prueba otra vez. ' : '') + 'Los comentarios son los textos que traen los libros y las partidas comentadas de tus bases de datos: activado, al pasar a una jugada el lector dice también su comentario. Las retransmisiones no traen comentarios. El cuadro de variantes sale al pulsar Siguiente cuando una jugada tiene varias continuaciones, en tus bases y también en las partidas de torneos a las que has añadido variantes: la línea principal primero y después línea uno, línea dos y las demás.'],
     ['motor', 'Motor', [
       { k: 'lineas', t: 'Jugadas que propone el motor', ops: [[1, 'Una jugada'], [2, 'Dos jugadas'], [3, 'Tres jugadas'], [4, 'Cuatro jugadas']] },
       { k: 'largoLinea', t: 'Jugadas que el lector dice de cada línea', ops: [[4, 'Cuatro jugadas'], [6, 'Seis jugadas'], [8, 'Ocho jugadas'], [10, 'Diez jugadas']] },
@@ -948,7 +954,7 @@
       const col = a.k === 'tablero' ? TABLEROS[v] : null;
       return el('button', { type: 'button', class: 'tarjeta opcionFila', onclick: () => {
         if (aj[a.k] === v) return;
-        A.ponerAjuste(a.k, v); pintar(); A.decir(A.conMarca(n, true) + '.');
+        A.ponerAjuste(a.k, v); pintar(); if (a.alElegir) a.alElegir(); A.decir(A.conMarca(n, true) + '.');
       } }, col ? el('span', { class: 'm', 'aria-hidden': 'true', style: '--a:' + col[0] + ';--b:' + col[1] }) : null, el('strong', { text: n }), el('span', { class: 'marca', 'aria-hidden': 'true', text: '✓' }),
         // Opciones con explicación (tercer dato): debajo del nombre, y el lector la dice después del nombre y de la marca.
         ex ? el('span', { class: 'sub', 'aria-hidden': 'true', text: ex }) : null);

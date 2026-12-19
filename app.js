@@ -59,6 +59,8 @@
     lineas: 2, largoLinea: 6, hash: 16, hilos: 1, flechas: false,
     pais: '', velRepro: 3, lichess: false, verEvals: false,
     compLichess: false, compTiempos: false, portaDias: 30, portaMax: 100, alInstante: 'auto',
+    // Solo Android: quién dice las jugadas y los avisos ('lector' = TalkBack; 'telefono' = la voz del propio teléfono) y a qué velocidad habla esa voz.
+    vozAndroid: 'lector', velVoz: 1.2,
   };
   function leer(clave, defecto) { try { const t = localStorage.getItem(clave); return t ? JSON.parse(t) : defecto; } catch (e) { return defecto; } }
   function guardar(clave, valor) { try { localStorage.setItem(clave, JSON.stringify(valor)); return true; } catch (e) { return false; } }
@@ -74,6 +76,8 @@
   if (![7, 30, 90, 0].includes(aj.portaDias)) aj.portaDias = DEFECTO.portaDias;
   if (![50, 100, 300].includes(aj.portaMax)) aj.portaMax = DEFECTO.portaMax;
   if (![4, 6, 8, 10].includes(aj.largoLinea)) aj.largoLinea = DEFECTO.largoLinea;
+  if (!['lector', 'telefono'].includes(aj.vozAndroid)) aj.vozAndroid = DEFECTO.vozAndroid;
+  if (![0.8, 1, 1.2, 1.5, 1.8, 2.2, 2.6, 3].includes(aj.velVoz)) aj.velVoz = DEFECTO.velVoz;
   function aplicarAjustes() {
     const r = document.documentElement;
     if (aj.tema === 'claro') r.dataset.tema = 'claro'; else delete r.dataset.tema;
@@ -87,6 +91,23 @@
   // ---------- Avisos ----------
   let relojYa = null, relojCalma = null, vuelta = 0;
   const cortes = $('#avisoYa'), calma = $('#aviso');
+  /*
+   * ANDROID (TalkBack). Todo lo de este apartado que lleva «esAndroid» solo corre en un teléfono Android: en iPhone y iPad no se ejecuta ni una línea de ello.
+   *  - Los avisos van a las mismas dos zonas, pero colocadas dentro de la pantalla (estilos.css, html.android): TalkBack puede no leer lo que cambia fuera de lo visible.
+   *  - Se dicen como pronto 200 ms después del toque: TalkBack está atendiendo la pulsación y lo que cambia antes se le puede escapar.
+   *  - Ajuste «Quién dice las jugadas y los avisos»: si se elige «La voz del teléfono», no se usa TalkBack para los avisos; los dice la voz del sistema (speechSynthesis).
+   */
+  const esAndroid = /Android/i.test(navigator.userAgent);
+  if (esAndroid) document.documentElement.classList.add('android');
+  const conVozDelTelefono = () => esAndroid && aj.vozAndroid === 'telefono' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+  function callarTelefono() { try { window.speechSynthesis.cancel(); } catch (e) { /* nada */ } }
+  function hablarTelefono(texto) {
+    try {
+      const u = new SpeechSynthesisUtterance(String(texto).replace(/\u200B/g, ''));
+      u.lang = /^es/i.test(navigator.language || '') ? navigator.language : 'es-ES'; u.rate = aj.velVoz || 1;
+      window.speechSynthesis.speak(u);
+    } catch (e) { /* sin voz en este navegador */ }
+  }
   /**
    * Lo dice el lector de pantalla del móvil (VoiceOver o TalkBack), con su propia voz.
    * op.ya: corta lo que el lector esté diciendo (para las jugadas: que nada tape la jugada).
@@ -99,10 +120,28 @@
     // Lo que el usuario pide en el momento pasa por delante de lo que quedaba por decir de la partida en directo.
     // Las que llegan mientras se repasa («42 blancas, torre…») esperan su turno: se dicen en cuanto hay un hueco.
     if (op.ya) { cola = cola.filter((x) => x.fija); }
+    if (esAndroid) { decirEnAndroid(texto, op); return; }
     const espera = op.espera != null ? op.espera : 80, p = () => el('p', { text: texto + (++vuelta % 2 ? '\u200B' : '') });
     clearTimeout(relojCalma); relojCalma = null;
     if (calma.firstChild) calma.replaceChildren();
     ocupar(texto, espera);
+    if (op.ya) {
+      clearTimeout(relojYa); if (cortes.firstChild) cortes.replaceChildren();
+      relojYa = setTimeout(() => { relojYa = null; ocupar(texto); cortes.replaceChildren(p()); }, espera);
+    } else relojCalma = setTimeout(() => { relojCalma = null; ocupar(texto); calma.replaceChildren(p()); }, espera);
+  }
+  function decirEnAndroid(texto, op) {
+    const espera = Math.max(200, op.espera != null ? op.espera : 80), p = () => el('p', { text: texto + (++vuelta % 2 ? '\u200B' : '') });
+    clearTimeout(relojCalma); relojCalma = null;
+    if (calma.firstChild) calma.replaceChildren();
+    ocupar(texto, espera);
+    if (conVozDelTelefono()) {
+      // Lo que se pide con un toque corta lo que la voz estuviera diciendo; se habla un instante después (cortar y hablar a la vez hace que Chrome se coma la frase).
+      clearTimeout(relojYa); relojYa = null; if (cortes.firstChild) cortes.replaceChildren();
+      callarTelefono();
+      relojYa = setTimeout(() => { relojYa = null; ocupar(texto); hablarTelefono(texto); }, espera);
+      return;
+    }
     if (op.ya) {
       clearTimeout(relojYa); if (cortes.firstChild) cortes.replaceChildren();
       relojYa = setTimeout(() => { relojYa = null; ocupar(texto); cortes.replaceChildren(p()); }, espera);
@@ -124,6 +163,7 @@
       relojCola = null; if (!cola.length) return;
       const t = cola.map((x) => x.texto).join(' '); cola = []; hablandoHasta = performance.now() + 500 + t.length * 72;
       clearTimeout(relojCalma); relojCalma = null;
+      if (conVozDelTelefono()) { hablarTelefono(t); return; }
       calma.replaceChildren(el('p', { text: t + (++vuelta % 2 ? '\u200B' : '') }));
     };
     relojCola = setTimeout(soltar, espera || 80);
@@ -594,7 +634,7 @@
 
   const App = window.App = {
     foco: null, focoSel: null, arriba: null, tituloDicho, paisDicho,
-    N, $, el, icono, aj, DEFECTO, ponerAjuste, vigilar, borradores, portapapeles, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, decirSeguido, hablando, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
+    N, $, el, icono, aj, DEFECTO, esAndroid, callarTelefono, ponerAjuste, vigilar, borradores, portapapeles, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, decirSeguido, hablando, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
     libre, conVentana, otraVez: () => navegar(), apuntar, informe,
     vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },
     pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPartida, btnPAnt, btnPSig,

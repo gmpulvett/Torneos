@@ -77,7 +77,8 @@
     function botonMudo(dibujo, texto, accion) {
       // En la primera pulsación el botón acaba de quedarse sin nombre y el lector lo repasa un instante: la jugada se dice un poco después, para que no se la coma.
       // Mientras el sonido arranca por primera vez (iPhone), la jugada que se acaba de pedir todavía no se ha dicho: otra pulsación la pisaría y se oiría solo la segunda.
-      const b = boton(dibujo, texto, texto, () => { if (P.arrancando) return; P.esperaExtra = b.getAttribute('aria-label') === MUDO ? 0 : 450; callar(); accion(); P.esperaExtra = 0; });
+      // Android: el botón conserva siempre su nombre. TalkBack no lo repite al pulsar (nada cambia en él) y, al tocarlo con el dedo, dice cuál es; sin nombre diría «sin etiqueta».
+      const b = boton(dibujo, texto, texto, A.esAndroid ? () => { P.esperaExtra = 0; accion(); } : () => { if (P.arrancando) return; P.esperaExtra = b.getAttribute('aria-label') === MUDO ? 0 : 450; callar(); accion(); P.esperaExtra = 0; });
       let vuelve = null;
       function hablar() { clearTimeout(vuelve); vuelve = null; if (b.getAttribute('aria-label') !== texto) { b.setAttribute('aria-label', texto); b.removeAttribute('aria-roledescription'); } }
       function callar() {
@@ -426,7 +427,8 @@
         else {
           const fin = finDicho(P.nodo), texto = (op.prefijo || '') + textoDe(P.nodo) + (fin ? ' ' + fin : ''), extra = P.esperaExtra || 0;
           // Si este toque acaba de poner en marcha el sonido, la jugada se dice cuando el sonido ya anda: antes, el iPhone se la comía.
-          const arr = aj.sonido && P.nodo.padre && window.Sonido.arranque ? window.Sonido.arranque() : null;
+          // En Android el sonido arranca al instante y no se come nada: no se espera (si el sistema no lo dejara arrancar, esa espera retrasaría tres segundos cada jugada).
+          const arr = !A.esAndroid && aj.sonido && P.nodo.padre && window.Sonido.arranque ? window.Sonido.arranque() : null;
           if (arr) {
             const dicho = P.nodo, vez = (P.arrancando = (P.arrancando || 0) + 1);
             arr.then((ms) => {
