@@ -547,14 +547,11 @@
     // «Volver» lleva siempre a la lista de partidas de esta ronda, también si el teléfono ha vuelto a cargar la aplicación estando en la partida.
     if (!sinRed && rd && rd.tour && rd.tour.id) { A.arriba = 'torneo/' + rd.tour.id + '/' + rid; nombresDeTorneo.set(rd.tour.id, rd.tour.name); traerRonda(rid, rd.games); }
     A.poner(sinRed ? el('p', { class: 'nota', role: 'status', text: 'Sin conexión: se muestra la partida hasta donde la habías visto.' }) : null,
-      el('h2', { class: 'soloLector', text: tituloPartida + (L.vivo ? ', en directo' : '') }), v.raiz);
+      v.raiz);
     // Arriba solo cabe algo corto: la mesa. Los nombres enteros van en el marcador, encima del tablero.
     A.titulo(tituloPartida, mesa() >= 0 ? 'Mesa ' + (mesa() + 1) + ' de ' + mesas().length : 'Partida');
     // Al abrir no se leen los jugadores ni el resultado (Daniel, 19/12/2026: ya los ha oído en la lista). Partida terminada: nada, el lector va directo a Siguiente.
-    // En juego, solo por dónde va, detrás de lo que el lector diga del botón en el que cae.
-    const ultimaDe = () => (s.ultimo.padre ? 'Última jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.' : 'Todavía no hay jugadas.');
-    if (enJuegoSinRed) A.decir('Sin conexión: la partida está hasta donde la habías visto. ' + (s.ultimo.padre ? ultimaDe() : ''), { espera: 900 });
-    else if (L.vivo) A.decir('En juego. ' + ultimaDe(), { espera: 900 });
+    // Tampoco la última jugada (Daniel, 19/12/2026, 22:11): se pide con Resumen, y la flecha amarilla fina la marca en el tablero. Sin conexión, lo dice el aviso de arriba.
 
     let ocupado = false, cerrado = false;
     // Cortes cortos son normales y no se dicen. Solo si Lichess lleva 3 minutos seguidos sin contestar se dice «Conexión perdida», y se repite cada 3 minutos

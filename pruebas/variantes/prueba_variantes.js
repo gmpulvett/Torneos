@@ -49,10 +49,10 @@ const ok = (cond, texto) => { console.log((cond ? 'BIEN  ' : 'MAL   ') + texto);
   ok(/Siguiente \| Atrás \| Final/.test(barra.replace(/\u200B/g, 'Siguiente')), 'botón «Atrás» entre Siguiente y Final');
 
   // ----- Entrar en la variante 1.d4, en su subvariante 1...Cf6 y en la sub-subvariante 2.Cf3 -----
-  const elegir = async (patron) => { await p.evaluate((pt) => { const b = [...document.querySelectorAll('dialog[open] button')].find((x) => new RegExp(pt).test(x.textContent)); b.click(); }, patron); await z(1200); };
-  await pulsar('Siguiente'); await elegir('Línea uno'); // 1.d4
-  await pulsar('Siguiente'); await elegir('Línea uno'); // 1...Cf6
-  await pulsar('Siguiente'); await elegir('Línea uno'); // 2.Cf3
+  const elegir = async (n) => { await p.evaluate((k) => document.querySelectorAll('dialog[open] .columna button')[k].click(), n); await z(1200); };
+  await pulsar('Siguiente'); await elegir(1); // 1.d4
+  await pulsar('Siguiente'); await elegir(1); // 1...Cf6
+  await pulsar('Siguiente'); await elegir(1); // 2.Cf3
   await pulsar('Siguiente'); // 2...g6
   ok(/Gustavo seis/.test(await ultimo()), 'dentro de la sub-subvariante: 2... Gustavo seis');
   await limpiar(); await pulsar('Atrás');
@@ -66,7 +66,7 @@ const ok = (cond, texto) => { console.log((cond ? 'BIEN  ' : 'MAL   ') + texto);
   await pulsar('Atrás');
   ok(/^Línea principal\./.test(await ultimo()), 'cuarto toque: ya en la línea principal');
   // En la línea principal, más adelante
-  await pulsar('Siguiente'); await elegir('Línea principal'); await pulsar('Siguiente'); await pulsar('Siguiente');
+  await pulsar('Siguiente'); await elegir(0); await pulsar('Siguiente'); await pulsar('Siguiente');
   // Jugada con comentario: primero la jugada, sola; el comentario, aparte y medio segundo después.
   const t = await p.evaluate(() => window.tiempos.slice(-2));
   console.log('  jugada y comentario: ' + JSON.stringify(t));
@@ -80,8 +80,15 @@ const ok = (cond, texto) => { console.log((cond ? 'BIEN  ' : 'MAL   ') + texto);
   ok(!t2.includes('Desarrolla el caballo y ataca el peón.'), 'pasando rápido, el comentario de la jugada que se deja atrás no se dice');
   // Siguiente desde el punto de las variantes abre el cuadro
   await pulsar('Inicio'); await pulsar('Siguiente');
-  ok(await p.evaluate(() => !!document.querySelector('dialog[open]') && /Elegir variante/.test(document.querySelector('dialog[open]').textContent)), 'Siguiente en el punto de las variantes abre el cuadro');
-  await p.keyboard.press('Escape'); await z(500);
+  ok(await p.evaluate(() => !!document.querySelector('dialog[open]') && /Dos líneas/.test(document.querySelector('dialog[open]').textContent)), 'Siguiente en el punto de las variantes abre el cuadro');
+  const cuadro = await p.evaluate(() => [...document.querySelectorAll('#dlg .columna button')].map((b) => b.getAttribute('aria-label') || b.textContent).join(' | '));
+  console.log('  cuadro: ' + cuadro + ' | foco: ' + await foco());
+  ok(/^Dos líneas\. Principal, Eva cuatro \| David cuatro \| Ignorar variantes$/.test(cuadro), 'cuadro: «Dos líneas», «Principal», jugada sin número e «Ignorar variantes» abajo');
+  // Ignorar variantes: Siguiente va solo por la principal, sin cuadro y sin decir continuaciones.
+  await p.evaluate(() => [...document.querySelectorAll('#dlg .columna button')].pop().click()); await z(1200);
+  ok(/^1, Eva cuatro\.$/.test(await ultimo()), 'Ignorar variantes: hace la jugada principal — ' + await ultimo());
+  await pulsar('Inicio'); await pulsar('Siguiente');
+  ok(!(await p.evaluate(() => !!document.querySelector('dialog[open]'))) && !/continuaciones/.test(await ultimo()), 'después, Siguiente ya no abre el cuadro ni dice continuaciones — ' + await ultimo());
 
   // ----- Partida nueva del Tablero de análisis (base propia): el botón está desde el principio -----
   await p.goto('http://localhost:8123/#/tablero'); await z(1200);

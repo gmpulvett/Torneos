@@ -543,3 +543,11 @@ V41 (19/12/2026). Botón «Atrás» (volver a las variantes) y foco al abrir una
   y «N continuaciones»), por el aviso que corta; el comentario de detrás, por el aviso tranquilo, 500 ms después (PAUSA_COMENT, partida.js). Si el lector sigue con la jugada,
   el comentario espera a que acabe. Al pasar a otra jugada, el comentario pendiente no se dice. Android con «La voz del teléfono»: el comentario va detrás sin cortar (A.decir op.cola).
   Prueba en prueba_variantes.js. SIN COMPROBAR con VoiceOver real: si medio segundo basta o hace falta más.
+
+V42 (19/12/2026). Cuadro de variantes e «Ignorar variantes»; nada al entrar en una partida de torneo. Pedido de Daniel (22:06 a 22:14); publicada con su permiso dado en el pedido.
+- Cuadro (partida.js adelante): título «N líneas» (Dos, Tres…). Primera opción «Principal, jugada»; las demás, solo la jugada, sin número ni «línea». La primera vez que el lector cae en
+  «Principal» dice antes «N líneas.» (aria-label con el prefijo, que se quita al salir de ella). Abajo del todo, «Ignorar variantes» (nombre elegido por Daniel): hace la jugada principal y
+  P.soloPrincipal = true; desde ahí Siguiente no abre el cuadro ni se dice «N continuaciones», hasta salir de la partida (cada partida abre un visor nuevo). Igual en iPhone y Android.
+- Partida de torneo: al entrar no se dice nada (quitados «En juego. Última jugada…» y el título oculto con los nombres). La última jugada, con Resumen; en el tablero, la línea amarilla fina.
+  Sin conexión, solo el aviso que ya estaba en pantalla.
+- Pruebas: prueba_variantes.js iphone y android, todo bien; directo, menús y comparar_foco sin errores.

@@ -307,14 +307,14 @@
     const conBando = (n) => n.num + (n.color === 'w' ? ' blancas, ' : ' negras, ') + N.decirJugada(n, aj.fonetico) + '.';
     /** Lo que dice el lector al pasar a una jugada: el número solo en la de las blancas. */
     function textoDe(n) {
-      if (!n.padre) return 'Posición inicial.' + (aj.leerComentarios && n.coment ? ' ' + conPunto(n.coment) : '') + (n.hijos.length > 1 ? ' ' + n.hijos.length + ' continuaciones.' : '');
+      if (!n.padre) return 'Posición inicial.' + (aj.leerComentarios && n.coment ? ' ' + conPunto(n.coment) : '') + (n.hijos.length > 1 && !P.soloPrincipal ? ' ' + n.hijos.length + ' continuaciones.' : '');
       const p = [];
       if (aj.leerComentarios && n.antes) p.push(conPunto(n.antes));
       let j = N.decirConNumero(n, aj.fonetico);
       const s = N.signosDichos(n); if (s) j += ', ' + s;
       if (aj.verEvals && n.ev != null) j += ', ' + N.evalDicha(n.ev);
       p.push(j + '.');
-      if (n.hijos.length > 1) p.push(n.hijos.length + ' continuaciones.');
+      if (n.hijos.length > 1 && !P.soloPrincipal) p.push(n.hijos.length + ' continuaciones.');
       const c = comentDe(n);
       return p.join(' ') + (c ? ' ' + c : '');
     }
@@ -482,16 +482,25 @@
     const ORDINALES = ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
     /** Unas pocas jugadas de una línea, como se ven, para reconocerla en el cuadro. */
     function arranque(h) { const l = []; for (let n = h; n && l.length < 4; n = N.siguiente(n)) l.push(n); return N.textoDeLinea(l); }
+    const CUANTAS = ['', 'Una', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve', 'Diez'];
     async function adelante() {
       const principal = N.siguiente(P.nodo);
       if (!principal) { A.decir(ultimaDicha()); return; }
-      // Al llegar a una jugada con variantes sale un cuadro para elegir la línea: la principal primero (en una partida de torneo, la de la partida)
-      // y después línea uno, línea dos… en el orden en que están. Vale igual en las bases propias y en las partidas de torneos. Se puede quitar en Ajustes.
-      if (aj.cuadroVar && P.nodo.hijos.length > 1) {
+      // Al llegar a una jugada con variantes sale un cuadro para elegir la línea (Daniel, 19/12/2026): al abrirse dice cuántas líneas hay («Tres líneas»);
+      // la primera es «Principal» y su jugada; las demás, solo su jugada, sin número. Abajo del todo, «Ignorar variantes»: desde ahí Siguiente va solo
+      // por la principal, sin cuadro y sin avisar de continuaciones, hasta salir de esta partida. Igual en iPhone y Android, en bases propias y en torneos.
+      if (aj.cuadroVar && !P.soloPrincipal && P.nodo.hijos.length > 1) {
         detenerRepro();
-        const orden = [principal].concat(P.nodo.hijos.filter((h) => h !== principal));
-        const nombre = (i) => (i === 0 ? 'Línea principal' : 'Línea ' + (ORDINALES[i - 1] || i));
-        const h = await A.elegir('Elegir variante', orden.map((x, i) => ({ texto: nombre(i) + ':  ' + arranque(x), dicho: nombre(i) + ': ' + N.decirJugada(x, aj.fonetico), valor: x })));
+        const orden = [principal].concat(P.nodo.hijos.filter((h) => h !== principal)), k = orden.length;
+        const titulo = (CUANTAS[k] || k) + ' líneas';
+        const ops = orden.map((x, i) => ({ texto: (i === 0 ? 'Principal:  ' : '') + arranque(x), dicho: (i === 0 ? 'Principal, ' : '') + N.decirJugada(x, aj.fonetico), valor: x }));
+        ops.push({ texto: 'Ignorar variantes', valor: 'ignorar' });
+        const espera = A.elegir(titulo, ops);
+        // El lector cae en «Principal»: la primera vez dice antes cuántas líneas hay. Al salir de ella y volver, ya solo «Principal» y la jugada.
+        const b1 = document.querySelector('#dlg .columna button');
+        if (b1) { const solo = b1.getAttribute('aria-label'); b1.setAttribute('aria-label', titulo + '. ' + solo); b1.addEventListener('blur', () => b1.setAttribute('aria-label', solo), { once: true }); }
+        let h = await espera;
+        if (h === 'ignorar') { P.soloPrincipal = true; h = principal; pintarEstado(); }
         if (h && h.padre === P.nodo) { bSig.focus({ preventScroll: true }); irA(h, { adelante: true }); }
         return;
       }

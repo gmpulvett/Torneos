@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-19",
+      "titulo": "Cuadro de variantes más corto",
+      "texto": "El cuadro para elegir variante dice al abrirse cuántas líneas hay. La primera es la principal y las demás dicen solo su jugada. Abajo del todo está «Ignorar variantes»: desde ahí, Siguiente va solo por la línea principal hasta que salgas de la partida. Al entrar en una partida de un torneo ya no se dice nada: el lector va directo a Inicio o a Siguiente; la última jugada la dice Resumen."
+    },
+    {
+      "fecha": "2026-12-19",
       "titulo": "Botón Atrás",
       "texto": "En la barra de abajo, junto a Siguiente, hay un botón nuevo: Atrás. Si estás dentro de una variante, te lleva a la jugada donde empieza, donde están la línea principal y las variantes. Si esa variante estaba dentro de otra, otro toque te lleva a la de fuera, y así hasta la línea principal. En tus bases de datos está siempre; en las partidas de los torneos aparece en cuanto metes tu primera jugada. Además, al abrir una partida ya no se leen sus datos: el lector va directo a Siguiente."
     },
