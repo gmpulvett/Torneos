@@ -861,6 +861,15 @@
   const HILOS_MAX = window.Motor.maxHilos();
   const NOTA_HILOS = HILOS_MAX > 1 ? 'Los hilos son los núcleos del procesador que usa el motor: con más hilos calcula más deprisa y gasta más batería. Este dispositivo deja usar hasta ' + HILOS_MAX + '.'
     : window.crossOriginIsolated === false && 'serviceWorker' in navigator ? 'Para poder elegir los hilos del motor, cierra la aplicación del todo y vuelve a abrirla.' : 'En este dispositivo el motor trabaja con un solo hilo.';
+  function probarVozRepro() {
+    if (!('speechSynthesis' in window)) { A.decir('Este teléfono no tiene voz para la reproducción.'); return; }
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance('Prueba de la voz de la reproducción: 1, ' + N.decirJugada({ san: 'e4', piece: 'p', from: 'e2', to: 'e4', color: 'w', flags: 'b' }, aj.fonetico) + '. Un peón al centro.'), v = A.vozElegida();
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-ES';
+      u.rate = aj.velRepVoz || 1; window.speechSynthesis.speak(u);
+    } catch (e) { A.decir('No se ha podido probar la voz.'); }
+  }
   const APARTADOS = [
     ['tablero', 'Tablero', [
       { k: 'tablero', t: 'Tipo de tablero', ops: [['madera', 'Madera'], ['azul', 'Azul de medianoche'], ['verde', 'Verde clásico'], ['gris', 'Gris']] },
@@ -881,9 +890,12 @@
         ['lector', 'El lector de pantalla (TalkBack)', 'Las jugadas, la posición y los avisos los dice TalkBack, con su voz y su velocidad.'],
         ['telefono', 'La voz del teléfono', 'Elige esta si TalkBack no te dice las jugadas al pasarlas ni la posición al pulsar «Leer posición». Los dice la voz del teléfono; los botones y las listas los sigue leyendo TalkBack.']] } : null,
       A.esAndroid ? { k: 'velVoz', t: 'Velocidad de la voz del teléfono', ops: [[0.8, 'Lenta'], [1, 'Normal'], [1.2, 'Algo rápida'], [1.5, 'Rápida'], [1.8, 'Muy rápida'], [2.2, 'Rapidísima'], [2.6, 'Casi al máximo'], [3, 'Al máximo']] } : null,
+      { k: 'vozRepro', t: 'Voz de la reproducción automática', get ops() { return A.opsVozRepro(); } },
+      { k: 'velRepVoz', t: 'Velocidad de la voz de la reproducción', ops: A.OPS_VEL_REPRO },
+      { t: 'Probar la voz de la reproducción', accion: probarVozRepro },
       A.esAndroid ? { k: 'mudosAndroid', t: 'Callar el nombre de Siguiente y Anterior después de pulsarlos' } : null,
       A.esAndroid ? { t: 'Probar la voz de las jugadas', accion: () => A.decir('Prueba de voz: ' + N.decirJugada({ san: 'Nf3', piece: 'n', from: 'g1', to: 'f3', color: 'w', flags: 'n' }, aj.fonetico) + '. Si has oído la jugada, todo está bien.') } : null].filter(Boolean),
-    (A.esAndroid ? 'Si al pulsar «Probar la voz de las jugadas» no oyes nada, cambia «Quién dice las jugadas y los avisos» a «La voz del teléfono» y prueba otra vez. El botón Siguiente dice su nombre al llegar a él y después calla mientras pasas jugadas; lo vuelve a decir cuando vas a otra parte y regresas. Si al pasar jugadas oyes «sin etiqueta» o «botón», desactiva «Callar el nombre de Siguiente y Anterior después de pulsarlos». ' : '') + 'Los comentarios son los textos que traen los libros y las partidas comentadas de tus bases de datos: activado, al pasar a una jugada el lector dice también su comentario. Las retransmisiones no traen comentarios. El cuadro de variantes sale al pulsar Siguiente cuando una jugada tiene varias continuaciones, en tus bases y también en las partidas de torneos a las que has añadido variantes: la línea principal primero y después línea uno, línea dos y las demás.'],
+    (A.esAndroid ? 'Si al pulsar «Probar la voz de las jugadas» no oyes nada, cambia «Quién dice las jugadas y los avisos» a «La voz del teléfono» y prueba otra vez. El botón Siguiente dice su nombre al llegar a él y después calla mientras pasas jugadas; lo vuelve a decir cuando vas a otra parte y regresas. Si al pasar jugadas oyes «sin etiqueta» o «botón», desactiva «Callar el nombre de Siguiente y Anterior después de pulsarlos». ' : '') + 'Los comentarios son los textos que traen los libros y las partidas comentadas de tus bases de datos: activado, al pasar a una jugada el lector dice también su comentario. Las retransmisiones no traen comentarios. El cuadro de variantes sale al pulsar Siguiente cuando una jugada tiene varias continuaciones, en tus bases y también en las partidas de torneos a las que has añadido variantes: primero la principal y después las demás; abajo, «Ignorar variantes» sigue solo por la principal hasta salir de la partida. Durante la reproducción automática, las jugadas y los comentarios los dice la voz del teléfono, para que los comentarios se oigan enteros a cualquier velocidad: elige aquí esa voz y su velocidad; si eliges la misma voz y una velocidad parecida a las de tu lector de pantalla, se oirá igual.'],
     ['motor', 'Motor', [
       { k: 'lineas', t: 'Jugadas que propone el motor', ops: [[1, 'Una jugada'], [2, 'Dos jugadas'], [3, 'Tres jugadas'], [4, 'Cuatro jugadas']] },
       { k: 'largoLinea', t: 'Jugadas que el lector dice de cada línea', ops: [[4, 'Cuatro jugadas'], [6, 'Seis jugadas'], [8, 'Ocho jugadas'], [10, 'Diez jugadas']] },

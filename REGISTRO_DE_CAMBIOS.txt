@@ -561,3 +561,19 @@ V44 (19/12/2026). Reproducción automática con comentarios. Pedido de Daniel (2
   se espera a que se digan la jugada y el comentario entero y medio segundo más, nunca menos que el ritmo. setTimeout encadenado en vez de setInterval.
 - Una web no sabe cuándo calla el lector: se calcula por la longitud del texto (HABLA = 72 ms por letra, como el resto de avisos). SIN COMPROBAR con la velocidad de voz real de Daniel.
 - Prueba en prueba_variantes.js (iphone y android): con velRepro 1 s, el comentario de 38 letras deja 4,4 s hasta la jugada siguiente; sin comentario, 1 s.
+
+V45 (19/12/2026). Reproducción automática con la voz del teléfono. Pedido de Daniel (22:43 a 22:49); publicada con su permiso dado en el pedido. Incluye lo de la V44.
+- Motivo: una web no puede saber cuándo VoiceOver o TalkBack terminan de hablar (solo las apps nativas reciben ese aviso); el cálculo por letras de la V44 no vale para
+  todas las velocidades (Daniel: más de 1000 personas, cada una con su velocidad).
+- Ahora, durante la reproducción, jugadas y comentarios los dice speechSynthesis (partida.js hablarRepro), que avisa al terminar: sin comentario, la siguiente al ritmo elegido
+  (o al terminar la jugada, si tarda más); con comentario, el comentario medio segundo después de la jugada y la siguiente medio segundo después del comentario.
+  El lector no dice nada durante la reproducción (irA op.repro). Cualquier otro movimiento (Siguiente, tablero, motor) para la reproducción y calla la voz.
+  En iPhone se le da a la voz una frase vacía en el toque de Reproducir (sin toque, Safari no deja hablar). Guarda de seguridad si el teléfono no avisa del final.
+  Sin speechSynthesis: el cálculo de la V44 (esperaRepro).
+- Ajustes, Lectura: «Voz de la reproducción automática» (voces en español del teléfono, con país; de fábrica la del teléfono), «Velocidad de la voz de la reproducción»
+  (0,7 a 2: Muy lenta a Al máximo) y «Probar la voz de la reproducción». aj.vozRepro, aj.velRepVoz; app.js vocesEnEspanol, vozElegida, opsVozRepro, OPS_VEL_REPRO.
+- Primera vez (aj.vozReproElegida): al pulsar Reproducir en una partida con comentarios no se reproduce; se abre, obligatoria, la elección de voz (con su explicación) y de velocidad;
+  después una muestra con la voz elegida y el lector vuelve a Reproducir. Nunca más; se cambia en Ajustes. Si se cierra sin elegir, se volverá a preguntar.
+- Nota de Lectura corregida (ya no habla de «línea uno, línea dos»).
+- Pruebas: prueba_variantes.js iphone y android con voz simulada (todo bien: elección la primera vez, tiempos exactos, voz y velocidad elegidas, sin doble lectura, la segunda vez no pregunta).
+  Directo, menús, comparar_foco y torneo: sin errores. SIN COMPROBAR en iPhone y Android reales: speechSynthesis con VoiceOver o TalkBack encendidos.

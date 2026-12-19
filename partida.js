@@ -437,6 +437,8 @@
     function irA(nodo, op) {
       op = op || {};
       clearTimeout(P.relojComent); P.relojComent = null;
+      // Cualquier otra forma de moverse (Siguiente, Anterior, el tablero, el motor…) para la reproducción automática.
+      if (!op.repro && P.repro) detenerRepro();
       P.nodo = nodo; P.sel = null; P.destinos = [];
       if (!P.arbol.porId.has(nodo.id)) P.nodo = P.arbol.raiz;
       P.lineas = [];
@@ -452,6 +454,8 @@
         if (op.aMano && conDedo) setTimeout(() => { if (estado.isConnected) estado.focus({ preventScroll: true }); }, espera);
         // Jugadas que llegan en directo: todas, en fila, sin cortar la anterior.
         else if (op.directo) A.decirSeguido(op.directo, espera);
+        // Reproducción automática con la voz del teléfono: la jugada la dice esa voz (alternarRepro), no el lector.
+        else if (op.repro && P.conVoz) { /* nada */ }
         else {
           // La jugada y su comentario van por separado: primero la jugada; el comentario, después y con una pausa, para que no se oigan pegados (Daniel, 19/12/2026).
           const fin = finDicho(P.nodo), coment = comentDe(P.nodo), texto = (op.prefijo || '') + jugadaDe(P.nodo) + (fin ? ' ' + fin : ''), extra = P.esperaExtra || 0;
@@ -531,12 +535,33 @@
       bRepro.classList.toggle('activo', si); bRepro.setAttribute('aria-label', dicho);
       bRepro.replaceChildren(A.icono(si ? 'pausa' : 'reproducir'), el('span', { 'aria-hidden': 'true', text: si ? 'Pausar' : 'Reproducir' }));
     }
-    function detenerRepro() { if (P.repro) { clearTimeout(P.repro); P.repro = null; pintarRepro(); } }
     /**
-     * Cuánto se espera en la reproducción antes de la jugada siguiente (Daniel, 19/12/2026, 22:38). Sin comentarios, el ritmo elegido en Ajustes.
-     * Con comentario, lo que tarda en decirse la jugada y el comentario completo y, después, medio segundo; nunca menos que el ritmo elegido.
-     * Una página web no puede saber cuándo calla el lector: se calcula por la longitud del texto, como el resto de avisos de la aplicación (HABLA ms por letra).
+     * Reproducción automática (Daniel, 19/12/2026, 22:38 y 22:48). Una página web no puede saber cuándo VoiceOver o TalkBack terminan de hablar:
+     * por eso, mientras se reproduce, las jugadas y los comentarios los dice la voz del teléfono (speechSynthesis), que sí avisa al terminar.
+     * Así, con cualquier voz y cualquier velocidad: jugada sin comentario, la siguiente llega al ritmo elegido (o al acabar de decirla, si tarda más);
+     * con comentario, se dice entero y medio segundo después llega la siguiente. Voz y velocidad se eligen en Ajustes, Lectura.
+     * Sin voz del teléfono (muy raro), se calcula por la longitud del texto, como antes.
      */
+    const VOZ = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+    let turnoRepro = 0;
+    function detenerRepro() {
+      turnoRepro++;
+      if (P.conVoz) { try { window.speechSynthesis.cancel(); } catch (e) { /* nada */ } }
+      if (P.repro) { clearTimeout(P.repro); P.repro = null; P.conVoz = false; pintarRepro(); }
+    }
+    function hablarRepro(texto, alAcabar) {
+      const vez = turnoRepro;
+      let hecho = false, guarda = null;
+      const fin = () => { if (hecho) return; hecho = true; clearTimeout(guarda); if (vez === turnoRepro && P.repro) alAcabar(); };
+      try {
+        const u = new SpeechSynthesisUtterance(texto), v = A.vozElegida();
+        if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-ES';
+        u.rate = aj.velRepVoz || 1; u.onend = fin; u.onerror = fin;
+        window.speechSynthesis.speak(u);
+        // Por si el teléfono no avisara del final (pasa a veces): se sigue igual, con mucho margen.
+        guarda = setTimeout(fin, 4000 + texto.length * 250);
+      } catch (e) { fin(); }
+    }
     const HABLA = 72;
     function esperaRepro(n) {
       const ritmo = aj.velRepro * 1000, c = comentDe(n), antes = aj.leerComentarios && n.antes;
@@ -545,17 +570,51 @@
       const fin = c ? Math.max(250 + 80 + PAUSA_COMENT, jugada) + c.length * HABLA : jugada;
       return Math.max(ritmo, fin + 500);
     }
+    /**
+     * La primera vez que se reproduce una partida con comentarios (Daniel, 19/12/2026, 22:49): no se reproduce; se abre, obligatoria, la elección de la voz
+     * y de su velocidad, con su explicación. Después nunca más: se cambia en Ajustes generales, Lectura. Devuelve true si ya está todo elegido.
+     */
+    async function elegirVozPrimeraVez() {
+      const v = await A.elegir('Voz de la reproducción', A.opsVozRepro().map(([valor, texto]) => ({ texto, valor, marcada: aj.vozRepro === valor })),
+        'En las partidas con comentarios, durante la reproducción automática las jugadas y los comentarios los dice la voz del teléfono: así cada comentario se oye entero, a cualquier velocidad, y medio segundo después llega la jugada siguiente. Elige la voz y después su velocidad. Si eliges la misma voz y una velocidad parecida a las de tu lector de pantalla, se oirá igual. Solo se pregunta esta vez; para cambiarlo, Ajustes generales, Lectura.');
+      if (v == null) return false;
+      A.ponerAjuste('vozRepro', v);
+      const r = await A.elegir('Velocidad de la voz', A.OPS_VEL_REPRO.map(([valor, texto]) => ({ texto, valor, marcada: aj.velRepVoz === valor })));
+      if (r == null) return false;
+      A.ponerAjuste('velRepVoz', r); A.ponerAjuste('vozReproElegida', true);
+      // Una muestra con la voz elegida, y el lector vuelve a Reproducir.
+      try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance('Listo. Así sonarán las jugadas y los comentarios. Pulsa Reproducir para empezar.'), vz = A.vozElegida(); if (vz) { u.voice = vz; u.lang = vz.lang; } else u.lang = 'es-ES'; u.rate = aj.velRepVoz; window.speechSynthesis.speak(u); } catch (e) { /* nada */ }
+      bRepro.focus({ preventScroll: true });
+      return true;
+    }
+    const conComentarios = () => { for (const n of P.arbol.porId.values()) if (n.coment || n.antes || n.comLi) return true; return false; };
     function alternarRepro() {
       if (P.repro) { detenerRepro(); A.decir('Reproducción en pausa.'); return; }
       if (!N.siguiente(P.nodo)) { A.decir(ultimaDicha()); return; }
+      if (VOZ && !aj.vozReproElegida && conComentarios()) { elegirVozPrimeraVez(); return; }
+      const ritmo = aj.velRepro * 1000;
+      P.conVoz = VOZ;
+      if (P.conVoz) {
+        // El iPhone solo deja hablar a la página si empieza con un toque: se le da una palabra vacía ahora, con el toque de Reproducir.
+        try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); } catch (e) { P.conVoz = false; }
+      }
+      const vez = ++turnoRepro;
       const paso = () => {
+        if (vez !== turnoRepro || !P.repro) return;
         const s = N.siguiente(P.nodo);
-        if (s) irA(s, { adelante: true });
-        if (!s || !N.siguiente(s)) { detenerRepro(); return; }
-        P.repro = setTimeout(paso, esperaRepro(s));
+        if (!s) { detenerRepro(); return; }
+        irA(s, { adelante: true, repro: true });
+        const ultima = !N.siguiente(s);
+        if (!P.conVoz) { if (ultima) detenerRepro(); else P.repro = setTimeout(paso, esperaRepro(s)); return; }
+        const t0 = performance.now(), fin = finDicho(s), jugada = jugadaDe(s) + (fin ? ' ' + fin : ''), c = comentDe(s);
+        const seguir = (ms) => { if (ultima) { P.repro = setTimeout(detenerRepro, ms); } else P.repro = setTimeout(paso, ms); };
+        // Primero el golpe de la pieza; la voz, un instante después.
+        P.repro = setTimeout(() => hablarRepro(jugada, () => {
+          if (c) P.repro = setTimeout(() => hablarRepro(c, () => seguir(PAUSA_COMENT)), PAUSA_COMENT);
+          else seguir(Math.max(150, ritmo - (performance.now() - t0)));
+        }), 250);
       };
-      // La primera jugada llega al ritmo elegido; si se arranca sobre una jugada con comentario, se deja terminarlo antes.
-      P.repro = setTimeout(paso, P.nodo.padre ? esperaRepro(P.nodo) : aj.velRepro * 1000); pintarRepro();
+      P.repro = setTimeout(paso, P.nodo.padre && !P.conVoz ? esperaRepro(P.nodo) : Math.min(ritmo, 600)); pintarRepro();
     }
 
     // ----- Flechas -----

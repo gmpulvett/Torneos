@@ -13,6 +13,16 @@ const ok = (cond, texto) => { console.log((cond ? 'BIEN  ' : 'MAL   ') + texto);
   await p.route(/lichess|githubusercontent/, (r) => r.abort()); const err = []; p.on('pageerror', (e) => err.push(String(e)));
   const z = (ms) => p.waitForTimeout(ms);
   // Todo lo que se manda al lector por las dos zonas de aviso, y cada vez que el foco cambia de sitio.
+  // Voz del teléfono simulada: dos voces en español; cada frase «dura» 30 ms por letra y avisa al terminar, como el teléfono.
+  await p.addInitScript(() => {
+    window.voz = [];
+    const voces = [{ name: 'Mónica', lang: 'es-ES', voiceURI: 'monica', default: true }, { name: 'Paulina', lang: 'es-MX', voiceURI: 'paulina', default: false }];
+    let actual = null, reloj = null;
+    window.SpeechSynthesisUtterance = function (t) { this.text = t; this.rate = 1; this.volume = 1; };
+    const ss = { getVoices: () => voces, addEventListener() {}, cancel() { clearTimeout(reloj); actual = null; window.voz.push(['(cancelar)', Math.round(performance.now())]); },
+      speak(u) { if (!u.text.trim()) return; actual = u; window.voz.push([u.text, Math.round(performance.now()), u.voice ? u.voice.name : '', u.rate]); reloj = setTimeout(() => { if (actual === u && u.onend) u.onend(); }, u.text.length * 30); } };
+    Object.defineProperty(window, 'speechSynthesis', { value: ss, configurable: true });
+  });
   await p.addInitScript(() => {
     window.dichos = []; window.focos = [];
     document.addEventListener('focusin', (e) => { const t = e.target; window.focos.push((t.id ? '#' + t.id : t.tagName) + ' «' + (t.getAttribute('aria-label') || t.textContent || '').trim().slice(0, 40) + '»'); }, true);
@@ -90,17 +100,35 @@ const ok = (cond, texto) => { console.log((cond ? 'BIEN  ' : 'MAL   ') + texto);
   await pulsar('Inicio'); await pulsar('Siguiente');
   ok(!(await p.evaluate(() => !!document.querySelector('dialog[open]'))) && !/continuaciones/.test(await ultimo()), 'después, Siguiente ya no abre el cuadro ni dice continuaciones — ' + await ultimo());
 
-  // ----- Reproducción con comentarios: la jugada, el comentario entero y medio segundo; sin comentario, al ritmo elegido (aquí 1 s) -----
+  // ----- Reproducción con comentarios: voz del teléfono; la primera vez se eligen voz y velocidad -----
   await p.goto('http://localhost:8123/#/bases'); await z(1200);
   await p.evaluate(() => [...document.querySelectorAll('#vista button')].find((b) => /variantes/i.test(b.textContent)).click()); await z(1200);
   await p.evaluate(() => { window.App.ponerAjuste('velRepro', 1); document.querySelector('#vista .lista button').click(); }); await z(2000);
-  await p.evaluate(() => { window.tiempos = []; }); await pulsar('Reproducir', 9000);
-  const rep = await p.evaluate(() => window.tiempos.map((x) => [x[1], x[2]]));
-  console.log('  reproducción: ' + JSON.stringify(rep.map((x, i) => x[0] + (i ? ' (+' + (x[1] - rep[i - 1][1]) + ' ms)' : ''))));
-  const iCom = rep.findIndex((x) => /^Desarrolla/.test(x[0])), sig = rep[iCom + 1];
-  ok(iCom > 0 && sig && /caballo César seis/.test(sig[0]) && sig[1] - rep[iCom][1] >= 'Desarrolla el caballo y ataca el peón.'.length * 72 + 400, 'reproducción: la jugada siguiente espera a que acabe el comentario y medio segundo');
-  const ab = rep.findIndex((x) => /Eva cinco/.test(x[0]));
-  ok(ab > 0 && rep[ab + 1] && rep[ab + 1][1] - rep[ab][1] < 1400, 'reproducción: sin comentario, al ritmo elegido (1 s)');
+  await pulsar('Reproducir', 1000);
+  const dlg1 = await p.evaluate(() => { const d = document.querySelector('dialog[open]'); return d ? d.querySelector('h2').textContent + ' | ' + [...d.querySelectorAll('.columna button')].map((b) => b.getAttribute('aria-label') || b.textContent).join(' | ') : ''; });
+  console.log('  primera vez: ' + dlg1);
+  ok(/^Voz de la reproducción \| La del teléfono, verificado \| Mónica \(España\), no verificado \| Paulina \(México\), no verificado/.test(dlg1), 'primera vez: no reproduce; se abre la elección de voz');
+  await p.evaluate(() => [...document.querySelectorAll('dialog[open] .columna button')].find((b) => /Paulina/.test(b.textContent)).click()); await z(800);
+  const dlg2 = await p.evaluate(() => { const d = document.querySelector('dialog[open]'); return d ? d.querySelector('h2').textContent : ''; });
+  ok(dlg2 === 'Velocidad de la voz', 'después, la velocidad');
+  await p.evaluate(() => [...document.querySelectorAll('dialog[open] .columna button')].find((b) => b.textContent === 'Rápida').click()); await z(800);
+  const tras = await p.evaluate(() => ({ aj: [window.App.aj.vozRepro, window.App.aj.velRepVoz, window.App.aj.vozReproElegida], dlg: !!document.querySelector('dialog[open]'), voz: window.voz.slice(-1)[0], rep: document.querySelector('.navPartida button.activo') ? 'sí' : 'no' }));
+  console.log('  tras elegir: ' + JSON.stringify(tras) + ' | foco: ' + await foco());
+  ok(tras.aj.join() === 'paulina,1.4,true' && !tras.dlg && /^Listo/.test(tras.voz[0]) && tras.voz[2] === 'Paulina' && /Reproducir/.test(await foco()), 'voz y velocidad guardadas, muestra con la voz elegida y el lector vuelve a Reproducir');
+  await p.evaluate(() => { window.voz = []; window.dichos = []; }); await pulsar('Reproducir', 10000);
+  const vz = await p.evaluate(() => window.voz.filter((x) => x[0] !== '(cancelar)'));
+  console.log('  voz: ' + JSON.stringify(vz.map((x, i) => x[0] + (i ? ' (+' + (x[1] - vz[i - 1][1]) + ')' : ''))));
+  const ic = vz.findIndex((x) => /^Desarrolla/.test(x[0])), jd = vz.findIndex((x) => /^2, caballo Félix tres/.test(x[0]));
+  ok(ic > 0 && vz[ic - 1] === vz[jd] && vz[ic][1] - vz[jd][1] >= vz[jd][0].length * 30 + 450, 'el comentario empieza medio segundo después de acabar la jugada');
+  ok(vz[ic + 1] && /caballo César seis/.test(vz[ic + 1][0]) && vz[ic + 1][1] - vz[ic][1] >= vz[ic][0].length * 30 + 450 + 200, 'la jugada siguiente llega cuando acaba el comentario y medio segundo (y el golpe)');
+  const ja = vz.findIndex((x) => /^Eva cinco/.test(x[0]));
+  ok(ja > 0 && vz[ja + 1] && vz[ja + 1][1] - vz[ja][1] < 1300 && vz[ja + 1][1] - vz[ja][1] >= 950, 'sin comentario, al ritmo elegido (1 s)');
+  ok(vz.every((x) => x[2] === 'Paulina' && x[3] === 1.4), 'con la voz y la velocidad elegidas');
+  ok(!(await p.evaluate(() => window.dichos.some((d) => /Eva cuatro|Desarrolla/.test(d)))), 'el lector no dice lo mismo a la vez');
+  // Segunda partida con comentarios: ya no pregunta.
+  await pulsar('Inicio', 600); await pulsar('Reproducir', 1500);
+  ok(!(await p.evaluate(() => !!document.querySelector('dialog[open]'))), 'la segunda vez ya no pregunta');
+  await pulsar('Anterior', 500);
 
   // ----- Partida nueva del Tablero de análisis (base propia): el botón está desde el principio -----
   await p.goto('http://localhost:8123/#/tablero'); await z(1200);

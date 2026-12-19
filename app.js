@@ -61,6 +61,10 @@
     compLichess: false, compTiempos: false, portaDias: 30, portaMax: 100, alInstante: 'auto',
     // Solo Android: quién dice las jugadas y los avisos ('lector' = TalkBack; 'telefono' = la voz del propio teléfono) y a qué velocidad habla esa voz.
     vozAndroid: 'lector', velVoz: 1.2, mudosAndroid: true,
+    // Reproducción automática: la voz del teléfono que dice jugadas y comentarios ('' = la que traiga el teléfono para el español) y su velocidad. iPhone y Android.
+    vozRepro: '', velRepVoz: 1,
+    // Si ya se eligieron voz y velocidad de la reproducción (se pide una sola vez, la primera vez que se reproduce una partida con comentarios).
+    vozReproElegida: false,
     // Problemas: al resolver uno se pasa solo al siguiente.
     probAuto: true,
   };
@@ -80,6 +84,29 @@
   if (![4, 6, 8, 10].includes(aj.largoLinea)) aj.largoLinea = DEFECTO.largoLinea;
   if (!['lector', 'telefono'].includes(aj.vozAndroid)) aj.vozAndroid = DEFECTO.vozAndroid;
   if (![0.8, 1, 1.2, 1.5, 1.8, 2.2, 2.6, 3].includes(aj.velVoz)) aj.velVoz = DEFECTO.velVoz;
+  if (![0.7, 0.85, 1, 1.2, 1.4, 1.6, 1.8, 2].includes(aj.velRepVoz)) aj.velRepVoz = DEFECTO.velRepVoz;
+  if (typeof aj.vozRepro !== 'string') aj.vozRepro = DEFECTO.vozRepro;
+  // ---------- Voces del teléfono (para la reproducción automática) ----------
+  // La lista llega tarde en algunos teléfonos: se pide al arrancar y se vuelve a mirar cuando avisa de que ha cambiado.
+  let voces = [];
+  function mirarVoces() { try { voces = window.speechSynthesis.getVoices() || []; } catch (e) { voces = []; } }
+  if ('speechSynthesis' in window) { mirarVoces(); try { window.speechSynthesis.addEventListener('voiceschanged', mirarVoces); } catch (e) { /* nada */ } }
+  /** Las voces en español del teléfono, sin repetidas, por nombre. */
+  function vocesEnEspanol() {
+    if (!voces.length) mirarVoces();
+    const vistas = new Set();
+    return voces.filter((v) => /^es([-_]|$)/i.test(v.lang) && !vistas.has(v.voiceURI) && vistas.add(v.voiceURI)).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  }
+  const REGIONES = { ES: 'España', MX: 'México', US: 'Estados Unidos', AR: 'Argentina', CO: 'Colombia', CL: 'Chile', VE: 'Venezuela', PE: 'Perú', '419': 'Latinoamérica' };
+  const nombreRegion = (lang) => { const r = String(lang || '').split(/[-_]/)[1]; return r && REGIONES[r.toUpperCase()] ? ' (' + REGIONES[r.toUpperCase()] + ')' : ''; };
+  /** Las opciones de voz y de velocidad de la reproducción, para Ajustes y para la primera vez. */
+  const opsVozRepro = () => [['', 'La del teléfono']].concat(vocesEnEspanol().map((v) => [v.voiceURI, v.name + nombreRegion(v.lang)]));
+  const OPS_VEL_REPRO = [[0.7, 'Muy lenta'], [0.85, 'Lenta'], [1, 'Normal'], [1.2, 'Algo rápida'], [1.4, 'Rápida'], [1.6, 'Muy rápida'], [1.8, 'Rapidísima'], [2, 'Al máximo']];
+  /** La voz elegida en Ajustes o, si no hay ninguna elegida (o ya no está en el teléfono), la española que el teléfono tenga por defecto. */
+  function vozElegida() {
+    const es = vocesEnEspanol();
+    return es.find((v) => v.voiceURI === aj.vozRepro) || es.find((v) => v.default) || es.find((v) => /^es[-_]ES/i.test(v.lang)) || es[0] || null;
+  }
   function aplicarAjustes() {
     const r = document.documentElement;
     if (aj.tema === 'claro') r.dataset.tema = 'claro'; else delete r.dataset.tema;
@@ -642,7 +669,7 @@
 
   const App = window.App = {
     foco: null, focoSel: null, arriba: null, tituloDicho, paisDicho,
-    N, $, el, icono, aj, DEFECTO, esAndroid, callarTelefono, ponerAjuste, vigilar, borradores, portapapeles, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, decirSeguido, hablando, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
+    N, $, el, icono, aj, DEFECTO, esAndroid, callarTelefono, ponerAjuste, vigilar, borradores, portapapeles, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, decirSeguido, hablando, vocesEnEspanol, vozElegida, opsVozRepro, OPS_VEL_REPRO, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
     libre, conVentana, otraVez: () => navegar(), apuntar, informe,
     vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },
     pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPartida, btnPAnt, btnPSig,
