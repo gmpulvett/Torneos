@@ -515,3 +515,4 @@ V39 (19/12/2026). Problemas: la respuesta del rival no se oía con VoiceOver rea
 - Repetir dice ahora la ÚLTIMA respuesta del rival (S.rivalUlt), no la del principio del problema: sirve para volver a oírla.
 - Al girarse el tablero para el problema siguiente (bando contrario), el lector se queda en la casilla del mismo sitio de la pantalla (antes se quedaba sin foco).
 - Pruebas: prueba_problemas.js iphone y android, 38 de 38. SIN COMPROBAR con VoiceOver ni TalkBack reales.
+- PUBLICADA el 19/12/2026 con el sí de Daniel (18:05).
