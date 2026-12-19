@@ -599,3 +599,9 @@ V47 (19/12/2026). Pulsaciones rápidas de Siguiente al empezar. Pedido de Daniel
   Descartado un vigilante que devuelva el foco a la barra: con VoiceOver podría quitar el foco al explorar la pantalla con el dedo.
 - Pruebas: dos pulsaciones con arranque lento simulado (iPhone: dice la primera y hace la segunda); variantes, directo, menús, foco, problemas y torneo: sin errores.
 - PUBLICADA el 19/12/2026 con el sí de Daniel (23:53).
+
+V48 (20/12/2026). «Leer posición» tardaba y se cortaba. Informe de rapidez de Daniel (V47, iPhone, iOS 18.7) y su relato (00:04 a 00:09).
+- Lo que pasó: la primera pulsación no dijo nada en unos 5 s; tras dos o tres pulsaciones más empezó a leer y, a las cuatro o cinco piezas, VoiceOver volvió a decir «Leer posición»
+  y cortó la lectura. Iba por el aviso tranquilo (#aviso, role=status), que VoiceOver deja para después y en iPhone puede hacerle repetir el botón.
+- Ahora «Leer posición», Resumen y tocar a un jugador van por el aviso que corta (A.decir con ya: true, 250 ms; LECTURA en partida.js), como las jugadas.
+- Pruebas: los tres van a #avisoYa en iPhone y Android simulados; variantes, directo, menús y problemas sin errores. SIN COMPROBAR con VoiceOver real.
