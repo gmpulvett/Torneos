@@ -275,7 +275,6 @@
     const rs = TIPOS_FIDE.filter(([k]) => j.ratingDiffs && j.ratingDiffs[k] != null);
     return rs.map(([k, n]) => { const d = j.ratingDiffs[k], q = rs.length > 1 ? ' en ' + n : ''; return d === 0 ? 'ni gana ni pierde Elo' + q : (d > 0 ? 'gana ' : 'pierde ') + Math.abs(d) + (Math.abs(d) === 1 ? ' punto' : ' puntos') + ' de Elo' + q; }).join(', ');
   }
-  const eloVisto = (j) => TIPOS_FIDE.filter(([k]) => j.ratingDiffs && j.ratingDiffs[k] != null).map(([k]) => { const d = j.ratingDiffs[k]; return 'Elo ' + (d > 0 ? '+' + d : d < 0 ? '−' + -d : '='); }).join(' · ');
   // Los desempates vienen en inglés, con unas siglas a las que se añade una variante (C1: sin el peor resultado; M1: sin el mejor ni el peor).
   const DESEMPATES = { AOB: 'Media del Buchholz de los rivales', APPO: 'Media del rendimiento perfecto de los rivales', APRO: 'Media del rendimiento de los rivales', ARO: 'Elo medio de los rivales', BH: 'Buchholz', BPG: 'Partidas con negras',
     BWG: 'Victorias con negras', DE: 'Enfrentamiento directo', FB: 'Buchholz previo', KS: 'Koya', PS: 'Puntuación progresiva', PTP: 'Rendimiento perfecto', SB: 'Sonneborn-Berger', TPR: 'Rendimiento', WON: 'Partidas ganadas', WIN: 'Victorias' };
@@ -290,7 +289,11 @@
   async function partidasDe(tid, j, sigue) {
     const d = await A.pedirReciente('/api/broadcast/' + tid, 'json', 60000), salen = [];
     const es = (p) => p && (j.fideId ? String(p.fideId) === String(j.fideId) : p.name === j.name);
-    for (const r of (d.rounds || []).filter((x) => x.ongoing || x.finished)) {
+    // De la primera ronda (arriba) a la última jugada (abajo), aunque Lichess las dé en otro orden (Daniel, 19/12/2026).
+    const numRonda = (r) => { const m = /(\d+)/.exec(r.name || ''); return m ? +m[1] : Infinity; };
+    const rondas = (d.rounds || []).map((r, k) => ({ r, k })).filter(({ r }) => r.ongoing || r.finished)
+      .sort((a, b) => (a.r.startsAt && b.r.startsAt && a.r.startsAt !== b.r.startsAt ? a.r.startsAt - b.r.startsAt : numRonda(a.r) !== numRonda(b.r) ? numRonda(a.r) - numRonda(b.r) : a.k - b.k)).map(({ r }) => r);
+    for (const r of rondas) {
       if (!sigue()) return salen;
       const rd = await A.pedirReciente('/api/broadcast/-/-/' + r.id, 'json', r.finished ? 600000 : 15000);
       for (const g of rd.games || []) { const i = (g.players || []).findIndex(es); if (i >= 0) salen.push({ r, g, i, rival: g.players[1 - i] || { name: 'rival sin anunciar' } }); }
@@ -346,10 +349,12 @@
     const lista = el('ul', { class: 'lista posiciones' }), equipos = Array.isArray(t.equipos) && t.equipos.length ? t.equipos : null;
     const tarjeta = (j) => {
       const x = datosDe(j), id = idDe(j);
+      // En la lista: puesto, título, nombre, Elo, país y puntos (Daniel, 19/12/2026). El Elo ganado, los desempates y las partidas, al tocar al jugador.
+      const quien = [(x.puesto ? x.puesto + ', ' : '') + (j.title ? A.tituloDicho(j.title) + ' ' : '') + j.name, j.rating ? 'Elo ' + j.rating : '', j.fed ? A.paisDicho(j.fed) : ''].filter(Boolean).join(', ');
       return el('li', null, el('button', { type: 'button', class: 'tarjeta puesto', 'data-p': id, onclick: () => A.ir('clasificacion/' + tid + '/' + encodeURIComponent(id)),
-        'aria-label': [(x.puesto ? x.puesto + ', ' : '') + j.name, x.puntos ? mayus1(x.puntos) + ' en ' + x.jugadas : j.rating ? 'Elo ' + j.rating : '', mayus1(x.elo)].filter(Boolean).join('. ') + '.' },
+        'aria-label': quien + '.' + (x.puntos ? ' ' + mayus1(x.puntos) + ' en ' + x.jugadas + '.' : '') },
       el('span', { class: 'num', text: x.puesto || '' }), el('strong', { text: nombreCorto(j) }), el('span', { class: 'pts', text: conPuntos ? puntosVistos(j.score || 0) : '' }),
-      el('span', { class: 'sub', text: [A.paisDicho(j.fed), partidasDichas(j.played || 0), eloVisto(j)].filter(Boolean).join(' · ') })));
+      el('span', { class: 'sub', text: [A.paisDicho(j.fed), partidasDichas(j.played || 0)].filter(Boolean).join(' · ') })));
     };
     const verEquipo = async (q) => {
       const d = await A.pedirReciente('/api/broadcast/' + tid, 'json', 60000).catch(() => null), ronda = (id) => { const r = d && (d.rounds || []).find((y) => y.id === id); return r ? A.nombreRonda(r.name) + ', ' : ''; };
@@ -548,10 +553,19 @@
     A.decir((L.tags.White || 'Blancas') + ' contra ' + (L.tags.Black || 'Negras') + '. ' + (enJuegoSinRed ? 'Sin conexión: la partida está hasta donde la habías visto. ' + (s.ultimo.padre ? 'Última jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.' : '') : L.vivo ? 'Partida en juego. ' + (s.ultimo.padre ? 'Última jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.' : 'Todavía no hay jugadas.')
       : 'Partida terminada, ' + A.resultadoDicho(L.tags.Result) + '. Posición inicial.'));
 
-    let ocupado = false, fallos = 0;
-    // Quien no ve la pantalla no tiene cómo saber que las jugadas han dejado de llegar: se le dice, una vez, y también cuando vuelven.
-    const sinLinea = () => { if (++fallos === 4) A.decirSeguido('Sin conexión con Lichess. Las jugadas nuevas no están llegando.'); };
-    const conLinea = () => { if (fallos >= 4) A.decirSeguido('Conexión recuperada.'); fallos = 0; };
+    let ocupado = false;
+    // Cortes cortos son normales y no se dicen. Solo si las jugadas llevan 3 minutos sin llegar se avisa, y se repite cada 3 minutos mientras siga así
+    // (Daniel, 19/12/2026). «Conexión recuperada» solo si antes se avisó del corte.
+    const CORTE = 180000;
+    let caidaDesde = 0, avisadoEn = 0, ultimoIntento = 0;
+    const sinLinea = () => {
+      const ahora = Date.now();
+      // Si la aplicación estuvo en segundo plano o dormida, el tiempo de corte empieza de nuevo.
+      if (!caidaDesde || ahora - ultimoIntento > 30000) { caidaDesde = ahora; avisadoEn = 0; }
+      ultimoIntento = ahora;
+      if (ahora - caidaDesde >= CORTE && (!avisadoEn || ahora - avisadoEn >= CORTE)) { avisadoEn = ahora; A.decirSeguido('Sin conexión con Lichess. Las jugadas nuevas no están llegando.'); }
+    };
+    const conLinea = () => { if (avisadoEn) A.decirSeguido('Conexión recuperada.'); caidaDesde = 0; avisadoEn = 0; ultimoIntento = Date.now(); };
     const mirar = async () => {
       if (!L.vivo || ocupado || document.hidden || A.conVentana()) return;
       ocupado = true;
