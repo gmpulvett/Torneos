@@ -534,7 +534,7 @@
     const t0 = performance.now();
     function apunta(t) { diario.push(((performance.now() - t0) / 1000).toFixed(1) + ' ' + t); if (diario.length > 500) diario.splice(0, diario.length - 500); try { sessionStorage.setItem('dc.dicDiario', JSON.stringify(diario)); } catch (e) { /* sin sitio */ } }
     async function compartirInforme() {
-      const t = 'Informe del dictado de Ajedrez en vivo (beta)\n' + new Date().toLocaleString('es') + '\n' + navigator.userAgent + '\nReconocedor de voz propio de la aplicación (versión 35): ' + (root.Voz && root.Voz.disponible() ? 'se puede usar' : 'NO se puede usar en este navegador') + '\n' + diario.join('\n');
+      const t = 'Informe del dictado de Ajedrez en vivo (beta)\n' + new Date().toLocaleString('es') + '\n' + navigator.userAgent + '\nReconocedor de voz propio de la aplicación (versión 36): ' + (root.Voz && root.Voz.disponible() ? 'se puede usar' : 'NO se puede usar en este navegador') + '\n' + diario.join('\n');
       if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(t); A.decir('Informe copiado. Pégalo en un mensaje.', { ya: true }); } catch (e) { A.ventana('Informe del dictado', [el('p', { class: 'nota', text: 'Copia este texto y envíalo.' }), el('textarea', { text: t, readonly: '' })]); }
     }
@@ -896,7 +896,7 @@
           el('button', { type: 'button', id: 'dicMas', text: 'Más opciones', onclick: masOpciones })));
       pintar(); pintarMicro();
     }
-    portada(); A.poner(zona); apunta('--- pantalla de dictado abierta (versión 35); reconocedor propio: ' + (root.Voz && root.Voz.disponible() ? 'sí' : 'no') + '; ' + (root.matchMedia && root.matchMedia('(display-mode: standalone)').matches ? 'icono' : 'navegador'));
+    portada(); A.poner(zona); apunta('--- pantalla de dictado abierta (versión 36); reconocedor propio: ' + (root.Voz && root.Voz.disponible() ? 'sí' : 'no') + '; ' + (root.matchMedia && root.matchMedia('(display-mode: standalone)').matches ? 'icono' : 'navegador'));
     return function salir() {
       vivo = false; parar(); clearTimeout(relojCampo);
       document.removeEventListener('visibilitychange', alVolver);

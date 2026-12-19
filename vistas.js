@@ -639,6 +639,8 @@
     };
     const abrirFlujo = async () => {
       if (flujo || cerrado || !L.vivo || !sigue() || document.hidden || fallosFlujo >= 3 || !window.ReadableStream || !window.TextDecoder) return;
+      // Ajustes generales, Partidas en directo (Daniel, 19/12/2026): de fábrica, al instante solo en rondas de hasta 30 tableros; en las grandes gasta demasiados datos.
+      if (aj.alInstante === 'nunca' || (aj.alInstante !== 'siempre' && ((rd && rd.games) || []).length > 30)) return;
       const corte = new AbortController(); flujo = corte;
       let vigia = 0, datos = false;
       // Lichess manda un espacio cada minuto aunque no pase nada: si en 90 segundos no llega nada, la conexión está muerta y se abre otra.
@@ -859,6 +861,9 @@
       { k: 'hash', t: 'Memoria del motor', ops: [[16, '16 megas'], [32, '32 megas'], [64, '64 megas'], [128, '128 megas'], [256, '256 megas']] },
       { k: 'flechas', t: 'Flechas del motor en el tablero' }].filter(Boolean),
     'El motor es Stockfish 19, en su versión ligera para móviles. Se activa con el botón Motor de cada partida y siempre empieza desactivado. No tiene tope de profundidad: cuanto más tiempo lo dejes en una posición, más profundiza. ' + NOTA_HILOS + ' La memoria del motor es la que usa para recordar lo que ya ha calculado: con más memoria aprovecha mejor los análisis largos; si el teléfono va justo de memoria, deja 16 o 32 megas. Las jugadas de cada línea se cuentan completas: seis jugadas son seis de las blancas y seis de las negras. En pantalla se ve la línea entera que quepa. Las flechas del motor son verdes; la línea amarilla fina marca la última jugada de la partida.'],
+    ['directo', 'Partidas en directo', [
+      { k: 'alInstante', t: 'Jugadas al instante', ops: [['auto', 'Solo en rondas de hasta 30 tableros'], ['siempre', 'Siempre'], ['nunca', 'Nunca']] }],
+    'Al instante, Lichess manda cada jugada en cuanto la recibe, pero también manda entera cada partida de la ronda que cambia: en rondas con muchos tableros gasta bastantes datos móviles. Sin jugadas al instante, la aplicación pregunta a Lichess cada segundo: la jugada llega con uno o dos segundos de retraso y se gasta mucho menos. Con «Solo en rondas de hasta 30 tableros», que es lo que viene de fábrica, las rondas pequeñas van al instante y las grandes preguntan cada segundo. Con wifi el gasto no importa.'],
     ['lichess', 'Análisis de Lichess', [
       { k: 'lichess', t: 'Traer el análisis de Lichess' },
       { k: 'verEvals', t: 'Valoración de Lichess en cada jugada' }],

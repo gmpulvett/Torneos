@@ -441,3 +441,8 @@ V35 (19/12/2026). Pedido de Daniel: aviso de conexión y clasificación.
   Lo único de la V34 que toca al reconocedor eran los ajustes propios (0,3 s de silencio, beam 10): QUITADOS, vuelven los del modelo, como en la V33 (voz.js V = 3).
   Informe: con el dictado en marcha y sin frases, cada 10 s se apunta el nivel del micrófono (antes cada 30), para saber si llega sonido.
 - Pantalla de dictado: todo cabe sin bajar (con VoiceOver «Más opciones» quedaba debajo del borde). Tablero más pequeño según la altura y los cuatro botones de dos en dos.
+
+V36 (19/12/2026). Ajuste «Jugadas al instante» (Ajustes generales, apartado nuevo «Partidas en directo»; aj.alInstante).
+- «Solo en rondas de hasta 30 tableros» (de fábrica, 'auto'): conexión abierta si la ronda tiene 30 partidas o menos; si no, solo el respaldo de cada segundo.
+- «Siempre»: conexión abierta en todas. «Nunca»: nunca se abre; se pregunta cada segundo. Pedido de Daniel por el gasto de datos en rondas grandes.
+- Prueba: pruebas/directo/prueba_flujo.js, también con NUNCA=1. Las tres, bien.

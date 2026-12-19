@@ -58,7 +58,7 @@
     tablero: 'madera', tamTab: 'max', coords: true, destinos: true, sonido: true, sonarEnSilencio: true, vibracion: true, soloTablero: false, tema: 'oscuro',
     lineas: 2, largoLinea: 6, hash: 16, hilos: 1, flechas: false,
     pais: '', velRepro: 3, lichess: false, verEvals: false,
-    compLichess: false, compTiempos: false, portaDias: 30, portaMax: 100,
+    compLichess: false, compTiempos: false, portaDias: 30, portaMax: 100, alInstante: 'auto',
   };
   function leer(clave, defecto) { try { const t = localStorage.getItem(clave); return t ? JSON.parse(t) : defecto; } catch (e) { return defecto; } }
   function guardar(clave, valor) { try { localStorage.setItem(clave, JSON.stringify(valor)); return true; } catch (e) { return false; } }
