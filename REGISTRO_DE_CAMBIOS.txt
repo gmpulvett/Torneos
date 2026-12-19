@@ -524,3 +524,18 @@ V40 (19/12/2026). Problemas: cómo se nombra al otro bando y el enunciado. Pedid
   (1.002 problemas; casi todos en el tema «Igualar una posición inferior»). indice.hecho pasa a «2026-12-19.2» para que los teléfonos que ya los tenían guardados los bajen otra vez.
 - Pruebas: validar 0 fallos; prueba_problemas.js iphone y android, 39 de 39; sin internet, bien.
 - PUBLICADA el 19/12/2026 con el permiso de Daniel dado en el mismo pedido («lo publicas directamente»).
+
+V41 (19/12/2026). Botón «Variantes» y foco al abrir una partida. Pedido de Daniel (21:28 y 21:33).
+- Botón «Variantes» (nombre corto, pedido de Daniel) en la barra de abajo, entre Siguiente y Final (partida.js volverAVariantes). Desde dentro de una variante lleva a la jugada
+  donde empieza (la que tiene la principal y las variantes); otro toque, al punto de la variante de fuera, y así hasta la línea principal, como en el programa del ordenador.
+  Dice solo la jugada y cuántas continuaciones tiene («caballo Félix seis. 2 continuaciones.»); en la línea principal, «Línea principal.». El lector se queda en el botón.
+  Bases propias y partidas nuevas: siempre. Partidas de torneos: aparece al meter la primera jugada propia (nodo.mio), sin mover el lector. Barra con ocho botones: clase conVar.
+  En torneos, toda jugada que no es de la partida y sale de la línea de la partida cuenta como comienzo de variante (aunque aún no haya jugada oficial detrás).
+- Posición inicial con varias continuaciones: se dice «N continuaciones», también con Inicio.
+- Al abrir una partida ya no se leen los datos (jugadores, resultado, «Partida N de M»): el lector va directo a Siguiente. Solo se dice, si lo hay, el comentario de introducción
+  (libros) o «Con tus cambios sin guardar.»; en partidas en juego, «En juego. Última jugada: …».
+- El lector ya no pasa por el título al abrir una partida que tarda más de una décima: en partidas (juego, nueva, partida) el título solo se enfoca si tarda más de 1,5 s.
+- Primera jugada tras arrancar el sonido en iPhone: se dice 650 ms después del arranque, como mínimo (Daniel oyó «web» y se perdió la primera jugada; al cambiar el modo de sonido VoiceOver
+  vuelve a anunciar el botón). SIN COMPROBAR con VoiceOver real.
+- Pruebas: pruebas/variantes/prueba_variantes.js iphone|android (todo bien). Ajustadas comparar_foco y prueba_talkback al botón nuevo (Motor es ahora el octavo).
+  comparar_foco, prueba_flujo, recorrer_menus y prueba_problemas: sin errores.

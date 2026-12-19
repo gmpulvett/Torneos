@@ -40,10 +40,10 @@ const RONDA = { tour: { id: 'TORNEO01', name: 'Torneo de prueba' }, round: { id:
   await p.waitForSelector('.navPartida', { timeout: 15000 }); await z(900); await estado('partida abierta');
   const B = (i) => '.navPartida button:nth-child(' + i + ')';
   await pulsar(B(3), 'Siguiente (1.ª vez)'); await pulsar(B(3), 'Siguiente (2.ª)'); await pulsar(B(3), 'Siguiente (3.ª)');
-  await pulsar(B(2), 'Anterior'); await pulsar(B(4), 'Final'); await pulsar(B(4), 'Final otra vez'); await pulsar(B(1), 'Inicio'); await pulsar(B(3), 'Siguiente tras Inicio');
+  await pulsar(B(2), 'Anterior'); await pulsar(B(5), 'Final'); await pulsar(B(5), 'Final otra vez'); await pulsar(B(1), 'Inicio'); await pulsar(B(3), 'Siguiente tras Inicio');
   await pulsar('#btnLeer', 'Leer posición'); await pulsar('.jug.blancas .quien', 'tocar al jugador de blancas'); await pulsar('.jug.negras .quien', 'tocar al jugador de negras');
   await pulsar('button.resumen', 'Resumen');
-  await pulsar('.navPartida button:nth-child(7)', 'Motor', 2500);
+  await pulsar('.navPartida button:nth-child(8)', 'Motor', 2500);
   // Jugada a mano en el tablero: de g1 a f3 no vale aquí; se toca una casilla y otra.
   const cas = await p.evaluate(() => [...document.querySelectorAll('#tablero button')].map((b) => b.getAttribute('aria-label')).slice(0, 3).join(' | ')); await p.evaluate((c) => window.apunta('casillas: ' + c), cas);
   // Zonas de aviso: dónde están

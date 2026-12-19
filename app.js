@@ -208,6 +208,7 @@
   const TRAZOS = {
     inicio: 'M18 5l-7 7 7 7M7 5v14', anterior: 'M15 5l-7 7 7 7', siguiente: 'M9 5l7 7-7 7', final: 'M6 5l7 7-7 7M17 5v14',
     girar: 'M7 20V5M3.5 8.5L7 5l3.5 3.5M17 4v15M13.5 15.5L17 19l3.5-3.5',
+    variantes: 'M9 5L4.5 9.5 9 14M4.5 9.5H14a5 5 0 010 10h-3',
     puntos: 'M5.5 12v.01M12 12v.01M18.5 12v.01', carpeta: 'M3.5 18V6.5a1 1 0 011-1h5l2 2.5h8a1 1 0 011 1V18a1 1 0 01-1 1h-15a1 1 0 01-1-1z',
     base: 'M5 6.2C5 4.7 8.1 3.6 12 3.6s7 1.1 7 2.6-3.1 2.6-7 2.6-7-1.100-7-2.6zM5 6.200v11.600c0 1.500 3.100 2.600 7 2.600s7-1.100 7-2.600V6.200M5 12c0 1.500 3.100 2.600 7 2.600s7-1.100 7-2.600',
     reproducir: 'M8 5l11 7-11 7z', pausa: 'M8 5v14M16 5v14',
@@ -453,11 +454,14 @@
     for (const a of menu.querySelectorAll('nav a')) a.classList.toggle('aqui', a.getAttribute('href') === '#/' + (nombre === 'inicio' ? '' : CUELGA[nombre] || nombre));
     // Si lo nuevo no está listo en una décima de segundo, se quita lo anterior y se lleva el lector al título, sin esperar a que lleguen los datos.
     vieja = true; textoCarga = ''; clearTimeout(relojVieja);
+    // Una partida va directa a su botón (Siguiente o Inicio): si tarda un poco en abrirse, el lector no pasa antes por el título, que leía los datos de la partida
+    // y lo dejaba enganchado ahí (Daniel, 19/12/2026). Solo si tarda de verdad (una partida de torneo con poca conexión) se lleva al título.
+    const esPartida = nombre === 'partida' || nombre === 'juego' || nombre === 'nueva';
     relojVieja = setTimeout(() => {
       if (!vieja) return;
       estrenar(); if (textoCarga) cargando(textoCarga);
       if (!menuTras && !document.querySelector('dialog[open]')) h1.focus({ preventScroll: true });
-    }, 100);
+    }, esPartida ? 1500 : 100);
     try {
       const s = await ruta(partes.slice(1), sigue);
       if (sigue()) salir = typeof s === 'function' ? s : null; else if (typeof s === 'function') s();

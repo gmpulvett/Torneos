@@ -550,8 +550,11 @@
       el('h2', { class: 'soloLector', text: tituloPartida + (L.vivo ? ', en directo' : '') }), v.raiz);
     // Arriba solo cabe algo corto: la mesa. Los nombres enteros van en el marcador, encima del tablero.
     A.titulo(tituloPartida, mesa() >= 0 ? 'Mesa ' + (mesa() + 1) + ' de ' + mesas().length : 'Partida');
-    A.decir((L.tags.White || 'Blancas') + ' contra ' + (L.tags.Black || 'Negras') + '. ' + (enJuegoSinRed ? 'Sin conexión: la partida está hasta donde la habías visto. ' + (s.ultimo.padre ? 'Última jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.' : '') : L.vivo ? 'Partida en juego. ' + (s.ultimo.padre ? 'Última jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.' : 'Todavía no hay jugadas.')
-      : 'Partida terminada, ' + A.resultadoDicho(L.tags.Result) + '. Posición inicial.'));
+    // Al abrir no se leen los jugadores ni el resultado (Daniel, 19/12/2026: ya los ha oído en la lista). Partida terminada: nada, el lector va directo a Siguiente.
+    // En juego, solo por dónde va, detrás de lo que el lector diga del botón en el que cae.
+    const ultimaDe = () => (s.ultimo.padre ? 'Última jugada: ' + N.decirConNumero(s.ultimo, aj.fonetico) + '.' : 'Todavía no hay jugadas.');
+    if (enJuegoSinRed) A.decir('Sin conexión: la partida está hasta donde la habías visto. ' + (s.ultimo.padre ? ultimaDe() : ''), { espera: 900 });
+    else if (L.vivo) A.decir('En juego. ' + ultimaDe(), { espera: 900 });
 
     let ocupado = false, cerrado = false;
     // Cortes cortos son normales y no se dicen. Solo si Lichess lleva 3 minutos seguidos sin contestar se dice «Conexión perdida», y se repite cada 3 minutos

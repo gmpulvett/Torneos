@@ -554,3 +554,10 @@ a.enlaceFila { display: flex; align-items: center; min-height: 48px; font-weight
 @media (orientation: landscape) and (min-width: 640px), (min-width: 900px) { .navPartida.cuatro { grid-template-columns: repeat(4, minmax(0, 150px)); justify-content: center; } }
 .problema .estado { font-size: 1rem; }
 .problema .detalleProblema { margin: 2px 0 0; min-height: 1.4em; }
+
+/* Botón «Variantes» (V41): con él la barra lleva ocho botones. Anterior y Siguiente siguen siendo los más anchos. */
+.navPartida button.variantes[hidden] { display: none; }
+.navPartida.conVar { grid-template-columns: .78fr 1.2fr 1.2fr .95fr .78fr 1fr .78fr .82fr; gap: 2px; }
+.navPartida.conVar button span { font-size: .6rem; }
+@media (orientation: landscape) and (min-width: 640px), (min-width: 900px) { .navPartida.conVar { grid-template-columns: 90px 150px 150px 100px 90px 110px 90px 100px; justify-content: center; } }
+@media (orientation: landscape) and (max-width: 899px) { .navPartida.conVar { grid-template-columns: .78fr 1.2fr 1.2fr .95fr .78fr 1fr .78fr .82fr; } }

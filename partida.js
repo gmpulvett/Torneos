@@ -106,12 +106,27 @@
       // En directo y ya en la última jugada: se aprovecha el toque para dejar el sonido listo para las jugadas que lleguen.
       if (f !== P.nodo) irA(f); else { if (vivo() && aj.sonido) window.Sonido.despertar(); A.decir(ultimaDicha()); }
     });
+    /**
+     * Volver a las variantes (pedido de Daniel, 19/12/2026), como en su programa del ordenador: desde dentro de una variante, un toque lleva a la jugada
+     * en la que empieza, donde están la línea principal y las variantes (Siguiente abre ahí el cuadro para elegir). Si esa variante estaba dentro de otra,
+     * el toque siguiente lleva al punto de la de fuera, y así hasta la línea principal.
+     * En las bases propias está siempre en la barra. En una partida de torneo aparece en cuanto el usuario mete su primera jugada (sin quitarle el sitio al lector).
+     */
+    const bVariantes = boton('variantes', 'Variantes', 'Variantes', volverAVariantes);
+    bVariantes.classList.add('variantes');
     const bRepro = boton('reproducir', 'Reproducir', 'Reproducir la partida', alternarRepro);
     const bMotor = boton('motor', 'Motor', A.conEstado('Motor', false), alternarMotor);
     const bGirar = boton('girar', 'Girar', 'Girar el tablero', () => girar());
     // Los dos que más se usan (Anterior y Siguiente) son los más anchos y llevan color; los demás, más estrechos.
     bAnt.classList.add('paso'); bSig.classList.add('paso');
-    const nav = el('nav', { class: 'navPartida', 'aria-label': 'Moverse por la partida' }, bInicio, bAnt, bSig, bFin, bRepro, bGirar, bMotor);
+    const nav = el('nav', { class: 'navPartida', 'aria-label': 'Moverse por la partida' }, bInicio, bAnt, bSig, bVariantes, bFin, bRepro, bGirar, bMotor);
+    /** El botón de las variantes: siempre en las bases propias; en las partidas de torneos, solo si el usuario ha metido alguna jugada suya. */
+    function verVariantes() {
+      let ver = !!cfg.propia;
+      if (!ver) for (const n of P.arbol.porId.values()) if (n.mio) { ver = true; break; }
+      if (bVariantes.hidden === ver) bVariantes.hidden = !ver;
+      if (nav.classList.contains('conVar') !== ver) nav.classList.toggle('conVar', ver);
+    }
 
     // ----- Pasar a otra partida de la ronda o de la base, sin salir -----
     const V = cfg.vecinas ? cfg.vecinas() : null;
@@ -253,7 +268,7 @@
             if (!prom) return;
           }
           const h = N.agregar(P.arbol, P.nodo, { from: P.sel, to: c, promotion: prom }, { mio: true });
-          if (h) { detenerRepro(); insertar(h); irA(h, { adelante: true, aMano: true }); if (cfg.alEditar) cfg.alEditar(); }
+          if (h) { detenerRepro(); insertar(h); verVariantes(); irA(h, { adelante: true, aMano: true }); if (cfg.alEditar) cfg.alEditar(); }
           return;
         }
         if (!pieza || pieza.color !== ch.turn()) { A.decir('Jugada ilegal.'); return; }
@@ -292,7 +307,7 @@
     const conBando = (n) => n.num + (n.color === 'w' ? ' blancas, ' : ' negras, ') + N.decirJugada(n, aj.fonetico) + '.';
     /** Lo que dice el lector al pasar a una jugada: el número solo en la de las blancas. */
     function textoDe(n) {
-      if (!n.padre) return 'Posición inicial.' + (aj.leerComentarios && n.coment ? ' ' + n.coment : '');
+      if (!n.padre) return 'Posición inicial.' + (aj.leerComentarios && n.coment ? ' ' + conPunto(n.coment) : '') + (n.hijos.length > 1 ? ' ' + n.hijos.length + ' continuaciones.' : '');
       const p = [];
       if (aj.leerComentarios && n.antes) p.push(conPunto(n.antes));
       let j = N.decirConNumero(n, aj.fonetico);
@@ -370,6 +385,7 @@
     }
     function reconstruir() {
       jugadas.replaceChildren(); P.botones.clear(); P.marcado = null;
+      verVariantes();
       const intro = [P.arbol.raiz.comLi, P.arbol.raiz.coment].filter(Boolean).join(' ');
       if (intro) jugadas.append(el('span', { class: 'com', text: intro + ' ' }));
       const primero = N.siguiente(P.arbol.raiz);
@@ -435,7 +451,9 @@
             arr.then((ms) => {
               if (P.arrancando !== vez) return;
               P.arrancando = 0; A.apuntar('sonido arrancado en ' + ms + ' ms; la jugada se dice despues');
-              if (P.nodo === dicho && nav.isConnected) A.decir(texto, { ya: true, espera: Math.max(80, espera + extra - ms) });
+              // Al arrancar, el iPhone cambia su modo de sonido y VoiceOver vuelve a anunciar el botón en el que está (Daniel oyó «web») y se comía la primera jugada.
+              // Se deja pasar ese anuncio antes de decirla. Solo pasa con la primera jugada después de abrir la aplicación o de volver a ella.
+              if (P.nodo === dicho && nav.isConnected) A.decir(texto, { ya: true, espera: Math.max(650, espera + extra - ms) });
             });
           } else A.decir(texto, { ya: true, espera: espera + extra });
         }
@@ -461,6 +479,24 @@
         return;
       }
       irA(principal, { adelante: true });
+    }
+    /**
+     * ¿Empieza aquí una variante? Sí, si la jugada no es la que sigue por la línea de su jugada anterior.
+     * En una partida de torneo, además, toda jugada que no es de la partida y sale de la partida es ya análisis del usuario (aunque todavía no haya jugada oficial detrás).
+     */
+    function empiezaVariante(x) {
+      if (!x.padre) return false;
+      if (x !== N.siguiente(x.padre)) return true;
+      return !cfg.propia && !x.oficial && enLineaOficial(x.padre);
+    }
+    function volverAVariantes() {
+      detenerRepro();
+      let x = P.nodo;
+      while (x.padre && !empiezaVariante(x)) x = x.padre;
+      if (!x.padre) { A.decir('Línea principal.'); return; }
+      // Al punto de la variante: la jugada desde la que salen la principal y las variantes. Se dice solo esa jugada y cuántas continuaciones tiene (nombres y frases cortas: Daniel, 19/12/2026).
+      // El lector se queda en este botón, para poder seguir subiendo.
+      irA(x.padre);
     }
 
     // ----- Reproducción automática -----
@@ -576,7 +612,7 @@
     function jugarSugerida(i) {
       const l = P.lineas.filter((x) => x.fen === P.nodo.fen)[i], m = l && N.lineaDeMotor(P.nodo.fen, l.pv, 1)[0]; if (!m) return;
       const h = N.agregar(P.arbol, P.nodo, m.san, { mio: true });
-      if (h) { insertar(h); irA(h, { adelante: true }); if (cfg.alEditar) cfg.alEditar(); }
+      if (h) { insertar(h); verVariantes(); irA(h, { adelante: true }); if (cfg.alEditar) cfg.alEditar(); }
     }
 
     // ----- Anotar -----

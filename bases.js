@@ -722,7 +722,7 @@
   // ---------- Una partida de una base, o una nueva todavía sin guardar ----------
   const limpio = (x) => (x && !/^\?+$/.test(x) ? x : '');
   /**
-   * Lo común a las dos. o: { ruta, leida, sucia, titulo, corto, dato(pgn), aviso(), opciones(), guardar(donde, pgn), vecinas, menu, dicho }.
+   * Lo común a las dos. o: { ruta, leida, sucia, titulo, corto, dato(pgn), aviso(), opciones(), guardar(donde, pgn), vecinas, menu, nota }.
    * Los cambios no entran en la base hasta que el usuario lo dice; mientras tanto quedan en el borrador.
    */
   function abrirVisor(o) {
@@ -749,7 +749,10 @@
     A.titulo(o.titulo, o.corto);
     A.poner(datos ? el('p', { class: 'nota', text: datos }) : null,
       o.leida.errores.length ? el('p', { class: 'nota', role: 'status', text: 'Aviso: el archivo tiene jugadas que no son legales (' + o.leida.errores.slice(0, 3).join(', ') + '). Se muestra hasta donde la partida es correcta.' }) : null, v.raiz);
-    A.decir(o.dicho + ' ' + (arbol.raiz.coment ? arbol.raiz.coment : 'Posición inicial.'));
+    // Al abrir no se leen los datos de la partida (Daniel, 19/12/2026: ya los ha oído en la lista; si duda, toca a los jugadores). El lector va directo a Siguiente.
+    // Solo se dice el comentario de introducción, si lo hay (un capítulo de libro), detrás de lo que el lector diga de Siguiente.
+    const dicho = [o.nota, A.aj.leerComentarios && arbol.raiz.coment ? arbol.raiz.coment : ''].filter(Boolean).join(' ');
+    if (dicho) A.decir(dicho, { espera: 900 });
     return () => { vig.soltar(); v.destruir(); };
   }
 
@@ -776,7 +779,7 @@
         if (!(await A.confirmar('Borrar la partida', 'Se borra «' + tituloPartida + '» de la base. No se puede deshacer.', 'Borrar'))) return;
         vig.limpia(); await pet((await alm('partidas', 'readwrite')).delete(id)); A.sinGuardia(); A.reemplazar('base/' + p.base); A.decir('Partida borrada.', { espera: 700 });
       } }],
-      dicho: tituloDe(p, ' contra ') + '. Partida ' + (pos + 1) + ' de ' + vecinas.length + '.' + (borrador ? ' Con tus cambios sin guardar.' : ''),
+      nota: borrador ? 'Con tus cambios sin guardar.' : '',
     });
   };
 
@@ -808,7 +811,6 @@
         const y = (donde) => async () => { if (await vig.guardar(donde)) { A.sinGuardia(); A.reemplazar('juego/' + ultima); } };
         return b ? [{ texto: 'Guardar en ' + dichoDe(b.nombre), accion: y('base') }, { texto: 'Guardar en otro sitio', accion: y('otra') }] : [{ texto: 'Guardar en mis bases de datos', accion: y('otra') }];
       },
-      dicho: nombre + '.',
     });
   };
 
