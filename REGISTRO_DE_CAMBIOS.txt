@@ -598,3 +598,4 @@ V47 (19/12/2026). Pulsaciones rápidas de Siguiente al empezar. Pedido de Daniel
   Lo de los nombres leídos y el foco perdido no se ha podido reproducir: queda pendiente del «informe de rapidez» (Información) justo después de que pase.
   Descartado un vigilante que devuelva el foco a la barra: con VoiceOver podría quitar el foco al explorar la pantalla con el dedo.
 - Pruebas: dos pulsaciones con arranque lento simulado (iPhone: dice la primera y hace la segunda); variantes, directo, menús, foco, problemas y torneo: sin errores.
+- PUBLICADA el 19/12/2026 con el sí de Daniel (23:53).
