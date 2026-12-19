@@ -6,7 +6,7 @@
 // Solo se carga al entrar en la pantalla de dictado.
 (function (root) {
   'use strict';
-  const V = '2';   // cambia solo si cambian los archivos de la carpeta voz (no con cada versión de la aplicación)
+  const V = '3';   // cambia solo si cambian los archivos de la carpeta voz (no con cada versión de la aplicación)
   const BASE = new URL('voz/', document.baseURI).href;
   const MODELOS = { es: 'modelo-es.tar.gz' };
   // Ajustes del reconocedor, en lugar de los que trae el modelo. Lo que cambia: una frase se da por acabada a los 0,3 s de silencio (el modelo trae 0,5), para que la jugada
@@ -59,7 +59,8 @@
       w.onerror = (e) => { mal(new Error((e && e.message) || 'no arranca el reconocedor')); };
       w.postMessage({ action: 'set', key: 'logLevel', value: -1 });
       // La dirección del modelo no lleva número de versión: el reconocedor guarda el modelo con ese nombre y, si cambiara, lo volvería a descargar.
-      w.postMessage({ action: 'load', modelUrl: BASE + archivo, wasmUrl: BASE + 'vosk.wasm', conf: CONF });
+      // V35: sin ajustes propios (con ellos, en el iPhone de Daniel no salió ninguna frase); se usan los del modelo, como en la V33.
+      w.postMessage({ action: 'load', modelUrl: BASE + archivo, wasmUrl: BASE + 'vosk.wasm' });
     });
     mia.catch(() => { if (carga === mia) soltarObrero(); });
     return mia;

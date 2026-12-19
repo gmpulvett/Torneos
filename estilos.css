@@ -537,3 +537,8 @@ a.enlaceFila { display: flex; align-items: center; min-height: 48px; font-weight
 .dictado #dicMicro { min-height: 76px; font-size: 1.15rem; }
 .dictado .dicOido { min-height: 1.4em; margin: 0; }
 .dictado .escArriba { justify-content: center; }
+/* Toda la pantalla de dictado cabe sin bajar (Daniel, 19/12/2026: con VoiceOver «Más opciones» quedaba debajo del borde y costaba llegar).
+   El tablero se encoge lo que haga falta y los cuatro botones van de dos en dos. */
+.dictado .escTablero { max-width: max(150px, min(56vh, calc(100dvh - 500px - env(safe-area-inset-bottom, 0px)))); }
+.dictado .botonesDictado { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dictado .botonesDictado button { padding-inline: 8px; min-height: 52px; }

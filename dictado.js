@@ -534,7 +534,7 @@
     const t0 = performance.now();
     function apunta(t) { diario.push(((performance.now() - t0) / 1000).toFixed(1) + ' ' + t); if (diario.length > 500) diario.splice(0, diario.length - 500); try { sessionStorage.setItem('dc.dicDiario', JSON.stringify(diario)); } catch (e) { /* sin sitio */ } }
     async function compartirInforme() {
-      const t = 'Informe del dictado de Ajedrez en vivo (beta)\n' + new Date().toLocaleString('es') + '\n' + navigator.userAgent + '\nReconocedor de voz propio de la aplicación (versión 34): ' + (root.Voz && root.Voz.disponible() ? 'se puede usar' : 'NO se puede usar en este navegador') + '\n' + diario.join('\n');
+      const t = 'Informe del dictado de Ajedrez en vivo (beta)\n' + new Date().toLocaleString('es') + '\n' + navigator.userAgent + '\nReconocedor de voz propio de la aplicación (versión 35): ' + (root.Voz && root.Voz.disponible() ? 'se puede usar' : 'NO se puede usar en este navegador') + '\n' + diario.join('\n');
       if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(t); A.decir('Informe copiado. Pégalo en un mensaje.', { ya: true }); } catch (e) { A.ventana('Informe del dictado', [el('p', { class: 'nota', text: 'Copia este texto y envíalo.' }), el('textarea', { text: t, readonly: '' })]); }
     }
@@ -745,8 +745,8 @@
       catch (e) { apunta('no arranca la escucha: ' + ((e && e.message) || e)); apagarModo('No se ha podido poner en marcha el dictado. Pulsa Dictar para probar otra vez.'); return; }
       preparando = false; pintarMicro(); Voz.nivel(); oidoEn = performance.now();
       fallos = 0; apunta('dictado en marcha (' + (modoVoz === 'fonetico' ? 'columnas con nombre' : 'columnas con letra') + ')'); decir('Dictado en marcha. Di las jugadas.', true);
-      // Para el informe: cada medio minuto sin oír nada se apunta si del micrófono llega sonido (si no llega, el fallo es del micrófono y no del reconocedor).
-      relojLatido = setInterval(() => { if (mio !== turno) return; const n = Voz.nivel(); if (performance.now() - oidoEn > 25000) apunta('sin frases en 30 s; nivel máximo ' + n.pico.toFixed(3) + ', ' + n.trozos + ' trozos de sonido, sonido ' + n.estado); }, 30000);
+      // Para el informe: cada 10 segundos sin oír nada se apunta si del micrófono llega sonido (si no llega, el fallo es del micrófono y no del reconocedor).
+      relojLatido = setInterval(() => { if (mio !== turno) return; if (performance.now() - oidoEn > 9000) { const n = Voz.nivel(); apunta('sin frases en 10 s; nivel máximo ' + n.pico.toFixed(3) + ', ' + n.trozos + ' trozos de sonido, sonido ' + n.estado); } }, 10000);
     }
     function parar() { apagarModo(''); }
     function alternar() {
@@ -891,12 +891,12 @@
         estado,
         el('div', { class: 'escArriba' }, mini.caja), lineaJugadas,
         bMicro, oido,
-        el('div', { class: 'columna' }, bAtras, bBorrar,
+        el('div', { class: 'botonesDictado' }, bAtras, bBorrar,
           el('button', { type: 'button', id: 'dicTerminar', class: 'destacado', text: 'Partida completada', onclick: terminar }),
           el('button', { type: 'button', id: 'dicMas', text: 'Más opciones', onclick: masOpciones })));
       pintar(); pintarMicro();
     }
-    portada(); A.poner(zona); apunta('--- pantalla de dictado abierta (versión 34); reconocedor propio: ' + (root.Voz && root.Voz.disponible() ? 'sí' : 'no') + '; ' + (root.matchMedia && root.matchMedia('(display-mode: standalone)').matches ? 'icono' : 'navegador'));
+    portada(); A.poner(zona); apunta('--- pantalla de dictado abierta (versión 35); reconocedor propio: ' + (root.Voz && root.Voz.disponible() ? 'sí' : 'no') + '; ' + (root.matchMedia && root.matchMedia('(display-mode: standalone)').matches ? 'icono' : 'navegador'));
     return function salir() {
       vivo = false; parar(); clearTimeout(relojCampo);
       document.removeEventListener('visibilitychange', alVolver);

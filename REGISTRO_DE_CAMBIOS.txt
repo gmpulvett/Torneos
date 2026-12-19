@@ -436,3 +436,8 @@ V35 (19/12/2026). Pedido de Daniel: aviso de conexión y clasificación.
   Si la conexión abierta no da ningún dato en tres intentos seguidos, queda solo el respaldo de cada segundo. Lo ya llegado por la conexión no se pide otra vez.
   Prueba: pruebas/directo/prueba_flujo.js (Lichess simulado; con FALLA=1, sin conexión abierta). Las dos, bien. SIN COMPROBAR con Lichess real: que Lichess deje abrir
   esa conexión desde otra web (CORS) y que Safari del iPhone la mantenga. Si no la deja, funciona igual con el respaldo de cada segundo.
+- Dictado (informe de Daniel del 19/12, 12:26, V34 en su iPhone): micrófono abierto y reconocedor listo, pero en 17 s ninguna frase (ni «oído» ni «no es dictado»).
+  En Chrome con voz sintética la V34 acierta 8 de 8, también con el modelo ya guardado: la causa en el iPhone no se reproduce aquí.
+  Lo único de la V34 que toca al reconocedor eran los ajustes propios (0,3 s de silencio, beam 10): QUITADOS, vuelven los del modelo, como en la V33 (voz.js V = 3).
+  Informe: con el dictado en marcha y sin frases, cada 10 s se apunta el nivel del micrófono (antes cada 30), para saber si llega sonido.
+- Pantalla de dictado: todo cabe sin bajar (con VoiceOver «Más opciones» quedaba debajo del borde). Tablero más pequeño según la altura y los cuatro botones de dos en dos.
