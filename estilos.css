@@ -548,3 +548,9 @@ a.enlaceFila { display: flex; align-items: center; min-height: 48px; font-weight
 .opcionFila:has(.sub) { flex-wrap: wrap; }
 .opcionFila:has(.sub) strong { flex: 1 1 auto; }
 .opcionFila .sub { flex: 1 0 100%; order: 3; margin-top: 4px; font-size: .92rem; line-height: 1.35; }
+
+/* Problemas de Lichess (V38): la barra de abajo lleva cuatro botones iguales; debajo del tablero, la línea del problema y, más pequeño, lo último que ha pasado en notación normal. */
+.navPartida.cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); justify-content: stretch; }
+@media (orientation: landscape) and (min-width: 640px), (min-width: 900px) { .navPartida.cuatro { grid-template-columns: repeat(4, minmax(0, 150px)); justify-content: center; } }
+.problema .estado { font-size: 1rem; }
+.problema .detalleProblema { margin: 2px 0 0; min-height: 1.4em; }

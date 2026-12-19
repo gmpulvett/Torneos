@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "fecha": "2026-12-19",
+      "titulo": "Problemas de Lichess",
+      "texto": "Nueva sección en el menú principal: Problemas de Lichess. Eliges un tema (ataque doble, clavada, mates, finales y muchos más) y un nivel, del más fácil al más difícil. Haces la jugada en el tablero: si es la buena, el rival responde y sigues; si no, te lo dice y pruebas otra. Al resolverlo sale el siguiente. La aplicación recuerda por dónde vas en cada tema y nivel. Los problemas se guardan en el teléfono la primera vez que entras y después funcionan sin internet. No hace falta cuenta de Lichess."
+    },
+    {
       "fecha": "2026-12-18",
       "titulo": "Dictado por voz rehecho: ya no depende del dictado del teléfono",
       "texto": "El dictado de partidas (Tablero de análisis, «Dictar una partida por voz») lleva ahora su propio reconocedor de voz, hecho solo para jugadas de ajedrez. Pulsas Dictar una vez y queda escuchando hasta que lo pares, sin cortes. Las columnas se dicen con su nombre: «Eva cuatro», «caballo Félix tres». Si hablas de otra cosa, no apunta nada. La primera vez descarga el reconocedor, unos 40 megas; después funciona también sin internet, y nada de lo que dices sale del teléfono. Se recomienda usar auriculares con micrófono."
@@ -244,6 +249,19 @@
         "Mejor con auriculares con micrófono, hablando pausado y claro, y en un sitio sin ruido. En iPhone y iPad, sin auriculares, el teléfono baja el volumen del lector de pantalla mientras el micrófono está abierto: las jugadas se apuntan igual, y al parar el dictado el volumen vuelve.",
         "La primera vez, el teléfono pide permiso para usar el micrófono y la aplicación descarga su reconocedor de voz, unos 40 megas. Queda guardado, y desde entonces el dictado funciona también sin internet. La voz se reconoce dentro del teléfono: nada de lo que dices se envía a ningún sitio.",
         "En «Más opciones» puedes añadir una jugada a mano o escribirla con el teclado («e4», «Cf3»). La partida solo se termina con el botón «Partida completada»."
+      ]
+    },
+    {
+      "titulo": "Problemas de Lichess",
+      "texto": [
+        "Está en el menú principal. La primera vez que entras, los problemas se guardan en el teléfono (hace falta internet solo esa vez); después funcionan sin conexión.",
+        "Elige un tema y después un nivel. Hay cinco niveles, de «Los más fáciles» a «Los más difíciles», según la puntuación que cada problema tiene en Lichess. Arriba del todo, «Continuar» te lleva al último tema y nivel que usaste, por el problema en el que te quedaste.",
+        "Al abrir un problema se dice su nivel, quién juega y la última jugada del rival. El tablero sale con tu bando abajo. Para mover, toca tu pieza y después la casilla a la que va.",
+        "Si la jugada es la buena, el rival responde solo y se dice «Correcto», su respuesta y «Te toca». Si no lo es, la jugada no se hace y puedes probar otra.",
+        "Al resolverlo se dice si ha sido a la primera o con ayuda o algún fallo, y sale el problema siguiente. Si prefieres que se quede en pantalla hasta que pulses Siguiente, cámbialo en Ajustes generales, Problemas.",
+        "Abajo hay cuatro botones: Pista dice qué pieza hay que mover; Solución dice las jugadas que faltan; Repetir vuelve a decir el problema; Siguiente pasa a otro sin resolver este.",
+        "Arriba, Blancas y Negras dicen las piezas de cada bando, y el botón del altavoz lee la posición entera.",
+        "Lo que llevas resuelto se guarda solo en este teléfono. No va en el respaldo de las bases: si cambias de teléfono o borras la aplicación, se empieza de nuevo."
       ]
     }
   ],

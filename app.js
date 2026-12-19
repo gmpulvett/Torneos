@@ -61,6 +61,8 @@
     compLichess: false, compTiempos: false, portaDias: 30, portaMax: 100, alInstante: 'auto',
     // Solo Android: quién dice las jugadas y los avisos ('lector' = TalkBack; 'telefono' = la voz del propio teléfono) y a qué velocidad habla esa voz.
     vozAndroid: 'lector', velVoz: 1.2, mudosAndroid: true,
+    // Problemas: al resolver uno se pasa solo al siguiente.
+    probAuto: true,
   };
   function leer(clave, defecto) { try { const t = localStorage.getItem(clave); return t ? JSON.parse(t) : defecto; } catch (e) { return defecto; } }
   function guardar(clave, valor) { try { localStorage.setItem(clave, JSON.stringify(valor)); return true; } catch (e) { return false; } }
@@ -486,10 +488,10 @@
     return null;
   }
   // Las secciones que se abren desde el menú principal: su botón Volver devuelve al menú.
-  const DEL_MENU = ['bases', 'portapapeles', 'tiempo', 'clases', 'ajustes', 'ayuda', 'acerca'];
+  const DEL_MENU = ['bases', 'problemas', 'portapapeles', 'tiempo', 'clases', 'ajustes', 'ayuda', 'acerca'];
   // Pantallas que cuelgan de una sección del menú.
-  const CUELGA = { busca: 'bases', reloj: 'tiempo', crono: 'tiempo', novedades: 'acerca', escaner: 'tablero', dictar: 'tablero' };
-  const DE_PASO = ['ajustes', 'ayuda', 'acerca', 'novedades', 'clases', 'portapapeles', 'tiempo', 'reloj', 'crono', 'bases', 'busca', 'base', 'clasificacion'];
+  const CUELGA = { busca: 'bases', reloj: 'tiempo', crono: 'tiempo', novedades: 'acerca', escaner: 'tablero', dictar: 'tablero', problema: 'problemas' };
+  const DE_PASO = ['ajustes', 'ayuda', 'acerca', 'novedades', 'clases', 'portapapeles', 'tiempo', 'reloj', 'crono', 'bases', 'busca', 'base', 'clasificacion', 'problemas'];
   // abiertaDelMenu: la sección que se abrió desde ahí; a la que se llega por otro camino (los ajustes, desde una partida), Volver regresa a donde se estaba.
   let menuTras = null, abiertaDelMenu = null;
   function abrirMenu(seccion) {
@@ -506,7 +508,7 @@
   function pantallaDeArriba(aqui) {
     if (App.arriba != null) return App.arriba;
     const p = aqui.split('/'); if (CUELGA[p[0]]) return CUELGA[p[0]];
-    if ((p[0] === 'ajustes' || p[0] === 'ayuda' || p[0] === 'bases') && p.length > 1) return p.slice(0, -1).join('/');
+    if ((p[0] === 'ajustes' || p[0] === 'ayuda' || p[0] === 'bases' || p[0] === 'problemas') && p.length > 1) return p.slice(0, -1).join('/');
     if (p[0] === 'base' || p[0] === 'juego') return 'bases';
     if (p[0] === 'clasificacion') return p.length > 2 ? p.slice(0, 2).join('/') : 'torneo/' + p[1];
     return '';

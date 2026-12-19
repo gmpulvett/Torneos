@@ -475,3 +475,28 @@ V37 (19/12/2026). Android con TalkBack. Pedido de Daniel: que en Android se lea 
 - Daniel (19/12, 14:56): Siguiente debe decir su nombre al llegar, callar al pulsarlo seguido y volver a decirlo solo al ir a otro sitio y volver, también en Android.
   Por eso «Callar el nombre de Siguiente y Anterior después de pulsarlos» queda ACTIVADO de fábrica en Android (mismo mecanismo que en iPhone). Riesgo sin comprobar: que TalkBack diga «sin etiqueta» o «botón»; entonces se desactiva el ajuste.
 - Publicada con el sí de Daniel (14:56).
+
+V38 (19/12/2026). Problemas de Lichess. Pedido de Daniel: como en el programa del ordenador, sin sesión, guardados en el teléfono y recordando lo resuelto.
+- Menú principal: «Problemas de Lichess», detrás de Tablero de análisis. Rutas: problemas (temas), problemas/TEMA (niveles), problema/TEMA/NIVEL. Archivo nuevo problemas.js (window.Problemas),
+  que se trae solo al entrar (guion, en vistas.js). Ajuste nuevo aj.probAuto (Ajustes generales, Problemas), activado de fábrica: al resolver se pasa solo al siguiente.
+- Temas y niveles: los 61 temas de TemasDeProblemas del programa de escritorio, en su mismo orden y con sus mismos nombres, y sus cinco dificultades.
+  Como aquí no se pide a Lichess, cada nivel es una franja de la puntuación del problema: hasta 1049, 1050-1349, 1350-1649, 1650-1949 y 1950 o más (centradas en 900, 1200, 1500, 1800 y 2100,
+  que es lo que da Lichess sin cuenta para sus cinco dificultades).
+- Datos: carpeta problemas (un .txt por tema e indice.json). 59.767 problemas (39.656 distintos; un problema puede estar en varios temas), 5,1 megas; hasta 200 por tema y nivel (400 en «mezclados»).
+  Línea: «nivel id puntuación FEN(4 campos)|jugadas UCI»; la primera jugada es la del rival, como en la colección de Lichess. Ordenados por puntuación dentro de cada nivel.
+  Niveles con menos de 200 porque Lichess no tiene más de calidad: coronación menor, captura al paso, enroque, mate en cinco (el más fácil), mate de la coz, de Anastasia, de Boden y de los dos alfiles.
+  Lichess tiene 13 temas más nuevos que no están en el programa de escritorio (discoveredCheck, operaMate, pillsburysMate, epauletteMate, cornerMate, etc.): NO se han puesto; lo decide Daniel.
+- Cómo se rehacen: tareas/problemas.py (lee el CSV de database.lichess.org, CC0). Desde la nube no se llega a esa web: lo hace GitHub en la rama «problemas-construir»
+  (su .github/workflows/problemas.yml se lanza al subir a esa rama y deja el resultado en la rama «problemas-datos»; unos 5 minutos). Luego se copia la carpeta a la aplicación.
+  Selección: popularidad 60 o más y desviación 120 o menos; primero los «buenos» (desviación ≤85, ≥300 veces jugado, popularidad ≥85), elegidos con un azar fijo por id.
+- Guardado en el teléfono: problemas.js baja los 61 archivos la primera vez que se entra (de cuatro en cuatro, sin bloquear la lista) al almacén «problemas-1» (Cache API) y marca dc.probBajado.
+  sw.js no toca nada de /problemas/ (ni lo guarda dos veces ni borra ese almacén). indice.json: red primero; copia en dc.probIndice para cuando no hay internet.
+- Lo hecho: localStorage dc.problemas = { p: { 'tema/nivel': [por cuál va, resueltos a la primera, resueltos con ayuda o fallo] }, ult: [tema, nivel] }. Solo en el dispositivo; NO va en el respaldo (decisión de Daniel).
+- El problema: el lector cae en la línea del problema («Problema 6, nivel 1500. Juegan las blancas. Última jugada del rival: …»). Jugada buena: suena, responde el rival y se dice de una vez
+  «Correcto. El rival responde …. Te toca.» llevando el lector a esa línea (igual que la jugada a mano del visor). Jugada mala: no se hace, «…: no es la jugada. Prueba otra.»
+  Otro mate distinto del de la solución también vale. Al resolver: «Resuelto a la primera.» o «Resuelto, con ayuda o con algún fallo.» y, seguido, el enunciado del siguiente.
+  Barra de abajo: Pista (qué pieza mover), Solución (dice lo que falta), Repetir, Siguiente (lo deja sin contar). Arriba, Blancas y Negras dicen las piezas de cada bando; Leer posición, la entera.
+  En pantalla siempre notación normal; el fonético solo se oye. Nivel terminado: pasar a otro nivel, empezar de nuevo o elegir otro tema.
+- Pruebas: pruebas/problemas/validar.js (todas las jugadas de los 59.767 con chess.js: 0 fallos), prueba_problemas.js iphone|android (36 comprobaciones cada uno, todas bien), prueba_sin_internet.js (con sw.js).
+  recorrer_menus y comparar_foco: sin errores de página.
+- SIN COMPROBAR: VoiceOver y TalkBack reales (sobre todo, que tras la jugada buena el lector lea la línea del problema una sola vez y que al pasar solo al siguiente no se pise con la casilla).

@@ -908,6 +908,9 @@
       { k: 'pais', t: 'País de preferencia', ops: [['', 'Ninguno']].concat(PAISES.map((p) => [p[0], p[1]])) },
       { k: 'velRepro', t: 'Velocidad de la reproducción automática', ops: [[1, 'Una jugada cada segundo'], [2, 'Una jugada cada 2 segundos'], [3, 'Una jugada cada 3 segundos'], [5, 'Una jugada cada 5 segundos'], [8, 'Una jugada cada 8 segundos']] }],
     'La velocidad solo cuenta para el botón Reproducir. Con Siguiente y Anterior la jugada sale al instante.'],
+    ['problemas', 'Problemas', [
+      { k: 'probAuto', t: 'Pasar solo al problema siguiente al resolverlo' }],
+    'Activado, al resolver un problema se dice «Resuelto» y sale el siguiente. Desactivado, el problema resuelto se queda en pantalla hasta que pulses Siguiente.'],
     ['compartir', 'Exportar y compartir', [
       { k: 'compTiempos', t: 'Ofrecer los tiempos del reloj al exportar' },
       { k: 'compLichess', t: 'Ofrecer el análisis de Lichess al exportar' }],
@@ -993,6 +996,17 @@
     await guion('voz.js'); await guion('dictado.js'); if (!sigue()) return;
     return window.Dictado.abrir(args, sigue);
   };
+  // Problemas de Lichess, guardados en el teléfono. Su archivo también se trae solo al entrar.
+  R.problemas = async function (args, sigue) {
+    A.titulo('Problemas de Lichess', 'Problemas'); A.cargando('Preparando los problemas');
+    await guion('problemas.js'); if (!sigue()) return;
+    return window.Problemas.listas(args, sigue);
+  };
+  R.problema = async function (args, sigue) {
+    A.titulo('Problema'); A.cargando('Preparando el problema');
+    await guion('problemas.js'); if (!sigue()) return;
+    return window.Problemas.problema(args, sigue);
+  };
   R.novedades = async function (args, sigue) {
     A.titulo('Novedades'); const c = await cargarContenido(); if (!sigue()) return;
     const n = c.novedades || [];
@@ -1032,6 +1046,7 @@
       } }),
       el('section', { class: 'bloque' }, el('h2', { text: 'Datos y licencias' }),
         el('p', { text: 'Las retransmisiones vienen de Lichess, que publica sus datos de forma abierta.' }),
+        el('p', { text: 'Los problemas son de la colección pública de Lichess, de uso libre (licencia CC0). Van guardados en el teléfono y no usan tu cuenta de Lichess.' }),
         el('p', null, 'El motor de análisis es Stockfish 19, software libre con licencia GPL versión 3. Su código fuente está en ', el('a', { href: 'https://github.com/nmrugg/stockfish.js', target: '_blank', rel: 'noopener', text: 'github.com/nmrugg/stockfish.js' }), '.'),
         el('p', { text: 'Las reglas del juego usan chess.js, de Jeff Hlywa, con licencia BSD. Las piezas son el juego «cburnett», de Colin M. L. Burnett, con licencia libre.' })));
   };
