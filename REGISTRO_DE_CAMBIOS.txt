@@ -614,3 +614,7 @@ El texto que se manda es correcto (sin nada entre esas casillas). Sospechas: Voi
 - partida.js leerLargo: mientras se lee la posición, el resumen o un jugador, los relojes no se repintan (P.lecturaHasta, 110 ms por letra, máximo 40 s); al pasar a otra jugada o al
   terminar, vuelven al segundo exacto. El botón pulsado se queda sin nombre mientras se lee (como Siguiente) y lo recupera al salir de él o al terminar.
 - Pruebas: reloj quieto durante la lectura y al día después; botón sin nombre leyendo y con nombre al salir; variantes, directo, menús y foco sin errores. SIN COMPROBAR con VoiceOver real.
+- Añadido antes de publicar: desde la V45 la aplicación pedía las voces del teléfono (speechSynthesis.getVoices) nada más abrirse. Daniel cree que «Leer posición» iba bien hasta
+  la V40-45 (no lo usaba desde hace varias versiones). Ahora no se toca la voz del teléfono al abrir: solo al reproducir una partida con comentarios, en Ajustes de lectura o al probarla
+  (app.js mirarVoces perezoso). La primera vez que se pide elegir voz, si el teléfono aún no las ha dado, se espera 700 ms.
+- PUBLICADA el 20/12/2026 con el sí de Daniel (00:34).

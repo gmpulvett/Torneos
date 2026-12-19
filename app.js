@@ -88,12 +88,18 @@
   if (typeof aj.vozRepro !== 'string') aj.vozRepro = DEFECTO.vozRepro;
   // ---------- Voces del teléfono (para la reproducción automática) ----------
   // La lista llega tarde en algunos teléfonos: se pide al arrancar y se vuelve a mirar cuando avisa de que ha cambiado.
-  let voces = [];
-  function mirarVoces() { try { voces = window.speechSynthesis.getVoices() || []; } catch (e) { voces = []; } }
-  if ('speechSynthesis' in window) { mirarVoces(); try { window.speechSynthesis.addEventListener('voiceschanged', mirarVoces); } catch (e) { /* nada */ } }
+  // No se pregunta nada a la voz del teléfono al abrir la aplicación (Daniel, 20/12/2026: desde la V45, que lo hacía al arrancar, VoiceOver se cortaba al leer la posición):
+  // solo cuando de verdad hace falta (reproducir una partida con comentarios, Ajustes de lectura, probar la voz).
+  let voces = [], escuchando = false;
+  function mirarVoces() {
+    try {
+      voces = window.speechSynthesis.getVoices() || [];
+      if (!escuchando) { escuchando = true; window.speechSynthesis.addEventListener('voiceschanged', () => { try { voces = window.speechSynthesis.getVoices() || []; } catch (e) { /* nada */ } }); }
+    } catch (e) { voces = []; }
+  }
   /** Las voces en español del teléfono, sin repetidas, por nombre. */
   function vocesEnEspanol() {
-    if (!voces.length) mirarVoces();
+    if (!voces.length && 'speechSynthesis' in window) mirarVoces();
     const vistas = new Set();
     return voces.filter((v) => /^es([-_]|$)/i.test(v.lang) && !vistas.has(v.voiceURI) && vistas.add(v.voiceURI)).sort((a, b) => a.name.localeCompare(b.name, 'es'));
   }

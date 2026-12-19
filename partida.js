@@ -650,7 +650,8 @@
     function alternarRepro() {
       if (P.repro) { detenerRepro(); A.decir('Reproducción en pausa.'); return; }
       if (!N.siguiente(P.nodo)) { A.decir(ultimaDicha()); return; }
-      if (VOZ && !aj.vozReproElegida && conComentarios()) { elegirVozPrimeraVez(); return; }
+      // Las voces se piden ahora, no al abrir la aplicación; algunos teléfonos tardan un momento en darlas.
+      if (VOZ && !aj.vozReproElegida && conComentarios()) { if (A.vocesEnEspanol().length) elegirVozPrimeraVez(); else setTimeout(elegirVozPrimeraVez, 700); return; }
       const ritmo = aj.velRepro * 1000;
       // La voz del teléfono solo en partidas con al menos un comentario (Daniel, 19/12/2026, 23:16). Sin comentarios, el lector de siempre al ritmo elegido.
       P.conVoz = VOZ && conComentarios();
