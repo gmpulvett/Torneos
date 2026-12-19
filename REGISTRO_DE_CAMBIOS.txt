@@ -472,3 +472,6 @@ V37 (19/12/2026). Android con TalkBack. Pedido de Daniel: que en Android se lea 
 - REGLA de Daniel (19/12/2026): desde ahora, cada ajuste de la aplicación se hace y se prueba pensando en iPhone y en Android a la vez.
 - pruebas/android/comparar_foco.js: 15 pantallas, menú principal, partida nueva, jugada a mano, motor y menú de la partida, en iPhone y Android simulados:
   el foco cae en el mismo sitio y cada botón dice lo mismo en los dos; la única diferencia es el ajuste «Sonar aunque el iPhone esté en silencio» (solo iPhone). Ningún control sin nombre.
+- Daniel (19/12, 14:56): Siguiente debe decir su nombre al llegar, callar al pulsarlo seguido y volver a decirlo solo al ir a otro sitio y volver, también en Android.
+  Por eso «Callar el nombre de Siguiente y Anterior después de pulsarlos» queda ACTIVADO de fábrica en Android (mismo mecanismo que en iPhone). Riesgo sin comprobar: que TalkBack diga «sin etiqueta» o «botón»; entonces se desactiva el ajuste.
+- Publicada con el sí de Daniel (14:56).

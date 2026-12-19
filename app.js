@@ -60,7 +60,7 @@
     pais: '', velRepro: 3, lichess: false, verEvals: false,
     compLichess: false, compTiempos: false, portaDias: 30, portaMax: 100, alInstante: 'auto',
     // Solo Android: quién dice las jugadas y los avisos ('lector' = TalkBack; 'telefono' = la voz del propio teléfono) y a qué velocidad habla esa voz.
-    vozAndroid: 'lector', velVoz: 1.2, mudosAndroid: false,
+    vozAndroid: 'lector', velVoz: 1.2, mudosAndroid: true,
   };
   function leer(clave, defecto) { try { const t = localStorage.getItem(clave); return t ? JSON.parse(t) : defecto; } catch (e) { return defecto; } }
   function guardar(clave, valor) { try { localStorage.setItem(clave, JSON.stringify(valor)); return true; } catch (e) { return false; } }
