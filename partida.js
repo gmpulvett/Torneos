@@ -130,7 +130,7 @@
       // Mientras el sonido arranca por primera vez (iPhone), la jugada que se acaba de pedir todavía no se ha dicho: otra pulsación la pisaría y se oiría solo la segunda.
       // Android: el botón conserva siempre su nombre. TalkBack no lo repite al pulsar (nada cambia en él) y, al tocarlo con el dedo, dice cuál es; sin nombre diría «sin etiqueta».
       // Ajuste de Android «Callar el nombre de Siguiente y Anterior después de pulsarlos» (activado de fábrica): se quedan mudos igual que en iPhone; desactivado, conservan siempre el nombre.
-      const b = boton(dibujo, texto, texto, A.esAndroid && !aj.mudosAndroid ? () => { P.esperaExtra = 0; accion(); } : () => { if (P.arrancando) { A.apuntar('toque ignorado: el sonido está arrancando'); return; } P.pulsado = b; P.esperaExtra = b.getAttribute('aria-label') === MUDO ? 0 : 450; callar(); accion(); P.esperaExtra = 0; });
+      const b = boton(dibujo, texto, texto, A.esAndroid && !aj.mudosAndroid ? () => { P.esperaExtra = 0; accion(); } : () => { if (P.arrancando) { A.apuntar('toque ignorado: el sonido está arrancando'); return; } P.esperaExtra = b.getAttribute('aria-label') === MUDO ? 0 : 450; callar(); accion(); P.esperaExtra = 0; });
       let vuelve = null;
       function hablar() { clearTimeout(vuelve); vuelve = null; if (b.getAttribute('aria-label') !== texto) { b.setAttribute('aria-label', texto); b.removeAttribute('aria-roledescription'); } }
       function callar() {
@@ -141,8 +141,7 @@
         const tardio = () => { if (performance.now() < (P.hablaHasta || 0)) vuelve = setTimeout(tardio, 1000); else hablar(); };
         clearTimeout(vuelve); vuelve = setTimeout(tardio, 8000);
       }
-      // Al devolver el lector al botón tras arrancar el sonido (V56), el botón se suelta un instante: no recupera su nombre por eso.
-      b.addEventListener('blur', () => { if (!P.reenfocando) hablar(); }); mudos.push(hablar);
+      b.addEventListener('blur', hablar); mudos.push(hablar);
       return b;
     }
     // Al llevar el lector a cualquier otra cosa de la pantalla, los botones recuperan su nombre.
@@ -533,24 +532,6 @@
               // Al arrancar, el iPhone cambia su modo de sonido y VoiceOver vuelve a anunciar el botón en el que está (Daniel oyó «web») y se comía la primera jugada.
               // Se deja pasar ese anuncio antes de decirla. Solo pasa con la primera jugada después de abrir la aplicación o de volver a ella.
               const t = Math.max(650, espera + extra - ms);
-              // V56 (Daniel, 20/12/2026): al cambiar el iPhone de modo de sonido, VoiceOver saca su cursor del botón y lo deja en la página («web»):
-              // los toques siguientes no llegaban a ningún sitio hasta volver a buscar Siguiente con el dedo. Antes de decir la jugada, el foco vuelve
-              // al botón pulsado (sigue callado, así que no se oye su nombre). Si el usuario ya se ha ido a otra cosa de la pantalla, no se toca.
-              const boton = P.pulsado;
-              const devolver = (cuando) => {
-                if (!boton || !boton.isConnected || !nav.isConnected || A.conVentana() || P.nodo !== dicho || P.pulsado !== boton) return;
-                const act = document.activeElement;
-                if (act && act !== boton && act !== document.body && act !== document.documentElement) return;
-                P.reenfocando = true;
-                if (act === boton) boton.blur();
-                requestAnimationFrame(() => { try { boton.focus({ preventScroll: true }); } finally { P.reenfocando = false; } A.apuntar('lector devuelto al botón tras arrancar el sonido (' + cuando + ')'); });
-                setTimeout(() => { P.reenfocando = false; }, 600);
-              };
-              setTimeout(() => devolver('antes de la jugada'), Math.max(0, t - 300));
-              // V57: a veces VoiceOver suelta el botón un poco más tarde, cuando ya se ha devuelto (informe de Daniel, 20/12/2026, 13:33: el siguiente toque cayó
-              // en la casilla Eva uno). Se devuelve otra vez cuando la jugada ya se ha dicho; si tiene comentario, cuando se ha podido leer, para no cortarlo.
-              // Solo si no se ha vuelto a pulsar nada (P.nodo y P.pulsado siguen igual).
-              setTimeout(() => devolver('después de la jugada'), comentDe(dicho) ? Math.max(t + 1300, (P.hablaHasta || 0) - performance.now()) : t + 1300);
               if (P.nodo === dicho && nav.isConnected) { A.decir(texto, { ya: true, espera: t }); conComent(t); }
             });
           } else { A.decir(texto, { ya: true, espera: espera + extra }); conComent(espera + extra); }
@@ -921,7 +902,7 @@
         apartado('Compartir y exportar', () => columna(orden('Compartir el PGN de esta partida', () => cfg.exportar && cfg.exportar()), cfg.exportarMas ? orden('Exportar la ronda o el torneo', cfg.exportarMas) : null,
           orden('Compartir esta posición como imagen', compartirImagen), orden('Compartir esta posición en FEN', compartirFen), orden('Copiar esta posición en FEN', copiarFen))),
         apartado('Tablero y ajustes', () => columna(orden(aj.soloTablero ? 'Mostrar la notación' : 'Ver solo el tablero', alternarSolo),
-          rapido('sonido', 'Sonido de la pieza al caer'), rapido('vibracion', 'Vibración al mover la pieza'),
+          rapido('sonido', 'Sonido de la pieza al caer'), window.Sonido && window.Sonido.esApple ? rapido('sonarEnSilencio', 'Sonar aunque el iPhone esté en silencio', () => A.decir((aj.sonarEnSilencio ? 'Activado' : 'Desactivado') + '. Se aplica la próxima vez que cierres y abras la aplicación.')) : null, rapido('vibracion', 'Vibración al mover la pieza'),
           rapido('fonetico', 'Lenguaje fonético al leer las jugadas', () => { reconstruir(); pintar(); }),
           cfg.propia ? rapido('leerComentarios', 'Leer los comentarios de la partida', pintar) : null,
           rapido('cuadroVar', 'Cuadro para elegir la variante'),

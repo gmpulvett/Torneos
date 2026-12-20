@@ -690,3 +690,10 @@ V57 (20/12/2026). Segunda vuelta del foco tras arrancar el sonido. Informes de D
 - partida.js devolver(): el foco vuelve al botón antes de la jugada y otra vez 1,3 s después de decirla (con comentario, cuando se ha podido leer, P.hablaHasta).
   Solo si no se ha pulsado nada más (P.nodo y P.pulsado iguales) ni se está en otra cosa. Informe: «(antes de la jugada)» y «(después de la jugada)».
 - PUBLICADA el 20/12/2026 con el sí de Daniel (13:35).
+
+V58 (20/12/2026). Fuera las vueltas del foco (V56 y V57) y ajuste de sonido en silencio a mano. Pedido de Daniel (13:51).
+- Informe de la V57: el foco se devolvió dos veces y aun así ningún toque llegó durante 7 s. Tras el cambio de modo de audio, VoiceOver deja el cursor fuera
+  de la página y no sigue el foco que pone la aplicación. Se quita ese código (P.pulsado, P.reenfocando, devolver). Se mantiene el toque ignorado de la V53.
+- Menú de la partida, «Tablero y ajustes»: «Sonar aunque el iPhone esté en silencio» (solo iPhone y iPad), para la prueba de Daniel: con él desactivado,
+  sesión de audio «ambient» en vez de «playback». Si así VoiceOver no se pierde, el culpable es el modo «playback».
+- PUBLICADA el 20/12/2026 con el sí de Daniel (13:51).
