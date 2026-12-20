@@ -618,3 +618,10 @@ El texto que se manda es correcto (sin nada entre esas casillas). Sospechas: Voi
   la V40-45 (no lo usaba desde hace varias versiones). Ahora no se toca la voz del teléfono al abrir: solo al reproducir una partida con comentarios, en Ajustes de lectura o al probarla
   (app.js mirarVoces perezoso). La primera vez que se pide elegir voz, si el teléfono aún no las ha dado, se espera 700 ms.
 - PUBLICADA el 20/12/2026 con el sí de Daniel (00:34).
+
+V50 (20/12/2026). «Leer posición» se callaba a las cuatro o cinco piezas. (Una primera V50, que llevaba el lector a un texto con la posición, se descartó sin publicar: Daniel quiere el foco en el botón.)
+- Prueba de Daniel (01:15-01:18): sin mover nada, la lee entera, también en una partida en juego; en cuanto pasa jugadas (suenan piezas), se corta. Cortes a unos 4-5 s del último golpe.
+- Causa probable: en iPhone, unos segundos después de sonar una pieza el teléfono suelta el sonido de la aplicación (audioSession «playback») y ese cambio corta lo que dice VoiceOver.
+- sonido.js mantener: dentro de una partida, tras el primer golpe queda un sonido de fondo inaudible (ruido a 0,0001 en bucle) para que el teléfono no suelte el sonido. Solo Apple con
+  sonarEnSilencio; se para al ocultar la aplicación y al salir de la partida (partida.js destruir). Lo de la V49 (relojes quietos y botón sin nombre al leer) sigue.
+- Pruebas: dos pulsaciones, variantes, directo, menús y problemas sin errores. SIN COMPROBAR en iPhone real (ni el corte ni si cambia algo del volumen).

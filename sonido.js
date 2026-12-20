@@ -115,7 +115,7 @@
     if (!ctx || ctx.state !== 'running' || !marcaReloj) return false;
     return performance.now() - marcaReloj > 600 && ctx.currentTime - marcaAudio < 0.05;
   }
-  function rehacer() { try { ctx.close(); } catch (e) { /* ya cerrado */ } ctx = null; despierto = false; firme = false; hechos = {}; preparando = false; marcaReloj = 0; rehechos++; }
+  function rehacer() { fondo = null; try { ctx.close(); } catch (e) { /* ya cerrado */ } ctx = null; despierto = false; firme = false; hechos = {}; preparando = false; marcaReloj = 0; rehechos++; }
   function contexto() {
     if (!ctx) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
@@ -176,13 +176,31 @@
     setTimeout(paso, 300);
   }
   function sonar(c, clave) { const s = c.createBufferSource(); s.buffer = hechos[clave]; s.connect(c.destination); s.start(0); }
+  /**
+   * Sonido de fondo inaudible mientras se está en una partida (Daniel, 20/12/2026). En iPhone, unos segundos después de que suene una pieza, el teléfono
+   * suelta el sonido de la aplicación, y ese cambio cortaba lo que VoiceOver estuviera diciendo («Leer posición» se callaba a las cuatro o cinco piezas,
+   * solo si antes habían sonado piezas; sin mover nada, la leía entera). Con un hilo de sonido muy por debajo de lo que se oye, el teléfono no lo suelta
+   * y no hay cambio que corte a VoiceOver. Solo en iPhone y iPad con «Sonar aunque el iPhone esté en silencio»; se para al salir de la partida o al ocultar la aplicación.
+   */
+  let fondo = null;
+  const enPartida = () => document.documentElement.classList.contains('enPartida');
+  function mantener(si) {
+    if (!si) { if (fondo) { try { fondo.stop(); } catch (e) { /* ya parado */ } fondo = null; } return; }
+    if (!esApple || !enSilencio || fondo || !ctx || ctx.state !== 'running' || document.hidden) return;
+    try {
+      const b = ctx.createBuffer(1, F, F), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.0001;
+      const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.connect(ctx.destination); s.start(0); fondo = s;
+    } catch (e) { fondo = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) mantener(false); });
   function tocar(clave, fabricar) {
     const c = contexto(); if (!c) return;
     try {
       guardar(c, clave, fabricar);
       // Si el sonido todavía está arrancando, se espera a que arranque en vez de perder el golpe.
-      if (c.state === 'running') sonar(c, clave);
-      else { const p = c.resume(); if (p && p.then) p.then(() => sonar(c, clave), () => {}); else sonar(c, clave); }
+      if (c.state === 'running') { sonar(c, clave); if (enPartida()) mantener(true); }
+      else { const p = c.resume(); if (p && p.then) p.then(() => { sonar(c, clave); if (enPartida()) mantener(true); }, () => {}); else sonar(c, clave); }
     } catch (e) { /* sin sonido: la app sigue */ }
   }
   // ----- Vibración -----
@@ -202,7 +220,7 @@
   let toma = 0;
   window.Sonido = {
     /** Se llama en el primer toque: los móviles no dejan sonar nada antes. */
-    despertar, vibrar, arranque,
+    despertar, vibrar, arranque, mantener,
     /** Para la prueba de Ajustes: en qué estado está el sonido de este dispositivo. */
     estado() { const c = contexto(); return !c ? 'sin' : c.state; },
     esApple,
