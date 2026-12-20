@@ -389,7 +389,7 @@
   const vista = $('#vista'), h1 = $('#titulo'), btnAtras = $('#btnAtras'), btnLeer = $('#btnLeer'), btnPiezas = $('#btnPiezas'), btnPartida = $('#btnPartida'), btnCerrar = $('#btnCerrar'), menu = $('#menu');
   const btnPAnt = $('#bPartidaAnt'), btnPSig = $('#bPartidaSig');
   /** corto: lo que cabe en la barra de arriba cuando el título entero no cabe. */
-  function titulo(t, corto) { h1.textContent = corto || t; document.title = t + ' · Ajedrez en vivo'; }
+  function titulo(t, corto) { h1.textContent = nombreDicho(corto || t); document.title = t + ' · Ajedrez en vivo'; }
   /** Pone el contenido de la pantalla (se saltan los huecos). */
   function poner(...hs) { estrenar(); puesta = performance.now(); vista.replaceChildren(...hs.flat().filter((x) => x != null && x !== false)); }
   /** Los nombres de ronda de Lichess vienen en inglés. */
@@ -671,10 +671,13 @@
     SLO: 'Eslovenia', SRB: 'Serbia', SUI: 'Suiza', SVK: 'Eslovaquia', SWE: 'Suecia', TUR: 'Turquía', UAE: 'Emiratos Árabes Unidos', UKR: 'Ucrania', URU: 'Uruguay', USA: 'Estados Unidos',
     UZB: 'Uzbekistán', VEN: 'Venezuela', VIE: 'Vietnam', WLS: 'Gales' };
   const tituloDicho = (t) => TITULOS[String(t || '').toUpperCase()] || (t ? String(t).split('').join(' ') : '');
+  // Iniciales pegadas («Sethuraman, S.P.»): la voz española de VoiceOver leía «S.P.» como «servicio público» (Daniel, 20/12/2026).
+  // Se separan («S. P.») en todo lo que se lee de un nombre, y así se oye cada inicial.
+  const nombreDicho = (s) => String(s == null ? '' : s).replace(/(^|[^\p{L}])(\p{Lu})\.(?=\p{Lu})/gu, '$1$2. ').replace(/(^|[^\p{L}])(\p{Lu})\.(?=\p{Lu})/gu, '$1$2. ');
   const paisDicho = (f) => FEDERACIONES[String(f || '').toUpperCase()] || (f ? String(f).split('').join(' ') : '');
 
   const App = window.App = {
-    foco: null, focoSel: null, arriba: null, tituloDicho, paisDicho,
+    foco: null, focoSel: null, arriba: null, tituloDicho, paisDicho, nombreDicho,
     N, $, el, icono, aj, DEFECTO, esAndroid, callarTelefono, ponerAjuste, vigilar, borradores, portapapeles, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, decirSeguido, hablando, vocesEnEspanol, vozElegida, opsVozRepro, OPS_VEL_REPRO, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
     libre, conVentana, otraVez: () => navegar(), apuntar, informe,
     vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },

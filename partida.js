@@ -193,7 +193,7 @@
       // «Apellidos, Nombre»: los apellidos arriba y el nombre debajo, para que no se corte ninguno.
       const apellidos = coma > 0 ? nombre.slice(0, coma).trim() : nombre, dePila = coma > 0 ? nombre.slice(coma + 1).trim() : '';
       const cortos = [j.titulo, j.elo, j.fed].filter((x) => x && x !== '?');
-      const dicho = [nombre === bando ? bando : bando + ': ' + nombre, j.titulo && j.titulo !== '?' ? A.tituloDicho(j.titulo) : '', j.elo && j.elo !== '?' ? 'Elo ' + j.elo : '', j.fed ? A.paisDicho(j.fed) : ''].filter(Boolean).join('. ') + '.';
+      const dicho = [nombre === bando ? bando : bando + ': ' + A.nombreDicho(nombre), j.titulo && j.titulo !== '?' ? A.tituloDicho(j.titulo) : '', j.elo && j.elo !== '?' ? 'Elo ' + j.elo : '', j.fed ? A.paisDicho(j.fed) : ''].filter(Boolean).join('. ') + '.';
       const reloj = el('button', { type: 'button', class: 'reloj', hidden: true, onclick: () => {
         const r = cfg.relojes ? cfg.relojes(P.nodo) : null;
         if (r && r[color] != null) A.decir(bando + ': ' + A.relojDicho(r[color]) + '.');

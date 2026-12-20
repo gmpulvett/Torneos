@@ -637,3 +637,10 @@ V51 (20/12/2026). Botón «Piezas». Pedido de Daniel (07:05 a 07:17), con una c
 - Añadido (Daniel, 07:27): debajo del material, una línea con desequilibrios seguros (nucleo.js desequilibrios): pareja de alfiles (un bando con alfiles de los dos colores y el otro no),
   alfiles de distinto color (uno cada bando) y peones pasados («Blancas, peón pasado en David cinco»). Si no hay ninguno, la línea no aparece. Daniel: si no le gusta, se quita.
 - PUBLICADA el 20/12/2026 con el permiso de Daniel dado en el pedido (07:27).
+
+V52 (20/12/2026). Nombres con iniciales pegadas. Pedido de Daniel (10:51), con captura: «Sethuraman, S.P.» lo leía VoiceOver como «servicio público».
+- app.js nombreDicho (A.nombreDicho): separa las iniciales pegadas («S.P.» -> «S. P.»; «A.B.C.» -> «A. B. C.»). No toca «V.», «St.Petersburg» ni «J.-K.».
+- Aplicado a lo que se lee y se ve de los nombres: tarjetas de partidas de la ronda, título de la pantalla (h1), clasificación (lista, ficha del jugador, jugadores de equipos),
+  partidas del jugador, datos de la partida (Nombre), botón del jugador encima del tablero (partida.js) y listas de partidas de las bases (aria-label).
+- Los datos de Lichess y los PGN no cambian (comparaciones y exportaciones intactas).
+- PUBLICADA el 20/12/2026 con el permiso de Daniel dado en el pedido (10:52).

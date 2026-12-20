@@ -58,7 +58,7 @@
     }, insignia ? el('span', { class: 'insignia', text: insignia }) : null, el('strong', { text: t.tour.name }),
     el('span', { class: 'sub', text: frase }), detalle ? el('span', { class: 'sub', text: detalle }) : null));
   }
-  function nombreCorto(j) { return (j.title ? j.title + ' ' : '') + j.name + (j.rating ? ' (' + j.rating + ')' : ''); }
+  function nombreCorto(j) { return (j.title ? j.title + ' ' : '') + A.nombreDicho(j.name) + (j.rating ? ' (' + j.rating + ')' : ''); }
   const RESULTADO = { '1-0': 'ganan blancas', '0-1': 'ganan negras', '½-½': 'tablas', '1/2-1/2': 'tablas' };
   /** Estado de una partida de la lista: «en juego» o el resultado, directamente. */
   function estadoDePartida(g) { return g.status === '*' ? 'en juego' : RESULTADO[g.status] || 'sin empezar'; }
@@ -70,7 +70,7 @@
   }
   function pintarTarjetaPartida(boton, g, w, n) {
     const vivo = g.status === '*', estado = estadoDePartida(g);
-    const dicho = w.name + (w.rating ? ', ' + w.rating : '') + ', contra ' + n.name + (n.rating ? ', ' + n.rating : '') + '. ' + estado[0].toUpperCase() + estado.slice(1) + '.';
+    const dicho = A.nombreDicho(w.name) + (w.rating ? ', ' + w.rating : '') + ', contra ' + A.nombreDicho(n.name) + (n.rating ? ', ' + n.rating : '') + '. ' + estado[0].toUpperCase() + estado.slice(1) + '.';
     if (boton.getAttribute('aria-label') === dicho) return;
     boton.setAttribute('aria-label', dicho); boton.classList.toggle('viva', vivo);
     boton.replaceChildren(el('strong', { text: nombreCorto(w) + ' – ' + nombreCorto(n) }),
@@ -324,7 +324,7 @@
       const x = datosDe(j), rend = TIPOS_FIDE.filter(([k]) => j.performances && j.performances[k]);
       // Lo que se pregunta siempre, en una sola frase y lo primero que se oye: puesto, puntos y Elo.
       const frase = mayus1([x.puesto ? 'puesto ' + x.puesto + ' de ' + t.jugadores.length : '', x.puntos ? x.puntos + ' en ' + x.jugadas : x.jugadas, x.elo].filter(Boolean).join('. ').replace(/\. (\S)/g, (q, c) => '. ' + c.toUpperCase())) + '.';
-      const resumen = el('p', { class: 'estado', tabindex: '-1', text: j.name + '. ' + frase });
+      const resumen = el('p', { class: 'estado', tabindex: '-1', text: A.nombreDicho(j.name) + '. ' + frase });
       const fila = (k, v) => (v ? el('p', null, el('span', { class: 'nota', text: k + ': ' }), String(v)) : null);
       const lista = el('ul', { class: 'lista' }), nota = el('p', { class: 'nota', role: 'status', text: 'Buscando sus partidas…' });
       A.poner(resumen, el('section', { class: 'bloque datosJugador' },
@@ -339,7 +339,7 @@
         nota.textContent = ps.length ? partidasDichas(ps.length) + '.' : 'Todavía no ha jugado ninguna partida.';
         lista.replaceChildren(...ps.map(({ r, g, i, rival }) => {
           const ronda = A.nombreRonda(r.name), est = estadoPara(g, i), color = i === 0 ? 'con blancas' : 'con negras';
-          return el('li', null, el('button', { type: 'button', class: 'tarjeta' + (g.status === '*' ? ' viva' : ''), 'aria-label': ronda + ', ' + color + ' contra ' + rival.name + (rival.rating ? ', ' + rival.rating : '') + '. ' + mayus1(est) + '.', onclick: () => A.ir('partida/' + r.id + '/' + g.id) },
+          return el('li', null, el('button', { type: 'button', class: 'tarjeta' + (g.status === '*' ? ' viva' : ''), 'aria-label': ronda + ', ' + color + ' contra ' + A.nombreDicho(rival.name) + (rival.rating ? ', ' + rival.rating : '') + '. ' + mayus1(est) + '.', onclick: () => A.ir('partida/' + r.id + '/' + g.id) },
             el('strong', { text: nombreCorto(rival) }), el('span', { class: 'sub', text: ronda + ' · ' + color + ' · ' + est })));
         }));
       }, (e) => { if (sigue()) nota.textContent = A.mensajeDeError(e); });
@@ -350,7 +350,7 @@
     const tarjeta = (j) => {
       const x = datosDe(j), id = idDe(j);
       // En la lista: puesto, título, nombre, Elo, país y puntos (Daniel, 19/12/2026). El Elo ganado, los desempates y las partidas, al tocar al jugador.
-      const quien = [(x.puesto ? x.puesto + ', ' : '') + (j.title ? A.tituloDicho(j.title) + ' ' : '') + j.name, j.rating ? 'Elo ' + j.rating : '', j.fed ? A.paisDicho(j.fed) : ''].filter(Boolean).join(', ');
+      const quien = [(x.puesto ? x.puesto + ', ' : '') + (j.title ? A.tituloDicho(j.title) + ' ' : '') + A.nombreDicho(j.name), j.rating ? 'Elo ' + j.rating : '', j.fed ? A.paisDicho(j.fed) : ''].filter(Boolean).join(', ');
       return el('li', null, el('button', { type: 'button', class: 'tarjeta puesto', 'data-p': id, onclick: () => A.ir('clasificacion/' + tid + '/' + encodeURIComponent(id)),
         'aria-label': quien + '.' + (x.puntos ? ' ' + mayus1(x.puntos) + ' en ' + x.jugadas + '.' : '') },
       el('span', { class: 'num', text: x.puesto || '' }), el('strong', { text: nombreCorto(j) }), el('span', { class: 'pts', text: conPuntos ? puntosVistos(j.score || 0) : '' }),
@@ -361,7 +361,7 @@
       if (!sigue()) return;
       A.ventana(q.name, [el('p', { text: puntosDichos(q.mp) + ' de encuentro y ' + puntosDichos(q.gp) + ' de tablero.' + (q.averageRating ? ' Elo medio: ' + q.averageRating + '.' : '') }), el('h3', { text: 'Encuentros' }),
         el('div', { class: 'columna' }, (q.matches || []).map((m) => el('p', { text: ronda(m.roundId) + 'contra ' + m.opponent + ': ' + (m.points === '1' ? 'ganado' : m.points === '0' ? 'perdido' : m.points ? 'empatado' : 'sin terminar') + (m.gp != null ? ', ' + puntosDichos(m.gp) : '') + '.' }))),
-        el('h3', { text: 'Jugadores' }), el('div', { class: 'columna' }, (q.players || []).map((j) => el('p', { text: j.name + (j.rating ? ', ' + j.rating : '') + (j.score != null ? ': ' + puntosDichos(j.score) + ' en ' + partidasDichas(j.played || 0) : '') + '.' })))], null, 'datos');
+        el('h3', { text: 'Jugadores' }), el('div', { class: 'columna' }, (q.players || []).map((j) => el('p', { text: A.nombreDicho(j.name) + (j.rating ? ', ' + j.rating : '') + (j.score != null ? ': ' + puntosDichos(j.score) + ' en ' + partidasDichas(j.played || 0) : '') + '.' })))], null, 'datos');
     };
     const tarjetaEquipo = (q, i) => el('li', null, el('button', { type: 'button', class: 'tarjeta puesto', onclick: () => verEquipo(q), 'aria-label': (i + 1) + ', ' + q.name + '. ' + puntosDichos(q.mp) + ' de encuentro, ' + puntosDichos(q.gp) + ' de tablero.' },
       el('span', { class: 'num', text: i + 1 }), el('strong', { text: q.name }), el('span', { class: 'pts', text: puntosVistos(q.mp) }), el('span', { class: 'sub', text: num(q.gp) + ' puntos de tablero' })));
@@ -520,7 +520,7 @@
         const mayus = (x) => (x ? x.charAt(0).toUpperCase() + x.slice(1) : '');
         const jugador = (i, c, bando) => {
           const p = (L.g && L.g.players && L.g.players[i]) || {}, titulo = limpio(p.title || t[c + 'Title']), fed = limpio(p.fed || t[c + 'Fed']);
-          return { titulo: bando, fide: limpio(p.fideId || t[c + 'FideId']), filas: [['Nombre', limpio(p.name || t[c])], ['Título', titulo ? mayus(A.tituloDicho(titulo)) + ' (' + titulo + ')' : ''],
+          return { titulo: bando, fide: limpio(p.fideId || t[c + 'FideId']), filas: [['Nombre', A.nombreDicho(limpio(p.name || t[c]))], ['Título', titulo ? mayus(A.tituloDicho(titulo)) + ' (' + titulo + ')' : ''],
             ['Elo en este torneo', limpio(p.rating || t[c + 'Elo'])], ['País', fed ? A.paisDicho(fed) + ' (' + fed + ')' : ''], ['Equipo', limpio(p.team || t[c + 'Team'])],
             ['Tiempo en el reloj', rel && rel[c === 'White' ? 'w' : 'b'] != null ? A.relojDicho(rel[c === 'White' ? 'w' : 'b']) : ''], ['Número FIDE', limpio(p.fideId || t[c + 'FideId'])]] };
         };

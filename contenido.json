@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-20",
+      "titulo": "Nombres con iniciales",
+      "texto": "Los nombres con iniciales pegadas, como «Sethuraman, S.P.», ya se leen inicial por inicial. Antes el lector podía confundirlos con una abreviatura y decir, por ejemplo, «servicio público»."
+    },
+    {
+      "fecha": "2026-12-20",
       "titulo": "Botón Piezas",
       "texto": "Arriba, justo a la derecha de «Leer posición», hay un botón nuevo: Piezas. Abre una lista con quién juega, una pieza por línea (primero las blancas: rey, dama, torres, alfiles, caballos y peones; después las negras) y, abajo del todo, el material: «Material igualado», «Blancas, un peón de más» y así. Si hay pareja de alfiles, alfiles de distinto color o peones pasados, una línea más abajo lo dice. Se recorre deslizando, pieza a pieza."
     },
