@@ -654,3 +654,13 @@ V53 (20/12/2026). Dos jugadas de golpe al pulsar Siguiente una vez, y pantalla �
   click() hecho por la aplicación. Nada más cambia; Android no pasa por ahí.
 - SIN COMPROBAR con VoiceOver real si la pantalla «plana» venía de esa pulsación automática. Si vuelve a pasar, pedir el informe justo después.
 - PUBLICADA el 20/12/2026 con el sí de Daniel (11:14).
+
+V54 (20/12/2026). Resumen de la ventana Piezas en una sola línea y Ayuda reescrita. Pedido de Daniel (11:24 a 11:35).
+- nucleo.js balanceDicho (sustituye a materialDicho y desequilibrios): una línea. Alfil y caballo = pieza menor (alfil contra caballo no se dice).
+  Material: «un peón/una pieza/una torre/una dama de más»; torre contra pieza menor: «calidad de ventaja», «calidad y dos peones de ventaja»,
+  «calidad de ventaja a cambio de un peón»; resto: «dama a cambio de dos torres» (abre el bando con la pieza de más valor). Nunca «por».
+  Pareja de alfiles solo si el otro no la tiene; pareja de caballos solo frente a pareja de alfiles y sin alfiles. Orden: alfiles de distinto color,
+  blancas, negras. Nada: «Material igualado.» partida.js verPiezas: una sola línea (clase resumenPiezas).
+- contenido.json: Ayuda reescrita entera (23 apartados, lenguaje sencillo, ordenados por uso): barra de ocho botones con Atrás, cuadro de variantes
+  nuevo, reproducción con la voz del teléfono, Piezas, reloj y cronómetro, escáner, ajustes por apartado, Android, sin internet, informe de rapidez.
+- PUBLICADA el 20/12/2026 con el sí de Daniel (11:34).

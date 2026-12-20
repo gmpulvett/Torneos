@@ -98,50 +98,64 @@
   }
 
   /**
-   * El material en palabras (Daniel, 20/12/2026): «Material igualado», «Blancas, un peón de más», «Negras, una torre de más»
-   * o, si cada bando tiene algo que el otro no, «Blancas: torre por alfil y peón».
+   * Material y desequilibrios en UNA sola línea (Daniel, 20/12/2026, V54), al pie de la ventana «Piezas»: primero «Alfiles de distinto color»,
+   * después todo lo de las blancas y luego todo lo de las negras. Alfil y caballo valen lo mismo (piezas menores): alfil contra caballo no se dice.
+   *  - Material: «un peón de más», «una pieza de más», «calidad de ventaja» (torre contra pieza menor), «calidad y dos peones de ventaja»,
+   *    «calidad de ventaja a cambio de un peón»; desequilibrios: «dama a cambio de dos torres», «dos piezas a cambio de torre y peón»
+   *    (abre la frase el bando con la pieza de más valor). Nunca la palabra «por».
+   *  - Pareja de alfiles: solo si el otro bando no la tiene. Pareja de caballos: solo contra pareja de alfiles y si ese bando no tiene alfiles.
+   *  - Peones pasados con su casilla, en el lenguaje elegido. Si no hay nada: «Material igualado.»
    */
-  const UNA = { q: 'una dama', r: 'una torre', b: 'un alfil', n: 'un caballo', p: 'un peón' };
-  const VARIAS = { q: 'damas', r: 'torres', b: 'alfiles', n: 'caballos', p: 'peones' };
   const CUANTOS = ['', '', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
-  function materialDicho(fen) {
-    const t = { w: {}, b: {} };
-    for (const p of piezasDe(fen)) t[p.color][p.tipo] = (t[p.color][p.tipo] || 0) + 1;
-    const de = (color) => ['q', 'r', 'b', 'n', 'p'].map((k) => [k, (t[color][k] || 0) - (t[color === 'w' ? 'b' : 'w'][k] || 0)]).filter(([, d]) => d > 0);
-    const w = de('w'), b = de('b');
-    const lista = (xs, articulo) => {
-      const ps = xs.map(([k, d]) => (d === 1 ? (articulo ? UNA[k] : PIEZA[k]) : (CUANTOS[d] || d) + ' ' + VARIAS[k]));
-      return ps.length > 1 ? ps.slice(0, -1).join(', ') + ' y ' + ps[ps.length - 1] : ps[0];
-    };
-    if (!w.length && !b.length) return 'Material igualado.';
-    if (w.length && b.length) return 'Blancas: ' + lista(w, false) + ' por ' + lista(b, false) + '.';
-    return (w.length ? 'Blancas, ' + lista(w, true) : 'Negras, ' + lista(b, true)) + ' de más.';
-  }
-
-  /**
-   * Desequilibrios que se pueden decir con total seguridad (Daniel, 20/12/2026), en una línea debajo del material; si no hay ninguno, cadena vacía:
-   * pareja de alfiles (un bando tiene alfiles de los dos colores y el otro no), alfiles de distinto color (uno cada bando, de distinto color) y peones pasados.
-   */
-  function desequilibrios(fen, fon) {
-    const todas = piezasDe(fen), frases = [];
+  const CLASES = ['q', 'r', 'm', 'p'], VALOR = { q: 9, r: 5, m: 3, p: 1 };
+  const NOMBRE = { q: ['dama', 'damas', 'una dama'], r: ['torre', 'torres', 'una torre'], m: ['pieza', 'piezas', 'una pieza'], p: ['peón', 'peones', 'un peón'] };
+  const yLista = (xs) => (xs.length > 1 ? xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1] : xs[0]);
+  // conArticulo: «un peón», «una pieza»; sin él: «peón», «pieza». Varios: «dos peones».
+  const cosas = (xs, conArticulo) => yLista(xs.map(([k, n]) => (n === 1 ? NOMBRE[k][conArticulo ? 2 : 0] : (CUANTOS[n] || n) + ' ' + NOMBRE[k][1])));
+  function balanceDicho(fen, fon) {
+    const todas = piezasDe(fen), t = { w: { q: 0, r: 0, m: 0, p: 0, b: 0, n: 0 }, b: { q: 0, r: 0, m: 0, p: 0, b: 0, n: 0 } };
+    for (const p of todas) { const x = t[p.color]; if (p.tipo === 'b' || p.tipo === 'n') { x.m++; x[p.tipo]++; } else if (x[p.tipo] != null) x[p.tipo]++; }
+    const sobra = (c, o) => CLASES.map((k) => [k, t[c][k] - t[o][k]]).filter(([, d]) => d > 0);
+    const sw = sobra('w', 'b'), sb = sobra('b', 'w');
+    const frases = { w: [], b: [] };
+    // ----- Material -----
+    if (sw.length || sb.length) {
+      if (!sw.length || !sb.length) frases[sw.length ? 'w' : 'b'].push(cosas(sw.length ? sw : sb, true) + ' de más');
+      else {
+        const de = (xs, k) => (xs.find((x) => x[0] === k) || [k, 0])[1];
+        const calidad = (a, o) => de(a, 'r') === 1 && de(o, 'm') === 1 && !de(a, 'q') && !de(o, 'q') && !de(a, 'm') && !de(o, 'r');
+        const lado = calidad(sw, sb) ? 'w' : calidad(sb, sw) ? 'b' : null;
+        if (lado) {
+          const mios = lado === 'w' ? sw : sb, suyos = lado === 'w' ? sb : sw, pm = de(mios, 'p'), ps = de(suyos, 'p');
+          frases[lado].push(pm ? 'calidad y ' + cosas([['p', pm]], true) + ' de ventaja' : ps ? 'calidad de ventaja a cambio de ' + cosas([['p', ps]], true) : 'calidad de ventaja');
+        } else {
+          // Abre la frase quien tiene de más la pieza de mayor valor.
+          const mayor = (xs) => Math.max(...xs.map(([k]) => VALOR[k]));
+          const lider = mayor(sw) >= mayor(sb) ? 'w' : 'b';
+          frases[lider].push(cosas(lider === 'w' ? sw : sb, false) + ' a cambio de ' + cosas(lider === 'w' ? sb : sw, false));
+        }
+      }
+    }
+    // ----- Alfiles y caballos -----
     const col = (c) => 'abcdefgh'.indexOf(c[0]), fila = (c) => +c[1];
-    const colorCasilla = (c) => (col(c) + fila(c)) % 2;
-    const alfiles = (color) => todas.filter((p) => p.color === color && p.tipo === 'b').map((p) => colorCasilla(p.casilla));
+    const alfiles = (color) => todas.filter((p) => p.color === color && p.tipo === 'b').map((p) => (col(p.casilla) + fila(p.casilla)) % 2);
     const pareja = (color) => { const a = alfiles(color); return a.includes(0) && a.includes(1); };
     const pw = pareja('w'), pb = pareja('b');
-    if (pw && !pb) frases.push('Blancas, pareja de alfiles.');
-    if (pb && !pw) frases.push('Negras, pareja de alfiles.');
-    const aw = alfiles('w'), ab = alfiles('b');
-    if (aw.length === 1 && ab.length === 1 && aw[0] !== ab[0]) frases.push('Alfiles de distinto color.');
+    if (pw && !pb) { frases.w.push('pareja de alfiles'); if (t.b.n >= 2 && !t.b.b) frases.b.push('pareja de caballos'); }
+    if (pb && !pw) { frases.b.push('pareja de alfiles'); if (t.w.n >= 2 && !t.w.b) frases.w.push('pareja de caballos'); }
+    const aw = alfiles('w'), ab = alfiles('b'), distintos = aw.length === 1 && ab.length === 1 && aw[0] !== ab[0];
+    // ----- Peones pasados -----
     for (const color of ['w', 'b']) {
       const mios = todas.filter((p) => p.color === color && p.tipo === 'p'), suyos = todas.filter((p) => p.color !== color && p.tipo === 'p');
       const pasados = mios.filter((p) => !suyos.some((q) => Math.abs(col(q.casilla) - col(p.casilla)) <= 1 && (color === 'w' ? fila(q.casilla) > fila(p.casilla) : fila(q.casilla) < fila(p.casilla))))
         .sort((x, y) => col(x.casilla) - col(y.casilla)).map((p) => casilla(p.casilla, fon));
-      if (!pasados.length) continue;
-      const lista = pasados.length > 1 ? pasados.slice(0, -1).join(', ') + ' y ' + pasados[pasados.length - 1] : pasados[0];
-      frases.push((color === 'w' ? 'Blancas, ' : 'Negras, ') + (pasados.length > 1 ? 'peones pasados en ' : 'peón pasado en ') + lista + '.');
+      if (pasados.length) frases[color].push((pasados.length > 1 ? 'peones pasados en ' : 'peón pasado en ') + yLista(pasados));
     }
-    return frases.join(' ');
+    const partes = [];
+    if (distintos) partes.push('Alfiles de distinto color.');
+    if (frases.w.length) partes.push('Blancas, ' + yLista(frases.w) + '.');
+    if (frases.b.length) partes.push('Negras, ' + yLista(frases.b) + '.');
+    return partes.length ? partes.join(' ') : 'Material igualado.';
   }
 
   function nombrePieza(p) { return PIEZA[p.tipo] + (p.color === 'w' ? (p.tipo === 'q' || p.tipo === 'r' ? ' blanca' : ' blanco') : (p.tipo === 'q' || p.tipo === 'r' ? ' negra' : ' negro')); }
@@ -477,7 +491,7 @@
   }
 
   const api = {
-    FEN_INICIAL, COL, NUM, PIEZA, casilla, decirJugada, decirTurno, decirConNumero, evalVisible, evalDicha, lineaDeMotor, textoDeLinea, tieneLichess, tieneTiempos, filtrarPGN, sanVisible, piezasDe, describirPosicion, nombrePieza, materialDicho, desequilibrios,
+    FEN_INICIAL, COL, NUM, PIEZA, casilla, decirJugada, decirTurno, decirConNumero, evalVisible, evalDicha, lineaDeMotor, textoDeLinea, tieneLichess, tieneTiempos, filtrarPGN, sanVisible, piezasDe, describirPosicion, nombrePieza, balanceDicho,
     NAGS, signosVisibles, signosDichos, ponerNag, promover, partirPGN, leerTexto,
     nuevoArbol, agregar, borrarRama, siguiente, ultimoOficial, finalDeLinea, camino, tieneMias,
     leerEtiquetas, leerPGN, fusionar, sincronizarOficial, escribirPGN, quitarTiempos, nombreDeArchivo,

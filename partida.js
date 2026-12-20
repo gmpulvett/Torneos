@@ -85,10 +85,9 @@
         for (const pz of todas.filter((x) => x.color === color && x.tipo === tipo).sort((x, y) => (x.casilla[0] === y.casilla[0] ? x.casilla[1] - y.casilla[1] : x.casilla[0] < y.casilla[0] ? -1 : 1)))
           filas.push(el('li', { text: N.nombrePieza(pz).replace(/^./, (c) => c.toUpperCase()) + ', ' + N.casilla(pz.casilla, aj.fonetico) }));
       const turno = el('p', { class: 'turnoPiezas', tabindex: '-1', text: fen.split(' ')[1] === 'w' ? 'Juegan las blancas.' : 'Juegan las negras.' });
-      const material = el('p', { class: 'resumenPiezas', text: N.materialDicho(fen) });
-      // Debajo del material, los desequilibrios seguros; si no hay, la línea no aparece.
-      const deseq = N.desequilibrios(fen, aj.fonetico);
-      A.ventana('Piezas', [turno, el('ul', { class: 'listaPiezas' }, filas), material, deseq ? el('p', { class: 'deseqPiezas', text: deseq }) : null], null, 'datos');
+      // Abajo del todo, una sola línea con el material y los desequilibrios (V54).
+      const balance = el('p', { class: 'resumenPiezas', text: N.balanceDicho(fen, aj.fonetico) });
+      A.ventana('Piezas', [turno, el('ul', { class: 'listaPiezas' }, filas), balance], null, 'datos');
       turno.focus();
     }
     function leerLargo(texto, boton) {

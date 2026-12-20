@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-20",
+      "titulo": "Resumen de piezas y ayuda nueva",
+      "texto": "En la ventana Piezas, la línea del final ahora lo dice todo junto y con palabras de ajedrez: «Blancas, un peón de más», «Negras, calidad de ventaja», «Blancas, dama a cambio de dos torres», la pareja de alfiles, los alfiles de distinto color y los peones pasados. La Ayuda está escrita de nuevo, más clara y con todas las funciones."
+    },
+    {
+      "fecha": "2026-12-20",
       "titulo": "Nombres con iniciales",
       "texto": "Los nombres con iniciales pegadas, como «Sethuraman, S.P.», ya se leen inicial por inicial. Antes el lector podía confundirlos con una abreviatura y decir, por ejemplo, «servicio público»."
     },
@@ -143,150 +148,231 @@
   ],
   "ayuda": [
     {
-      "titulo": "Seguir un torneo en directo",
+      "titulo": "Para empezar",
       "texto": [
-        "La pantalla de Torneos tiene cuatro secciones: En juego, Finalizados, Próximos y Buscar. En la sección En juego, los torneos que tienen partidas en vivo en ese momento salen siempre los primeros.",
-        "Al entrar en un torneo ves las partidas de la ronda, mesa por mesa, con su estado: en juego o el resultado. Con «Mostrar todas las rondas» pasas a otra ronda.",
-        "El botón Clasificación está encima de la primera partida. De cada jugador se dice el puesto, los puntos, las partidas jugadas y el Elo que gana o pierde en el torneo. Al tocar un nombre dos veces se abre su ficha, con sus desempates y sus partidas. La clasificación la calcula Lichess y se actualiza cada pocos minutos: arriba dice de qué hora son los datos. También se llega desde el menú de la partida.",
-        "Una partida en juego se abre en la posición actual y se va poniendo al día sola. Una partida terminada se abre en la posición inicial."
-      ]
-    },
-    {
-      "titulo": "Moverse por una partida",
-      "texto": [
-        "Al abrir una partida terminada o de tus bases, el lector se coloca en el botón Siguiente, para empezar a pasar jugadas. Si la partida está en juego, se coloca en Inicio.",
-        "Abajo del todo hay una barra fija con siete botones: Inicio, Anterior, Siguiente, Final, Reproducir, Girar el tablero y Motor. Al deslizar el dedo a la derecha desde Motor vienen la jugada, las líneas del motor y la notación.",
-        "Inicio, Anterior, Siguiente y Final dicen su nombre cuando llegas a ellos. Mientras los pulsas seguido se quedan callados, para que solo se oigan la pieza y la jugada.",
-        "Al pulsar Inicio vuelves a la posición inicial y el lector se coloca en Siguiente, para empezar a pasar jugadas.",
-        "Al pasar una jugada suena la pieza y el lector dice la jugada. El número se dice solo en la jugada de las blancas.",
-        "Reproducir pasa las jugadas solo. Su velocidad se elige en Ajustes generales, Preferencias.",
-        "En una partida en directo, si estás repasando jugadas y llega una nueva, se dice cuál ha sido, con su número y su bando, y el tablero no se mueve. El botón Final te lleva a la posición actual.",
-        "En la última jugada de una partida terminada se dice también cómo acabó: «Última jugada, ganan blancas», «ganan negras» o «tablas»."
-      ]
-    },
-    {
-      "titulo": "Saber la posición, los jugadores y los relojes",
-      "texto": [
-        "El botón Leer posición está arriba a la derecha. Dice dónde está cada pieza, primero las blancas y después las negras, y a quién le toca jugar. Puedes pulsarlo las veces que quieras.",
-        "Encima del tablero están los dos jugadores: las blancas a la izquierda y las negras a la derecha. De cada uno se dice el nombre, el título, el Elo y el país. Al tocar dos veces a un jugador se oyen las piezas de su bando: a la izquierda, solo las blancas; a la derecha, solo las negras.",
-        "Debajo de cada nombre está su reloj. El lector dice el bando y el tiempo, con minutos y segundos. Al tocarlo dos veces dice el tiempo de ese instante.",
-        "Debajo del tablero, a la derecha de la jugada, está el botón Resumen. Dice la última jugada, a quién le toca, los dos relojes y, si el motor está activado, su valoración y la jugada que propone. Si repasas una partida en directo, dice en qué jugada estás y por cuál va la partida.",
-        "En el menú de la partida, Datos de la partida reúne todo lo que se sabe de cada jugador, de la partida y del torneo."
-      ]
-    },
-    {
-      "titulo": "Pasar a otra partida",
-      "texto": [
-        "Encima de los jugadores hay dos botones, Partida anterior y Partida siguiente, para pasar de una mesa a otra de la ronda sin salir de la partida.",
-        "En tus bases de datos, los mismos botones pasan a la partida anterior o a la siguiente de la base."
-      ]
-    },
-    {
-      "titulo": "El motor de análisis",
-      "texto": [
-        "El motor es Stockfish 19 y siempre empieza desactivado. Se activa y se desactiva con el botón Motor de la barra de abajo.",
-        "Sus jugadas están siempre en el mismo sitio, justo debajo del tablero y de la línea de la jugada, numeradas, y no se mueven al pasar jugadas: mientras el motor calcula dicen «calculando». Su título, con el nombre del motor, es un encabezado, así que también se llega con el rotor. De cada una se dice la jugada, la valoración y las jugadas que vienen después. Al tocar una dos veces, se juega en el tablero como variante tuya.",
-        "En Ajustes generales, Motor, eliges cuántas jugadas propone, cuántas jugadas de cada línea dice el lector, los hilos, la memoria y si quieres flechas en el tablero.",
-        "Los hilos son los núcleos del procesador que usa el motor: con más hilos calcula más deprisa y gasta más batería. Viene con un hilo. El ajuste de hilos solo aparece si tu teléfono deja usarlos; si no aparece, cierra la aplicación del todo y ábrela otra vez."
-      ]
-    },
-    {
-      "titulo": "Mover piezas y analizar por tu cuenta",
-      "texto": [
-        "Toca la pieza que quieres mover y después la casilla a la que va. Lo que muevas queda como una variante tuya, sin tocar la partida.",
-        "Al volver a pasar por una jugada que tiene variantes, Siguiente abre un cuadro para elegir: la línea principal primero y después línea uno, línea dos y las demás. Se puede quitar en el menú de la partida, en «Tablero y ajustes».",
-        "En el menú de la partida, arriba a la derecha, está Anotar esta jugada: comentarios, valoraciones, subir una variante a línea principal o borrarla.",
-        "Al salir de una partida en la que has añadido algo se te pregunta si quieres guardarla, y dónde: en la carpeta y la base de datos que elijas. También puedes salir sin guardar, o cancelar y seguir en la partida. Para guardar sin salir, usa el menú de la partida. Si el teléfono cierra la aplicación con algo sin guardar, al abrirla otra vez se te ofrece seguir."
-      ]
-    },
-    {
-      "titulo": "Compartir o guardar una partida",
-      "texto": [
-        "En el menú de la partida, arriba a la derecha, entra en «Compartir y exportar». «Compartir el PGN de esta partida» abre directamente el menú de compartir del teléfono.",
-        "En ese mismo apartado hay tres opciones para la posición. «Compartir esta posición en FEN» abre el menú de compartir del teléfono para enviarla ya por WhatsApp, correo u otra aplicación. «Copiar esta posición en FEN» solo la guarda en el portapapeles, para pegarla tú donde quieras. «Compartir esta posición como imagen» envía una foto del tablero con las piezas y las letras y números de las casillas, visto como lo tienes en pantalla. El FEN es una línea de texto que describe la posición completa: cualquier programa de ajedrez la entiende.",
-        "Para abrir una posición que te han enviado en FEN: cópiala, entra en Tablero de análisis desde el menú principal, pulsa «Pegar una posición en FEN» y pégala. Se abre una partida que empieza en esa posición; al salir se te pregunta si quieres guardarla.",
-        "Si lo que te han enviado es una foto del tablero y no un FEN, la aplicación no puede leerla: monta la posición con «Colocar las piezas», en Tablero de análisis.",
-        "Si has añadido algo tuyo a la partida, antes se te pregunta si la quieres con tus análisis o solo la partida original.",
-        "«Exportar la ronda o el torneo» prepara un PGN con todas las partidas. «Guardar en mis bases de datos» la guarda en una de tus bases."
-      ]
-    },
-    {
-      "titulo": "Portapapeles",
-      "texto": [
-        "En el menú principal, Portapapeles reúne las últimas partidas que has abierto, vengan de donde vengan, con la más reciente arriba. Sirve para volver a una partida sin buscar otra vez el torneo o la base.",
-        "Si una partida de torneo sigue en juego, lo dice, y al abrirla vas a la posición actual. Una posición del tablero de análisis que no guardaste también se puede recuperar desde aquí.",
-        "Guarda las últimas 100 partidas durante 30 días. Las dos cosas se cambian en Ajustes generales, Preferencias. «Vaciar el portapapeles» borra la lista, no las partidas de tus bases."
-      ]
-    },
-    {
-      "titulo": "Mis bases de datos",
-      "texto": [
-        "Funciona como un explorador de archivos. «Añadir un PGN de tus archivos» abre los archivos del teléfono: eliges uno o varios, y cada archivo entra como una base de datos. Después se te pregunta dónde guardarlos: «Guardar aquí» los deja en la carpeta en la que estás; también puedes entrar en otra carpeta, o crear una nueva, y guardar allí.",
-        "«Nueva carpeta» crea una carpeta. Dentro de una carpeta puedes crear más carpetas, sin límite, y añadir bases. Las carpetas salen primero y todo va por orden de nombre. Cada carpeta dice cuántos elementos contiene y cada base, cuántas partidas.",
-        "El botón Opciones que acompaña a cada carpeta o base sirve para cambiarle el nombre, moverla a otra carpeta o borrarla. En una base, además, para compartir su PGN, añadirle partidas, hacer una copia o copiar sus partidas en otra base.",
-        "Al abrir una base sale la lista de sus partidas. Arriba hay un buscador: escribe un jugador, un torneo, una apertura o un código ECO, por ejemplo B90 o solo B9. «Ver todas» quita la búsqueda.",
-        "«Opciones de la base» reúne lo demás: ordenar de la más reciente a la más antigua, listar por jugadores, torneos, aperturas, años o comentaristas, crear una partida o una posición nueva, añadir partidas de otro PGN y compartir la base.",
-        "Si una jugada tiene varias continuaciones, al pulsar Siguiente sale un cuadro para elegir la línea.",
-        "«Colocar las piezas», en Tablero de análisis, abre un tablero vacío con todas las piezas debajo. Elige una pieza y toca las casillas en las que va: se queda en la mano hasta que elijas otra, así que puedes poner los ocho peones seguidos. Tocar otra vez una casilla con esa misma pieza la quita, y el borrador vacía cualquier casilla. Más abajo se elige a quién le toca jugar, los enroques, la captura al paso y el número de jugada. Los enroques y la captura al paso solo aparecen cuando la posición los permite, y vienen activados. «Abrir la posición» comprueba que sea legal y abre una partida que empieza ahí.",
-        "«Más opciones», al final de la primera pantalla, tiene «Buscar en todas mis bases»: escribes un jugador, un torneo, una apertura o un código ECO, y salen las partidas de todas tus bases, con el nombre de la base en la que están."
-      ]
-    },
-    {
-      "titulo": "Respaldo de mis bases",
-      "texto": [
-        "Tus bases están solo en este teléfono. Si borras la aplicación o cambias de teléfono, se pierden. Para que no pase, crea un respaldo.",
-        "Al final de la primera pantalla de Mis bases de datos, pulsa «Más opciones», «Respaldo de mis bases» y «Crear un respaldo». Sale un aviso con lo que se va a guardar; con «Aceptar» se crea un archivo comprimido con todas tus carpetas y bases, ordenadas igual. En iPhone, elige después «Guardar en Archivos».",
-        "«Recuperar un respaldo o añadir un ZIP» hace lo contrario: eliges el archivo y sus carpetas y bases se añaden en una carpeta nueva, sin tocar lo que ya tienes. Sirve también un ZIP hecho en Windows o en otro programa, si dentro hay archivos PGN."
-      ]
-    },
-    {
-      "titulo": "Lenguaje, sonido y tablero",
-      "texto": [
-        "En Ajustes generales, Lectura, eliges si las jugadas se dicen en lenguaje normal o en lenguaje fonético: Ana, Bela, César, David, Eva, Félix, Gustavo y Héctor.",
-        "En Ajustes generales, Tablero, están el tipo y el tamaño del tablero, el sonido de la pieza, la vibración y un botón para probar el sonido.",
-        "En el menú de la partida, dentro de «Tablero y ajustes», «Ver solo el tablero» esconde las jugadas para dejar el tablero lo más grande posible."
-      ]
-    },
-    {
-      "titulo": "Usar la aplicación sin internet",
-      "texto": [
-        "Sin conexión funcionan tus bases de datos, el tablero de análisis, el motor, el reloj, el cronómetro y el respaldo.",
-        "Las partidas de torneo que ya habías abierto también se pueden ver sin conexión, desde el Portapapeles, hasta la última jugada que te llegó. Para ver torneos o partidas nuevas hace falta internet.",
-        "El motor se descarga solo, sin que tengas que usarlo: basta con tener la aplicación abierta con internet alrededor de un minuto, una sola vez."
+        "Ajedrez en vivo sirve para seguir torneos de ajedrez en directo, repasar partidas, guardar las tuyas y practicar. Funciona con VoiceOver en iPhone y con TalkBack en Android.",
+        "Arriba a la izquierda está el botón Menú principal. Tiene estas secciones, en este orden: Torneos, Mis bases de datos, Tablero de análisis, Problemas, Portapapeles, Reloj y cronómetro, Ajustes generales, Ayuda e Información.",
+        "Al abrir el menú, el lector se coloca en la primera opción. Desliza a la derecha para pasar a la siguiente.",
+        "Arriba a la izquierda también está el botón Volver: te lleva a la pantalla anterior. En las ventanas, el botón Cerrar, arriba a la derecha, las cierra del todo.",
+        "La aplicación se pone al día sola. Las mejoras se cuentan en Información, Novedades."
       ]
     },
     {
       "titulo": "Instalar la aplicación en el teléfono",
       "texto": [
-        "En iPhone y iPad, abre la aplicación con Safari, pulsa Compartir y elige «Añadir a pantalla de inicio».",
-        "En Android, ábrela con Chrome, abre el menú del navegador y elige la opción de instalar la aplicación o añadirla a la pantalla de inicio.",
-        "Una vez instalada se abre como cualquier otra aplicación y se pone al día sola."
+        "En iPhone y iPad: abre la aplicación con Safari, pulsa Compartir y elige «Añadir a pantalla de inicio».",
+        "En Android: ábrela con Chrome, abre el menú del navegador y elige «Instalar aplicación» o «Añadir a pantalla de inicio».",
+        "Después se abre desde su icono, como cualquier otra aplicación."
       ]
     },
     {
-      "titulo": "Dictar una partida por voz (en fase beta)",
+      "titulo": "Seguir un torneo en directo",
       "texto": [
-        "Está en Tablero de análisis. Debajo del tablero hay un botón grande, Dictar. Púlsalo una vez y el dictado queda en marcha: di las jugadas desde la posición inicial, una a una o varias seguidas, con las pausas que quieras. No se apaga aunque estés un rato callado. Para parar, vuelve a pulsarlo.",
-        "Después de cada jugada, la aplicación la repite con su número.",
-        "Las columnas se dicen con su nombre: Ana, Bela, César, David, Eva, Félix, Gustavo y Héctor. Ejemplos: «Eva cuatro», «caballo Félix tres», «alfil por César seis», «Eva por David cinco», «caballo de Bela a David dos», «enroque corto», «Eva ocho, corona dama». De viva voz no vale decir la letra de la columna («e cuatro»): las letras suenan casi igual y se confunden.",
-        "Di solo las jugadas. Si mientras tanto hablas de otra cosa, la aplicación no apunta nada.",
-        "Con el dictado en marcha puedes pulsar «Volver una jugada atrás» y «Borrar la jugada». También puedes decir «volver atrás» y «borrar jugada». «Partida completada» y «Más opciones» paran el dictado.",
-        "Mejor con auriculares con micrófono, hablando pausado y claro, y en un sitio sin ruido. En iPhone y iPad, sin auriculares, el teléfono baja el volumen del lector de pantalla mientras el micrófono está abierto: las jugadas se apuntan igual, y al parar el dictado el volumen vuelve.",
-        "La primera vez, el teléfono pide permiso para usar el micrófono y la aplicación descarga su reconocedor de voz, unos 40 megas. Queda guardado, y desde entonces el dictado funciona también sin internet. La voz se reconoce dentro del teléfono: nada de lo que dices se envía a ningún sitio.",
-        "En «Más opciones» puedes añadir una jugada a mano o escribirla con el teclado («e4», «Cf3»). La partida solo se termina con el botón «Partida completada»."
+        "Entra en Torneos. Arriba hay cuatro secciones: En juego, Finalizados, Próximos y Buscar.",
+        "En «En juego», los torneos con partidas en vivo en ese momento salen siempre los primeros.",
+        "Toca un torneo para ver las partidas de la ronda, mesa por mesa. De cada partida se dicen los jugadores y si está en juego o cómo terminó.",
+        "«Mostrar todas las rondas» sirve para pasar a otra ronda.",
+        "Toca una partida para abrirla. Si está en juego, se abre en la posición de ese momento y se va poniendo al día sola. Si ya terminó, se abre en la posición inicial.",
+        "Al abrir una partida no se lee nada: el lector va directo al botón Inicio si está en juego, o a Siguiente si ya terminó.",
+        "Arriba, las flechas Partida anterior y Partida siguiente te pasan a otra mesa de la ronda sin salir de la partida."
+      ]
+    },
+    {
+      "titulo": "La clasificación del torneo",
+      "texto": [
+        "Dentro del torneo, el botón Clasificación está encima de la primera partida. También está en el menú de la partida.",
+        "De cada jugador se dice el puesto, el título, el nombre, el Elo, el país y los puntos.",
+        "Toca dos veces a un jugador para ver su ficha: los desempates, el Elo que gana o pierde en el torneo y todas sus partidas.",
+        "La clasificación la da Lichess y se pone al día cada pocos minutos. Arriba dice de qué hora son los datos."
+      ]
+    },
+    {
+      "titulo": "Pasar las jugadas",
+      "texto": [
+        "Abajo hay una barra fija con ocho botones, en este orden: Inicio, Anterior, Siguiente, Atrás, Final, Reproducir, Girar y Motor.",
+        "Siguiente hace la jugada que viene y Anterior la deshace. Inicio va al principio de la partida y Final a la última jugada.",
+        "Al pasar una jugada suena la pieza y el lector la dice. El número se dice solo en las jugadas de las blancas: «uno, Eva cuatro», y después «César cinco».",
+        "Estos botones dicen su nombre cuando llegas a ellos. Mientras los pulsas seguido se quedan callados, para que solo oigas la jugada.",
+        "Al pulsar Inicio, el lector pasa solo al botón Siguiente, para que empieces a pasar jugadas.",
+        "Si la jugada tiene un comentario, se dice un momento después de la jugada.",
+        "En la última jugada de una partida terminada se dice también cómo acabó: ganan blancas, ganan negras o tablas.",
+        "En una partida en directo, si estás repasando y llega una jugada nueva, se dice cuál es, con su número y su color, y el tablero se queda donde estabas. Final te lleva a la posición de ese momento.",
+        "Girar da la vuelta al tablero."
+      ]
+    },
+    {
+      "titulo": "Las variantes",
+      "texto": [
+        "Una variante es otra forma de seguir la partida, distinta de lo que se jugó.",
+        "Cuando una jugada tiene variantes, al pulsar Siguiente sale un cuadro. Primero dice cuántas líneas hay, por ejemplo «tres líneas». La primera es «Principal», con su jugada; las demás dicen solo su jugada. Elige una para seguir por ella.",
+        "Abajo del todo del cuadro está «Ignorar variantes». Con esa opción, Siguiente va solo por la línea principal, sin preguntar, hasta que salgas de la partida.",
+        "El botón Atrás te saca de una variante: vuelve a la jugada donde empezaba. Si estabas en una variante dentro de otra, cada toque sube un nivel, hasta llegar a la línea principal.",
+        "Cuando llegas al final de una variante se dice «Fin de la variante» y el lector se coloca en Atrás.",
+        "Si no quieres el cuadro, desactívalo en Ajustes generales, Lectura, «Cuadro para elegir la variante»."
+      ]
+    },
+    {
+      "titulo": "Reproducir una partida sola",
+      "texto": [
+        "El botón Reproducir pasa las jugadas solo, una detrás de otra, por la línea principal. Púlsalo otra vez para pararla.",
+        "La velocidad se elige en Ajustes generales, Preferencias: una jugada cada segundo, cada dos segundos, y así.",
+        "Si la partida tiene comentarios, las jugadas y los comentarios los dice la voz del teléfono, para que cada comentario se oiga entero. Cuando termina un comentario, medio segundo después llega la jugada siguiente.",
+        "La primera vez que reproduces una partida con comentarios se te pide elegir esa voz y su velocidad. Si eliges la misma voz y una velocidad parecida a la de tu lector, sonará igual. Se cambia en Ajustes generales, Lectura."
+      ]
+    },
+    {
+      "titulo": "Saber cómo está la partida",
+      "texto": [
+        "Leer posición: botón de arriba a la derecha, con forma de altavoz. Dice dónde está cada pieza, primero las blancas y después las negras, y a quién le toca jugar.",
+        "Piezas: botón justo a la derecha de Leer posición. Abre una lista para recorrerla deslizando: arriba a quién le toca, después una pieza por línea y, al final, una línea con el resumen.",
+        "Ese resumen dice el material que tiene de más cada bando («Blancas, un peón de más», «Negras, calidad de ventaja», «Blancas, dama a cambio de dos torres»), la pareja de alfiles, los alfiles de distinto color y los peones pasados. Si no hay nada que destacar, dice «Material igualado».",
+        "Encima del tablero están los dos jugadores: las blancas a la izquierda y las negras a la derecha. Se dice el nombre, el título, el Elo y el país. Toca dos veces a un jugador para oír solo las piezas de su color.",
+        "Debajo de cada jugador está su reloj, con minutos y segundos. Tócalo para oír el tiempo de ese momento.",
+        "Resumen: botón debajo del tablero, a la derecha de la jugada. Dice la última jugada, a quién le toca, los dos relojes y, si el motor está encendido, lo que piensa el motor.",
+        "En el menú de la partida, «Datos de la partida» reúne todo sobre los jugadores, la partida y el torneo, como el nombre de la apertura."
+      ]
+    },
+    {
+      "titulo": "El motor",
+      "texto": [
+        "El motor es un programa que analiza la posición y propone jugadas. Aquí es Stockfish 19.",
+        "Siempre empieza apagado. Se enciende y se apaga con el botón Motor de la barra de abajo.",
+        "Sus jugadas salen debajo del tablero, numeradas: «uno» es la mejor. De cada una se dice la jugada, la valoración y cómo sigue. Mientras piensa dice «calculando». Cuanto más tiempo lo dejes en una posición, mejor analiza.",
+        "Toca dos veces una jugada del motor para hacerla en el tablero, como variante tuya.",
+        "En Ajustes generales, Motor, eliges cuántas jugadas propone, cuántas jugadas de cada línea se leen, la memoria, si quieres flechas en el tablero y, si tu teléfono lo permite, los hilos. Con más hilos calcula más rápido pero gasta más batería."
+      ]
+    },
+    {
+      "titulo": "Mover piezas y anotar",
+      "texto": [
+        "Para mover, toca la pieza y después la casilla a la que va. Lo que muevas queda como una variante tuya: la partida original no cambia.",
+        "En el menú de la partida, arriba a la derecha, «Anotar esta jugada» sirve para añadir un comentario antes o después de la jugada, poner una valoración, subir una variante a línea principal o borrar una jugada y todo lo que sigue."
+      ]
+    },
+    {
+      "titulo": "Guardar y compartir",
+      "texto": [
+        "Al salir de una partida en la que has añadido algo, se te pregunta qué hacer: guardarla en la carpeta y la base que elijas, salir sin guardar, o cancelar y quedarte. Nada se guarda solo.",
+        "Para guardar sin salir: menú de la partida, «Guardar en mis bases de datos».",
+        "Si el teléfono cierra la aplicación con algo sin guardar, al abrirla otra vez se te ofrece seguir.",
+        "En el menú de la partida, «Compartir y exportar» tiene: compartir la partida en PGN, exportar la ronda o el torneo entero, y compartir la posición como imagen o en FEN.",
+        "PGN es el formato de archivo de las partidas de ajedrez: cualquier programa de ajedrez lo abre. FEN es una línea de texto que describe una posición.",
+        "Si has añadido análisis, antes de compartir se te pregunta si la quieres con tu análisis o solo la partida."
+      ]
+    },
+    {
+      "titulo": "Mis bases de datos",
+      "texto": [
+        "Aquí guardas tus partidas y tus libros en PGN. Funciona como las carpetas del teléfono: carpetas dentro de carpetas, sin límite.",
+        "«Añadir un PGN de tus archivos» abre los archivos del teléfono. Puedes elegir uno o varios. Cada archivo se convierte en una base de datos. Después eliges la carpeta: «Guardar aquí» los deja en la que estás.",
+        "«Nueva carpeta» y «Nueva base de datos vacía» crean una carpeta o una base. Las carpetas salen primero y todo va por orden de nombre.",
+        "Cada carpeta y cada base tiene su botón Opciones: cambiar el nombre, moverla a otra carpeta o borrarla.",
+        "Al abrir una base sale la lista de sus partidas. Arriba hay un buscador: escribe un jugador, un torneo, una apertura o un código ECO, como B90.",
+        "«Opciones de la base» sirve para ordenar de la más reciente a la más antigua, ver la lista por jugadores, torneos, aperturas, años o comentaristas, crear una partida nueva, añadir partidas y compartir la base.",
+        "Al final de la primera pantalla, «Más opciones» tiene «Buscar en todas mis bases» y el respaldo."
+      ]
+    },
+    {
+      "titulo": "Respaldo de mis bases",
+      "texto": [
+        "Tus bases están solo en este teléfono. Si borras la aplicación o cambias de teléfono, se pierden. Por eso conviene hacer un respaldo, que es una copia de seguridad.",
+        "En Mis bases de datos, al final, pulsa «Más opciones», «Respaldo de mis bases» y «Crear un respaldo». Se crea un archivo comprimido con todas tus carpetas y bases. En iPhone, elige después «Guardar en Archivos».",
+        "«Recuperar un respaldo o añadir un ZIP» hace lo contrario: lo añade en una carpeta nueva, sin borrar nada de lo que ya tienes. Sirve también un archivo ZIP con PGN hecho en el ordenador o en otra aplicación."
+      ]
+    },
+    {
+      "titulo": "Portapapeles",
+      "texto": [
+        "En el menú principal, Portapapeles guarda las últimas partidas que has abierto, con la más reciente arriba. Sirve para volver a una partida sin buscarla otra vez.",
+        "Si una partida de torneo sigue en juego, lo dice. También recupera posiciones del tablero de análisis que no guardaste.",
+        "Cuántas partidas guarda y durante cuánto tiempo se elige en Ajustes generales, Preferencias. «Vaciar el portapapeles» borra la lista, pero no tus bases."
+      ]
+    },
+    {
+      "titulo": "Tablero de análisis",
+      "texto": [
+        "Está en el menú principal. Sirve para empezar desde cero.",
+        "«Partida nueva» abre un tablero con la posición inicial.",
+        "«Pegar una posición en FEN» abre la posición que te hayan enviado: cópiala antes y pégala aquí.",
+        "«Colocar las piezas» abre un tablero vacío con todas las piezas debajo. Elige una pieza y toca las casillas donde va; la pieza se queda en la mano hasta que elijas otra. Tocar otra vez la casilla la quita. Abajo eliges a quién le toca, los enroques y el número de jugada. «Abrir la posición» comprueba que sea correcta y la abre.",
+        "Si te envían una foto de un tablero, la aplicación no puede leerla: monta la posición con «Colocar las piezas»."
+      ]
+    },
+    {
+      "titulo": "Dictar una partida (en pruebas)",
+      "texto": [
+        "Está en Tablero de análisis, «Dictar una partida por voz». Está en pruebas y puede fallar.",
+        "Pulsa «Empezar a dictar» y di las jugadas desde el principio, una a una o varias seguidas. Después de cada jugada, la aplicación la repite con su número. Para parar, vuelve a pulsar el botón Dictar.",
+        "Las columnas se dicen con su nombre: Ana, Bela, César, David, Eva, Félix, Gustavo y Héctor. Por ejemplo: «Eva cuatro», «caballo Félix tres», «alfil por César seis», «enroque corto». No digas solo la letra («e cuatro»), porque las letras se confunden.",
+        "Si te equivocas, pulsa «Volver una jugada atrás» o «Borrar la jugada», o dilo en voz alta: «volver atrás», «borrar jugada».",
+        "Cuando acabes, pulsa «Partida completada».",
+        "Funciona mejor con auriculares con micrófono, hablando claro y sin ruido. La primera vez pide permiso para el micrófono y descarga unos 40 megas; después funciona sin internet. Lo que dices no sale del teléfono."
+      ]
+    },
+    {
+      "titulo": "Escanear una partida con la cámara (en pruebas)",
+      "texto": [
+        "Está en Tablero de análisis, «Escanear una partida con la cámara». Está en pruebas y puede fallar.",
+        "La cámara mira un tablero de verdad y la aplicación apunta las jugadas. Una voz te guía para colocar el móvil.",
+        "Dentro tienes «Cómo funciona», con todos los detalles."
       ]
     },
     {
       "titulo": "Problemas",
       "texto": [
-        "Está en el menú principal. La primera vez que entras, los problemas se guardan en el teléfono (hace falta internet solo esa vez); después funcionan sin conexión.",
-        "Elige un tema y después un nivel. Hay cinco niveles, de «Los más fáciles» a «Los más difíciles», según la puntuación que cada problema tiene en Lichess. Arriba del todo, «Continuar» te lleva al último tema y nivel que usaste, por el problema en el que te quedaste.",
-        "Al abrir un problema se dice su nivel, la última jugada del otro bando y quién juega: «Última jugada del negro: torre David cinco. Juegan blancas y ganan». El tablero sale con tu bando abajo. Para mover, toca tu pieza y después la casilla a la que va.",
-        "Si la jugada es la buena, el otro bando responde solo y se dice, por ejemplo, «Correcto. El negro responde rey Héctor siete. Te toca». Si no lo es, la jugada no se hace y puedes probar otra.",
-        "Al resolverlo se dice si ha sido a la primera o con ayuda o algún fallo, y sale el problema siguiente. Si prefieres que se quede en pantalla hasta que pulses Siguiente, cámbialo en Ajustes generales, Problemas.",
-        "Abajo hay cuatro botones: Pista dice qué pieza hay que mover; Solución dice las jugadas que faltan; Repetir vuelve a decir el problema, con la última jugada del otro bando; Siguiente pasa a otro sin resolver este.",
-        "Arriba, Blancas y Negras dicen las piezas de cada bando, y el botón del altavoz lee la posición entera.",
-        "Lo que llevas resuelto se guarda solo en este teléfono. No va en el respaldo de las bases: si cambias de teléfono o borras la aplicación, se empieza de nuevo."
+        "Están en el menú principal. La primera vez se descargan, y después funcionan sin internet.",
+        "Elige un tema y después un nivel, de «Los más fáciles» a «Los más difíciles». «Continuar», arriba del todo, te lleva al último problema que dejaste.",
+        "Al abrir un problema se dice la última jugada del rival y quién juega. Tu color queda abajo. Mueve tocando la pieza y la casilla.",
+        "Si la jugada es buena, el rival responde solo. Si no, la jugada no se hace y puedes probar otra.",
+        "Abajo hay cuatro botones: Pista dice qué pieza mover; Solución dice las jugadas que faltan; Repetir vuelve a decir el problema; Siguiente pasa a otro.",
+        "Lo que llevas resuelto se guarda solo en este teléfono."
+      ]
+    },
+    {
+      "titulo": "Reloj y cronómetro",
+      "texto": [
+        "Están en el menú principal, «Reloj y cronómetro».",
+        "Reloj de ajedrez: para jugar una partida en un tablero de verdad. Elige el ritmo, como 5 más 3 o 90 más 30, o pon uno a tu gusto. El reloj no habla: suena al empezar y cuando a alguien se le acaba el tiempo. Para saber el tiempo, toca cada reloj o pulsa «Decir el tiempo que queda».",
+        "Cronómetro de posiciones: para resolver ejercicios con tiempo. Elige los minutos y pulsa Empezar. Avisa a mitad del tiempo, cuando queda un minuto, 30 segundos y 10 segundos, y suena al terminar."
+      ]
+    },
+    {
+      "titulo": "Ajustes generales",
+      "texto": [
+        "Están en el menú principal, separados por apartados.",
+        "Tablero: el tipo y el tamaño del tablero, las letras y números del borde, el sonido de la pieza, la vibración y, en iPhone, «Sonar aunque el iPhone esté en silencio».",
+        "Lectura: si las jugadas se dicen en lenguaje normal o fonético (Ana, Bela, César…), si se leen los comentarios, el cuadro de las variantes y la voz de la reproducción.",
+        "Motor: cuántas jugadas propone, cuánto se lee de cada una, memoria, hilos y flechas.",
+        "Partidas en directo: «Jugadas al instante». En automático, que es lo recomendado, las jugadas llegan al momento en las rondas pequeñas y con uno o dos segundos de retraso en las grandes. Cada opción dice cuántos datos del móvil gasta.",
+        "Análisis de Lichess: si quieres ver el análisis que Lichess añade a las partidas terminadas.",
+        "Preferencias: fondo oscuro o claro, el portapapeles, tu país preferido para ordenar los torneos y la velocidad de Reproducir.",
+        "Problemas: si al resolver uno pasa solo al siguiente.",
+        "Exportar y compartir: si al compartir se ofrecen también los tiempos del reloj o el análisis de Lichess.",
+        "En el menú de la partida, «Tablero y ajustes» tiene los ajustes más usados a mano, y «Ver solo el tablero» esconde las jugadas para que el tablero se vea más grande."
+      ]
+    },
+    {
+      "titulo": "Si usas Android",
+      "texto": [
+        "La aplicación funciona igual con TalkBack. En Ajustes generales, Lectura, hay tres ajustes más.",
+        "«Quién dice las jugadas y los avisos»: si TalkBack no te dice las jugadas al pasarlas, elige «La voz del teléfono». Su velocidad se elige justo debajo.",
+        "«Callar el nombre de Siguiente y Anterior después de pulsarlos»: si al pasar jugadas oyes «sin etiqueta», desactívalo.",
+        "«Probar la voz de las jugadas» sirve para comprobar que se oyen."
+      ]
+    },
+    {
+      "titulo": "Usar la aplicación sin internet",
+      "texto": [
+        "Sin internet funcionan tus bases de datos, el tablero de análisis, el motor, los problemas ya descargados, el reloj, el cronómetro y el respaldo.",
+        "Las partidas de torneo que ya abriste se pueden ver desde el Portapapeles, hasta la última jugada que te llegó.",
+        "Para ver torneos o partidas nuevas hace falta internet."
+      ]
+    },
+    {
+      "titulo": "Si algo va mal",
+      "texto": [
+        "Si algo va lento o falla, entra en Información y pulsa «Compartir el informe de rapidez» justo después de que pase. Envíalo al desarrollador: así se puede ver qué ocurrió.",
+        "Si un ajuste del motor no aparece o algo no se pone al día, cierra la aplicación del todo y ábrela otra vez."
       ]
     }
   ],
