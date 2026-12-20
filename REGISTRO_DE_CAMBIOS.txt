@@ -644,3 +644,13 @@ V52 (20/12/2026). Nombres con iniciales pegadas. Pedido de Daniel (10:51), con c
   partidas del jugador, datos de la partida (Nombre), botón del jugador encima del tablero (partida.js) y listas de partidas de las bases (aria-label).
 - Los datos de Lichess y los PGN no cambian (comparaciones y exportaciones intactas).
 - PUBLICADA el 20/12/2026 con el permiso de Daniel dado en el pedido (10:52).
+
+V53 (20/12/2026). Dos jugadas de golpe al pulsar Siguiente una vez, y pantalla «plana» después. Fallo de Daniel (11:10), con informe de rapidez de la V52.
+- Informe: primer Siguiente tras Inicio en una partida en juego; el sonido arranca (parada de 420 ms en el iPhone) y la jugada espera. 550 ms después llega
+  otro toque de Siguiente (Daniel solo pulsó una vez: VoiceOver lo repite al no ver respuesta). La V47 lo guardaba (P.pendiente) y lo hacía con pend.click()
+  800 ms después de arrancar: salían 1.e4 y 1...c5 juntas. Después, ningún toque llegó a la página (ni pointerdown) hasta que Daniel movió el lector.
+  Intermitente porque el arranque solo ocurre cuando el sonido no está firme (primera jugada tras abrir la app o tras soltarlo el iPhone).
+- Cambio (partida.js botonMudo): mientras arranca el sonido, los toques de más se ignoran (se apunta «toque ignorado» en el informe). Fuera P.pendiente y el
+  click() hecho por la aplicación. Nada más cambia; Android no pasa por ahí.
+- SIN COMPROBAR con VoiceOver real si la pantalla «plana» venía de esa pulsación automática. Si vuelve a pasar, pedir el informe justo después.
+- PUBLICADA el 20/12/2026 con el sí de Daniel (11:14).

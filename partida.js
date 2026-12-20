@@ -123,7 +123,7 @@
       // Mientras el sonido arranca por primera vez (iPhone), la jugada que se acaba de pedir todavía no se ha dicho: otra pulsación la pisaría y se oiría solo la segunda.
       // Android: el botón conserva siempre su nombre. TalkBack no lo repite al pulsar (nada cambia en él) y, al tocarlo con el dedo, dice cuál es; sin nombre diría «sin etiqueta».
       // Ajuste de Android «Callar el nombre de Siguiente y Anterior después de pulsarlos» (activado de fábrica): se quedan mudos igual que en iPhone; desactivado, conservan siempre el nombre.
-      const b = boton(dibujo, texto, texto, A.esAndroid && !aj.mudosAndroid ? () => { P.esperaExtra = 0; accion(); } : () => { if (P.arrancando) { P.pendiente = b; return; } P.esperaExtra = b.getAttribute('aria-label') === MUDO ? 0 : 450; callar(); accion(); P.esperaExtra = 0; });
+      const b = boton(dibujo, texto, texto, A.esAndroid && !aj.mudosAndroid ? () => { P.esperaExtra = 0; accion(); } : () => { if (P.arrancando) { A.apuntar('toque ignorado: el sonido está arrancando'); return; } P.esperaExtra = b.getAttribute('aria-label') === MUDO ? 0 : 450; callar(); accion(); P.esperaExtra = 0; });
       let vuelve = null;
       function hablar() { clearTimeout(vuelve); vuelve = null; if (b.getAttribute('aria-label') !== texto) { b.setAttribute('aria-label', texto); b.removeAttribute('aria-roledescription'); } }
       function callar() {
@@ -519,10 +519,9 @@
             arr.then((ms) => {
               if (P.arrancando !== vez) return;
               P.arrancando = 0; A.apuntar('sonido arrancado en ' + ms + ' ms; la jugada se dice despues');
-              // Un toque que llegó mientras arrancaba el sonido no se pierde (Daniel, 19/12/2026: pulsaba Siguiente dos veces rápido y la segunda no se hacía):
-              // se hace ahora, cuando la primera jugada ya ha empezado a decirse.
-              const pend = P.pendiente; P.pendiente = null;
-              if (pend) setTimeout(() => { if (pend.isConnected && nav.isConnected && !A.conVentana()) pend.click(); }, 800);
+              // V53 (Daniel, 20/12/2026): un toque que llega mientras arranca el sonido se ignora. Antes (V47) se guardaba y se hacía después:
+              // VoiceOver repetía el toque mientras el iPhone se quedaba parado al arrancar el sonido, y se hacían dos jugadas de golpe;
+              // además la pulsación hecha por la aplicación dejaba a veces la pantalla sin nada que tocar.
               // Al arrancar, el iPhone cambia su modo de sonido y VoiceOver vuelve a anunciar el botón en el que está (Daniel oyó «web») y se comía la primera jugada.
               // Se deja pasar ese anuncio antes de decirla. Solo pasa con la primera jugada después de abrir la aplicación o de volver a ella.
               const t = Math.max(650, espera + extra - ms);
