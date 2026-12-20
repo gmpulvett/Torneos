@@ -561,3 +561,16 @@ a.enlaceFila { display: flex; align-items: center; min-height: 48px; font-weight
 .navPartida.conVar button span { font-size: .6rem; }
 @media (orientation: landscape) and (min-width: 640px), (min-width: 900px) { .navPartida.conVar { grid-template-columns: 90px 150px 150px 100px 90px 110px 90px 100px; justify-content: center; } }
 @media (orientation: landscape) and (max-width: 899px) { .navPartida.conVar { grid-template-columns: .78fr 1.2fr 1.2fr .95fr .78fr 1fr .78fr .82fr; } }
+
+/* Ventana «Piezas» (V51): quién juega y el material, y una pieza por línea. */
+.turnoPiezas { font-weight: 600; margin: .2rem 0 .5rem; }
+.resumenPiezas { font-weight: 600; margin: .8rem 0 .2rem; }
+.listaPiezas li:focus { outline: 2px solid var(--acento); outline-offset: -2px; }
+.listaPiezas { list-style: none; margin: 0; padding: 0; }
+.listaPiezas li { padding: .55rem .4rem; border-bottom: 1px solid var(--capa2); }
+/* Con el botón Piezas, en móviles estrechos la barra de la partida aprieta los botones para que el título se siga viendo (V51). */
+@media (max-width: 420px) {
+  .enPartida .barra { gap: 0; padding-inline: 2px; }
+  .enPartida .barra button.icono, .enPartida .barra button.conTexto { width: 36px; }
+  .enPartida .barra h1 { font-size: .92rem; }
+}

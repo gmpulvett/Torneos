@@ -97,6 +97,27 @@
     return partes.join(' ');
   }
 
+  /**
+   * El material en palabras (Daniel, 20/12/2026): «Material igualado», «Blancas, un peón de más», «Negras, una torre de más»
+   * o, si cada bando tiene algo que el otro no, «Blancas: torre por alfil y peón».
+   */
+  const UNA = { q: 'una dama', r: 'una torre', b: 'un alfil', n: 'un caballo', p: 'un peón' };
+  const VARIAS = { q: 'damas', r: 'torres', b: 'alfiles', n: 'caballos', p: 'peones' };
+  const CUANTOS = ['', '', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
+  function materialDicho(fen) {
+    const t = { w: {}, b: {} };
+    for (const p of piezasDe(fen)) t[p.color][p.tipo] = (t[p.color][p.tipo] || 0) + 1;
+    const de = (color) => ['q', 'r', 'b', 'n', 'p'].map((k) => [k, (t[color][k] || 0) - (t[color === 'w' ? 'b' : 'w'][k] || 0)]).filter(([, d]) => d > 0);
+    const w = de('w'), b = de('b');
+    const lista = (xs, articulo) => {
+      const ps = xs.map(([k, d]) => (d === 1 ? (articulo ? UNA[k] : PIEZA[k]) : (CUANTOS[d] || d) + ' ' + VARIAS[k]));
+      return ps.length > 1 ? ps.slice(0, -1).join(', ') + ' y ' + ps[ps.length - 1] : ps[0];
+    };
+    if (!w.length && !b.length) return 'Material igualado.';
+    if (w.length && b.length) return 'Blancas: ' + lista(w, false) + ' por ' + lista(b, false) + '.';
+    return (w.length ? 'Blancas, ' + lista(w, true) : 'Negras, ' + lista(b, true)) + ' de más.';
+  }
+
   function nombrePieza(p) { return PIEZA[p.tipo] + (p.color === 'w' ? (p.tipo === 'q' || p.tipo === 'r' ? ' blanca' : ' blanco') : (p.tipo === 'q' || p.tipo === 'r' ? ' negra' : ' negro')); }
 
   // ---------- Árbol ----------
@@ -430,7 +451,7 @@
   }
 
   const api = {
-    FEN_INICIAL, COL, NUM, PIEZA, casilla, decirJugada, decirTurno, decirConNumero, evalVisible, evalDicha, lineaDeMotor, textoDeLinea, tieneLichess, tieneTiempos, filtrarPGN, sanVisible, piezasDe, describirPosicion, nombrePieza,
+    FEN_INICIAL, COL, NUM, PIEZA, casilla, decirJugada, decirTurno, decirConNumero, evalVisible, evalDicha, lineaDeMotor, textoDeLinea, tieneLichess, tieneTiempos, filtrarPGN, sanVisible, piezasDe, describirPosicion, nombrePieza, materialDicho,
     NAGS, signosVisibles, signosDichos, ponerNag, promover, partirPGN, leerTexto,
     nuevoArbol, agregar, borrarRama, siguiente, ultimoOficial, finalDeLinea, camino, tieneMias,
     leerEtiquetas, leerPGN, fusionar, sincronizarOficial, escribirPGN, quitarTiempos, nombreDeArchivo,

@@ -386,7 +386,7 @@
   // sentido: 1, se avanza a una pantalla nueva; 0, se sustituye la actual; -1, se vuelve atrás. Lo fija quien navega; si no lo fija nadie (gesto de atrás del teléfono), se mira la pila.
   let turno = 0, salir = null, sentido = null, sentidoHora = 0;
   function fijarSentido(v) { sentido = v; sentidoHora = Date.now(); }
-  const vista = $('#vista'), h1 = $('#titulo'), btnAtras = $('#btnAtras'), btnLeer = $('#btnLeer'), btnPartida = $('#btnPartida'), btnCerrar = $('#btnCerrar'), menu = $('#menu');
+  const vista = $('#vista'), h1 = $('#titulo'), btnAtras = $('#btnAtras'), btnLeer = $('#btnLeer'), btnPiezas = $('#btnPiezas'), btnPartida = $('#btnPartida'), btnCerrar = $('#btnCerrar'), menu = $('#menu');
   const btnPAnt = $('#bPartidaAnt'), btnPSig = $('#bPartidaSig');
   /** corto: lo que cabe en la barra de arriba cuando el título entero no cabe. */
   function titulo(t, corto) { h1.textContent = corto || t; document.title = t + ' · Ajedrez en vivo'; }
@@ -483,7 +483,7 @@
     const ruta = rutas[nombre] || rutas.inicio, t = ++turno, sigue = () => t === turno;
     if (salir) { try { salir(); } catch (e) { /* nada */ } salir = null; }
     if (menu.open) menu.close(); cerrarVentana();
-    btnLeer.hidden = true; btnLeer.onclick = null; btnPartida.hidden = true; btnPartida.onclick = null; btnAtras.hidden = nombre === 'inicio';
+    btnLeer.hidden = true; btnLeer.onclick = null; btnPiezas.hidden = true; btnPiezas.onclick = null; btnPartida.hidden = true; btnPartida.onclick = null; btnAtras.hidden = nombre === 'inicio';
     btnCerrar.hidden = !DE_PASO.includes(nombre);
     btnPAnt.hidden = true; btnPAnt.onclick = null; btnPSig.hidden = true; btnPSig.onclick = null;
     for (const a of menu.querySelectorAll('nav a')) a.classList.toggle('aqui', a.getAttribute('href') === '#/' + (nombre === 'inicio' ? '' : CUELGA[nombre] || nombre));
@@ -678,7 +678,7 @@
     N, $, el, icono, aj, DEFECTO, esAndroid, callarTelefono, ponerAjuste, vigilar, borradores, portapapeles, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, decirSeguido, hablando, vocesEnEspanol, vozElegida, opsVozRepro, OPS_VEL_REPRO, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
     libre, conVentana, otraVez: () => navegar(), apuntar, informe,
     vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },
-    pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPartida, btnPAnt, btnPSig,
+    pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPiezas, btnPartida, btnPAnt, btnPSig,
     fechaYHora, soloFecha, resultadoDicho, reloj, relojDicho,
   };
 })();

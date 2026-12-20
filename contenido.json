@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "fecha": "2026-12-20",
+      "titulo": "Botón Piezas",
+      "texto": "Arriba, justo a la derecha de «Leer posición», hay un botón nuevo: Piezas. Abre una lista con quién juega, una pieza por línea (primero las blancas: rey, dama, torres, alfiles, caballos y peones; después las negras) y, abajo del todo, el material: «Material igualado», «Blancas, un peón de más» y así. Se recorre deslizando, pieza a pieza."
+    },
+    {
       "fecha": "2026-12-19",
       "titulo": "Reproducción con comentarios",
       "texto": "Durante la reproducción automática, las jugadas y los comentarios los dice la voz del teléfono: cada comentario se oye entero, a cualquier velocidad, y medio segundo después llega la jugada siguiente. Las jugadas sin comentario siguen al ritmo elegido. La primera vez que reproduces una partida con comentarios se te pide elegir la voz y su velocidad; después se cambian en Ajustes generales, Lectura. Ya no se dice «dos continuaciones»: al pulsar Siguiente sale directamente el cuadro."

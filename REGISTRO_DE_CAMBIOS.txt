@@ -626,3 +626,11 @@ V50 (20/12/2026). «Leer posición» se callaba a las cuatro o cinco piezas. (Un
   sonarEnSilencio; se para al ocultar la aplicación y al salir de la partida (partida.js destruir). Lo de la V49 (relojes quietos y botón sin nombre al leer) sigue.
 - Pruebas: dos pulsaciones, variantes, directo, menús y problemas sin errores. SIN COMPROBAR en iPhone real (ni el corte ni si cambia algo del volumen).
 - PUBLICADA el 20/12/2026 con el sí de Daniel (01:34).
+
+V51 (20/12/2026). Botón «Piezas». Pedido de Daniel (07:05 a 07:17), con una captura de otra aplicación como idea.
+- index.html #btnPiezas (icono de lista), justo a la derecha de «Leer posición», en todas las partidas (partida.js verPiezas). Ventana con el diseño de las demás (A.ventana, clase datos):
+  arriba «Juegan las blancas/negras» (el lector empieza ahí); una pieza por línea, solo para leer (li): blancas primero (rey, dama, torres, alfiles, caballos, peones, cada grupo por casilla),
+  después las negras, «Rey blanco, Eva uno»; abajo del todo, el material (nucleo.js materialDicho): «Material igualado», «Blancas, un peón de más», «Negras, una torre y dos peones de más»,
+  «Blancas: alfil por torre». Lenguaje fonético o normal según Ajustes. Descartado por Daniel: doble toque para ir a la casilla, movimientos de cada pieza, jaque y enroques.
+- Móviles estrechos (≤420 px): los botones de la barra de la partida a 36 px para que el título se siga viendo con el botón nuevo.
+- Pruebas: ventana en iPhone SE y Pixel 7 (foco en el turno, 32 piezas, material al final), material en cinco posiciones; variantes, directo, menús, foco y problemas sin errores.

@@ -74,6 +74,21 @@
      *  - El botón pulsado se queda sin nombre mientras se lee, como Siguiente: VoiceOver ya no tiene qué volver a decir. Lo recupera al salir de él o al terminar la lectura.
      */
     const MUDO_L = '\u200B';
+    /**
+     * Botón «Piezas», justo a la derecha de «Leer posición» (Daniel, 20/12/2026): una ventana con una pieza por línea,
+     * para recorrerlas deslizando: blancas primero (rey, dama, torres, alfiles, caballos, peones) y después las negras. Solo para leer: las líneas no se pulsan.
+     * Arriba, quién juega (el lector empieza ahí); después las piezas; abajo del todo, el material (Daniel, 20/12/2026).
+     */
+    function verPiezas() {
+      const fen = P.nodo.fen, todas = N.piezasDe(fen), filas = [];
+      for (const color of ['w', 'b']) for (const tipo of ['k', 'q', 'r', 'b', 'n', 'p'])
+        for (const pz of todas.filter((x) => x.color === color && x.tipo === tipo).sort((x, y) => (x.casilla[0] === y.casilla[0] ? x.casilla[1] - y.casilla[1] : x.casilla[0] < y.casilla[0] ? -1 : 1)))
+          filas.push(el('li', { text: N.nombrePieza(pz).replace(/^./, (c) => c.toUpperCase()) + ', ' + N.casilla(pz.casilla, aj.fonetico) }));
+      const turno = el('p', { class: 'turnoPiezas', tabindex: '-1', text: fen.split(' ')[1] === 'w' ? 'Juegan las blancas.' : 'Juegan las negras.' });
+      const material = el('p', { class: 'resumenPiezas', text: N.materialDicho(fen) });
+      A.ventana('Piezas', [turno, el('ul', { class: 'listaPiezas' }, filas), material], null, 'datos');
+      turno.focus();
+    }
     function leerLargo(texto, boton) {
       const dura = Math.min(40000, 1000 + texto.length * 110);
       P.lecturaHasta = performance.now() + 250 + dura;
@@ -892,6 +907,7 @@
     raiz.classList.toggle('solo', aj.soloTablero);
     crearCasillas(); reconstruir(); pintar();
     A.btnLeer.hidden = false; A.btnPartida.hidden = false;
+    A.btnPiezas.hidden = false; A.btnPiezas.onclick = verPiezas;
     if (V && V.total > 1) { A.btnPAnt.hidden = false; A.btnPSig.hidden = false; A.btnPAnt.onclick = () => otraPartida(-1); A.btnPSig.onclick = () => otraPartida(1); }
     A.btnLeer.onclick = () => leerLargo(N.describirPosicion(P.nodo.fen, aj.fonetico), A.btnLeer);
     A.btnPartida.onclick = abrirMenu;
