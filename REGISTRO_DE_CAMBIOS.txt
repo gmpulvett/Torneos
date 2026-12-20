@@ -683,3 +683,10 @@ V56 (20/12/2026). VoiceOver perdía el botón al arrancar el sonido. Fallo de Da
   que recupere su nombre al soltarse). No se toca si el usuario ya está en otra cosa, si hay una ventana abierta o si la jugada cambió. Solo iPhone
   (el arranque con espera no existe en Android). Informe: «lector devuelto al botón tras arrancar el sonido».
 - SIN COMPROBAR con VoiceOver real. PUBLICADA el 20/12/2026 con el sí de Daniel (13:16).
+
+V57 (20/12/2026). Segunda vuelta del foco tras arrancar el sonido. Informes de Daniel (13:33): con la V56 una vez bien y otra mal.
+- Bien: el arranque no paró el iPhone (128 ms) y VoiceOver no se perdió. Mal: parada de 424 ms, toque repetido por VoiceOver (ignorado), foco devuelto
+  a los 357 ms del arranque, pero VoiceOver soltó el botón después: el siguiente toque cayó en la casilla e1 (doble toque sobre la página = centro).
+- partida.js devolver(): el foco vuelve al botón antes de la jugada y otra vez 1,3 s después de decirla (con comentario, cuando se ha podido leer, P.hablaHasta).
+  Solo si no se ha pulsado nada más (P.nodo y P.pulsado iguales) ni se está en otra cosa. Informe: «(antes de la jugada)» y «(después de la jugada)».
+- PUBLICADA el 20/12/2026 con el sí de Daniel (13:35).

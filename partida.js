@@ -537,15 +537,20 @@
               // los toques siguientes no llegaban a ningún sitio hasta volver a buscar Siguiente con el dedo. Antes de decir la jugada, el foco vuelve
               // al botón pulsado (sigue callado, así que no se oye su nombre). Si el usuario ya se ha ido a otra cosa de la pantalla, no se toca.
               const boton = P.pulsado;
-              if (boton && boton.isConnected) setTimeout(() => {
-                if (!boton.isConnected || !nav.isConnected || A.conVentana() || P.nodo !== dicho) return;
+              const devolver = (cuando) => {
+                if (!boton || !boton.isConnected || !nav.isConnected || A.conVentana() || P.nodo !== dicho || P.pulsado !== boton) return;
                 const act = document.activeElement;
                 if (act && act !== boton && act !== document.body && act !== document.documentElement) return;
                 P.reenfocando = true;
                 if (act === boton) boton.blur();
-                requestAnimationFrame(() => { try { boton.focus({ preventScroll: true }); } finally { P.reenfocando = false; } A.apuntar('lector devuelto al botón tras arrancar el sonido'); });
+                requestAnimationFrame(() => { try { boton.focus({ preventScroll: true }); } finally { P.reenfocando = false; } A.apuntar('lector devuelto al botón tras arrancar el sonido (' + cuando + ')'); });
                 setTimeout(() => { P.reenfocando = false; }, 600);
-              }, Math.max(0, t - 300));
+              };
+              setTimeout(() => devolver('antes de la jugada'), Math.max(0, t - 300));
+              // V57: a veces VoiceOver suelta el botón un poco más tarde, cuando ya se ha devuelto (informe de Daniel, 20/12/2026, 13:33: el siguiente toque cayó
+              // en la casilla Eva uno). Se devuelve otra vez cuando la jugada ya se ha dicho; si tiene comentario, cuando se ha podido leer, para no cortarlo.
+              // Solo si no se ha vuelto a pulsar nada (P.nodo y P.pulsado siguen igual).
+              setTimeout(() => devolver('después de la jugada'), comentDe(dicho) ? Math.max(t + 1300, (P.hablaHasta || 0) - performance.now()) : t + 1300);
               if (P.nodo === dicho && nav.isConnected) { A.decir(texto, { ya: true, espera: t }); conComent(t); }
             });
           } else { A.decir(texto, { ya: true, espera: espera + extra }); conComent(espera + extra); }
