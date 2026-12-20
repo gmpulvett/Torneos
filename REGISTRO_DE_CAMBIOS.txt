@@ -675,3 +675,11 @@ V55 (20/12/2026). Menú, volver a la partida y nombre de la base nueva. Pedido d
   pasa rd.tour.name) y «Usar el nombre de la partida» guardan con un toque.
 - «web» tras la primera jugada en algunas partidas (iPhone, al arrancar el sonido): sin cambio. Daniel solo quiere un arreglo sin riesgo y no hay uno seguro.
 - Ayuda y Novedades al día. PUBLICADA el 20/12/2026 con el sí de Daniel (12:54).
+
+V56 (20/12/2026). VoiceOver perdía el botón al arrancar el sonido. Fallo de Daniel (13:12), con informe de la V55.
+- Informe: primer Siguiente tras abrir la app; arranque del sonido (parada de 740 ms), se dice Eva cuatro y durante casi 10 s ningún toque llega a la página.
+  Causa: al cambiar el iPhone de modo de audio, VoiceOver saca su cursor del botón y lo deja en la página («web»). Mismo origen que el «web» y la «pantalla plana».
+- partida.js: el botón pulsado (P.pulsado) recibe otra vez el foco 300 ms antes de decir la jugada (blur y focus en el siguiente cuadro; P.reenfocando evita
+  que recupere su nombre al soltarse). No se toca si el usuario ya está en otra cosa, si hay una ventana abierta o si la jugada cambió. Solo iPhone
+  (el arranque con espera no existe en Android). Informe: «lector devuelto al botón tras arrancar el sonido».
+- SIN COMPROBAR con VoiceOver real. PUBLICADA el 20/12/2026 con el sí de Daniel (13:16).

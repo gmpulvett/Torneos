@@ -130,7 +130,7 @@
       // Mientras el sonido arranca por primera vez (iPhone), la jugada que se acaba de pedir todavía no se ha dicho: otra pulsación la pisaría y se oiría solo la segunda.
       // Android: el botón conserva siempre su nombre. TalkBack no lo repite al pulsar (nada cambia en él) y, al tocarlo con el dedo, dice cuál es; sin nombre diría «sin etiqueta».
       // Ajuste de Android «Callar el nombre de Siguiente y Anterior después de pulsarlos» (activado de fábrica): se quedan mudos igual que en iPhone; desactivado, conservan siempre el nombre.
-      const b = boton(dibujo, texto, texto, A.esAndroid && !aj.mudosAndroid ? () => { P.esperaExtra = 0; accion(); } : () => { if (P.arrancando) { A.apuntar('toque ignorado: el sonido está arrancando'); return; } P.esperaExtra = b.getAttribute('aria-label') === MUDO ? 0 : 450; callar(); accion(); P.esperaExtra = 0; });
+      const b = boton(dibujo, texto, texto, A.esAndroid && !aj.mudosAndroid ? () => { P.esperaExtra = 0; accion(); } : () => { if (P.arrancando) { A.apuntar('toque ignorado: el sonido está arrancando'); return; } P.pulsado = b; P.esperaExtra = b.getAttribute('aria-label') === MUDO ? 0 : 450; callar(); accion(); P.esperaExtra = 0; });
       let vuelve = null;
       function hablar() { clearTimeout(vuelve); vuelve = null; if (b.getAttribute('aria-label') !== texto) { b.setAttribute('aria-label', texto); b.removeAttribute('aria-roledescription'); } }
       function callar() {
@@ -141,7 +141,8 @@
         const tardio = () => { if (performance.now() < (P.hablaHasta || 0)) vuelve = setTimeout(tardio, 1000); else hablar(); };
         clearTimeout(vuelve); vuelve = setTimeout(tardio, 8000);
       }
-      b.addEventListener('blur', hablar); mudos.push(hablar);
+      // Al devolver el lector al botón tras arrancar el sonido (V56), el botón se suelta un instante: no recupera su nombre por eso.
+      b.addEventListener('blur', () => { if (!P.reenfocando) hablar(); }); mudos.push(hablar);
       return b;
     }
     // Al llevar el lector a cualquier otra cosa de la pantalla, los botones recuperan su nombre.
@@ -532,6 +533,19 @@
               // Al arrancar, el iPhone cambia su modo de sonido y VoiceOver vuelve a anunciar el botón en el que está (Daniel oyó «web») y se comía la primera jugada.
               // Se deja pasar ese anuncio antes de decirla. Solo pasa con la primera jugada después de abrir la aplicación o de volver a ella.
               const t = Math.max(650, espera + extra - ms);
+              // V56 (Daniel, 20/12/2026): al cambiar el iPhone de modo de sonido, VoiceOver saca su cursor del botón y lo deja en la página («web»):
+              // los toques siguientes no llegaban a ningún sitio hasta volver a buscar Siguiente con el dedo. Antes de decir la jugada, el foco vuelve
+              // al botón pulsado (sigue callado, así que no se oye su nombre). Si el usuario ya se ha ido a otra cosa de la pantalla, no se toca.
+              const boton = P.pulsado;
+              if (boton && boton.isConnected) setTimeout(() => {
+                if (!boton.isConnected || !nav.isConnected || A.conVentana() || P.nodo !== dicho) return;
+                const act = document.activeElement;
+                if (act && act !== boton && act !== document.body && act !== document.documentElement) return;
+                P.reenfocando = true;
+                if (act === boton) boton.blur();
+                requestAnimationFrame(() => { try { boton.focus({ preventScroll: true }); } finally { P.reenfocando = false; } A.apuntar('lector devuelto al botón tras arrancar el sonido'); });
+                setTimeout(() => { P.reenfocando = false; }, 600);
+              }, Math.max(0, t - 300));
               if (P.nodo === dicho && nav.isConnected) { A.decir(texto, { ya: true, espera: t }); conComent(t); }
             });
           } else { A.decir(texto, { ya: true, espera: espera + extra }); conComent(espera + extra); }
