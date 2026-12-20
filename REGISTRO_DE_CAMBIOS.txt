@@ -634,3 +634,6 @@ V51 (20/12/2026). Botón «Piezas». Pedido de Daniel (07:05 a 07:17), con una c
   «Blancas: alfil por torre». Lenguaje fonético o normal según Ajustes. Descartado por Daniel: doble toque para ir a la casilla, movimientos de cada pieza, jaque y enroques.
 - Móviles estrechos (≤420 px): los botones de la barra de la partida a 36 px para que el título se siga viendo con el botón nuevo.
 - Pruebas: ventana en iPhone SE y Pixel 7 (foco en el turno, 32 piezas, material al final), material en cinco posiciones; variantes, directo, menús, foco y problemas sin errores.
+- Añadido (Daniel, 07:27): debajo del material, una línea con desequilibrios seguros (nucleo.js desequilibrios): pareja de alfiles (un bando con alfiles de los dos colores y el otro no),
+  alfiles de distinto color (uno cada bando) y peones pasados («Blancas, peón pasado en David cinco»). Si no hay ninguno, la línea no aparece. Daniel: si no le gusta, se quita.
+- PUBLICADA el 20/12/2026 con el permiso de Daniel dado en el pedido (07:27).

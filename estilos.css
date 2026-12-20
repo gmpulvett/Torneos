@@ -565,6 +565,7 @@ a.enlaceFila { display: flex; align-items: center; min-height: 48px; font-weight
 /* Ventana «Piezas» (V51): quién juega y el material, y una pieza por línea. */
 .turnoPiezas { font-weight: 600; margin: .2rem 0 .5rem; }
 .resumenPiezas { font-weight: 600; margin: .8rem 0 .2rem; }
+.deseqPiezas { margin: .3rem 0 .2rem; }
 .listaPiezas li:focus { outline: 2px solid var(--acento); outline-offset: -2px; }
 .listaPiezas { list-style: none; margin: 0; padding: 0; }
 .listaPiezas li { padding: .55rem .4rem; border-bottom: 1px solid var(--capa2); }

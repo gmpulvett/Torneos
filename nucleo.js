@@ -118,6 +118,32 @@
     return (w.length ? 'Blancas, ' + lista(w, true) : 'Negras, ' + lista(b, true)) + ' de más.';
   }
 
+  /**
+   * Desequilibrios que se pueden decir con total seguridad (Daniel, 20/12/2026), en una línea debajo del material; si no hay ninguno, cadena vacía:
+   * pareja de alfiles (un bando tiene alfiles de los dos colores y el otro no), alfiles de distinto color (uno cada bando, de distinto color) y peones pasados.
+   */
+  function desequilibrios(fen, fon) {
+    const todas = piezasDe(fen), frases = [];
+    const col = (c) => 'abcdefgh'.indexOf(c[0]), fila = (c) => +c[1];
+    const colorCasilla = (c) => (col(c) + fila(c)) % 2;
+    const alfiles = (color) => todas.filter((p) => p.color === color && p.tipo === 'b').map((p) => colorCasilla(p.casilla));
+    const pareja = (color) => { const a = alfiles(color); return a.includes(0) && a.includes(1); };
+    const pw = pareja('w'), pb = pareja('b');
+    if (pw && !pb) frases.push('Blancas, pareja de alfiles.');
+    if (pb && !pw) frases.push('Negras, pareja de alfiles.');
+    const aw = alfiles('w'), ab = alfiles('b');
+    if (aw.length === 1 && ab.length === 1 && aw[0] !== ab[0]) frases.push('Alfiles de distinto color.');
+    for (const color of ['w', 'b']) {
+      const mios = todas.filter((p) => p.color === color && p.tipo === 'p'), suyos = todas.filter((p) => p.color !== color && p.tipo === 'p');
+      const pasados = mios.filter((p) => !suyos.some((q) => Math.abs(col(q.casilla) - col(p.casilla)) <= 1 && (color === 'w' ? fila(q.casilla) > fila(p.casilla) : fila(q.casilla) < fila(p.casilla))))
+        .sort((x, y) => col(x.casilla) - col(y.casilla)).map((p) => casilla(p.casilla, fon));
+      if (!pasados.length) continue;
+      const lista = pasados.length > 1 ? pasados.slice(0, -1).join(', ') + ' y ' + pasados[pasados.length - 1] : pasados[0];
+      frases.push((color === 'w' ? 'Blancas, ' : 'Negras, ') + (pasados.length > 1 ? 'peones pasados en ' : 'peón pasado en ') + lista + '.');
+    }
+    return frases.join(' ');
+  }
+
   function nombrePieza(p) { return PIEZA[p.tipo] + (p.color === 'w' ? (p.tipo === 'q' || p.tipo === 'r' ? ' blanca' : ' blanco') : (p.tipo === 'q' || p.tipo === 'r' ? ' negra' : ' negro')); }
 
   // ---------- Árbol ----------
@@ -451,7 +477,7 @@
   }
 
   const api = {
-    FEN_INICIAL, COL, NUM, PIEZA, casilla, decirJugada, decirTurno, decirConNumero, evalVisible, evalDicha, lineaDeMotor, textoDeLinea, tieneLichess, tieneTiempos, filtrarPGN, sanVisible, piezasDe, describirPosicion, nombrePieza, materialDicho,
+    FEN_INICIAL, COL, NUM, PIEZA, casilla, decirJugada, decirTurno, decirConNumero, evalVisible, evalDicha, lineaDeMotor, textoDeLinea, tieneLichess, tieneTiempos, filtrarPGN, sanVisible, piezasDe, describirPosicion, nombrePieza, materialDicho, desequilibrios,
     NAGS, signosVisibles, signosDichos, ponerNag, promover, partirPGN, leerTexto,
     nuevoArbol, agregar, borrarRama, siguiente, ultimoOficial, finalDeLinea, camino, tieneMias,
     leerEtiquetas, leerPGN, fusionar, sincronizarOficial, escribirPGN, quitarTiempos, nombreDeArchivo,
