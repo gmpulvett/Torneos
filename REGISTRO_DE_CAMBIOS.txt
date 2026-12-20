@@ -625,3 +625,4 @@ V50 (20/12/2026). «Leer posición» se callaba a las cuatro o cinco piezas. (Un
 - sonido.js mantener: dentro de una partida, tras el primer golpe queda un sonido de fondo inaudible (ruido a 0,0001 en bucle) para que el teléfono no suelte el sonido. Solo Apple con
   sonarEnSilencio; se para al ocultar la aplicación y al salir de la partida (partida.js destruir). Lo de la V49 (relojes quietos y botón sin nombre al leer) sigue.
 - Pruebas: dos pulsaciones, variantes, directo, menús y problemas sin errores. SIN COMPROBAR en iPhone real (ni el corte ni si cambia algo del volumen).
+- PUBLICADA el 20/12/2026 con el sí de Daniel (01:34).
