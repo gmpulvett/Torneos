@@ -664,3 +664,14 @@ V54 (20/12/2026). Resumen de la ventana Piezas en una sola línea y Ayuda reescr
 - contenido.json: Ayuda reescrita entera (23 apartados, lenguaje sencillo, ordenados por uso): barra de ocho botones con Atrás, cuadro de variantes
   nuevo, reproducción con la voz del teléfono, Piezas, reloj y cronómetro, escáner, ajustes por apartado, Android, sin internet, informe de rapidez.
 - PUBLICADA el 20/12/2026 con el sí de Daniel (11:34).
+
+V55 (20/12/2026). Menú, volver a la partida y nombre de la base nueva. Pedido de Daniel (12:41 a 12:54), con informe y capturas.
+- app.js detrasDelMenu: con el menú principal abierto, header.barra y #vista llevan «inert» (VoiceOver encontraba casillas del tablero detrás del menú,
+  vistas en las capturas). Se quita en menu.close (envuelto) y en el evento close. Los avisos (#aviso, #avisoYa) están fuera y siguen hablando.
+- app.js DE_CONSULTA: ajustes, ayuda, acerca, novedades, tiempo, reloj, crono y portapapeles no cuentan como salir de la partida (antes solo ajustes).
+  Torneos, bases, tablero y problemas siguen preguntando; desde el Portapapeles, al abrir otra partida.
+- partida.js sitios: al cerrar el visor se apunta la jugada (camino de SAN); al volver a esa ruta (A.volviendo) se abre en la misma jugada.
+- bases.js nombreDeBaseNueva: el nombre de la base nueva al guardar viene vacío; botones «Usar el nombre del torneo» (si viene de un torneo; vistas.js
+  pasa rd.tour.name) y «Usar el nombre de la partida» guardan con un toque.
+- «web» tras la primera jugada en algunas partidas (iPhone, al arrancar el sonido): sin cambio. Daniel solo quiere un arreglo sin riesgo y no hay uno seguro.
+- Ayuda y Novedades al día. PUBLICADA el 20/12/2026 con el sí de Daniel (12:54).

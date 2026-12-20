@@ -457,10 +457,13 @@
     };
     return g;
   }
+  // Secciones del menú que no abren otro tablero (Daniel, 20/12/2026): entrar en ellas no cuenta como salir de la partida; al volver se sigue en ella, en la misma jugada.
+  // Las que abren otra partida o tablero (Torneos, Mis bases de datos, Tablero de análisis, Problemas) sí preguntan. Desde el Portapapeles, se pregunta al abrir una partida.
+  const DE_CONSULTA = /^(ajustes|ayuda|acerca|novedades|tiempo|reloj|crono|portapapeles)(\/|$)/;
   let preguntando = false;
   /** Hace algo que saca de la pantalla actual; si hay una partida con cambios, antes se pregunta. Entrar en Ajustes no cuenta como salir: se vuelve a la partida. */
   function conPermiso(destino, hacer) {
-    if (!guardia || destino === guardia.ruta || /^ajustes(\/|$)/.test(destino)) { hacer(); return; }
+    if (!guardia || destino === guardia.ruta || DE_CONSULTA.test(destino)) { hacer(); return; }
     if (!guardia.sucia()) { guardia = null; hacer(); return; }
     if (preguntando) return;
     preguntando = true;
@@ -533,9 +536,15 @@
   const DE_PASO = ['ajustes', 'ayuda', 'acerca', 'novedades', 'clases', 'portapapeles', 'tiempo', 'reloj', 'crono', 'bases', 'busca', 'base', 'clasificacion', 'problemas'];
   // abiertaDelMenu: la sección que se abrió desde ahí; a la que se llega por otro camino (los ajustes, desde una partida), Volver regresa a donde se estaba.
   let menuTras = null, abiertaDelMenu = null;
+  /**
+   * Con el menú abierto, la pantalla de detrás (tablero, relojes, botones) no existe para el lector (Daniel, 20/12/2026: al tocar la pantalla VoiceOver
+   * encontraba las casillas del tablero detrás del menú). «inert» bloquea toques y foco; los avisos hablados están fuera y siguen funcionando.
+   */
+  function detrasDelMenu(si) { for (const e of [document.querySelector('header.barra'), vista]) if (e) { if (si) e.setAttribute('inert', ''); else e.removeAttribute('inert'); } }
+  { const cerrarMenuOriginal = menu.close.bind(menu); menu.close = (...x) => { detrasDelMenu(false); return cerrarMenuOriginal(...x); }; menu.addEventListener('close', () => detrasDelMenu(false)); }
   function abrirMenu(seccion) {
     // Sin ventana «modal»: el botón de fuera ya tapa lo de detrás, y el teléfono no tiene que rehacer la pantalla entera para el lector.
-    if (!menu.open) { menu.show(); menuAbierto = performance.now(); }
+    if (!menu.open) { menu.show(); menuAbierto = performance.now(); detrasDelMenu(true); }
     const a = seccion != null && menu.querySelector('nav a[href="#/' + seccion + '"]');
     // Al abrirlo, el lector cae en la primera opción (o en la sección de la que se vuelve): desde ahí se recorren deslizando a la derecha.
     (a || menu.querySelector('nav a:not([hidden])') || $('#menuTitulo')).focus();
@@ -595,7 +604,7 @@
   /** El gesto de atrás del teléfono. No se puede impedir: si hay una partida sin guardar, se vuelve a poner la pantalla en el historial y se pregunta. */
   function alMoverse() {
     const destino = rutaActual(); if (destino === hashVisto) return;
-    if (sentido == null && guardia && guardia.sucia() && destino !== guardia.ruta && !/^ajustes(\/|$)/.test(destino)) {
+    if (sentido == null && guardia && guardia.sucia() && destino !== guardia.ruta && !DE_CONSULTA.test(destino)) {
       history.pushState(null, '', '#/' + hashVisto);
       conPermiso(destino, () => { fijarSentido(-1); history.back(); });
       return;

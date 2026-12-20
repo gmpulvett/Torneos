@@ -86,7 +86,25 @@
    * Se recorren las carpetas hasta dar con la base: al tocar una carpeta se entra en ella; al tocar una base, se pregunta y se guarda.
    * En cualquier carpeta se puede guardar la partida como una base nueva. Devuelve el número de la partida guardada, o null si no se guardó.
    */
-  async function guardarEnBases(pgn, titulo) {
+  /**
+   * Nombre de una base nueva al guardar una partida (Daniel, 20/12/2026): el campo viene vacío, para escribir directamente; debajo, un toque guarda
+   * con el nombre del torneo (si la partida viene de uno) o con el de la partida. null si se cancela.
+   */
+  function nombreDeBaseNueva(titulo, torneo) {
+    return new Promise((res) => {
+      let dado = false;
+      const campo = el('input', { id: 'campoTexto', type: 'text', autocomplete: 'off' });
+      const dar = (v) => { v = String(v || '').trim(); if (!v) { campo.focus(); return; } dado = true; cerrar(); res(v); };
+      const cerrar = A.ventana('Base de datos nueva', [el('form', { class: 'columna', onsubmit: (e) => { e.preventDefault(); dar(campo.value); } },
+        el('label', { for: 'campoTexto', text: 'Nombre' }), campo,
+        el('button', { type: 'submit', class: 'destacado', text: 'Guardar' }),
+        torneo ? el('button', { type: 'button', text: 'Usar el nombre del torneo', 'aria-label': 'Usar el nombre del torneo: ' + dichoDe(torneo), onclick: () => dar(torneo) }) : null,
+        titulo ? el('button', { type: 'button', text: 'Usar el nombre de la partida', 'aria-label': 'Usar el nombre de la partida: ' + A.nombreDicho(dichoDe(titulo)), onclick: () => dar(titulo) }) : null,
+        el('button', { type: 'button', text: 'Cancelar', onclick: () => cerrar() }))], () => { if (!dado) res(null); }, 'texto');
+      campo.focus();
+    });
+  }
+  async function guardarEnBases(pgn, titulo, torneo) {
     let id = 0;
     for (;;) {
       const aqui = id ? await nodo(id) : null;
@@ -105,7 +123,7 @@
       }
       let base = que;
       if (que === 'nueva') {
-        const nombre = await A.pedirTexto('Base de datos nueva', 'Nombre', titulo); if (!nombre) continue;
+        const nombre = await nombreDeBaseNueva(titulo, torneo); if (!nombre) continue;
         base = { id: await pet((await alm('nodos', 'readwrite')).add({ padre: id, tipo: 'base', nombre, creado: Date.now() })), nombre, tipo: 'base' };
       } else if (que.tipo === 'carpeta') { id = que.id; continue; }
       else if (!(await A.elegir('Guardar la partida', [{ texto: 'Guardar', valor: true, clase: 'destacado' }, { texto: 'Cancelar', valor: false }], titulo + ' se guarda en la base de datos «' + base.nombre + '».'))) continue;

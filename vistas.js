@@ -476,7 +476,7 @@
     const mesas = () => (!sinRed && rd && rd.games) || [], mesa = () => mesas().findIndex((x) => x.id === gid);
     const jug = (i, c) => { const p = L.g && L.g.players && L.g.players[i]; return p ? { nombre: p.name, titulo: p.title, elo: p.rating, fed: p.fed } : { nombre: L.tags[c], titulo: L.tags[c + 'Title'], elo: L.tags[c + 'Elo'] }; };
     const fichaAnalisis = () => ({ titulo: tituloPartida, torneo: (rd && rd.tour && rd.tour.name) || (guardado && guardado.torneo) || '', fecha: Date.now(), pgn: N.escribirPGN(arbol, L.tags, { mios: true, tiempos: true }) });
-    const enBases = () => A.Bases.guardar(N.escribirPGN(arbol, L.tags, { mios: true, lichess: true, tiempos: true }), tituloPartida);
+    const enBases = () => A.Bases.guardar(N.escribirPGN(arbol, L.tags, { mios: true, lichess: true, tiempos: true }), tituloPartida, (rd && rd.tour && rd.tour.name) || '');
     const vig = A.vigilar({
       ruta, sucia: !!borrador, dato: fichaAnalisis, titulo: () => 'Has añadido jugadas o comentarios a ' + tituloPartida + '.',
       opciones: () => [{ texto: 'Guardar en mis bases de datos', valor: 'bases' }],

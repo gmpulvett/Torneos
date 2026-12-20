@@ -58,8 +58,16 @@
    *        vecinas() -> { pos, total, rotulo, de, ir(delta) } | null (las otras partidas de la ronda o de la base),
    *        exportar(), exportarMas() (opcional), guardar() (opcional), datos() -> [[nombre, valor]], menu() -> [{ texto, accion, clase, desactivado }] }
    */
+  /**
+   * Dónde se estaba en cada partida al dejar su pantalla (las jugadas desde el principio). Al volver a ella (Volver, la X) se sigue en esa misma jugada,
+   * por ejemplo tras mirar Ajustes, Ayuda o Información desde el menú (Daniel, 20/12/2026). Solo en memoria, mientras la aplicación está abierta.
+   */
+  const sitios = new Map();
+  const caminoDe = (n) => { const c = []; for (let x = n; x && x.padre; x = x.padre) c.unshift(x.san); return c; };
+  const nodoDe = (arbol, c) => { let x = arbol.raiz; for (const san of c) { x = x.hijos.find((h) => h.san === san); if (!x) return null; } return x; };
   A.visor = function (cfg) {
-    const P = { arbol: cfg.arbol, nodo: cfg.nodo || cfg.arbol.raiz, orient: 'w', sel: null, destinos: [], repro: null, lineas: [], motor: false, botones: new Map(), cas: {} };
+    const miRuta = A.rutaActual(), vuelta = A.volviendo && sitios.has(miRuta) ? nodoDe(cfg.arbol, sitios.get(miRuta)) : null;
+    const P = { arbol: cfg.arbol, nodo: vuelta || cfg.nodo || cfg.arbol.raiz, orient: 'w', sel: null, destinos: [], repro: null, lineas: [], motor: false, botones: new Map(), cas: {} };
     const vivo = () => !!(cfg.enVivo && cfg.enVivo());
     /**
      * Leer posición, Resumen y tocar a un jugador (Daniel, 20/12/2026: tardaba, empezaba, y el nombre del botón se volvía a leer y la cortaba).
@@ -922,7 +930,7 @@
 
     return {
       raiz, P, irA, textoDe, conBando, insertar, reconstruir, anadir, pintar, pintarEstado,
-      destruir() { for (const f of P.devolverNombres || []) f(); document.documentElement.classList.remove('enPartida'); document.removeEventListener('focusin', alEnfocarOtro); document.removeEventListener('visibilitychange', alOcultar); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
+      destruir() { sitios.set(miRuta, caminoDe(P.nodo)); for (const f of P.devolverNombres || []) f(); document.documentElement.classList.remove('enPartida'); document.removeEventListener('focusin', alEnfocarOtro); document.removeEventListener('visibilitychange', alOcultar); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
     };
   };
 })();

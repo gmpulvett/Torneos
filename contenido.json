@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-20",
+      "titulo": "Menú y guardar",
+      "texto": "Con el menú abierto, al tocar la pantalla solo encuentras sus opciones: el tablero de detrás ya no se lee. Desde una partida puedes mirar Ajustes, Ayuda, Información, el reloj o el Portapapeles y volver a ella en la misma jugada, sin que te pregunte nada. Al crear una base de datos para guardar una partida, el nombre viene vacío y debajo tienes «Usar el nombre del torneo» y «Usar el nombre de la partida»."
+    },
+    {
+      "fecha": "2026-12-20",
       "titulo": "Resumen de piezas y ayuda nueva",
       "texto": "En la ventana Piezas, la línea del final ahora lo dice todo junto y con palabras de ajedrez: «Blancas, un peón de más», «Negras, calidad de ventaja», «Blancas, dama a cambio de dos torres», la pareja de alfiles, los alfiles de distinto color y los peones pasados. La Ayuda está escrita de nuevo, más clara y con todas las funciones."
     },
@@ -153,6 +158,7 @@
         "Ajedrez en vivo sirve para seguir torneos de ajedrez en directo, repasar partidas, guardar las tuyas y practicar. Funciona con VoiceOver en iPhone y con TalkBack en Android.",
         "Arriba a la izquierda está el botón Menú principal. Tiene estas secciones, en este orden: Torneos, Mis bases de datos, Tablero de análisis, Problemas, Portapapeles, Reloj y cronómetro, Ajustes generales, Ayuda e Información.",
         "Al abrir el menú, el lector se coloca en la primera opción. Desliza a la derecha para pasar a la siguiente.",
+        "Si estás en una partida y abres el menú para mirar Ajustes generales, Ayuda, Información, Reloj y cronómetro o el Portapapeles, la partida no se cierra: al pulsar Volver sigues en ella, en la misma jugada. Solo se te pregunta si quieres guardarla cuando vas a abrir otro tablero o partida.",
         "Arriba a la izquierda también está el botón Volver: te lleva a la pantalla anterior. En las ventanas, el botón Cerrar, arriba a la derecha, las cierra del todo.",
         "La aplicación se pone al día sola. Las mejoras se cuentan en Información, Novedades."
       ]
@@ -253,6 +259,7 @@
       "titulo": "Guardar y compartir",
       "texto": [
         "Al salir de una partida en la que has añadido algo, se te pregunta qué hacer: guardarla en la carpeta y la base que elijas, salir sin guardar, o cancelar y quedarte. Nada se guarda solo.",
+        "Si creas una base de datos nueva para guardarla, escribe su nombre o usa uno de los botones de debajo: «Usar el nombre del torneo» o «Usar el nombre de la partida». Con un toque queda guardada.",
         "Para guardar sin salir: menú de la partida, «Guardar en mis bases de datos».",
         "Si el teléfono cierra la aplicación con algo sin guardar, al abrirla otra vez se te ofrece seguir.",
         "En el menú de la partida, «Compartir y exportar» tiene: compartir la partida en PGN, exportar la ronda o el torneo entero, y compartir la posición como imagen o en FEN.",
