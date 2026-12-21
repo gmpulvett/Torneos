@@ -77,6 +77,11 @@
     if (esMovil) aclarar(onda, 1.2);
     return rematar(onda, esMovil ? 0.95 : 0.85, esMovil ? 2 : 0);
   }
+  function crearBandera() {
+    const azar = azarDe(99), onda = new Float64Array(Math.floor(F * 1.6));
+    for (const [t, hz] of [[0, 784], [0.32, 659.25], [0.64, 523.25]]) tonos(onda, t, [[hz, 0.85, 0.2], [hz * 2, 0.14, 0.06], [hz * 3.01, 0.05, 0.03]], 1, 1, azar);
+    return rematar(onda, 0.55);
+  }
   function crearAcierto() {
     const azar = azarDe(777), onda = new Float64Array(Math.floor(F * 0.75));
     tonos(onda, 0, [[523.25, 0.8, 0.16], [2093, 0.1, 0.03]], 1, 1, azar);
@@ -244,8 +249,8 @@
     rehechos() { return rehechos; },
     pieza(tipo) { toma = (toma + 1) % 4; tocar(tipo + toma, () => crearPieza(tipo, toma)); },
     inicio() { tocar('inicio', () => crearAviso([[660, 0, 0.12], [880, 0.14, 0.2]])); },
-    // V73: al caer la bandera, cuatro pitidos claros y seguidos, como un reloj digital de torneo (antes, dos notas graves que no sonaban a aviso).
-    bandera() { tocar('bandera2', () => crearAviso([[1046.5, 0, 0.11], [1046.5, 0.18, 0.11], [1046.5, 0.36, 0.11], [1046.5, 0.54, 0.32]])); },
+    // V74: al caer la bandera, tres toques de campana suaves que bajan (los pitidos de la V73 eran «chillones, un escándalo», Daniel).
+    bandera() { tocar('bandera3', crearBandera); },
     acierto() { tocar('acierto2', crearAcierto); },
     pulsador() { tocar('pulsador', crearPulsador); },
     fin() { tocar('fin', () => crearAviso([[880, 0, 0.15], [880, 0.22, 0.15], [660, 0.44, 0.5]])); },

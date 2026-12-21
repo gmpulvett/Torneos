@@ -782,3 +782,6 @@ También en V73: reloj de ajedrez con sonido de pulsador (clic seco) y vibració
 suave tipo marimba (do y sol), en vez de los dos pitidos de la V65, que no gustaban.
 También en V73: bandera del reloj con cuatro pitidos claros seguidos (1046 Hz), como un reloj digital de torneo, en vez de dos notas graves.
 PUBLICADA con el sí de Daniel («Por supuesto», 16:47).
+
+V74 (21/12/2026). Tiempo agotado del reloj: tres toques de campana suaves que bajan (sol, mi, do; volumen 0,55), en vez de los cuatro pitidos de 1046 Hz
+de la V73, que a Daniel le parecieron chillones («un escándalo»).
