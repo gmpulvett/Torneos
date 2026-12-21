@@ -3,7 +3,7 @@
     {
       "fecha": "2026-12-21",
       "titulo": "Tableros en la lista de partidas",
-      "texto": "En la lista de partidas de un torneo, cada partida lleva ahora a la izquierda un tablero pequeño con su posición y la última jugada marcada, que se mueve solo en las partidas en directo. A la derecha, cada jugador en su línea, con un círculo de su color y su Elo. Con lector de pantalla la lista se oye igual que antes."
+      "texto": "En la lista de partidas de una ronda que se está jugando, cada partida lleva ahora a la izquierda un tablero pequeño con su posición y la última jugada marcada, que se mueve solo. En las rondas ya terminadas no sale. Cada jugador va en su línea, con un círculo de su color y su Elo. Con lector de pantalla la lista se oye igual que antes."
     },
     {
       "fecha": "2026-12-21",

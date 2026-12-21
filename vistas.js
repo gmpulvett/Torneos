@@ -123,15 +123,15 @@
     filas.forEach((fila, y) => { let x = 0; for (const ch of fila) { if (/\d/.test(ch)) { x += +ch; continue; } const k = (ch === ch.toUpperCase() ? 'w' : 'b') + ch.toLowerCase(); h += '<use href="#mp-' + k + '" x="' + x + '" y="' + y + '" width="1" height="1"/>'; x++; } });
     s.innerHTML = h; return s;
   }
-  function tarjetaPartida(g, rid) {
+  function tarjetaPartida(g, rid, conTab) {
     const b = g.players || [], w = b[0] || { name: 'Blancas' }, n = b[1] || { name: 'Negras' };
-    const boton = el('button', { type: 'button', class: 'tarjeta conMini', 'data-id': g.id, onclick: () => { ultimaPartida = g.id; A.ir('partida/' + rid + '/' + g.id); } });
+    const boton = el('button', { type: 'button', class: 'tarjeta' + (conTab ? ' conMini' : ''), 'data-id': g.id, onclick: () => { ultimaPartida = g.id; A.ir('partida/' + rid + '/' + g.id); } });
     pintarTarjetaPartida(boton, g, w, n);
     return el('li', null, boton);
   }
   function pintarTarjetaPartida(boton, g, w, n) {
     const clave = (g.fen || '') + '|' + (g.lastMove || '');
-    if (boton.dataset.pos !== clave) {
+    if (boton.classList.contains('conMini') && boton.dataset.pos !== clave) {
       boton.dataset.pos = clave; const viejo = boton.querySelector('.miniTab'), nuevo = miniTablero(g.fen, g.lastMove);
       if (viejo) viejo.replaceWith(nuevo); else boton.prepend(nuevo);
     }
@@ -323,8 +323,17 @@
       const frase = estadoDeRonda(rd.round)[1] + '. ' + (games.length ? games.length + (games.length === 1 ? ' partida.' : ' partidas.') : 'Todavía no hay partidas.');
       if (estado.textContent !== frase) estado.textContent = frase;
       // Las mesas, en el mismo orden que en la página de Lichess: la primera arriba.
-      if (primera) { lista.replaceChildren(...games.map((g) => tarjetaPartida(g, rid))); return; }
-      for (const g of games) { const b = lista.querySelector('[data-id="' + g.id + '"]'); if (b) pintarTarjetaPartida(b, g, g.players[0] || { name: 'Blancas' }, g.players[1] || { name: 'Negras' }); else lista.append(tarjetaPartida(g, rid)); }
+      // Tableritos solo en una ronda con alguna partida en juego (Daniel, 21/12/2026). Si empieza una mientras se mira, la lista se rehace con ellos;
+      // si termina la última, se quedan hasta salir, para que la pantalla no salte.
+      const conTab = games.some((g) => g.status === '*');
+      if (primera || (conTab && !lista.querySelector('.conMini') && games.length)) {
+        const enfocada = !primera && document.activeElement && lista.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+        lista.replaceChildren(...games.map((g) => tarjetaPartida(g, rid, conTab)));
+        if (enfocada) { const x = lista.querySelector('[data-id="' + enfocada + '"]'); if (x) x.focus({ preventScroll: true }); }
+        return;
+      }
+      const tabs = !!lista.querySelector('.conMini');
+      for (const g of games) { const b = lista.querySelector('[data-id="' + g.id + '"]'); if (b) pintarTarjetaPartida(b, g, g.players[0] || { name: 'Blancas' }, g.players[1] || { name: 'Negras' }); else lista.append(tarjetaPartida(g, rid, tabs)); }
     }
     async function verRondas() {
       const r = await A.elegir('Rondas', rondas.map((x) => ({ texto: A.nombreRonda(x.name) + ' · ' + fechaDeRonda(x), dicho: A.nombreRonda(x.name) + ', ' + fechaDeRonda(x), valor: x.id, marcada: x.id === rid })));

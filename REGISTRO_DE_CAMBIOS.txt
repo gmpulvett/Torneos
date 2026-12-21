@@ -759,3 +759,6 @@ V68 (21/12/2026). Lista de partidas de la ronda con tablerito (idea y sí de Dan
 las piezas como <symbol> una sola vez (#miniPiezas) y <use> en cada casilla; última jugada en amarillo; aria-hidden (el lector oye la tarjeta igual).
 Se rehace solo si cambia fen o lastMove. Tarjeta: tablero a la izquierda (40 %, mínimo 112 px) y a la derecha un jugador por línea (círculo de su color,
 título en ámbar, nombre, Elo debajo y, terminada, sus puntos), y «En juego» o el resultado. 150 tableros se pintan en unos 20 ms (simulado).
+
+V69 (21/12/2026). Tableritos solo en las rondas con al menos una partida en juego (Daniel, 15:37). Si una partida empieza mientras se mira, la lista
+se rehace con tableros y el lector se queda en la misma partida; si termina la última, se quedan hasta salir. Rondas terminadas: sin tablero.
