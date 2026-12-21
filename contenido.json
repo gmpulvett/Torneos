@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-21",
+      "titulo": "Tema claro más suave y listas más compactas",
+      "texto": "El fondo claro ya no es blanco puro: es un tono papel que cansa menos la vista, con letras gris casi negro y detalles en bronce. Además, las tarjetas de las listas ocupan menos alto, en los dos temas, y caben más en la pantalla. Con lector de pantalla todo se oye igual. Para cambiar al tema claro: Menú, Ajustes generales, Preferencias, Fondo de la aplicación."
+    },
+    {
+      "fecha": "2026-12-21",
       "titulo": "Tablero más grande con el motor",
       "texto": "Con el motor encendido, el tablero ya no se encoge tanto: el recuadro del motor es más compacto y cada línea va separada con una raya. Con lector de pantalla todo se oye igual."
     },

@@ -799,3 +799,8 @@ V77 (21/12/2026). Prueba contra el «web» de la primera jugada en iPhone. Infor
 del sonido (parada de ~420 ms con el primer Siguiente), no la vibración. Ahora el sonido se despierta al tocar la partida en la lista (torneos y bases:
 A.despertarSonido) y, cuando termina de arrancar, el lector se vuelve a poner donde se colocó al abrir (blur+focus, solo si sigue ahí o en body).
 Informe: «sonido despertado al abrir la partida» y «sonido arrancado al abrir en N ms; lector a su sitio». Si empeora, se quita.
+
+V78 (21/12/2026)
+- Tema claro de papel cálido: fondo #EFEBE3, tarjetas #F8F5EF, letras #24221E, acento bronce #875C26.
+- Tarjetas de las listas un cuarto más bajas en los dos temas (relleno 9 px, interlineado 1,28, separación 6 px); mínimo de 48 px para el dedo.
+- Corregido: la pestaña activa (En juego) salía en blanco sobre claro en el tema claro.
