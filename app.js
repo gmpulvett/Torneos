@@ -118,7 +118,7 @@
     if (aj.tema === 'claro') r.dataset.tema = 'claro'; else delete r.dataset.tema;
     if (aj.tablero === 'madera') delete r.dataset.tablero; else r.dataset.tablero = aj.tablero;
     r.style.setProperty('--esc', TAMANOS[aj.tamTab]); r.dataset.tam = aj.tamTab;
-    const m = $('meta[name="theme-color"]'); if (m) m.content = aj.tema === 'claro' ? '#F4F1EA' : '#0B1020';
+    const m = $('meta[name="theme-color"]'); if (m) m.content = aj.tema === 'claro' ? '#F5F4F1' : '#161512';
     window.Motor.ajustar({ multipv: aj.lineas, hash: aj.hash, hilos: aj.hilos });
   }
   function ponerAjuste(k, v) { aj[k] = v; guardar('tv.ajustes', aj); aplicarAjustes(); }

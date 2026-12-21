@@ -633,3 +633,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); }
 .tarjeta.conMini { column-gap: 12px; }
 .mtJug { column-gap: 6px; }
 .mtNom { font-size: clamp(.84rem, 3.9vw, .95rem); overflow-wrap: normal; word-break: normal; }
+
+/* V72: dorado arena en vez del dorado claro, que en los iPhone nuevos se veía amarillo y chillón (amigo de Daniel, 21/12/2026). */
+:root { --acento: #C9A46C; --acento2: #C9A46C; --foco: #C9A46C; }
+:root[data-tema="claro"] { --acento: #8A5300; --acento2: #8A5300; --foco: #8A5300; }

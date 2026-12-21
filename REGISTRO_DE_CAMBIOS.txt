@@ -770,3 +770,7 @@ flechas de las tarjetas y dibujos de carpetas en gris; menú principal y paleta 
 V71 (21/12/2026). Pedido de Daniel (un amigo vidente no veía bien el reloj dorado): reloj que corre en blanco sobre gris (#3E3C36; claro: #DAD6CD),
 el parado en gris apagado. Tablerito de la lista: clamp(112px, 46%, 160px) (iPhone 13: 120 → 138 px; Android de 360: 112 → 124; iPhone SE igual)
 y nombres sin cortes a mitad de palabra (letra clamp .84-.95rem). Medido: misma cantidad de partidas por pantalla en los tres tamaños.
+
+V72 (21/12/2026). Dorado arena (#C9A46C) en vez del dorado claro, que en un iPhone nuevo se veía amarillo y chillón (amigo de Daniel; aprobado con
+capturas). Icono rehecho: caballo arena sobre grafito (icono.svg y PNG de 512, 192 y 180). theme-color y manifiesto en grafito #161512.
+Nota: el icono ya instalado en la pantalla de inicio del iPhone no cambia solo; hay que quitarlo y volver a añadirlo.

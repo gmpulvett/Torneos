@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-21",
+      "titulo": "Color más suave e icono nuevo",
+      "texto": "El color dorado es ahora más suave, tipo arena, para que no canse la vista. El icono también cambia: caballo arena sobre fondo gris. Si tienes la aplicación en la pantalla de inicio del iPhone, el icono nuevo solo aparece si la quitas y la vuelves a añadir; no hace falta, todo funciona igual."
+    },
+    {
+      "fecha": "2026-12-21",
       "titulo": "Diseño más tranquilo",
       "texto": "La aplicación tiene colores nuevos: fondo gris grafito, un solo color dorado para lo importante y tarjetas planas, sin brillos. Es más descansada para la vista. Nada ha cambiado de sitio, y con lector de pantalla todo se oye igual."
     },
