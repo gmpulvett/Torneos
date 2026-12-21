@@ -738,3 +738,9 @@ V65 (21/12/2026). Problemas: aviso de acierto. Sugerencia de José Luis (alumno 
 ni de que había pasado al siguiente (el tablero cambiaba, y a veces se giraba, a la vez que se decía). Ahora: Sonido.acierto() (dos notas, 784 y 1175 Hz)
 y vibración; se dice solo «Correcto. Resuelto…» y 2,5 s después sale el problema siguiente, dicho aparte. Sin paso automático: «Correcto. Problema resuelto…».
 Prueba pruebas/problemas/prueba_problemas.js ajustada (39 bien en iPhone y Android simulados). Ayuda y novedades.
+
+V66 (21/12/2026). Torneos, Buscar (sugerencia de José Luis, aprobada por Daniel): búsqueda mientras se escribe (desde 3 letras, 600 ms sin teclear; solo
+dice cuántos hay); orden: en juego (con partidas en vivo primero), próximos (el más cercano primero) y finalizados (del más reciente). Botón «Filtros:
+…» con ventana: estado (por fechas y ronda), tipo (tour.teamTable) y ritmo (info.fideTC o el texto de info.tc); «Quitar los filtros»; se guardan en
+localStorage tv.filtrosTorneos. Con filtros se busca sin nombre (entre /api/broadcast/top). Con nombre se piden 2 páginas (4 con filtros); «Cargar más».
+Comprobado con Lichess simulado; SIN COMPROBAR con Lichess real (si search devuelve dates, teamTable e info.fideTC como dice su API).

@@ -18,6 +18,46 @@
     return cabeza.concat(resto.filter(esDelPais), resto.filter((x) => !esDelPais(x)));
   }
   const enVivo = (t) => !!(t.round && t.round.ongoing);
+  // ---------- Filtros de la búsqueda de torneos ----------
+  const FILTROS = [
+    ['estado', 'Estado', [['', 'Todos'], ['juego', 'En juego'], ['fin', 'Finalizados'], ['prox', 'Próximos']]],
+    ['tipo', 'Tipo', [['', 'Todos'], ['individual', 'Individual'], ['equipos', 'Por equipos']]],
+    ['ritmo', 'Ritmo', [['', 'Todos'], ['standard', 'Clásicas'], ['rapid', 'Rápidas'], ['blitz', 'Blitz']]]];
+  const filtros = (() => { try { return Object.assign({ estado: '', tipo: '', ritmo: '' }, JSON.parse(localStorage.getItem('tv.filtrosTorneos') || '{}')); } catch (e) { return { estado: '', tipo: '', ritmo: '' }; } })();
+  const guardarFiltros = () => { try { localStorage.setItem('tv.filtrosTorneos', JSON.stringify(filtros)); } catch (e) { /* solo para esta vez */ } };
+  const resumenFiltros = () => FILTROS.filter(([k]) => filtros[k]).map(([k, , ops]) => ops.find((o) => o[0] === filtros[k])[1].toLowerCase()).join(', ');
+  const DIA = 86400000;
+  /** 'juego', 'prox' o 'fin', por las fechas del torneo y su ronda. */
+  function estadoDeTorneo(t) {
+    const d = t.tour.dates || [], ini = d[0], fin = d[1] || d[0], ahora = Date.now(), r = t.round;
+    if (enVivo(t)) return 'juego';
+    if (ini && ini > ahora) return 'prox';
+    if (fin && fin + DIA < ahora) return 'fin';
+    if (ini) return 'juego';
+    if (r && r.finished) return 'fin';
+    if (r && r.startsAt && r.startsAt > ahora) return 'prox';
+    return 'juego';
+  }
+  /** Los ritmos del torneo: el de la FIDE si lo pone el organizador; si no, lo que diga el texto («Rapid & Blitz» son dos). */
+  function ritmosDe(t) {
+    const info = t.tour.info || {}, f = info.fideTC, txt = String(info.tc || '').toLowerCase(), r = [];
+    if (f) r.push(f);
+    if (/classic|standard|cl[aá]sic/.test(txt)) r.push('standard');
+    if (/rapid|r[aá]pid/.test(txt)) r.push('rapid');
+    if (/blitz/.test(txt)) r.push('blitz');
+    return r;
+  }
+  function pasaFiltros(t) {
+    if (filtros.estado && estadoDeTorneo(t) !== filtros.estado) return false;
+    if (filtros.tipo && (t.tour.teamTable ? 'equipos' : 'individual') !== filtros.tipo) return false;
+    if (filtros.ritmo && !ritmosDe(t).includes(filtros.ritmo)) return false;
+    return true;
+  }
+  function ordenarBusqueda(l) {
+    const ini = (t) => (t.tour.dates && t.tour.dates[0]) || (t.round && t.round.startsAt) || t.tour.createdAt || 0;
+    const grupo = (t) => { const e = estadoDeTorneo(t); return e === 'juego' ? (enVivo(t) ? 0 : 1) : e === 'prox' ? 2 : 3; };
+    return l.slice().sort((a, b) => grupo(a) - grupo(b) || (grupo(a) === 2 ? ini(a) - ini(b) : ini(b) - ini(a)));
+  }
   /**
    * Torneos en juego: los que tienen partidas en vivo ahora, siempre arriba. Dentro de cada grupo se respeta el orden de importancia
    * que da Lichess (el de los torneos más fuertes primero) y, pasados los dos primeros, suben los del país de preferencia.
@@ -86,7 +126,33 @@
     const marcar = () => botones.forEach((b, i) => { const si = nombres[i][0] === pestana; b.classList.toggle('activo', si); b.setAttribute('aria-label', nombres[i][2] + (si ? ', sección abierta' : '')); });
     const botones = nombres.map(([k, corto]) => el('button', { type: 'button', text: corto, onclick: () => { pestana = k; marcar(); mostrar(true); } }));
     const campo = el('input', { type: 'search', id: 'buscar', placeholder: 'Nombre del torneo', 'aria-label': 'Nombre del torneo', autocomplete: 'off', enterkeyhint: 'search' });
-    const form = el('form', { role: 'search', class: 'buscador', hidden: true, onsubmit: (e) => { e.preventDefault(); buscar(campo.value.trim()); } }, campo, el('button', { type: 'submit', class: 'destacado', text: 'Buscar' }));
+    // Buscar mientras se escribe (desde tres letras, tras medio segundo sin escribir) y filtros (José Luis, 21/12/2026). Con los filtros en «Todos» todo es como antes.
+    let relojTecleo = null, ultimaBusqueda = null;
+    campo.addEventListener('input', () => {
+      clearTimeout(relojTecleo); const q = campo.value.trim();
+      if (q.length >= 3) relojTecleo = setTimeout(() => { if (campo.value.trim() === q && q !== ultimaBusqueda) buscar(q); }, 600);
+    });
+    const bFiltros = el('button', { type: 'button', onclick: () => abrirFiltros() });
+    const pintarFiltros = () => { const r = resumenFiltros(); bFiltros.textContent = 'Filtros: ' + (r || 'todos'); };
+    const form = el('form', { role: 'search', class: 'buscador', hidden: true, onsubmit: (e) => { e.preventDefault(); clearTimeout(relojTecleo); buscar(campo.value.trim(), true); } },
+      campo, el('button', { type: 'submit', class: 'destacado', text: 'Buscar' }), bFiltros);
+    pintarFiltros();
+    function abrirFiltros() {
+      const grupos = FILTROS.map(([k, titulo, ops]) => {
+        const bs = ops.map(([v, t]) => el('button', { type: 'button', onclick: () => { filtros[k] = v; guardarFiltros(); pintarV(); A.decir(t + ', verificado.', { ya: true }); } }));
+        return { k, ops, bs, caja: el('div', { class: 'columna', role: 'group', 'aria-label': titulo }, el('h3', { text: titulo }), bs) };
+      });
+      function pintarV() { for (const g of grupos) g.bs.forEach((b, i) => { const si = (filtros[g.k] || '') === g.ops[i][0]; b.textContent = g.ops[i][1]; b.setAttribute('aria-label', A.conMarca(g.ops[i][1], si)); b.classList.toggle('activo', si); }); }
+      pintarV();
+      A.ventana('Filtros', [grupos.map((g) => g.caja),
+        el('button', { type: 'button', text: 'Quitar los filtros', onclick: () => { for (const k in filtros) filtros[k] = ''; guardarFiltros(); pintarV(); A.decir('Filtros quitados.', { ya: true }); } }),
+        el('button', { type: 'button', class: 'destacado', text: 'Aceptar', onclick: () => A.cerrarVentana() })],
+      () => {
+        pintarFiltros(); const q = campo.value.trim();
+        // Al cerrar se busca otra vez con lo que haya escrito (o sin nombre, solo con los filtros).
+        if (q.length >= 3 || (!q && (resumenFiltros() || ultimaBusqueda != null))) buscar(q, !!resumenFiltros()); else bFiltros.focus({ preventScroll: true });
+      });
+    }
     A.poner(el('div', { class: 'secciones' }, botones), cab, form, nota, lista, mas);
     let pedido = 0;
 
@@ -94,7 +160,7 @@
       const p = ++pedido, vale = () => sigue() && p === pedido;
       cab.textContent = nombres.find((x) => x[0] === pestana)[2];
       lista.replaceChildren(); mas.replaceChildren(); form.hidden = pestana !== 'buscar';
-      if (pestana === 'buscar') { nota.textContent = 'Escribe el nombre, o parte del nombre, y pulsa Buscar.'; if (avisar) A.decir(nota.textContent); return; }
+      if (pestana === 'buscar') { ultimaBusqueda = null; nota.textContent = 'Escribe el nombre, o parte del nombre: a partir de tres letras se busca solo. También puedes elegir filtros.'; if (avisar) A.decir(nota.textContent); return; }
       nota.textContent = 'Cargando…';
       try {
         const t = await cargarTop(); A.apuntar('torneos recibidos'); await A.libre(); if (!vale()) return;
@@ -118,16 +184,52 @@
         } catch (e) { ev.target.disabled = false; A.decir(A.mensajeDeError(e)); }
       } }));
     }
-    async function buscar(q) {
-      if (!q) { A.decir('Escribe primero el nombre del torneo.'); return; }
-      const p = ++pedido; lista.replaceChildren(); nota.textContent = 'Buscando…';
+    /**
+     * Busca por nombre (Lichess) o, sin nombre, entre todos los torneos que ofrece Lichess ahora; después aplica los filtros y ordena:
+     * en juego (los que tienen partidas en vivo primero), próximos (el más cercano primero) y finalizados (del más reciente al más antiguo).
+     */
+    let siguiente = null;
+    async function buscar(q, pulsado) {
+      const conFiltros = !!resumenFiltros();
+      if (!q && !conFiltros) { if (pulsado) A.decir('Escribe el nombre del torneo o elige algún filtro.'); return; }
+      const p = ++pedido; ultimaBusqueda = q; lista.replaceChildren(); mas.replaceChildren(); nota.textContent = 'Buscando…'; siguiente = null;
       try {
-        const r = await A.pedir('/api/broadcast/search?q=' + encodeURIComponent(q), 'json'); if (!sigue() || p !== pedido) return;
-        const items = (r.currentPageResults || []).filter((x) => x && x.tour);
-        lista.replaceChildren(...items.map(tarjetaTorneo));
-        nota.textContent = items.length ? items.length + (items.length === 1 ? ' torneo encontrado.' : ' torneos encontrados.') : 'No hay torneos con ese nombre.';
-        A.decir(nota.textContent);
+        let items = [];
+        if (q) {
+          let pagina = 1;
+          for (let i = 0; i < (conFiltros ? 4 : 2) && pagina; i++) {
+            const r = await A.pedir('/api/broadcast/search?q=' + encodeURIComponent(q) + '&page=' + pagina, 'json'); if (!sigue() || p !== pedido) return;
+            items = items.concat((r.currentPageResults || []).filter((x) => x && x.tour)); pagina = r.nextPage || null;
+          }
+          siguiente = pagina ? { q, pagina } : null;
+        } else {
+          const t = await cargarTop(); if (!sigue() || p !== pedido) return;
+          items = (t.active || []).concat(t.upcoming || [], (t.past && t.past.currentPageResults) || []);
+          siguiente = t.past && t.past.nextPage ? { q: '', pagina: t.past.nextPage } : null;
+        }
+        poner(items, p, true);
       } catch (e) { if (sigue() && p === pedido) { nota.textContent = A.mensajeDeError(e); A.decir(nota.textContent); } }
+    }
+    let vistos = [];
+    function poner(items, p, nueva) {
+      if (nueva) vistos = [];
+      const ids = new Set(vistos.map((x) => x.tour.id));
+      for (const x of items) if (!ids.has(x.tour.id)) { ids.add(x.tour.id); vistos.push(x); }
+      const buenos = ordenarBusqueda(vistos.filter(pasaFiltros)), antes = lista.children.length;
+      lista.replaceChildren(...buenos.map(tarjetaTorneo));
+      const r = resumenFiltros(), k = buenos.length;
+      nota.textContent = (k ? k + (k === 1 ? ' torneo encontrado' : ' torneos encontrados') : 'No hay torneos' + (ultimaBusqueda ? ' con ese nombre' : '')) + (r ? ': ' + r : '') + '.';
+      if (nueva) A.decir(nota.textContent);
+      else { A.decir(k > antes ? 'Añadidos ' + (k - antes) + ' torneos.' : 'No hay más torneos con estos filtros.'); const n = lista.children[antes]; if (n) n.firstChild.focus(); }
+      mas.replaceChildren(siguiente ? el('button', { type: 'button', text: 'Cargar más', onclick: async (ev) => {
+        ev.target.disabled = true; const s0 = siguiente, p2 = ++pedido;
+        try {
+          const r2 = await A.pedir(s0.q ? '/api/broadcast/search?q=' + encodeURIComponent(s0.q) + '&page=' + s0.pagina : '/api/broadcast/top?page=' + s0.pagina, 'json'); if (!sigue() || p2 !== pedido) return;
+          const nuevos = s0.q ? (r2.currentPageResults || []) : ((r2.past && r2.past.currentPageResults) || []);
+          const prox = s0.q ? r2.nextPage : r2.past && r2.past.nextPage; siguiente = prox ? { q: s0.q, pagina: prox } : null;
+          poner(nuevos.filter((x) => x && x.tour), p2, false);
+        } catch (e) { ev.target.disabled = false; A.decir(A.mensajeDeError(e)); }
+      } }) : null);
     }
     marcar();
     await mostrar(false);

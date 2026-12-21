@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-21",
+      "titulo": "Buscar torneos: mientras escribes y con filtros",
+      "texto": "En Torneos, sección Buscar: a partir de tres letras se busca solo, con los torneos en juego primero. Además, el botón Filtros deja elegir estado, tipo (individual o por equipos) y ritmo, incluso sin escribir nombre. Gracias a José Luis por la idea."
+    },
+    {
+      "fecha": "2026-12-21",
       "titulo": "Problemas: aviso de acierto",
       "texto": "Al resolver un problema suena un aviso de acierto y el teléfono vibra. Primero se dice «Correcto» y, unos segundos después, se pasa al problema siguiente, para que con el lector de pantalla se note bien. Gracias a José Luis por la idea."
     },
@@ -191,6 +196,7 @@
       "texto": [
         "Entra en Torneos. Arriba hay cuatro secciones: En juego, Finalizados, Próximos y Buscar.",
         "En «En juego», los torneos con partidas en vivo en ese momento salen siempre los primeros.",
+        "En «Buscar» escribe el nombre, o parte del nombre: a partir de tres letras se busca solo, y se dice cuántos torneos hay. Salen primero los que están en juego, luego los próximos y después los finalizados, del más reciente al más antiguo. Con el botón Filtros eliges estado (en juego, finalizados, próximos), tipo (individual o por equipos) y ritmo (clásicas, rápidas, blitz). Con filtros puedes buscar también sin escribir nombre. Los filtros se recuerdan hasta que los cambies o pulses «Quitar los filtros». El ritmo lo indica el organizador y en algunos torneos no viene: esos solo salen con el ritmo en «Todos».",
         "Toca un torneo para ver las partidas de la ronda, mesa por mesa. De cada partida se dicen los jugadores y si está en juego o cómo terminó.",
         "«Mostrar todas las rondas» sirve para pasar a otra ronda.",
         "Toca una partida para abrirla. Si está en juego, se abre en la posición de ese momento y se va poniendo al día sola. Si ya terminó, se abre en la posición inicial.",
