@@ -1061,6 +1061,9 @@
         el('p', { text: 'Las retransmisiones vienen de Lichess, que publica sus datos de forma abierta.' }),
         el('p', { text: 'Los problemas son de la colección pública de Lichess, de uso libre (licencia CC0). Van guardados en el teléfono y no usan tu cuenta de Lichess.' }),
         el('p', null, 'El motor de análisis es Stockfish 19, software libre con licencia GPL versión 3. Su código fuente está en ', el('a', { href: 'https://github.com/nmrugg/stockfish.js', target: '_blank', rel: 'noopener', text: 'github.com/nmrugg/stockfish.js' }), '.'),
-        el('p', { text: 'Las reglas del juego usan chess.js, de Jeff Hlywa, con licencia BSD. Las piezas son el juego «cburnett», de Colin M. L. Burnett, con licencia libre.' })));
+        el('p', null, 'Texto completo de la licencia de Stockfish: ', el('a', { href: 'motor/LICENCIA_STOCKFISH.txt', target: '_blank', rel: 'noopener', text: 'licencia GPL' }), '.'),
+        el('p', null, 'El dictado por voz usa Vosk y su modelo en español, de Alpha Cephei, con licencia Apache 2.0. ', el('a', { href: 'voz/LICENCIAS.txt', target: '_blank', rel: 'noopener', text: 'Detalles' }), '.'),
+        el('p', { text: 'Las reglas del juego usan chess.js, de Jeff Hlywa, con licencia BSD. Las piezas son el juego «cburnett», de Colin M. L. Burnett, con licencia libre.' }),
+        el('p', null, 'Ajedrez en vivo no pertenece a Lichess. El código de esta aplicación es público: ', el('a', { href: 'https://github.com/gmpulvett/Torneos', target: '_blank', rel: 'noopener', text: 'github.com/gmpulvett/Torneos' }), '.')));
   };
 })();

@@ -709,3 +709,6 @@ V60 (21/12/2026). Final del dictado y contador anónimo de uso.
 - app.js contar(): GoatCounter, cuenta «ajedrezenvivo» (creada por Daniel el 21/12/2026). fetch no-cors a /count con la sección (primera parte de la ruta),
   título «Ajedrez en vivo (instalada|navegador)» y pantalla. Una vez por minuto y sección; solo en github.io. Información avisa del recuento anónimo.
 - PUBLICADA el 21/12/2026 con el sí de Daniel.
+
+V61 (21/12/2026). Información, «Datos y licencias»: enlace al texto de la licencia GPL de Stockfish (motor/LICENCIA_STOCKFISH.txt), Vosk (Apache 2.0,
+voz/LICENCIAS.txt), que la app no pertenece a Lichess y el enlace al código público. Pedido de Daniel (12:52). PUBLICADA con su permiso.
