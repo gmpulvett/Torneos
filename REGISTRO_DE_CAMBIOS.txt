@@ -754,3 +754,8 @@ V67 (21/12/2026). Auditoría de textos y un solo informe (pedido de Daniel, 14:2
   opciones; Dictar una posición reescrito más sencillo; «Si algo va mal» con el informe nuevo.
 - Filtros: títulos «Estado del torneo», «Tipo de torneo», «Ritmo de juego» y una línea de explicación arriba. Ajustes, Problemas: texto con «Correcto».
 - Dictado de partidas, Cómo funciona: el volumen vuelve al salir de la pantalla (ya no al parar).
+
+V68 (21/12/2026). Lista de partidas de la ronda con tablerito (idea y sí de Daniel, 15:33). vistas.js miniTablero(fen, lastMove): SVG 8x8 con
+las piezas como <symbol> una sola vez (#miniPiezas) y <use> en cada casilla; última jugada en amarillo; aria-hidden (el lector oye la tarjeta igual).
+Se rehace solo si cambia fen o lastMove. Tarjeta: tablero a la izquierda (40 %, mínimo 112 px) y a la derecha un jugador por línea (círculo de su color,
+título en ámbar, nombre, Elo debajo y, terminada, sus puntos), y «En juego» o el resultado. 150 tableros se pintan en unos 20 ms (simulado).

@@ -102,19 +102,51 @@
   const RESULTADO = { '1-0': 'ganan blancas', '0-1': 'ganan negras', '½-½': 'tablas', '1/2-1/2': 'tablas' };
   /** Estado de una partida de la lista: «en juego» o el resultado, directamente. */
   function estadoDePartida(g) { return g.status === '*' ? 'en juego' : RESULTADO[g.status] || 'sin empezar'; }
+  // ---------- Tablerito de cada partida en la lista de la ronda (Daniel, 21/12/2026) ----------
+  // Solo para la vista: el lector no lo ve (aria-hidden) y la lista se oye igual que antes. Las piezas se dibujan una vez (symbol) y cada tablero las reutiliza (use),
+  // para que una ronda de cien tableros no pese.
+  const SVG = 'http://www.w3.org/2000/svg';
+  function simbolos() {
+    if (document.getElementById('miniPiezas')) return;
+    const s = document.createElementNS(SVG, 'svg'); s.id = 'miniPiezas'; s.setAttribute('aria-hidden', 'true'); s.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    s.innerHTML = '<defs>' + Object.keys(window.PIEZAS).map((k) => '<symbol id="mp-' + k + '" viewBox="0 0 45 45">' + window.PIEZAS[k] + '</symbol>').join('') + '</defs>';
+    document.body.append(s);
+  }
+  function miniTablero(fen, ultima) {
+    simbolos();
+    const s = document.createElementNS(SVG, 'svg'); s.setAttribute('viewBox', '0 0 8 8'); s.setAttribute('class', 'miniTab'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
+    let h = '<rect width="8" height="8" class="mtC"/>';
+    for (let f = 0; f < 8; f++) for (let c = 0; c < 8; c++) if ((f + c) % 2) h += '<rect x="' + c + '" y="' + f + '" width="1" height="1" class="mtO"/>';
+    const u = String(ultima || '');
+    if (/^[a-h][1-8][a-h][1-8]/.test(u)) for (const q of [u.slice(0, 2), u.slice(2, 4)]) h += '<rect x="' + 'abcdefgh'.indexOf(q[0]) + '" y="' + (8 - +q[1]) + '" width="1" height="1" class="mtU"/>';
+    const filas = String(fen || N.FEN_INICIAL).split(' ')[0].split('/');
+    filas.forEach((fila, y) => { let x = 0; for (const ch of fila) { if (/\d/.test(ch)) { x += +ch; continue; } const k = (ch === ch.toUpperCase() ? 'w' : 'b') + ch.toLowerCase(); h += '<use href="#mp-' + k + '" x="' + x + '" y="' + y + '" width="1" height="1"/>'; x++; } });
+    s.innerHTML = h; return s;
+  }
   function tarjetaPartida(g, rid) {
     const b = g.players || [], w = b[0] || { name: 'Blancas' }, n = b[1] || { name: 'Negras' };
-    const boton = el('button', { type: 'button', class: 'tarjeta', 'data-id': g.id, onclick: () => { ultimaPartida = g.id; A.ir('partida/' + rid + '/' + g.id); } });
+    const boton = el('button', { type: 'button', class: 'tarjeta conMini', 'data-id': g.id, onclick: () => { ultimaPartida = g.id; A.ir('partida/' + rid + '/' + g.id); } });
     pintarTarjetaPartida(boton, g, w, n);
     return el('li', null, boton);
   }
   function pintarTarjetaPartida(boton, g, w, n) {
+    const clave = (g.fen || '') + '|' + (g.lastMove || '');
+    if (boton.dataset.pos !== clave) {
+      boton.dataset.pos = clave; const viejo = boton.querySelector('.miniTab'), nuevo = miniTablero(g.fen, g.lastMove);
+      if (viejo) viejo.replaceWith(nuevo); else boton.prepend(nuevo);
+    }
     const vivo = g.status === '*', estado = estadoDePartida(g);
     const dicho = A.nombreDicho(w.name) + (w.rating ? ', ' + w.rating : '') + ', contra ' + A.nombreDicho(n.name) + (n.rating ? ', ' + n.rating : '') + '. ' + estado[0].toUpperCase() + estado.slice(1) + '.';
     if (boton.getAttribute('aria-label') === dicho) return;
     boton.setAttribute('aria-label', dicho); boton.classList.toggle('viva', vivo);
-    boton.replaceChildren(el('strong', { text: nombreCorto(w) + ' – ' + nombreCorto(n) }),
-      el('span', { class: vivo ? 'insignia' : 'sub', text: vivo ? 'En juego' : g.status && RESULTADO[g.status] ? g.status + ' · ' + estado : estado }));
+    let txt = boton.querySelector('.mtTexto'); if (!txt) { txt = el('span', { class: 'mtTexto' }); boton.append(txt); }
+    // Un jugador por línea, con un círculo de su color, el título, el nombre y el Elo; si la partida terminó, sus puntos a la derecha.
+    const pts = (i) => { const r = String(g.status || ''); if (!RESULTADO[r]) return ''; if (r[0] === '1' && r[1] === '-') return i ? '0' : '1'; if (r[0] === '0') return i ? '1' : '0'; return '½'; };
+    const fila = (j, i) => el('span', { class: 'mtJug' }, el('span', { class: 'mtDisco ' + (i ? 'n' : 'b') }),
+      el('span', { class: 'mtNomCaja' }, el('span', { class: 'mtNom' }, j.title ? el('b', { class: 'mtTit', text: j.title }) : null, A.nombreDicho(j.name)),
+        j.rating ? el('span', { class: 'mtElo', text: String(j.rating) }) : null), pts(i) ? el('span', { class: 'mtPts', text: pts(i) }) : null);
+    txt.replaceChildren(fila(w, 0), fila(n, 1),
+      el('span', { class: vivo ? 'insignia' : 'sub', text: vivo ? 'En juego' : g.status && RESULTADO[g.status] ? estado[0].toUpperCase() + estado.slice(1) : estado[0].toUpperCase() + estado.slice(1) }));
   }
 
   R.inicio = async function (args, sigue) {
