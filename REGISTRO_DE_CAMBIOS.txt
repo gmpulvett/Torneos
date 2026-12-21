@@ -744,3 +744,13 @@ dice cuántos hay); orden: en juego (con partidas en vivo primero), próximos (e
 …» con ventana: estado (por fechas y ronda), tipo (tour.teamTable) y ritmo (info.fideTC o el texto de info.tc); «Quitar los filtros»; se guardan en
 localStorage tv.filtrosTorneos. Con filtros se busca sin nombre (entre /api/broadcast/top). Con nombre se piden 2 páginas (4 con filtros); «Cargar más».
 Comprobado con Lichess simulado; SIN COMPROBAR con Lichess real (si search devuelve dates, teamTable e info.fideTC como dice su API).
+
+V67 (21/12/2026). Auditoría de textos y un solo informe (pedido de Daniel, 14:28).
+- Información: «Compartir el informe de rapidez» pasa al final como «Si algo falla» > «Enviar un informe de fallos»: el de rapidez más, si hay en la sesión,
+  los diarios del dictado de partidas (dc.dicDiario), de posiciones (dc.posDiario) y del escáner (dc.escDiario), 300 líneas cada uno. Quitados los botones
+  de informe del dictado de partidas (Más opciones), del de posiciones (pantalla y Cómo funciona) y del escáner.
+- Ayuda: apartado nuevo «Buscar un torneo» (filtros explicados uno a uno); «Palabras que pueden sonar raras» al final (Elo, ritmo, ronda, variante,
+  motor, valoración, fonético, PGN, FEN, ECO, base de datos, respaldo, portapapeles, Lichess); Volver frente a Atrás; Tablero de análisis con sus seis
+  opciones; Dictar una posición reescrito más sencillo; «Si algo va mal» con el informe nuevo.
+- Filtros: títulos «Estado del torneo», «Tipo de torneo», «Ritmo de juego» y una línea de explicación arriba. Ajustes, Problemas: texto con «Correcto».
+- Dictado de partidas, Cómo funciona: el volumen vuelve al salir de la pantalla (ya no al parar).

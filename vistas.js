@@ -139,12 +139,13 @@
     pintarFiltros();
     function abrirFiltros() {
       const grupos = FILTROS.map(([k, titulo, ops]) => {
+        titulo = { estado: 'Estado del torneo', tipo: 'Tipo de torneo', ritmo: 'Ritmo de juego' }[k] || titulo;
         const bs = ops.map(([v, t]) => el('button', { type: 'button', onclick: () => { filtros[k] = v; guardarFiltros(); pintarV(); A.decir(t + ', verificado.', { ya: true }); } }));
         return { k, ops, bs, caja: el('div', { class: 'columna', role: 'group', 'aria-label': titulo }, el('h3', { text: titulo }), bs) };
       });
       function pintarV() { for (const g of grupos) g.bs.forEach((b, i) => { const si = (filtros[g.k] || '') === g.ops[i][0]; b.textContent = g.ops[i][1]; b.setAttribute('aria-label', A.conMarca(g.ops[i][1], si)); b.classList.toggle('activo', si); }); }
       pintarV();
-      A.ventana('Filtros', [grupos.map((g) => g.caja),
+      A.ventana('Filtros', [el('p', { class: 'nota', text: 'Elige qué torneos quieres ver y pulsa Aceptar. «Todos» quiere decir sin filtro.' }), grupos.map((g) => g.caja),
         el('button', { type: 'button', text: 'Quitar los filtros', onclick: () => { for (const k in filtros) filtros[k] = ''; guardarFiltros(); pintarV(); A.decir('Filtros quitados.', { ya: true }); } }),
         el('button', { type: 'button', class: 'destacado', text: 'Aceptar', onclick: () => A.cerrarVentana() })],
       () => {
@@ -1024,7 +1025,7 @@
     'La velocidad solo cuenta para el botón Reproducir. Con Siguiente y Anterior la jugada sale al instante.'],
     ['problemas', 'Problemas', [
       { k: 'probAuto', t: 'Pasar solo al problema siguiente al resolverlo' }],
-    'Activado, al resolver un problema se dice «Resuelto» y sale el siguiente. Desactivado, el problema resuelto se queda en pantalla hasta que pulses Siguiente.'],
+    'Activado, al resolver un problema suena un aviso, se dice «Correcto» y unos segundos después sale el siguiente. Desactivado, el problema resuelto se queda en pantalla hasta que pulses Siguiente.'],
     ['compartir', 'Exportar y compartir', [
       { k: 'compTiempos', t: 'Ofrecer los tiempos del reloj al exportar' },
       { k: 'compLichess', t: 'Ofrecer el análisis de Lichess al exportar' }],
@@ -1155,11 +1156,6 @@
         d.apoyo && /^https:\/\//.test(d.apoyo) ? el('p', null, el('a', { href: d.apoyo, target: '_blank', rel: 'noopener', text: 'Apoyar el proyecto' })) : null,
         el('p', { class: 'nota', text: 'La aplicación cuenta de forma anónima cuántas personas la usan y qué secciones abren, sin cookies y sin ningún dato personal, para saber cómo mejorarla.' })),
       el('button', { type: 'button', text: 'Novedades', onclick: () => A.ir('novedades') }),
-      el('button', { type: 'button', text: 'Compartir el informe de rapidez', onclick: async () => {
-        const t = A.informe();
-        if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-        navigator.clipboard.writeText(t).then(() => A.decir('Informe copiado.'), () => A.decir('No se pudo copiar.'));
-      } }),
       el('section', { class: 'bloque' }, el('h2', { text: 'Datos y licencias' }),
         el('p', { text: 'Las retransmisiones vienen de Lichess, que publica sus datos de forma abierta.' }),
         el('p', { text: 'Los problemas son de la colección pública de Lichess, de uso libre (licencia CC0). Van guardados en el teléfono y no usan tu cuenta de Lichess.' }),
@@ -1167,6 +1163,18 @@
         el('p', null, 'Texto completo de la licencia de Stockfish: ', el('a', { href: 'motor/LICENCIA_STOCKFISH.txt', target: '_blank', rel: 'noopener', text: 'licencia GPL' }), '.'),
         el('p', null, 'El dictado por voz usa Vosk y su modelo en español, de Alpha Cephei, con licencia Apache 2.0. ', el('a', { href: 'voz/LICENCIAS.txt', target: '_blank', rel: 'noopener', text: 'Detalles' }), '.'),
         el('p', { text: 'Las reglas del juego usan chess.js, de Jeff Hlywa, con licencia BSD. Las piezas son el juego «cburnett», de Colin M. L. Burnett, con licencia libre.' }),
-        el('p', null, 'Ajedrez en vivo no pertenece a Lichess. El código de esta aplicación es público: ', el('a', { href: 'https://github.com/gmpulvett/Torneos', target: '_blank', rel: 'noopener', text: 'github.com/gmpulvett/Torneos' }), '.')));
+        el('p', null, 'Ajedrez en vivo no pertenece a Lichess. El código de esta aplicación es público: ', el('a', { href: 'https://github.com/gmpulvett/Torneos', target: '_blank', rel: 'noopener', text: 'github.com/gmpulvett/Torneos' }), '.')),
+      // Un solo informe para todo (Daniel, 21/12/2026): rapidez y, si se han usado en esta sesión, el dictado de partidas, el de posiciones y el escáner. Al final, para que no estorbe.
+      el('section', { class: 'bloque' }, el('h2', { text: 'Si algo falla' }),
+        el('p', { class: 'nota', text: 'Justo después del fallo, pulsa este botón y envía el informe a quien te pasó la aplicación, contando qué pasó y qué teléfono tienes.' }),
+        el('button', { type: 'button', text: 'Enviar un informe de fallos', onclick: async () => {
+          let t = A.informe();
+          for (const [k, nombre] of [['dc.dicDiario', 'Dictado de partidas'], ['dc.posDiario', 'Dictado de posiciones'], ['dc.escDiario', 'Escáner']]) {
+            let d = []; try { d = JSON.parse(sessionStorage.getItem(k) || '[]'); } catch (e) { d = []; }
+            if (d.length) t += '\n\n--- ' + nombre + ' ---\n' + d.slice(-300).join('\n');
+          }
+          if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+          navigator.clipboard.writeText(t).then(() => A.decir('Informe copiado. Pégalo en un mensaje.'), () => A.decir('No se pudo copiar.'));
+        } })));
   };
 })();

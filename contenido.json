@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-21",
+      "titulo": "Ayuda más clara y un solo informe",
+      "texto": "La Ayuda tiene apartados nuevos: «Buscar un torneo» y, al final, «Palabras que pueden sonar raras», con lo que significan Elo, PGN, FEN, variante y otras. Si algo falla, ahora hay un solo informe para todo: en Información, al final, «Enviar un informe de fallos»."
+    },
+    {
+      "fecha": "2026-12-21",
       "titulo": "Buscar torneos: mientras escribes y con filtros",
       "texto": "En Torneos, sección Buscar: a partir de tres letras se busca solo, con los torneos en juego primero. Además, el botón Filtros deja elegir estado, tipo (individual o por equipos) y ritmo, incluso sin escribir nombre. Gracias a José Luis por la idea."
     },
@@ -179,8 +184,9 @@
         "Arriba a la izquierda está el botón Menú principal. Tiene estas secciones, en este orden: Torneos, Mis bases de datos, Tablero de análisis, Problemas, Portapapeles, Reloj y cronómetro, Ajustes generales, Ayuda e Información.",
         "Al abrir el menú, el lector se coloca en la primera opción. Desliza a la derecha para pasar a la siguiente.",
         "Si estás en una partida y abres el menú para mirar Ajustes generales, Ayuda, Información, Reloj y cronómetro o el Portapapeles, la partida no se cierra: al pulsar Volver sigues en ella, en la misma jugada. Solo se te pregunta si quieres guardarla cuando vas a abrir otro tablero o partida.",
-        "Arriba a la izquierda también está el botón Volver: te lleva a la pantalla anterior. En las ventanas, el botón Cerrar, arriba a la derecha, las cierra del todo.",
-        "La aplicación se pone al día sola. Las mejoras se cuentan en Información, Novedades."
+        "Arriba a la izquierda también está el botón Volver: te lleva a la pantalla anterior. No lo confundas con el botón Atrás de la barra de abajo de las partidas, que sirve para salir de una variante. En las ventanas, el botón Cerrar, arriba a la derecha, las cierra del todo.",
+        "La aplicación se pone al día sola. Las mejoras se cuentan en Información, Novedades.",
+        "Si no sabes dónde está algo, busca aquí en la Ayuda el apartado con su nombre. Al final de la Ayuda hay una lista de las palabras de ajedrez y de la aplicación que pueden sonar raras."
       ]
     },
     {
@@ -196,12 +202,28 @@
       "texto": [
         "Entra en Torneos. Arriba hay cuatro secciones: En juego, Finalizados, Próximos y Buscar.",
         "En «En juego», los torneos con partidas en vivo en ese momento salen siempre los primeros.",
-        "En «Buscar» escribe el nombre, o parte del nombre: a partir de tres letras se busca solo, y se dice cuántos torneos hay. Salen primero los que están en juego, luego los próximos y después los finalizados, del más reciente al más antiguo. Con el botón Filtros eliges estado (en juego, finalizados, próximos), tipo (individual o por equipos) y ritmo (clásicas, rápidas, blitz). Con filtros puedes buscar también sin escribir nombre. Los filtros se recuerdan hasta que los cambies o pulses «Quitar los filtros». El ritmo lo indica el organizador y en algunos torneos no viene: esos solo salen con el ritmo en «Todos».",
+        "Para buscar un torneo por su nombre o por su tipo, mira el apartado «Buscar un torneo».",
         "Toca un torneo para ver las partidas de la ronda, mesa por mesa. De cada partida se dicen los jugadores y si está en juego o cómo terminó.",
         "«Mostrar todas las rondas» sirve para pasar a otra ronda.",
         "Toca una partida para abrirla. Si está en juego, se abre en la posición de ese momento y se va poniendo al día sola. Si ya terminó, se abre en la posición inicial.",
         "Al abrir una partida no se lee nada: el lector va directo al botón Inicio si está en juego, o a Siguiente si ya terminó.",
         "Arriba, las flechas Partida anterior y Partida siguiente te pasan a otra mesa de la ronda sin salir de la partida."
+      ]
+    },
+    {
+      "titulo": "Buscar un torneo",
+      "texto": [
+        "Entra en Torneos y pulsa Buscar, arriba a la derecha.",
+        "Escribe el nombre del torneo, o una parte, por ejemplo «Tata» o «Navidad». Cuando llevas tres letras y paras de escribir, la aplicación busca sola y dice cuántos torneos ha encontrado. Después baja a la lista.",
+        "Salen primero los torneos que se están jugando ahora, después los que van a empezar y al final los que ya terminaron, del más reciente al más antiguo.",
+        "Debajo del campo está el botón Filtros. Sirve para que salgan solo los torneos que quieres. Al pulsarlo se abre una ventana con tres preguntas:",
+        "Estado: si quieres los torneos en juego, los finalizados o los próximos.",
+        "Tipo: individual, donde cada jugador juega para sí, o por equipos, como una olimpiada o una liga.",
+        "Ritmo: partidas clásicas, que son largas; rápidas; o blitz, que son muy rápidas.",
+        "En cada pregunta, «Todos» quiere decir que no se filtra. Elige y pulsa Aceptar: la búsqueda se repite sola con tus filtros. El botón dice lo que has elegido, por ejemplo «Filtros: finalizados, por equipos».",
+        "Con algún filtro elegido puedes buscar sin escribir nombre: pulsa Buscar con el campo vacío y salen todos los torneos de ese tipo.",
+        "Los filtros se quedan puestos para la próxima vez. Para quitarlos, abre Filtros y pulsa «Quitar los filtros».",
+        "El ritmo lo indica quien organiza el torneo, y en algunos no lo pone. Esos torneos solo salen con el ritmo en «Todos»."
       ]
     },
     {
@@ -224,7 +246,8 @@
         "Si la jugada tiene un comentario, se dice un momento después de la jugada.",
         "En la última jugada de una partida terminada se dice también cómo acabó: ganan blancas, ganan negras o tablas.",
         "En una partida en directo, si estás repasando y llega una jugada nueva, se dice cuál es, con su número y su color, y el tablero se queda donde estabas. Final te lleva a la posición de ese momento.",
-        "Girar da la vuelta al tablero."
+        "Girar da la vuelta al tablero.",
+        "No confundas el botón Atrás de esta barra con Volver, arriba a la izquierda: Atrás te saca de una variante y Volver te lleva a la pantalla anterior."
       ]
     },
     {
@@ -319,7 +342,7 @@
     {
       "titulo": "Tablero de análisis",
       "texto": [
-        "Está en el menú principal. Sirve para empezar desde cero.",
+        "Está en el menú principal. Sirve para empezar desde cero. Tiene seis opciones: Partida nueva, Pegar una posición en FEN, Colocar las piezas, Dictar una partida por voz, Dictar una posición por voz y Escanear una partida con la cámara.",
         "«Partida nueva» abre un tablero con la posición inicial.",
         "«Pegar una posición en FEN» abre la posición que te hayan enviado: cópiala antes y pégala aquí.",
         "«Colocar las piezas» abre un tablero vacío con todas las piezas debajo. Elige una pieza y toca las casillas donde va; la pieza se queda en la mano hasta que elijas otra. Tocar otra vez la casilla la quita. Abajo eliges a quién le toca, los enroques y el número de jugada. «Abrir la posición» comprueba que sea correcta y la abre.",
@@ -330,24 +353,27 @@
       "titulo": "Dictar una partida (en pruebas)",
       "texto": [
         "Está en Tablero de análisis, «Dictar una partida por voz». Está en pruebas y puede fallar.",
-        "Pulsa «Empezar a dictar» y di las jugadas desde el principio, una a una o varias seguidas. Después de cada jugada, la aplicación la repite con su número. Para parar, vuelve a pulsar el botón Dictar.",
+        "Pulsa «Empezar a dictar» y di las jugadas desde el principio, una a una o varias seguidas. Después de cada jugada, la aplicación la repite con su número. Para parar, pulsa otra vez el mismo botón; para seguir, otra vez.",
         "Las columnas se dicen con su nombre: Ana, Bela, César, David, Eva, Félix, Gustavo y Héctor. Por ejemplo: «Eva cuatro», «caballo Félix tres», «alfil por César seis», «enroque corto». No digas solo la letra («e cuatro»), porque las letras se confunden.",
         "Si te equivocas, pulsa «Volver una jugada atrás» o «Borrar la jugada», o dilo en voz alta: «volver atrás», «borrar jugada».",
         "Cuando acabes, pulsa «Partida completada». Escribe los datos que quieras (jugadores, torneo, fecha, resultado) y pulsa «Guardar en mis bases de datos»: eliges la carpeta y la base, y se abre la partida ya guardada. También puedes «Repasar la partida sin guardarla» o «Seguir dictando».",
         "Funciona mejor con auriculares con micrófono, hablando claro y sin ruido. La primera vez pide permiso para el micrófono y descarga unos 40 megas; después funciona sin internet. Lo que dices no sale del teléfono.",
-        "Mientras el dictado está en marcha, el micrófono queda abierto aunque pulses Dictado en curso para pararlo. Así, al seguir, el teléfono no vuelve a pedir permiso. Se cierra al salir de la pantalla."
+        "Al parar, el micrófono no se cierra hasta que sales de la pantalla. Así, al seguir, el teléfono no te vuelve a pedir permiso."
       ]
     },
     {
       "titulo": "Dictar una posición (en pruebas)",
       "texto": [
-        "En Tablero de análisis, pulsa Dictar una posición por voz. La primera vez sale una explicación. Después pulsa Empezar a dictar.",
-        "La aplicación dice: dicta la posición, empieza por las blancas. Di la pieza y la casilla, con el nombre de la columna: rey Eva uno, dama David uno. Cada pieza se confirma con su color: rey blanco, Eva uno.",
-        "Di negras para seguir con las negras, y blancas para volver. También puedes decir el color detrás de una pieza: torre negra Ana ocho.",
-        "Después de decir peón o peones, cada casilla que digas es un peón, hasta que nombres otra pieza: peones Ana dos, Bela dos, César dos. Igual con torres, alfiles o caballos dichos en plural.",
-        "Para corregir, di otra pieza en la misma casilla, o quita y la casilla: quita David cuatro. Borrar, sola, deshace la última pieza. Leer posición dice todas las piezas.",
-        "Para terminar di listo, terminado, fin, hecho, ya está o posición lista, o pulsa Posición lista. Eliges quién juega (las blancas, si no tocas nada), los enroques y la captura al paso, y pulsas Aceptar. La posición queda en el tablero, con el bando que juega abajo, lista para analizar. Si quieres guardarla, hazlo desde el menú de la partida.",
-        "Detener el dictado deja de escuchar sin cerrar el micrófono. Añadir piezas a mano muestra las piezas debajo del tablero, como en Colocar las piezas."
+        "Sirve para montar una posición diciendo dónde está cada pieza, sin tocar el tablero. Está en Tablero de análisis, «Dictar una posición por voz». Está en pruebas y puede fallar.",
+        "La primera vez sale una explicación. Después pulsa «Empezar a dictar». La aplicación dice: «Dicta la posición, empieza por las blancas».",
+        "Di la pieza y la casilla, con el nombre de la columna: «rey Eva uno», «dama David uno». La aplicación lo repite con el color: «Rey blanco, Eva uno». Puedes decir varias piezas seguidas.",
+        "Cuando acabes con las blancas, di «negras». La aplicación contesta «Seguimos con las negras». Para volver a las blancas, di «blancas». También puedes decir el color detrás de una sola pieza: «torre negra Ana ocho».",
+        "Peones: di «peón» o «peones» y después las casillas: «peones Ana dos, Bela dos, César dos». Mientras no nombres otra pieza, cada casilla que digas es un peón, aunque te calles un rato. Lo mismo con «torres», «alfiles» o «caballos».",
+        "Si dices una casilla sin pieza, la aplicación te pregunta qué pieza va ahí.",
+        "Para corregir: di otra pieza en la misma casilla y cambia una por otra. Di «quita» y la casilla para dejarla vacía: «quita David cuatro». Di «borrar», sola, para quitar la última pieza que pusiste. Di «leer posición» para oír todas las piezas.",
+        "Para terminar, di «listo» (o «hecho», «terminado», «fin», «ya está», «posición lista»), o pulsa el botón «Posición lista». Sale una ventana: eliges quién juega (si no tocas nada, las blancas), los enroques que se pueden hacer y, si la hay, la captura al paso. Pulsa Aceptar.",
+        "La posición queda en el tablero, con el bando que juega abajo, lista para analizar con el motor. Si quieres guardarla, hazlo desde el menú de la partida.",
+        "El botón «Detener el dictado» deja de escuchar; púlsalo otra vez para seguir. «Añadir piezas a mano» muestra las piezas debajo del tablero, por si prefieres poner alguna tocando."
       ]
     },
     {
@@ -413,8 +439,27 @@
     {
       "titulo": "Si algo va mal",
       "texto": [
-        "Si algo va lento o falla, entra en Información y pulsa «Compartir el informe de rapidez» justo después de que pase. Envíalo al desarrollador: así se puede ver qué ocurrió.",
-        "Si un ajuste del motor no aparece o algo no se pone al día, cierra la aplicación del todo y ábrela otra vez."
+        "Si algo falla o va lento, justo después entra en Información, baja hasta el final y pulsa «Enviar un informe de fallos». Envíalo a quien te pasó la aplicación y cuenta en el mensaje qué pasó y qué teléfono tienes. El informe recoge lo que hizo la aplicación, también si estabas dictando o escaneando.",
+        "Si un ajuste no aparece o algo no se pone al día, cierra la aplicación del todo y ábrela otra vez."
+      ]
+    },
+    {
+      "titulo": "Palabras que pueden sonar raras",
+      "texto": [
+        "Elo: un número que dice lo fuerte que juega una persona. Cuanto más alto, más fuerte.",
+        "Ritmo: cuánto tiempo hay para jugar. Clásicas, partidas largas; rápidas, de unos 10 a 60 minutos; blitz, de menos de 10 minutos.",
+        "Ronda: cada día o cada turno de partidas de un torneo.",
+        "Variante: otra forma de seguir la partida, distinta de la que se jugó. La línea principal es lo que se jugó de verdad.",
+        "Motor: un programa que analiza la posición y dice las mejores jugadas.",
+        "Valoración: lo que piensa el motor de la posición. Un número positivo es ventaja de las blancas y uno negativo, de las negras. Un peón de ventaja es más o menos un punto.",
+        "Lenguaje fonético: decir las columnas con nombres en vez de letras, para que no se confundan: Ana, Bela, César, David, Eva, Félix, Gustavo y Héctor.",
+        "PGN: el tipo de archivo de las partidas de ajedrez. Cualquier programa de ajedrez lo abre.",
+        "FEN: una línea de texto que describe una posición, para enviarla o pegarla.",
+        "ECO: un código que da nombre a cada apertura, como B90 para la Najdorf.",
+        "Base de datos: un archivo con muchas partidas juntas, como una carpeta de partidas.",
+        "Respaldo: una copia de seguridad de tus bases.",
+        "Portapapeles: en esta aplicación, la lista de las últimas partidas que has abierto.",
+        "Lichess: la página de ajedrez gratuita de donde vienen los torneos en directo y los problemas."
       ]
     }
   ],

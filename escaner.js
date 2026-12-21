@@ -103,8 +103,7 @@
         el('p', { class: 'nota', text: 'Al activar la cámara, la aplicación te dice con la voz hacia dónde mover el móvil hasta que vea el tablero entero.' }),
         el('div', { class: 'columna' },
           el('button', { type: 'button', class: 'destacado', id: 'escActivar', text: 'Activar la cámara', onclick: activar }),
-          el('button', { type: 'button', text: 'Cómo funciona', onclick: ayuda }),
-          diario.length ? el('button', { type: 'button', id: 'escInforme', text: 'Compartir el informe de la última prueba', onclick: compartirInforme }) : null)].filter(Boolean));
+          el('button', { type: 'button', text: 'Cómo funciona', onclick: ayuda }))].filter(Boolean));
     }
     function ayuda() {
       A.ventana('Cómo funciona', [

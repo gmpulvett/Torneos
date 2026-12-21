@@ -338,7 +338,6 @@
         h('Terminar'), p('Di listo, terminado, finalizado, fin, completado, hecho, ya está o posición lista, o pulsa el botón Posición lista. Se abre una ventana para elegir quién juega (las blancas, si no cambias nada), los enroques que se pueden hacer y, si la hay, la captura al paso. Al aceptar, la posición queda en el tablero de análisis, con el bando que juega abajo.'),
         h('Detener'), p('Detener el dictado deja de escuchar, pero el micrófono sigue preparado: al seguir, el teléfono no vuelve a pedir permiso. Al salir de esta pantalla, el micrófono se cierra.'),
         h('A mano'), p('Añadir piezas a mano muestra las piezas debajo del tablero: eliges una y la pones tocando casillas, como en Colocar las piezas.'),
-        el('button', { type: 'button', text: 'Compartir el informe del dictado', onclick: compartirInforme }),
       ]);
     }
 
@@ -359,8 +358,7 @@
           el('button', { type: 'button', text: 'Borrar la última pieza', onclick: () => { const h = hacer([{ deshacer: true }]); ed.pintar(); decir(h.dichos.join(' ')); } }),
           bMano,
           el('button', { type: 'button', text: 'Vaciar el tablero', onclick: async () => { if (!Object.keys(E.mapa).length) { decir('El tablero ya está vacío.'); return; } if (A.confirmar && !(await A.confirmar('¿Vaciar el tablero?', 'Se quitan todas las piezas dictadas.', 'Vaciar'))) return; ed.cargar({}); hechas.length = 0; Object.assign(est, { color: 'w', pieza: null, pegada: false, colorPieza: null }); dictadoAlgo = false; pintarMicro(); decir('Tablero vacío. Empieza otra vez por las blancas.'); } }),
-          el('button', { type: 'button', text: 'Cómo funciona el dictado', onclick: ayuda }),
-          el('button', { type: 'button', id: 'pvInforme', text: 'Compartir el informe del dictado', onclick: compartirInforme }))));
+          el('button', { type: 'button', text: 'Cómo funciona el dictado', onclick: ayuda }))));
       ed.pintar(); pintarMicro(); ponerMano();
     }
     ed.sinMano = true;

@@ -806,7 +806,7 @@
         el('p', { text: 'Está siempre debajo del tablero. Púlsalo una vez y el dictado queda en marcha: di las jugadas, una a una o varias seguidas, con las pausas que quieras. No se apaga aunque estés un rato callado. Para parar, vuelve a pulsarlo; para seguir, otra vez.' }),
         el('p', { text: 'Después de cada jugada, la aplicación la repite con su número.' }),
         el('p', { text: 'Con el dictado en marcha puedes pulsar «Volver una jugada atrás» y «Borrar la jugada»: el dictado sigue después. «Partida completada» y «Más opciones» paran el dictado.' }),
-        el('p', { text: 'En iPhone y iPad, mientras el micrófono está abierto, el teléfono baja el volumen de todo lo demás si no llevas auriculares: el lector de pantalla se oye más bajo, pero las jugadas se apuntan igual. Con auriculares se oye bien. Al parar el dictado, el volumen vuelve.' }),
+        el('p', { text: 'En iPhone y iPad, mientras el micrófono está abierto, el teléfono baja el volumen de todo lo demás si no llevas auriculares: el lector de pantalla se oye más bajo, pero las jugadas se apuntan igual. Con auriculares se oye bien. Al salir de la pantalla del dictado, el volumen vuelve.' }),
         el('p', { text: 'Si una llamada u otra aplicación corta el dictado, la aplicación lo dice: pulsa el botón para seguir.' }),
         el('p', { text: 'La primera vez, el teléfono pide permiso para usar el micrófono (es un aviso del propio teléfono) y la aplicación descarga su reconocedor de voz, unos 40 megas. Queda guardado: después el dictado funciona también sin internet.' }),
         el('h3', { text: 'Cómo se dicen las jugadas' }),
@@ -834,9 +834,9 @@
       const que = await A.elegir('Más opciones', [
         { texto: 'Añadir una jugada a mano', valor: 'lista' },
         { texto: 'Escribir las jugadas con el teclado', valor: 'escribir' },
-        { texto: 'Cómo funciona', valor: 'ayuda' },
-        diario.length ? { texto: 'Compartir el informe de la prueba', valor: 'informe' } : null]);
-      if (que === 'lista') anadir(); else if (que === 'escribir') escribir(); else if (que === 'ayuda') ayuda(); else if (que === 'informe') compartirInforme();
+        { texto: 'Cómo funciona', valor: 'ayuda' }]);
+      // El informe se envía desde Información, «Enviar un informe de fallos» (un solo informe para toda la aplicación).
+      if (que === 'lista') anadir(); else if (que === 'escribir') escribir(); else if (que === 'ayuda') ayuda();
     }
 
     // ----- Terminar: datos de la partida -----
