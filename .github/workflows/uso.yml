@@ -1,0 +1,22 @@
+# Cada hora copia las cifras públicas del contador anónimo (GoatCounter) a la rama «uso», en texto: así se leen sin navegador. Ver tareas/uso.py.
+name: Uso de la aplicación
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: uso
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copiar las cifras
+        run: |
+          mkdir -p salida && python3 tareas/uso.py salida
+          cd salida && git init -q -b uso && git add -A
+          git -c user.name='uso' -c user.email='uso@users.noreply.github.com' commit -q -m 'Cifras de uso'
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" uso
