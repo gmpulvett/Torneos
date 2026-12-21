@@ -17,9 +17,11 @@ salida = sys.argv[1]
 for nombre, a, b in vistas:
     url = f'{BASE}?period-start={a}&period-end={b}'
     with open(f'{salida}/{nombre}.txt', 'w', encoding='utf-8') as f:
+        pagina = bajar(url)
+        m = re.search(r'js-total-utc[^>]*>\s*([\d.,]+)', pagina); total = re.sub(r'\D', '', m.group(1)) if m else '0'
         partes = []
         # Los recuadros que el panel carga aparte: totales, navegadores, sistemas, países y tamaños de pantalla.
         for n in (1, 4, 5, 6, 8):
-            try: partes.append(texto(None, json.loads(bajar(f'{BASE}load-widget?widget={n}&period-start={a}&period-end={b}'))['html']))
+            try: partes.append(texto(None, json.loads(bajar(f'{BASE}load-widget?widget={n}&period-start={a}&period-end={b}&total={total}'))['html']))
             except Exception as e: partes.append(f'(recuadro {n}: no se pudo leer: {e})')
-        f.write(f'Copiado (UTC): {datetime.datetime.utcnow():%Y-%m-%d %H:%M}\nPeriodo: {a} a {b}\n{url}\n\n' + texto(url) + '\n\n--- Recuadros ---\n' + '\n\n'.join(partes))
+        f.write(f'Copiado (UTC): {datetime.datetime.utcnow():%Y-%m-%d %H:%M}\nPeriodo: {a} a {b}\n{url}\n\n' + texto(url, pagina) + '\n\n--- Recuadros ---\n' + '\n\n'.join(partes))
