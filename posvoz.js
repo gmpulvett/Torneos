@@ -208,7 +208,10 @@
       }
       // Quitar, borrar y terminar solo si se han oído con seguridad.
       const delicada = r.acciones.some((a) => a.quitar || a.deshacer || a.fin);
-      if (delicada && minima < (r.acciones.some((a) => a.fin) ? 0.75 : 0.6)) { apunta('orden poco segura, no se cumple: «' + t + '» (' + minima.toFixed(2) + ')'); decir('No lo he oído bien. Repítelo, por favor.'); return; }
+      // Terminar («listo», «hecho», «ya está»…): dicho solo, basta con menos seguridad (Daniel, 21/12/2026: «listo» se rechazó dos veces con 0,61 y 0,64);
+      // si se abre la ventana sin querer, se cierra y se sigue. Mezclado con otras palabras, se pide más.
+      const finSolo = r.acciones.length === 1 && r.acciones[0].fin && ws.length <= 3;
+      if (delicada && minima < (finSolo ? 0.4 : r.acciones.some((a) => a.fin) ? 0.75 : 0.6)) { apunta('orden poco segura, no se cumple: «' + t + '» (' + minima.toFixed(2) + ')'); decir('No lo he oído bien. Repítelo, por favor.'); return; }
       Object.assign(est, copia); fallos = 0;
       apunta('oído: «' + t + '» (' + minima.toFixed(2) + ')');
       const h = hacer(r.acciones);

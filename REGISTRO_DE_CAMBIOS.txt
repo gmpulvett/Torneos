@@ -729,3 +729,7 @@ V63 (21/12/2026). Dictado de posiciones: seguir tras detener. Informe de Daniel 
 se cierra y se pide pulsar otra vez. Con el dictado de posiciones no suena la pieza al ponerla a mano (cambiaba el modo de sonido del iPhone).
 Informe: se guarda toda la sesión (sessionStorage dc.posDiario), con hora, botones, lo que dice, estado del micrófono (Voz.comoEsta) y nivel cada 10 s;
 botón «Compartir el informe del dictado» en la pantalla. dictado.js apunta también el estado del micrófono al seguir.
+
+V64 (21/12/2026). Dictado de posiciones: «listo», «hecho», «ya está», «finalizado»… dichos solos (hasta tres palabras) se aceptan con seguridad 0,4
+(antes 0,75; el informe de Daniel de las 13:57 rechazó «listo» con 0,61 y «lista» con 0,64). Mezclados con otras palabras, sigue pidiendo 0,75.
+Daniel confirma que la pregunta por cada casilla sin pieza está bien como está y que la ventana final no se toca.
