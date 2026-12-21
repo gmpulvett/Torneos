@@ -780,3 +780,5 @@ Verde clásico (ya existía, #EEEED2/#769656), Azul claro (#DEE3E6/#8CA2AD), Ver
 medianoche. Sin nombres de marcas ajenas. Ayuda y novedades.
 También en V73: reloj de ajedrez con sonido de pulsador (clic seco) y vibración al pulsar (amigo de Daniel). Problemas: sonido de acierto nuevo,
 suave tipo marimba (do y sol), en vez de los dos pitidos de la V65, que no gustaban.
+También en V73: bandera del reloj con cuatro pitidos claros seguidos (1046 Hz), como un reloj digital de torneo, en vez de dos notas graves.
+PUBLICADA con el sí de Daniel («Por supuesto», 16:47).

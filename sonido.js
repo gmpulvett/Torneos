@@ -244,7 +244,8 @@
     rehechos() { return rehechos; },
     pieza(tipo) { toma = (toma + 1) % 4; tocar(tipo + toma, () => crearPieza(tipo, toma)); },
     inicio() { tocar('inicio', () => crearAviso([[660, 0, 0.12], [880, 0.14, 0.2]])); },
-    bandera() { tocar('bandera', () => crearAviso([[330, 0, 0.25], [220, 0.25, 0.7]])); },
+    // V73: al caer la bandera, cuatro pitidos claros y seguidos, como un reloj digital de torneo (antes, dos notas graves que no sonaban a aviso).
+    bandera() { tocar('bandera2', () => crearAviso([[1046.5, 0, 0.11], [1046.5, 0.18, 0.11], [1046.5, 0.36, 0.11], [1046.5, 0.54, 0.32]])); },
     acierto() { tocar('acierto2', crearAcierto); },
     pulsador() { tocar('pulsador', crearPulsador); },
     fin() { tocar('fin', () => crearAviso([[880, 0, 0.15], [880, 0.22, 0.15], [660, 0.44, 0.5]])); },
