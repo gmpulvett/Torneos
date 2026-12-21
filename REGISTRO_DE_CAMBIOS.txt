@@ -712,3 +712,13 @@ V60 (21/12/2026). Final del dictado y contador anónimo de uso.
 
 V61 (21/12/2026). Información, «Datos y licencias»: enlace al texto de la licencia GPL de Stockfish (motor/LICENCIA_STOCKFISH.txt), Vosk (Apache 2.0,
 voz/LICENCIAS.txt), que la app no pertenece a Lichess y el enlace al código público. Pedido de Daniel (12:52). PUBLICADA con su permiso.
+
+V62 (21/12/2026). Dictar una posición por voz y micrófono que no se cierra al parar.
+- posvoz.js (nuevo): entender lo dicho (pieza + casilla con columnas fonéticas; «negras»/«blancas» cambian de color; color detrás de la pieza solo para ella;
+  peón/peones y piezas en plural se quedan «pegados»; quita/borra/elimina/saca/retira + casilla; «borrar» deshace; «leer posición»; listo, terminado, fin,
+  hecho, ya está, posición lista… terminan) y la pantalla (portada con «Infórmate de cómo funciona el dictado», ayuda sola la primera vez, «Detener el dictado»,
+  «Posición lista», «Añadir piezas a mano», eco del lector, informe). Ventana final: quién juega (blancas verificado), enroques posibles, captura al paso, Aceptar.
+- bases.js: ruta editor/0/voz (misma pantalla de Colocar las piezas debajo); fila «Dictar una posición por voz» en Tablero de análisis; crearNueva guarda orient
+  (el bando que juega abajo); R.nueva y el visor (partida.js, cfg.orient) la respetan. vistas.js: A.guion.
+- voz.js/dictado.js: parar el dictado ya no cierra el micrófono (Voz.microAbierto/datosMicro); se cierra al salir de la pantalla o de la aplicación.
+- Ayuda: sección «Dictar una posición (en pruebas)». Pedido de Daniel (21/12/2026, «Perfecto, hazlo así»).

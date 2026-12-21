@@ -67,7 +67,7 @@
   const nodoDe = (arbol, c) => { let x = arbol.raiz; for (const san of c) { x = x.hijos.find((h) => h.san === san); if (!x) return null; } return x; };
   A.visor = function (cfg) {
     const miRuta = A.rutaActual(), vuelta = A.volviendo && sitios.has(miRuta) ? nodoDe(cfg.arbol, sitios.get(miRuta)) : null;
-    const P = { arbol: cfg.arbol, nodo: vuelta || cfg.nodo || cfg.arbol.raiz, orient: 'w', sel: null, destinos: [], repro: null, lineas: [], motor: false, botones: new Map(), cas: {} };
+    const P = { arbol: cfg.arbol, nodo: vuelta || cfg.nodo || cfg.arbol.raiz, orient: cfg.orient === 'b' ? 'b' : 'w', sel: null, destinos: [], repro: null, lineas: [], motor: false, botones: new Map(), cas: {} };
     const vivo = () => !!(cfg.enVivo && cfg.enVivo());
     /**
      * Leer posición, Resumen y tocar a un jugador (Daniel, 20/12/2026: tardaba, empezaba, y el nombre del botón se volvía a leer y la cortaba).

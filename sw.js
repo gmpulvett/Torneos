@@ -1,14 +1,14 @@
 // Guarda la aplicación para que abra al instante y sin conexión. Los datos de Lichess no se guardan: siempre van a la red.
 // Cómo llegan las versiones nuevas: la página (index.html) se pide siempre a la red, con un tope de espera corto; ella nombra cada archivo con su número de versión (?v=N).
 // Los archivos con número de versión se sirven de lo guardado sin preguntar a la red: abrir la aplicación cuesta una sola petición pequeña.
-const V = '61', CACHE = 'torneos-v' + V;
+const V = '62', CACHE = 'torneos-v' + V;
 // El motor se guarda aparte y no se borra con cada versión: pesa, no cambia sin cambiar de nombre y tiene que estar a mano sin internet. La primera vez lo trae app.js.
 const MOTOR = 'motor-sf19';
 // Lo mismo el reconocedor de voz del dictado (carpeta voz). Su modelo, de 40 megas, no se guarda aquí: lo guarda el propio reconocedor, ya descomprimido, y guardarlo dos veces ocuparía el doble.
 const VOZ = 'voz-1';
 // Y los problemas de Lichess (carpeta problemas): los guarda problemas.js, tema a tema, en su propio almacén. Aquí solo se cuida de no borrarlo ni guardarlo dos veces.
 const PROBLEMAS = 'problemas-1';
-const CON_VERSION = ['estilos.css', 'app.js', 'partida.js', 'vistas.js', 'bases.js', 'zip.js', 'nucleo.js', 'aperturas.js', 'piezas.js', 'sonido.js', 'motor.js', 'vision.js', 'escaner.js', 'dictado.js', 'voz.js', 'problemas.js', 'lib/chess.js',
+const CON_VERSION = ['estilos.css', 'app.js', 'partida.js', 'vistas.js', 'bases.js', 'zip.js', 'nucleo.js', 'aperturas.js', 'piezas.js', 'sonido.js', 'motor.js', 'vision.js', 'escaner.js', 'dictado.js', 'voz.js', 'posvoz.js', 'problemas.js', 'lib/chess.js',
   'manifest.webmanifest', 'iconos/icono-192.png', 'iconos/icono-180.png'];
 const SUELTOS = ['./', 'index.html', 'contenido.json', 'iconos/icono-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CON_VERSION.map((a) => a + '?v=' + V).concat(SUELTOS))).then(() => self.skipWaiting())); });

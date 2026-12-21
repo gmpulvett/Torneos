@@ -699,11 +699,12 @@
       if (pend) { clearTimeout(relojPend); relojPend = setTimeout(vencePend, Math.max(pend.espera, 2500)); }
     }
     /** Apaga el modo dictado (botón, micrófono que se corta, salir de la pantalla). Lo que estaba esperando se apunta antes. */
-    function apagarModo(aviso) {
+    function apagarModo(aviso, cerrar) {
       const estaba = modo; turno++;
       const p = soltarPend(); if (p && p.lenta && estaba && !preparando) atender(p.texto, true);
       modo = false; preparando = false; clearInterval(relojLatido); relojLatido = null;
-      if (Voz) Voz.cerrarMicro();
+      // Parar el dictado no cierra el micrófono (queda abierto sin escuchar): así iOS no vuelve a pedir permiso al seguir. Se cierra al salir (cerrar).
+      if (Voz) { if (cerrar) Voz.cerrarMicro(); else Voz.dejarDeEscuchar(); }
       soltarVela(); pintarMicro();
       if (estaba) { apunta('dictado parado' + (aviso ? ': ' + aviso : '')); if (A.vibrar) A.vibrar(); }
       if (aviso) setTimeout(() => { if (vivo) decir(aviso, true); }, 350);
@@ -724,7 +725,7 @@
         if (total && pc >= cuarto + 25 && pc < 100) { cuarto = Math.floor(pc / 25) * 25; A.decir(cuarto + ' por ciento.'); }
       };
       // El micrófono se pide dentro de la misma pulsación; el reconocedor se prepara a la vez.
-      const pMicro = Voz.abrirMicro(), pMotor = Voz.preparar(idioma, progreso);
+      const yaAbierto = !!(Voz.microAbierto && Voz.microAbierto()), pMicro = yaAbierto ? Promise.resolve(Voz.datosMicro()) : Voz.abrirMicro(), pMotor = Voz.preparar(idioma, progreso);
       pMicro.catch(() => {}); pMotor.catch(() => {});
       let info;
       try { info = await pMicro; apunta('micrófono abierto a los ' + hace() + ': ' + info.frecuencia + ' Hz, ' + info.via + ', sonido ' + info.estado + (info.etiqueta ? ', «' + info.etiqueta + '»' : '')); }
@@ -739,13 +740,13 @@
       catch (e) {
         if (mio !== turno) return;
         apunta('no se prepara el reconocedor: ' + ((e && e.message) || e));
-        apagarModo(navigator.onLine === false ? 'La primera vez hace falta conexión para descargar el reconocedor de voz. Conéctate y pulsa Dictar otra vez.' : 'No se ha podido preparar el reconocedor de voz. Pulsa Dictar para probar otra vez.');
+        apagarModo(navigator.onLine === false ? 'La primera vez hace falta conexión para descargar el reconocedor de voz. Conéctate y pulsa Dictar otra vez.' : 'No se ha podido preparar el reconocedor de voz. Pulsa Dictar para probar otra vez.', true);
         return;
       }
       if (mio !== turno || !modo) return;
-      if (info.estado !== 'running') { apunta('el sonido no arranca sin otra pulsación'); apagarModo('Pulsa Dictar otra vez para empezar.'); return; }
-      try { Voz.escuchar(gramatica(idioma, modoVoz), { alFinal, alParcial, alCorte: (que) => { if (mio === turno) { apunta('corte: ' + que); apagarModo('El dictado se ha parado. Pulsa Dictar para seguir.'); } }, alError: (que) => apunta('error del reconocedor: ' + que) }); }
-      catch (e) { apunta('no arranca la escucha: ' + ((e && e.message) || e)); apagarModo('No se ha podido poner en marcha el dictado. Pulsa Dictar para probar otra vez.'); return; }
+      if (info.estado !== 'running') { apunta('el sonido no arranca sin otra pulsación'); apagarModo('Pulsa Dictar otra vez para empezar.', true); return; }
+      try { Voz.escuchar(gramatica(idioma, modoVoz), { alFinal, alParcial, alCorte: (que) => { if (mio === turno) { apunta('corte: ' + que); apagarModo('El dictado se ha parado. Pulsa Dictar para seguir.', true); } }, alError: (que) => apunta('error del reconocedor: ' + que) }); }
+      catch (e) { apunta('no arranca la escucha: ' + ((e && e.message) || e)); apagarModo('No se ha podido poner en marcha el dictado. Pulsa Dictar para probar otra vez.', true); return; }
       preparando = false; pintarMicro(); Voz.nivel(); oidoEn = performance.now();
       fallos = 0; apunta('dictado en marcha (' + (modoVoz === 'fonetico' ? 'columnas con nombre' : 'columnas con letra') + ')'); decir('Dictado en marcha. Di las jugadas.', true);
       // Para el informe: cada 10 segundos sin oír nada se apunta si del micrófono llega sonido (si no llega, el fallo es del micrófono y no del reconocedor).
@@ -758,7 +759,7 @@
     }
     /** Un botón pulsado con el dictado en marcha: el micrófono sigue abierto; lo que conteste el lector no cuenta como jugada (ver el eco del lector, en frase). */
     function conPausa(hacer) { const p = soltarPend(); if (p && p.lenta) atender(p.texto, true); hacer(); }
-    const alVolver = () => { if (document.visibilityState !== 'visible' && modo) { apagarModo(''); apunta('dictado parado al salir de la aplicación'); estado.textContent = 'Dictado parado. Pulsa Dictar para seguir.'; } };
+    const alVolver = () => { if (document.visibilityState !== 'visible' && modo) { apagarModo('', true); apunta('dictado parado al salir de la aplicación'); estado.textContent = 'Dictado parado. Pulsa Dictar para seguir.'; } };
     document.addEventListener('visibilitychange', alVolver);
     // Si el reconocedor ya se descargó otra vez, se va cargando al entrar para que Dictar responda antes.
     try { if (Voz && Voz.disponible() && localStorage.getItem('dc.vozLista') === '1') Voz.preparar(idioma, null).catch(() => {}); } catch (e) { /* se cargará al pulsar */ }
@@ -853,7 +854,7 @@
       return rutaBorrador;
     }
     async function terminar() {
-      if (modo) apagarModo('');
+      if (modo) apagarModo(''); if (Voz) Voz.cerrarMicro();
       if (!arbol.raiz.hijos.length) { decir('Todavía no hay ninguna jugada apuntada.', true); return; }
       // V60 (Daniel, 21/12/2026): sin pregunta intermedia. Pulsar «Partida completada» lleva directo a los datos; desde ahí se guarda en una base
       // (como al guardar desde cualquier partida), se abre para repasarla o se vuelve al dictado.

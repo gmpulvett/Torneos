@@ -158,11 +158,11 @@
    * Prepara una partida nueva, desde el principio o desde una posición. No entra en ninguna base: queda como borrador hasta que el usuario la guarda.
    * base: la base desde la que se creó (0: ninguna). Devuelve la ruta para abrirla.
    */
-  function crearNueva(base, fen) {
+  function crearNueva(base, fen, orient) {
     const hoy = new Date().toISOString().slice(0, 10).replace(/-/g, '.'), ruta = 'nueva/' + Date.now().toString(36);
     const pgn = N.escribirPGN(N.nuevoArbol(fen), { Event: fen ? 'Posición' : 'Análisis', Date: hoy, White: '?', Black: '?' }, { mios: true });
     // Una partida nueva sin ninguna jugada no es nada que guardar; una posición traída de fuera, sí.
-    A.borradores.poner(ruta, { titulo: fen ? 'Posición nueva' : 'Partida nueva', base: base || 0, sucia: !!fen, pgn });
+    A.borradores.poner(ruta, { titulo: fen ? 'Posición nueva' : 'Partida nueva', base: base || 0, sucia: !!fen, pgn, orient: orient === 'b' ? 'b' : 'w' });
     return ruta;
   }
   /** Pide un FEN (se pega en el campo) y prepara una partida que empieza en esa posición. Devuelve su ruta, o null. */
@@ -189,8 +189,14 @@
     const base = +args[0] || 0, b = base ? await nodo(base) : null; if (!sigue()) return;
     if (base && (!b || b.tipo !== 'base')) { A.reemplazar('bases'); return; }
     A.arriba = base ? 'base/' + base : 'tablero';
-    A.titulo('Colocar las piezas');
-    const E = edGuardado[base] || (edGuardado[base] = Object.assign(vacioEd(), { mano: 'wk', orient: 'w' }));
+    // «editor/0/voz»: Dictar una posición (posvoz.js), con este mismo tablero debajo (Daniel, 21/12/2026).
+    const voz = args[1] === 'voz', clave = voz ? 'voz' + base : base;
+    if (voz) {
+      A.titulo('Dictar posición (beta)', 'Dictar posición'); A.cargando('Preparando el dictado');
+      await A.guion('voz.js'); await A.guion('dictado.js'); await A.guion('posvoz.js'); if (!sigue()) return;
+    } else A.titulo('Colocar las piezas');
+    const E = edGuardado[clave] || (edGuardado[clave] = Object.assign(vacioEd(), { mano: 'wk', orient: 'w' }));
+    const ed = { sinMano: false };
     const aj = A.aj, nota = el('p', { class: 'error', 'aria-hidden': 'true' }); let cas = {};
     const tab = el('div', { id: 'tablero', role: 'group', 'aria-label': 'Tablero' });
     function crearCasillas() {
@@ -266,6 +272,8 @@
       poner(bNum, 'Número de jugada: ' + E.num);
     }
     function tocar(c) {
+      // En el dictado de posiciones, sin las piezas a mano a la vista, tocar una casilla solo dice qué hay.
+      if (ed.sinMano) { A.decir(cas[c].getAttribute('aria-label') || '', { ya: true }); return; }
       window.Sonido.despertar();
       const quitar = E.mano === 'x' || E.mapa[c] === E.mano;
       if (quitar) delete E.mapa[c]; else E.mapa[c] = E.mano;
@@ -299,10 +307,15 @@
     A.btnLeer.hidden = false;
     A.btnLeer.onclick = () => A.decir(Object.keys(E.mapa).length ? N.describirPosicion(fenDe(), aj.fonetico) : 'El tablero está vacío.');
     crearCasillas(); pintarMano(); pintar();
+    if (voz) {
+      Object.assign(ed, { E, tab, paleta, pintar, pega, fenDe, cabe, ENROQUES, pasos, pasoPuesto, nombreEd, cargar,
+        abrir: (fen, orient) => { const nueva = crearNueva(base, fen, orient); delete edGuardado[clave]; A.reemplazar(nueva); } });
+      return window.PosVoz.abrir(ed);
+    }
     A.poner(el('section', { class: 'editor', 'aria-label': 'Colocar las piezas' }, tab, paleta,
       el('button', { type: 'button', class: 'destacado abrir', text: 'Abrir la posición', onclick: () => {
         const mal = pega(); if (mal) { A.decir(mal); nota.textContent = mal; return; }
-        const nueva = crearNueva(base, fenDe({ paso: pasoPuesto() })); delete edGuardado[base]; A.reemplazar(nueva);
+        const nueva = crearNueva(base, fenDe({ paso: pasoPuesto() })); delete edGuardado[clave]; A.reemplazar(nueva);
       } }), nota,
       el('div', { class: 'columna' }, bTurno, bEnroques, bPaso, bNum,
         el('button', { type: 'button', text: 'Poner la posición inicial', onclick: () => { cargar(MAPA_INICIAL); A.decir('Posición inicial puesta.'); } }),
@@ -321,6 +334,7 @@
       fila('Pegar una posición en FEN', 'La que te hayan enviado', async () => { const r = await posicionDesdeFen(0); if (r) A.ir(r); }),
       fila('Colocar las piezas', 'Montar una posición desde cero', () => A.ir('editor/0')),
       fila('Dictar una partida por voz', 'En fase beta: dices las jugadas y se apuntan', () => A.ir('dictar')),
+      fila('Dictar una posición por voz', 'En fase beta: dices dónde está cada pieza', () => A.ir('editor/0/voz')),
       fila('Escanear una partida con la cámara', 'En fase beta: la cámara mira el tablero y apunta las jugadas', () => A.ir('escaner')),
       k ? fila('Posiciones guardadas, ' + k, 'La base de datos «Tablero de análisis»', () => A.ir('base/' + vieja.id)) : null));
   };
@@ -750,7 +764,7 @@
     const pgnDe = () => N.escribirPGN(arbol, tags, { mios: true, tiempos: true });
     const vig = A.vigilar({ ruta: o.ruta, sucia: o.sucia, dato: () => o.dato(pgnDe()), titulo: o.aviso, opciones: o.opciones, guardar: (donde) => o.guardar(donde, pgnDe()) });
     const v = A.visor({
-      arbol, tags, nodo: arbol.raiz, propia: true, vecinas: o.vecinas || null,
+      arbol, tags, nodo: arbol.raiz, propia: true, vecinas: o.vecinas || null, orient: o.orient,
       jugadores: { w: { nombre: tags.White === 'Análisis' && (!tags.Black || tags.Black === '?') ? '?' : tags.White, titulo: tags.WhiteTitle, elo: tags.WhiteElo }, b: { nombre: tags.Black, titulo: tags.BlackTitle, elo: tags.BlackElo } },
       relojes(n) { const r = { w: null, b: null, corre: null }; for (let x = n; x.padre && (r.w == null || r.b == null); x = x.padre) if (x.clk != null && r[x.color] == null) r[x.color] = x.clk; return r.w == null && r.b == null ? null : r; },
       alEditar: vig.tocar,
@@ -814,8 +828,8 @@
     };
     let ultima = null;
     return abrirVisor({
-      ruta, origen: 'Tablero de análisis', estado: '', pgn: d.sucia ? d.pgn : '', leida: N.leerPGN(d.pgn), sucia: !!d.sucia, titulo: nombre, corto: nombre,
-      dato: (pgn) => { A.portapapeles.abrir({ ruta, titulo: nombre, origen: 'Tablero de análisis', pgn }); return { titulo: nombre, base: d.base || 0, sucia: true, pgn }; },
+      ruta, orient: d.orient, origen: 'Tablero de análisis', estado: '', pgn: d.sucia ? d.pgn : '', leida: N.leerPGN(d.pgn), sucia: !!d.sucia, titulo: nombre, corto: nombre,
+      dato: (pgn) => { A.portapapeles.abrir({ ruta, titulo: nombre, origen: 'Tablero de análisis', pgn }); return { titulo: nombre, base: d.base || 0, sucia: true, pgn, orient: d.orient }; },
       aviso: () => nombre + ' todavía no está guardada.',
       opciones: () => (b ? [{ texto: 'Guardar en «' + b.nombre + '»', dicho: 'Guardar en ' + dichoDe(b.nombre), valor: 'base' }, { texto: 'Guardar en otro sitio', valor: 'otra' }] : [{ texto: 'Guardar', valor: 'otra' }]),
       async guardar(donde, pgn) {

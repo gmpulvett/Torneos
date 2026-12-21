@@ -997,6 +997,7 @@
     s.onload = () => ok(); s.onerror = () => { s.remove(); mal(new Error('No se ha podido cargar esta función. Comprueba la conexión.')); };
     document.head.append(s);
   });
+  A.guion = guion;
   R.escaner = async function (args, sigue) {
     A.titulo('Escanear partida (beta)', 'Escanear partida'); A.cargando('Preparando el escáner');
     await guion('vision.js'); await guion('escaner.js'); if (!sigue()) return;

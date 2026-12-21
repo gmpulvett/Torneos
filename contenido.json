@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-21",
+      "titulo": "Dictar una posición (en pruebas)",
+      "texto": "En Tablero de análisis hay una opción nueva: Dictar una posición por voz. Dices dónde está cada pieza, «rey Eva uno», «peones Ana dos, Bela dos», cambias de color con «negras» y terminas con «listo». La posición queda en el tablero con el bando que juega abajo. Además, al parar el dictado ya no se cierra el micrófono: al seguir, el teléfono no vuelve a pedir permiso."
+    },
+    {
+      "fecha": "2026-12-21",
       "titulo": "Dictado: terminar y guardar",
       "texto": "Al pulsar «Partida completada» ya no sale una pregunta: pasas directo a los datos de la partida, y desde ahí la guardas en tus bases de datos con un botón, la repasas sin guardar o sigues dictando. Si dictas una jugada que no se puede hacer, se dice que no es legal y a quién le toca."
     },
@@ -318,7 +323,20 @@
         "Las columnas se dicen con su nombre: Ana, Bela, César, David, Eva, Félix, Gustavo y Héctor. Por ejemplo: «Eva cuatro», «caballo Félix tres», «alfil por César seis», «enroque corto». No digas solo la letra («e cuatro»), porque las letras se confunden.",
         "Si te equivocas, pulsa «Volver una jugada atrás» o «Borrar la jugada», o dilo en voz alta: «volver atrás», «borrar jugada».",
         "Cuando acabes, pulsa «Partida completada». Escribe los datos que quieras (jugadores, torneo, fecha, resultado) y pulsa «Guardar en mis bases de datos»: eliges la carpeta y la base, y se abre la partida ya guardada. También puedes «Repasar la partida sin guardarla» o «Seguir dictando».",
-        "Funciona mejor con auriculares con micrófono, hablando claro y sin ruido. La primera vez pide permiso para el micrófono y descarga unos 40 megas; después funciona sin internet. Lo que dices no sale del teléfono."
+        "Funciona mejor con auriculares con micrófono, hablando claro y sin ruido. La primera vez pide permiso para el micrófono y descarga unos 40 megas; después funciona sin internet. Lo que dices no sale del teléfono.",
+        "Mientras el dictado está en marcha, el micrófono queda abierto aunque pulses Dictado en curso para pararlo. Así, al seguir, el teléfono no vuelve a pedir permiso. Se cierra al salir de la pantalla."
+      ]
+    },
+    {
+      "titulo": "Dictar una posición (en pruebas)",
+      "texto": [
+        "En Tablero de análisis, pulsa Dictar una posición por voz. La primera vez sale una explicación. Después pulsa Empezar a dictar.",
+        "La aplicación dice: dicta la posición, empieza por las blancas. Di la pieza y la casilla, con el nombre de la columna: rey Eva uno, dama David uno. Cada pieza se confirma con su color: rey blanco, Eva uno.",
+        "Di negras para seguir con las negras, y blancas para volver. También puedes decir el color detrás de una pieza: torre negra Ana ocho.",
+        "Después de decir peón o peones, cada casilla que digas es un peón, hasta que nombres otra pieza: peones Ana dos, Bela dos, César dos. Igual con torres, alfiles o caballos dichos en plural.",
+        "Para corregir, di otra pieza en la misma casilla, o quita y la casilla: quita David cuatro. Borrar, sola, deshace la última pieza. Leer posición dice todas las piezas.",
+        "Para terminar di listo, terminado, fin, hecho, ya está o posición lista, o pulsa Posición lista. Eliges quién juega (las blancas, si no tocas nada), los enroques y la captura al paso, y pulsas Aceptar. La posición queda en el tablero, con el bando que juega abajo, lista para analizar. Si quieres guardarla, hazlo desde el menú de la partida.",
+        "Detener el dictado deja de escuchar sin cerrar el micrófono. Añadir piezas a mano muestra las piezas debajo del tablero, como en Colocar las piezas."
       ]
     },
     {
