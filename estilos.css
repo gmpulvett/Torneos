@@ -18,6 +18,11 @@
 :root[data-tablero="azul"] { --clara: #8EA4BD; --oscura: #274F80; }
 :root[data-tablero="verde"] { --clara: #EEEED2; --oscura: #769656; }
 :root[data-tablero="gris"] { --clara: #DADADA; --oscura: #6E6E6E; }
+/* V73: más tableros, los habituales en las páginas de ajedrez más usadas (Daniel, 21/12/2026). «Verde clásico» ya era el verde de siempre. */
+:root[data-tablero="marron"] { --clara: #F0D9B5; --oscura: #B58863; }
+:root[data-tablero="azulclaro"] { --clara: #DEE3E6; --oscura: #8CA2AD; }
+:root[data-tablero="verdesuave"] { --clara: #FFFFDD; --oscura: #86A666; }
+:root[data-tablero="morado"] { --clara: #E9E0F0; --oscura: #8E73A8; }
 
 * { box-sizing: border-box; }
 /* Sin la espera del doble toque para ampliar: cada toque se atiende en el acto. */

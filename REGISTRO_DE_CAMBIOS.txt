@@ -774,3 +774,7 @@ y nombres sin cortes a mitad de palabra (letra clamp .84-.95rem). Medido: misma 
 V72 (21/12/2026). Dorado arena (#C9A46C) en vez del dorado claro, que en un iPhone nuevo se veía amarillo y chillón (amigo de Daniel; aprobado con
 capturas). Icono rehecho: caballo arena sobre grafito (icono.svg y PNG de 512, 192 y 180). theme-color y manifiesto en grafito #161512.
 Nota: el icono ya instalado en la pantalla de inicio del iPhone no cambia solo; hay que quitarlo y volver a añadirlo.
+
+V73 (21/12/2026). Tipo de tablero: ocho opciones (pedido de Daniel, pensado para quien ve bien): Madera (de fábrica), Marrón clásico (#F0D9B5/#B58863),
+Verde clásico (ya existía, #EEEED2/#769656), Azul claro (#DEE3E6/#8CA2AD), Verde suave (#FFFFDD/#86A666), Morado (#E9E0F0/#8E73A8), Gris, Azul de
+medianoche. Sin nombres de marcas ajenas. Ayuda y novedades.

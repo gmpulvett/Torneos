@@ -1016,7 +1016,7 @@
   }
   const APARTADOS = [
     ['tablero', 'Tablero', [
-      { k: 'tablero', t: 'Tipo de tablero', ops: [['madera', 'Madera'], ['azul', 'Azul de medianoche'], ['verde', 'Verde clásico'], ['gris', 'Gris']] },
+      { k: 'tablero', t: 'Tipo de tablero', ops: [['madera', 'Madera'], ['marron', 'Marrón clásico'], ['verde', 'Verde clásico'], ['azulclaro', 'Azul claro'], ['verdesuave', 'Verde suave'], ['morado', 'Morado'], ['gris', 'Gris'], ['azul', 'Azul de medianoche']] },
       { k: 'tamTab', t: 'Tamaño del tablero', ops: [['max', 'Máximo'], ['grande', 'Grande'], ['mediano', 'Mediano'], ['pequeno', 'Pequeño']] },
       { k: 'coords', t: 'Letras y números en el borde' },
       { k: 'destinos', t: 'Mostrar a dónde puede ir la pieza que tocas' },

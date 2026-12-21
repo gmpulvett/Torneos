@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-21",
+      "titulo": "Más colores de tablero",
+      "texto": "En Ajustes generales, Tablero, «Tipo de tablero» tiene ahora ocho opciones: Madera, Marrón clásico, Verde clásico, Azul claro, Verde suave, Morado, Gris y Azul de medianoche. Los clásicos son los colores de las páginas de ajedrez más conocidas."
+    },
+    {
+      "fecha": "2026-12-21",
       "titulo": "Color más suave e icono nuevo",
       "texto": "El color dorado es ahora más suave, tipo arena, para que no canse la vista. El icono también cambia: caballo arena sobre fondo gris. Si tienes la aplicación en la pantalla de inicio del iPhone, el icono nuevo solo aparece si la quitas y la vuelves a añadir; no hace falta, todo funciona igual."
     },
@@ -423,7 +428,7 @@
       "titulo": "Ajustes generales",
       "texto": [
         "Están en el menú principal, separados por apartados.",
-        "Tablero: el tipo y el tamaño del tablero, las letras y números del borde, el sonido de la pieza, la vibración y, en iPhone, «Sonar aunque el iPhone esté en silencio».",
+        "Tablero: el tipo de tablero (ocho colores: Madera, Marrón clásico, Verde clásico, Azul claro, Verde suave, Morado, Gris y Azul de medianoche), su tamaño, las letras y números del borde, el sonido de la pieza, la vibración y, en iPhone, «Sonar aunque el iPhone esté en silencio».",
         "Lectura: si las jugadas se dicen en lenguaje normal o fonético (Ana, Bela, César…), si se leen los comentarios, el cuadro de las variantes y la voz de la reproducción.",
         "Motor: cuántas jugadas propone, cuánto se lee de cada una, memoria, hilos y flechas.",
         "Partidas en directo: «Jugadas al instante». En automático, que es lo recomendado, las jugadas llegan al momento en las rondas pequeñas y con uno o dos segundos de retraso en las grandes. Cada opción dice cuántos datos del móvil gasta.",
