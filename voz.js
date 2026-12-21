@@ -117,13 +117,19 @@
    * ¿Sigue abierto y andando el micrófono? (V62, Daniel 21/12/2026: el dictado en pausa ya no cierra el micrófono, porque al volver a abrirlo iOS pide permiso otra vez y
    * el cambio de modo de sonido deja a VoiceOver fuera de la página. Se cierra al salir de la pantalla o de la aplicación.)
    */
-  let infoMicro = null;
-  function microAbierto() { try { return !!(flujo && ctx && ctx.state === 'running' && flujo.getAudioTracks().some((t) => t.readyState === 'live')); } catch (e) { return false; } }
+  // V63: además tiene que seguir llegando sonido (en iPhone el sonido puede quedarse «en marcha» pero parado): si no llega desde hace más de un segundo y medio, no vale
+  // y se abre de nuevo, todavía dentro de la pulsación.
+  let infoMicro = null, ultimoTrozo = 0;
+  function microAbierto() { try { return !!(flujo && ctx && ctx.state === 'running' && performance.now() - ultimoTrozo < 1500 && flujo.getAudioTracks().some((t) => t.readyState === 'live' && !t.muted)); } catch (e) { return false; } }
+  /** Para el informe: cómo está el micrófono ahora. */
+  function comoEsta() {
+    try { const t = flujo && flujo.getAudioTracks()[0]; return 'sonido ' + (ctx ? ctx.state : 'cerrado') + ', pista ' + (t ? t.readyState + (t.muted ? ' silenciada' : '') : 'ninguna') + ', último sonido hace ' + (ultimoTrozo ? Math.round(performance.now() - ultimoTrozo) + ' ms' : 'nunca') + (navigator.audioSession ? ', sesión ' + navigator.audioSession.type : ''); } catch (e) { return '?'; }
+  }
   function datosMicro() { return Object.assign({}, infoMicro || {}, { via: ((infoMicro && infoMicro.via) || '') + ', ya abierto', estado: ctx ? ctx.state : 'cerrado' }); }
 
   /** Un trozo de sonido camino del reconocedor. */
   function dar(datos, frecuencia) {
-    trozos++;
+    trozos++; ultimoTrozo = performance.now();
     let p = 0; for (let i = 0; i < datos.length; i += 8) { const v = datos[i] < 0 ? -datos[i] : datos[i]; if (v > p) p = v; }
     if (p > pico) pico = p;
     if (!obrero || !recId) return;
@@ -205,5 +211,5 @@
   function avisosDados() { return avisos.splice(0); }
 
   // darAudio: para las pruebas (sonido que no viene del micrófono).
-  root.Voz = { disponible, preparar, abrirMicro, microAbierto, datosMicro, escuchar, repasar, dejarDeEscuchar, cerrarMicro, soltar, nivel, avisosDados, darAudio: (d, f) => dar(d, f), abierto: () => !!flujo };
+  root.Voz = { disponible, preparar, abrirMicro, microAbierto, datosMicro, comoEsta, escuchar, repasar, dejarDeEscuchar, cerrarMicro, soltar, nivel, avisosDados, darAudio: (d, f) => dar(d, f), abierto: () => !!flujo };
 })(typeof window !== 'undefined' ? window : globalThis);

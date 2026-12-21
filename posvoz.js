@@ -94,6 +94,7 @@
   const HECHA = 'dc.posVozVista';
   PosVoz.abrir = function (ed) {
     const A = root.App, N = A.N, el = A.el, aj = A.aj, E = ed.E, Voz = root.Voz || null, D = root.Dictado;
+    let relojLatido = null, oidoEn = 0;
     let vivo = true, modo = false, preparando = false, turno = 0, vela = null, fila = Promise.resolve(), fallos = 0, dictadoAlgo = Object.keys(E.mapa).length > 0;
     // Lo que se va diciendo: color en curso y pieza «pegada» (tras «peones»). Lo puesto, para «borrar».
     const est = E.vozEstado || (E.vozEstado = { color: 'w', pieza: null, pegada: false });
@@ -107,8 +108,12 @@
     function ponerMano() { ed.paleta.hidden = ed.sinMano; bMano.textContent = ed.sinMano ? 'Añadir piezas a mano' : 'Ocultar las piezas a mano'; }
 
     // Diario, como en el dictado de partidas: solo sale del teléfono si se comparte a mano.
-    const diario = [], t0 = performance.now();
-    const apunta = (t) => { diario.push(((performance.now() - t0) / 1000).toFixed(1) + ' ' + t); if (diario.length > 400) diario.shift(); };
+    // Se guarda mientras la aplicación siga abierta, aunque se salga de la pantalla y se vuelva (Daniel, 21/12/2026: el informe salía vacío).
+    const diario = (() => { try { return JSON.parse(sessionStorage.getItem('dc.posDiario') || '[]'); } catch (e) { return []; } })();
+    const apunta = (t) => {
+      diario.push(new Date().toLocaleTimeString('es') + ' ' + t); if (diario.length > 600) diario.splice(0, diario.length - 600);
+      try { sessionStorage.setItem('dc.posDiario', JSON.stringify(diario)); } catch (e) { /* sin sitio */ }
+    };
     async function compartirInforme() {
       const t = 'Informe del dictado de posiciones de Ajedrez en vivo (beta)\n' + new Date().toLocaleString('es') + '\n' + navigator.userAgent + '\nPosición: ' + ed.fenDe() + '\n' + diario.join('\n');
       if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
@@ -116,7 +121,7 @@
     }
 
     let ultimoAviso = '', ultimoAvisoEn = 0;
-    function decir(t) { estado.textContent = t; ultimoAviso = t; ultimoAvisoEn = performance.now(); A.decir(t, { ya: true, espera: 60 }); }
+    function decir(t) { apunta('dice: ' + t); estado.textContent = t; ultimoAviso = t; ultimoAvisoEn = performance.now(); A.decir(t, { ya: true, espera: 60 }); }
     const cas = (c) => N.casilla(c, true);   // Al dictar, siempre en lenguaje fonético.
     const nombre = (cod) => ed.nombreEd(cod);
     const colorDicho = (c) => c === 'w' ? 'blancas' : 'negras';
@@ -186,9 +191,10 @@
       const dichas = sones(ultimoAviso); return ws.length > 0 && ws.every((w) => dichas.includes(w));
     }
     function frase(texto, datos) {
-      if (!modo || preparando || !vivo) return;
+      oidoEn = performance.now();
+      if (!modo || preparando || !vivo) { apunta('frase con el dictado detenido, no cuenta: «' + texto + '»'); return; }
       const ws = (datos || []).filter((p) => p.word !== '[unk]');
-      if (!ws.length) return;
+      if (!ws.length) { apunta('solo ruido'); return; }
       const palabrasOidas = ws.map((p) => p.word), t = palabrasOidas.join(' ');
       const raras = palabrasOidas.filter((w) => rellenoSet.has(llano(w))).length;
       oido.textContent = 'Oído: ' + t;
@@ -215,7 +221,7 @@
     }
     function alFinal(texto, datos) { fila = fila.then(() => frase(texto, datos)).catch((e) => apunta('error al atender una frase: ' + ((e && e.message) || e))); }
     function apagar(aviso, cerrar) {
-      const estaba = modo; turno++; modo = false; preparando = false;
+      const estaba = modo; turno++; modo = false; preparando = false; clearInterval(relojLatido); relojLatido = null;
       if (Voz) { if (cerrar) Voz.cerrarMicro(); else Voz.dejarDeEscuchar(); }
       soltarVela(); pintarMicro();
       if (estaba) { apunta('dictado detenido' + (aviso ? ': ' + aviso : '')); if (A.vibrar) A.vibrar(); }
@@ -236,6 +242,7 @@
       const yaAbierto = !!(Voz.microAbierto && Voz.microAbierto()), pMicro = yaAbierto ? Promise.resolve(Voz.datosMicro()) : Voz.abrirMicro(), pMotor = Voz.preparar('es', progreso);
       pMicro.catch(() => {}); pMotor.catch(() => {});
       let info;
+      apunta((yaAbierto ? 'el micrófono seguía abierto' : 'se abre el micrófono') + (Voz.comoEsta ? ' (' + Voz.comoEsta() + ')' : ''));
       try { info = await pMicro; apunta('micrófono: ' + info.frecuencia + ' Hz, ' + info.via + ', sonido ' + info.estado); }
       catch (e) {
         if (mio !== turno) return;
@@ -254,10 +261,20 @@
       if (info.estado !== 'running') { apagar('Pulsa otra vez para empezar.', true); return; }
       try { Voz.escuchar(frases, { alFinal, alParcial: () => {}, alCorte: (que) => { if (mio === turno) { apunta('corte: ' + que); apagar('El dictado se ha detenido. Pulsa Seguir dictando.', true); } }, alError: (que) => apunta('error del reconocedor: ' + que) }); }
       catch (e) { apunta('no arranca la escucha: ' + ((e && e.message) || e)); apagar('No se ha podido poner en marcha el dictado. Vuelve a pulsar.', true); return; }
-      preparando = false; pintarMicro(); fallos = 0; apunta('dictado en marcha');
+      preparando = false; pintarMicro(); fallos = 0; apunta('dictado en marcha; color ' + colorDicho(est.color) + (est.pieza ? ', pieza en curso ' + est.pieza : ''));
+      // Para el informe, y por si el micrófono que seguía abierto ya no da sonido: a los 4 segundos se mira si llega algo; si no llega nada, se cierra del todo
+      // para que al volver a pulsar se abra de nuevo. Después, cada 10 segundos sin frases, se apunta el nivel del micrófono.
+      Voz.nivel(); oidoEn = performance.now(); let primera = true;
+      relojLatido = setInterval(() => {
+        if (mio !== turno) return;
+        if (primera) { primera = false; const n = Voz.nivel(); apunta('a los 4 s: ' + n.trozos + ' trozos de sonido, nivel ' + n.pico.toFixed(3) + ', sonido ' + n.estado);
+          if (!n.trozos) { apagar('El micrófono no responde. Pulsa Seguir dictando otra vez.', true); } return; }
+        if (performance.now() - oidoEn > 9000) { const n = Voz.nivel(); apunta('sin frases en 10 s; nivel ' + n.pico.toFixed(3) + ', ' + n.trozos + ' trozos de sonido, sonido ' + n.estado); oidoEn = performance.now(); }
+      }, 4000);
       if (!callado) decir(!Object.keys(E.mapa).length ? 'Dicta la posición. Empieza por las blancas.' : 'Dictado en marcha. Seguimos con las ' + colorDicho(est.color) + '.');
     }
     function alternar() {
+      apunta('botón ' + (modo ? 'Detener el dictado' : 'Empezar o seguir dictando'));
       if (modo) { const era = preparando; apagar(era ? 'Dictado cancelado.' : 'Dictado detenido.'); return; }
       encender();
     }
@@ -339,7 +356,8 @@
           el('button', { type: 'button', text: 'Borrar la última pieza', onclick: () => { const h = hacer([{ deshacer: true }]); ed.pintar(); decir(h.dichos.join(' ')); } }),
           bMano,
           el('button', { type: 'button', text: 'Vaciar el tablero', onclick: async () => { if (!Object.keys(E.mapa).length) { decir('El tablero ya está vacío.'); return; } if (A.confirmar && !(await A.confirmar('¿Vaciar el tablero?', 'Se quitan todas las piezas dictadas.', 'Vaciar'))) return; ed.cargar({}); hechas.length = 0; Object.assign(est, { color: 'w', pieza: null, pegada: false, colorPieza: null }); dictadoAlgo = false; pintarMicro(); decir('Tablero vacío. Empieza otra vez por las blancas.'); } }),
-          el('button', { type: 'button', text: 'Cómo funciona el dictado', onclick: ayuda }))));
+          el('button', { type: 'button', text: 'Cómo funciona el dictado', onclick: ayuda }),
+          el('button', { type: 'button', id: 'pvInforme', text: 'Compartir el informe del dictado', onclick: compartirInforme }))));
       ed.pintar(); pintarMicro(); ponerMano();
     }
     ed.sinMano = true;
@@ -349,7 +367,7 @@
     if (primeraVez && !dictadoAlgo) setTimeout(() => { if (vivo) ayuda(); }, 400);
     apunta('--- pantalla de dictado de posiciones; reconocedor propio: ' + (Voz && Voz.disponible() ? 'sí' : 'no'));
     return function salir() {
-      vivo = false; turno++; modo = false; soltarVela();
+      vivo = false; turno++; modo = false; soltarVela(); clearInterval(relojLatido); apunta('se sale de la pantalla');
       document.removeEventListener('visibilitychange', alVolver);
       if (Voz) Voz.soltar();
     };

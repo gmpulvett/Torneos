@@ -274,13 +274,14 @@
     function tocar(c) {
       // En el dictado de posiciones, sin las piezas a mano a la vista, tocar una casilla solo dice qué hay.
       if (ed.sinMano) { A.decir(cas[c].getAttribute('aria-label') || '', { ya: true }); return; }
-      window.Sonido.despertar();
+      // Con el dictado de posiciones no suena la pieza: el sonido de la aplicación cambia el modo de sonido del iPhone y deja el micrófono sin grabar.
+      if (!voz) window.Sonido.despertar();
       const quitar = E.mano === 'x' || E.mapa[c] === E.mano;
       if (quitar) delete E.mapa[c]; else E.mapa[c] = E.mano;
-      if (!quitar && aj.sonido) window.Sonido.pieza('jugada');
+      if (!quitar && aj.sonido && !voz) window.Sonido.pieza('jugada');
       pintar();
       // La casilla ya se ha oído al llegar a ella: se dice solo lo que ha pasado.
-      A.decir(quitar ? 'Vacía.' : nombreEd(E.mano) + '.', { ya: true, espera: !quitar && aj.sonido ? 200 : 80 });
+      A.decir(quitar ? 'Vacía.' : nombreEd(E.mano) + '.', { ya: true, espera: !quitar && aj.sonido && !voz ? 200 : 80 });
     }
     function fenDe(op) {
       op = op || {};

@@ -722,3 +722,10 @@ V62 (21/12/2026). Dictar una posición por voz y micrófono que no se cierra al 
   (el bando que juega abajo); R.nueva y el visor (partida.js, cfg.orient) la respetan. vistas.js: A.guion.
 - voz.js/dictado.js: parar el dictado ya no cierra el micrófono (Voz.microAbierto/datosMicro); se cierra al salir de la pantalla o de la aplicación.
 - Ayuda: sección «Dictar una posición (en pruebas)». Pedido de Daniel (21/12/2026, «Perfecto, hazlo así»).
+
+V63 (21/12/2026). Dictado de posiciones: seguir tras detener. Informe de Daniel (13:44): tras «Detener el dictado» y seguir, no se apuntaba nada
+(ni «negras» ni piezas). En Chrome no se reproduce (prueba con voz sintética: bien). Arreglos para iPhone: Voz.microAbierto exige que siga llegando sonido
+(menos de 1,5 s) y que la pista no esté silenciada; si no, el micrófono se abre de nuevo dentro de la pulsación. A los 4 s de arrancar, si no llega sonido,
+se cierra y se pide pulsar otra vez. Con el dictado de posiciones no suena la pieza al ponerla a mano (cambiaba el modo de sonido del iPhone).
+Informe: se guarda toda la sesión (sessionStorage dc.posDiario), con hora, botones, lo que dice, estado del micrófono (Voz.comoEsta) y nivel cada 10 s;
+botón «Compartir el informe del dictado» en la pantalla. dictado.js apunta también el estado del micrófono al seguir.

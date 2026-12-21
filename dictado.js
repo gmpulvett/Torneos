@@ -725,7 +725,9 @@
         if (total && pc >= cuarto + 25 && pc < 100) { cuarto = Math.floor(pc / 25) * 25; A.decir(cuarto + ' por ciento.'); }
       };
       // El micrófono se pide dentro de la misma pulsación; el reconocedor se prepara a la vez.
-      const yaAbierto = !!(Voz.microAbierto && Voz.microAbierto()), pMicro = yaAbierto ? Promise.resolve(Voz.datosMicro()) : Voz.abrirMicro(), pMotor = Voz.preparar(idioma, progreso);
+      const yaAbierto = !!(Voz.microAbierto && Voz.microAbierto());
+      apunta((yaAbierto ? 'el micrófono seguía abierto' : 'se abre el micrófono') + (Voz.comoEsta ? ' (' + Voz.comoEsta() + ')' : ''));
+      const pMicro = yaAbierto ? Promise.resolve(Voz.datosMicro()) : Voz.abrirMicro(), pMotor = Voz.preparar(idioma, progreso);
       pMicro.catch(() => {}); pMotor.catch(() => {});
       let info;
       try { info = await pMicro; apunta('micrófono abierto a los ' + hace() + ': ' + info.frecuencia + ' Hz, ' + info.via + ', sonido ' + info.estado + (info.etiqueta ? ', «' + info.etiqueta + '»' : '')); }
