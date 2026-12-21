@@ -936,7 +936,7 @@
           b.replaceChildren(el('span', null, caraDeReloj(t[c]), el('small', { text: nombre })));
           b.classList.toggle('turno', turno === c && !pausa && !caido); b.classList.toggle('caida', caido === c);
           b.setAttribute('aria-label', 'Reloj de las ' + nombre.toLowerCase() + ': ' + A.relojDicho(t[c] / 1000) +
-            (caido === c ? '. Tiempo agotado.' : turno === c ? (pausa ? ', en pausa.' : ', en marcha. Toca al terminar la jugada.') : turno ? '.' : '. Toca cualquiera de los dos relojes para empezar; corren las blancas.'));
+            (caido === c ? '. Tiempo agotado.' : turno === c ? (pausa ? ', en pausa.' : ', en marcha.') : turno ? '.' : '. Toca cualquiera de los dos relojes para empezar; corren las blancas.'));
         }
       }
       function pulsar(c) {
