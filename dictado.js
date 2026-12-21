@@ -453,8 +453,11 @@
     // A medias: palabras de ajedrez que todavía no hacen una jugada entera (falta la casilla, o el lado del enroque).
     const entera = (ult.t === 'R' && n > 1 && cola[n - 2].t === 'F') || ult.t === 'CORTO' || ult.t === 'LARGO' || (ult.t === 'ENR' && !r.duda) || (ult.t === 'P' && n > 1);
     const aMedias = !cola.some((f) => f.t === '?') && !entera && !sinEspera;
+    // V59 (Daniel, 20/12/2026): una jugada bien oída y entera que no se puede hacer en la posición no es «no he entendido»: se dice que no es legal
+    // y a quién le toca, para que se note enseguida si se ha saltado una jugada (dictó 10. alfil David tres sin el 9... caballo David siete de las negras).
+    const ilegal = !r.duda && entera && dichas && !cola.some((f) => f.t === '?') ? '«' + dichas + '» no es legal aquí. Juegan las ' + (String(fen).split(' ')[1] === 'b' ? 'negras.' : 'blancas.') : '';
     if (aMedias) S.pendiente = { texto: deVoz(fs.slice(r.fin)), espera: 4000, lenta: false, aviso: noEntendido };
-    else S.aviso = noEntendido;
+    else S.aviso = ilegal || noEntendido;
     return S;
   }
   /**
