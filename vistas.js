@@ -102,6 +102,9 @@
   const RESULTADO = { '1-0': 'ganan blancas', '0-1': 'ganan negras', '½-½': 'tablas', '1/2-1/2': 'tablas' };
   /** Estado de una partida de la lista: «en juego» o el resultado, directamente. */
   function estadoDePartida(g) { return g.status === '*' ? 'en juego' : RESULTADO[g.status] || 'sin empezar'; }
+  /** V77: el sonido arranca al tocar una partida de la lista, mientras se abre, y no con el primer Siguiente (en el iPhone ese arranque despista a VoiceOver). */
+  function despertarSonido() { if (aj.sonido && window.Sonido) { const t0 = performance.now(); window.Sonido.despertar(); A.apuntar('sonido despertado al abrir la partida: ' + Math.round(performance.now() - t0) + ' ms'); } }
+  A.despertarSonido = despertarSonido;
   // ---------- Tablerito de cada partida en la lista de la ronda (Daniel, 21/12/2026) ----------
   // Solo para la vista: el lector no lo ve (aria-hidden) y la lista se oye igual que antes. Las piezas se dibujan una vez (symbol) y cada tablero las reutiliza (use),
   // para que una ronda de cien tableros no pese.
@@ -125,7 +128,7 @@
   }
   function tarjetaPartida(g, rid, conTab) {
     const b = g.players || [], w = b[0] || { name: 'Blancas' }, n = b[1] || { name: 'Negras' };
-    const boton = el('button', { type: 'button', class: 'tarjeta' + (conTab ? ' conMini' : ''), 'data-id': g.id, onclick: () => { ultimaPartida = g.id; A.ir('partida/' + rid + '/' + g.id); } });
+    const boton = el('button', { type: 'button', class: 'tarjeta' + (conTab ? ' conMini' : ''), 'data-id': g.id, onclick: () => { ultimaPartida = g.id; despertarSonido(); A.ir('partida/' + rid + '/' + g.id); } });
     pintarTarjetaPartida(boton, g, w, n);
     return el('li', null, boton);
   }

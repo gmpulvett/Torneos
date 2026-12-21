@@ -794,3 +794,8 @@ líneas de 40 px en vez de 48, raya entre líneas y fondo apenas distinto en las
 motor y la barra de abajo y se lo da al tablero (una corrección por llamada; también al girar el móvil). Medido con dos líneas: iPhone 13 (390x664)
 220 → 276 px; iPhone SE 223 → 279; Android 360x740 296 → 342. Una línea: ~316; tres: ~231. Lector de pantalla: igual (mismo contenido y orden).
 Daniel autorizó publicar directamente.
+
+V77 (21/12/2026). Prueba contra el «web» de la primera jugada en iPhone. Informes de Daniel (19:01 y 19:11, sin vibración): el fallo es el arranque
+del sonido (parada de ~420 ms con el primer Siguiente), no la vibración. Ahora el sonido se despierta al tocar la partida en la lista (torneos y bases:
+A.despertarSonido) y, cuando termina de arrancar, el lector se vuelve a poner donde se colocó al abrir (blur+focus, solo si sigue ahí o en body).
+Informe: «sonido despertado al abrir la partida» y «sonido arrancado al abrir en N ms; lector a su sitio». Si empeora, se quita.

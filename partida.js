@@ -938,6 +938,16 @@
     if (!A.focoSel && N.siguiente(P.arbol.raiz)) A.foco = P.nodo.padre ? bInicio : bSig;
     // Una partida sin jugadas es para mover: el lector va al tablero.
     else if (!A.focoSel) A.foco = raiz.querySelector('#tablero button');
+    // V77: el sonido se pone en marcha al tocar la partida en la lista (vistas.js y bases.js), no con el primer Siguiente: en el iPhone ese arranque
+    // saca a VoiceOver de su sitio («web»). Cuando termina de arrancar, el lector se vuelve a colocar donde se puso al abrir, si sigue ahí o se perdió.
+    {
+      const destino = A.foco || null, arr = aj.sonido && window.Sonido.arranque ? window.Sonido.arranque() : null;
+      if (arr && destino) arr.then((ms) => {
+        if (!raiz.isConnected || A.conVentana()) return;
+        const a = document.activeElement;
+        if (a === document.body || a === destino || !a) { A.apuntar('sonido arrancado al abrir en ' + ms + ' ms; lector a su sitio'); destino.blur(); destino.focus({ preventScroll: true }); }
+      });
+    }
     // Cuatro miradas por segundo: el reloj cambia en cuanto cambia el segundo, sin saltos ni segundos repetidos.
     const tic = setInterval(() => { if (vivo() && !document.hidden && !A.conVentana() && !(performance.now() < (P.lecturaHasta || 0))) pintarRelojes(); }, 250);
 

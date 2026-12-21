@@ -516,7 +516,7 @@
       nota.textContent = !halladas.length ? 'Ninguna partida: «' + busqueda.texto + '».' : plural(halladas.length, 'partida', 'partidas') + ' en ' + plural(new Set(halladas.map((x) => x[1].id)).size, 'base', 'bases') + ', la más reciente arriba.' + (halladas.length > 200 ? ' Se muestran 200; escribe algo más concreto para ver el resto.' : '');
       lista.append(...halladas.slice(0, 200).map(([p, b]) => {
         const fecha = sinDato((p.fecha || '').replace(/\.\?\?/g, '')) ? '' : p.fecha.replace(/\.\?\?/g, ''), evento = sinDato(p.evento) ? '' : p.evento, res = p.resultado === '*' ? '' : p.resultado;
-        return el('li', null, el('button', { type: 'button', class: 'tarjeta', 'data-j': p.id, onclick: () => { busqueda.ultima = p.id; A.ir('juego/' + p.id); },
+        return el('li', null, el('button', { type: 'button', class: 'tarjeta', 'data-j': p.id, onclick: () => { busqueda.ultima = p.id; if (A.despertarSonido) A.despertarSonido(); A.ir('juego/' + p.id); },
           'aria-label': [A.nombreDicho(tituloDe(p, res ? ' contra ' : ', ')), res ? A.resultadoDicho(res) : '', fecha, eventoAparte(p), ecoDe(p).split('').join(' '), 'Base: ' + dichoDe(b.nombre)].filter(Boolean).join('. ') + '.' },
         el('strong', { text: tituloDe(p) }), el('span', { class: 'sub', text: [res, ecoDe(p), eventoAparte(p), fecha].filter(Boolean).join(' · ') }), el('span', { class: 'sub', text: 'Base: ' + b.nombre })));
       }));
@@ -683,7 +683,7 @@
       campo, el('button', { type: 'submit', text: 'Buscar' }), bQuitar);
     function tarjeta(p, pos) {
       const fecha = sinDato((p.fecha || '').replace(/\.\?\?/g, '')) ? '' : p.fecha.replace(/\.\?\?/g, ''), evento = sinDato(p.evento) ? '' : p.evento;
-      return el('li', null, el('button', { type: 'button', class: 'tarjeta', 'data-j': p.id, onclick: () => { ultimaJugada = p.id; A.ir('juego/' + p.id); },
+      return el('li', null, el('button', { type: 'button', class: 'tarjeta', 'data-j': p.id, onclick: () => { ultimaJugada = p.id; if (A.despertarSonido) A.despertarSonido(); A.ir('juego/' + p.id); },
         // Sin resultado suele ser el capítulo de un libro («Línea 2, 5.c4 – 6.Cc3»): ni «contra» ni «sin resultado».
         'aria-label': [pos + '. ' + A.nombreDicho(tituloDe(p, p.resultado === '*' ? ', ' : ' contra ')), p.resultado === '*' ? '' : A.resultadoDicho(p.resultado), fecha, eventoAparte(p), ecoDe(p).split('').join(' ')].filter(Boolean).join('. ') },
       el('strong', { text: pos + '. ' + tituloDe(p) }),
