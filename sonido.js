@@ -77,10 +77,13 @@
     if (esMovil) aclarar(onda, 1.2);
     return rematar(onda, esMovil ? 0.95 : 0.85, esMovil ? 2 : 0);
   }
-  // Un solo pitido fijo, como el de un reloj de torneo (o el monitor de un hospital): tono puro, sin armónicos, entrada y salida suaves.
+  // Tiempo agotado: «ding dong» corto que baja (mi, do), suave; elegido por Daniel entre tres (21/12/2026).
   function crearBandera() {
-    const dura = 1.1, onda = new Float64Array(Math.floor(F * dura));
-    for (let i = 0; i < onda.length; i++) { const t = i / F; onda[i] = Math.sin(2 * Math.PI * 784 * t) * Math.min(1, t / 0.02) * Math.min(1, (dura - t) / 0.08); }
+    const onda = new Float64Array(Math.floor(F * 0.6));
+    for (const [t0, hz] of [[0, 659.25], [0.18, 523.25]]) {
+      const ini = Math.floor(t0 * F);
+      for (let i = 0; i < F * 0.42 && ini + i < onda.length; i++) { const t = i / F; onda[ini + i] += Math.min(1, t / 0.005) * (Math.sin(2 * Math.PI * hz * t) * Math.exp(-t / 0.15) + 0.2 * Math.sin(4 * Math.PI * hz * t) * Math.exp(-t / 0.06)); }
+    }
     return rematar(onda, 0.5);
   }
   function crearAcierto() {
@@ -250,8 +253,8 @@
     rehechos() { return rehechos; },
     pieza(tipo) { toma = (toma + 1) % 4; tocar(tipo + toma, () => crearPieza(tipo, toma)); },
     inicio() { tocar('inicio', () => crearAviso([[660, 0, 0.12], [880, 0.14, 0.2]])); },
-    // V74: al caer la bandera, un solo pitido fijo y suave de un segundo (Daniel: los cuatro pitidos de la V73 eran chillones; la campana, tampoco).
-    bandera() { tocar('bandera4', crearBandera); },
+    // V74: al caer la bandera, «ding dong» corto (Daniel descartó los pitidos de la V73, una campana de tres notas y un pitido fijo).
+    bandera() { tocar('bandera5', crearBandera); },
     acierto() { tocar('acierto2', crearAcierto); },
     pulsador() { tocar('pulsador', crearPulsador); },
     fin() { tocar('fin', () => crearAviso([[880, 0, 0.15], [880, 0.22, 0.15], [660, 0.44, 0.5]])); },

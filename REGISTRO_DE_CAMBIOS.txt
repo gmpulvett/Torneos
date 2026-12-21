@@ -783,5 +783,6 @@ suave tipo marimba (do y sol), en vez de los dos pitidos de la V65, que no gusta
 También en V73: bandera del reloj con cuatro pitidos claros seguidos (1046 Hz), como un reloj digital de torneo, en vez de dos notas graves.
 PUBLICADA con el sí de Daniel («Por supuesto», 16:47).
 
-V74 (21/12/2026). Tiempo agotado del reloj: un solo pitido fijo de 1,1 s, tono puro de 784 Hz, suave (volumen 0,5), como un reloj de torneo. Daniel descartó
-los cuatro pitidos de 1046 Hz de la V73 («chillones, un escándalo») y una campana de tres notas.
+V74 (21/12/2026). Tiempo agotado del reloj: «ding dong» corto que baja (mi 659 Hz, do 523 Hz; 0,6 s; volumen 0,5), elegido por Daniel entre tres opciones.
+Descartados: los cuatro pitidos de 1046 Hz de la V73 («chillones, un escándalo»), una campana de tres notas y un pitido fijo de 1,1 s.
+PUBLICADA con el sí de Daniel (16:58).
