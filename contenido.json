@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-21",
+      "titulo": "Diseño más tranquilo",
+      "texto": "La aplicación tiene colores nuevos: fondo gris grafito, un solo color dorado para lo importante y tarjetas planas, sin brillos. Es más descansada para la vista. Nada ha cambiado de sitio, y con lector de pantalla todo se oye igual."
+    },
+    {
+      "fecha": "2026-12-21",
       "titulo": "Tableros en la lista de partidas",
       "texto": "En la lista de partidas de una ronda que se está jugando, cada partida lleva ahora a la izquierda un tablero pequeño con su posición y la última jugada marcada, que se mueve solo. En las rondas ya terminadas no sale. Cada jugador va en su línea, con un círculo de su color y su Elo. Con lector de pantalla la lista se oye igual que antes."
     },

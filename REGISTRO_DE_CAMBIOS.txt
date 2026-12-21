@@ -762,3 +762,7 @@ título en ámbar, nombre, Elo debajo y, terminada, sus puntos), y «En juego» 
 
 V69 (21/12/2026). Tableritos solo en las rondas con al menos una partida en juego (Daniel, 15:37). Si una partida empieza mientras se mira, la lista
 se rehace con tableros y el lector se queda en la misma partida; si termina la última, se quedan hasta salir. Rondas terminadas: sin tablero.
+
+V70 (21/12/2026). Tema grafito (aprobado por Daniel con capturas de antes y después, 15:53): bloque final de estilos.css. Fondo gris neutro (#161512),
+capas #201F1C/#2A2925, un solo acento dorado plano (#E3AC48), sin degradados, brillos ni sombras; «En juego» solo punto y texto rojos, sin franja;
+flechas de las tarjetas y dibujos de carpetas en gris; menú principal y paleta del editor neutros. Tema claro ajustado igual. Tablero sin cambios.

@@ -591,3 +591,36 @@ a.enlaceFila { display: flex; align-items: center; min-height: 48px; font-weight
 .mtElo { opacity: .7; font-variant-numeric: tabular-nums; font-size: .82rem; }
 .mtPts { font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; min-width: 1.1em; text-align: right; }
 .tarjeta.conMini .sub, .tarjeta.conMini .insignia { margin-top: 2px; }
+/* ===== Tema grafito (V70): gris neutro, un solo acento dorado, superficies planas, sin brillos ni degradados. Solo visual. ===== */
+:root {
+  --fondo: #161512; --capa: #201F1C; --capa2: #2A2925; --capa3: #35332E; --linea: #34322D; --texto: #ECE9E3; --suave: #A39E94;
+  --acento: #E3AC48; --acento2: #E3AC48; --sobreAcento: #1B1407; --vivo: #E8574C; --bien: #6CC59A; --foco: #E3AC48;
+  --pelo: #312F2A; --vidrio: #1B1A17; --relieve: var(--capa); --sombra: none; --radio: 12px;
+}
+:root[data-tema="claro"] {
+  --fondo: #F5F4F1; --capa: #FFFFFF; --capa2: #EFEDE8; --capa3: #E4E1DA; --linea: #DEDAD2; --texto: #1C1B19; --suave: #5E5A52;
+  --acento: #8A5300; --acento2: #8A5300; --sobreAcento: #FFFFFF; --vivo: #B42A1F; --foco: #8A5300; --pelo: #E2DED6; --vidrio: #FAF9F7; --relieve: var(--capa); --sombra: none;
+}
+body::before { display: none; }
+button.destacado, button.activo, #dlg:not(.hoja) .columna > button.destacado, #dlg:not(.hoja) .columna > button.activo,
+:root[data-tema="claro"] button.destacado, :root[data-tema="claro"] button.activo { background: var(--acento); box-shadow: none; color: var(--sobreAcento); }
+.tarjeta, .bloque, .jug, .sugerida, .jugadas, .relojes .cara, .comentario { background-color: var(--capa); box-shadow: none; border: 1px solid var(--pelo); }
+.tarjeta { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237A766E' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E"); }
+.tarjeta.viva { border-left: 1px solid var(--pelo); padding-left: 16px; box-shadow: none; }
+.insignia { background: none; padding: 0; letter-spacing: .04em; font-size: .72rem; }
+.secciones { background: var(--capa); border: 1px solid var(--pelo); }
+.secciones button.activo { background: var(--capa3); box-shadow: none; color: var(--texto); }
+:root[data-tema="claro"] .secciones button.activo { background: var(--capa3); }
+.navPartida button.paso { background: var(--capa2); color: var(--acento); }
+.jug .reloj.corre { background: var(--acento); box-shadow: none; color: var(--sobreAcento); }
+#tablero { box-shadow: none; }
+.jugadas button.actual { box-shadow: none; }
+.miniTab { box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
+.tarjeta.nodo svg { stroke: var(--suave); }
+.tarjeta.nodo.carpeta svg { stroke: var(--acento); fill: none; }
+.mtTit { color: var(--acento); }
+dialog::backdrop { background: rgba(0, 0, 0, .6); }
+:root { --menuFondo: #23221E; --menuBorde: #4A4740; --menuBoton: #1B1A17; }
+:root[data-tema="claro"] { --menuFondo: #FFFFFF; --menuBorde: #CFCAC0; --menuBoton: #F2F0EC; }
+.paleta button { background: #9A958B; }
+dialog::backdrop { background: rgba(0, 0, 0, .62); }
