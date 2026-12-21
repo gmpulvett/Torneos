@@ -766,3 +766,7 @@ se rehace con tableros y el lector se queda en la misma partida; si termina la �
 V70 (21/12/2026). Tema grafito (aprobado por Daniel con capturas de antes y después, 15:53): bloque final de estilos.css. Fondo gris neutro (#161512),
 capas #201F1C/#2A2925, un solo acento dorado plano (#E3AC48), sin degradados, brillos ni sombras; «En juego» solo punto y texto rojos, sin franja;
 flechas de las tarjetas y dibujos de carpetas en gris; menú principal y paleta del editor neutros. Tema claro ajustado igual. Tablero sin cambios.
+
+V71 (21/12/2026). Pedido de Daniel (un amigo vidente no veía bien el reloj dorado): reloj que corre en blanco sobre gris (#3E3C36; claro: #DAD6CD),
+el parado en gris apagado. Tablerito de la lista: clamp(112px, 46%, 160px) (iPhone 13: 120 → 138 px; Android de 360: 112 → 124; iPhone SE igual)
+y nombres sin cortes a mitad de palabra (letra clamp .84-.95rem). Medido: misma cantidad de partidas por pantalla en los tres tamaños.
