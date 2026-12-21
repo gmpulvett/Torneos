@@ -855,7 +855,8 @@
     async function terminar() {
       if (modo) apagarModo('');
       if (!arbol.raiz.hijos.length) { decir('Todavía no hay ninguna jugada apuntada.', true); return; }
-      if (!(await A.confirmar('Partida completada', 'Se para el dictado y se pasa a los datos de la partida. Tiene ' + Math.ceil(N.finalDeLinea(arbol.raiz).ply / 2) + ' jugadas.', 'Terminar la partida'))) return;
+      // V60 (Daniel, 21/12/2026): sin pregunta intermedia. Pulsar «Partida completada» lleva directo a los datos; desde ahí se guarda en una base
+      // (como al guardar desde cualquier partida), se abre para repasarla o se vuelve al dictado.
       parar(); guardarBorrador();
       const hoy = new Date();
       const cajon = (id, rotulo, valor, tipo) => { const c = el('input', { id, type: tipo || 'text', autocomplete: 'off' }); c.value = valor || ''; return [el('label', { for: id, text: rotulo }), c]; };
@@ -866,13 +867,21 @@
       if (fin.isCheckmate()) res.value = fin.turn() === 'w' ? '0-1' : '1-0'; else if (fin.isStalemate() || fin.isInsufficientMaterial()) res.value = '1/2-1/2';
       A.titulo('Datos de la partida');
       zona.replaceChildren(
-        el('p', { text: 'Partida apuntada. Escribe los datos que quieras; todos se pueden dejar en blanco.' }),
-        el('form', { class: 'columna', onsubmit: (ev) => { ev.preventDefault(); const ruta = guardarBorrador(); if (ruta) { terminada = true; A.reemplazar(ruta); } } },
+        el('p', { text: 'Partida de ' + Math.ceil(N.finalDeLinea(arbol.raiz).ply / 2) + ' jugadas. Escribe los datos que quieras; todos se pueden dejar en blanco.' }),
+        el('form', { class: 'columna', onsubmit: async (ev) => {
+          ev.preventDefault(); if (!guardarBorrador()) return;
+          const tags = etiquetasDe(), titulo = tags.White !== '?' || tags.Black !== '?' ? (tags.White === '?' ? 'Blancas' : tags.White) + ' contra ' + (tags.Black === '?' ? 'negras' : tags.Black) : 'Partida dictada';
+          const id = await A.Bases.guardar(N.escribirPGN(arbol, tags, { mios: true }), titulo, tags.Event !== '?' ? tags.Event : '');
+          if (id == null) return;
+          terminada = true; A.borradores.quitar(rutaBorrador); A.reemplazar('juego/' + id);
+        } },
           cajon('dicBlancas', 'Blancas'), cajon('dicNegras', 'Negras'), cajon('dicEvento', 'Torneo o motivo'),
           cajon('dicFecha', 'Fecha', hoy.getFullYear() + '-' + dos(hoy.getMonth() + 1) + '-' + dos(hoy.getDate()), 'date'),
           el('label', { for: 'dicRes', text: 'Resultado' }), res,
-          el('button', { type: 'submit', class: 'destacado', text: 'Abrir la partida para repasarla y guardarla' })),
-        el('p', { class: 'nota', text: 'En la pantalla siguiente puedes repasar las jugadas, anotarlas, guardar la partida en tus bases de datos o compartirla.' }));
+          el('button', { type: 'submit', class: 'destacado', text: 'Guardar en mis bases de datos' }),
+          el('button', { type: 'button', text: 'Repasar la partida sin guardarla', onclick: () => { const ruta = guardarBorrador(); if (ruta) { terminada = true; A.reemplazar(ruta); } } }),
+          el('button', { type: 'button', text: 'Seguir dictando', onclick: () => { guardarBorrador(); A.titulo('Dictar partida (beta)', 'Dictar partida'); pantallaDeDictado(); bMicro.focus({ preventScroll: true }); } })),
+        el('p', { class: 'nota', text: 'Al guardar eliges la carpeta y la base, y después se abre la partida ya guardada. Si no la guardas, queda en el Portapapeles.' }));
       A.decir('Partida apuntada. Ahora puedes escribir los datos.', { ya: true });
       const b = A.$('#dicBlancas'); if (b) b.focus({ preventScroll: true });
     }

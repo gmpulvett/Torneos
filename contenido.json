@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "fecha": "2026-12-21",
+      "titulo": "Dictado: terminar y guardar",
+      "texto": "Al pulsar «Partida completada» ya no sale una pregunta: pasas directo a los datos de la partida, y desde ahí la guardas en tus bases de datos con un botón, la repasas sin guardar o sigues dictando. Si dictas una jugada que no se puede hacer, se dice que no es legal y a quién le toca."
+    },
+    {
       "fecha": "2026-12-20",
       "titulo": "Menú y guardar",
       "texto": "Con el menú abierto, al tocar la pantalla solo encuentras sus opciones: el tablero de detrás ya no se lee. Desde una partida puedes mirar Ajustes, Ayuda, Información, el reloj o el Portapapeles y volver a ella en la misma jugada, sin que te pregunte nada. Al crear una base de datos para guardar una partida, el nombre viene vacío y debajo tienes «Usar el nombre del torneo» y «Usar el nombre de la partida»."
@@ -312,7 +317,7 @@
         "Pulsa «Empezar a dictar» y di las jugadas desde el principio, una a una o varias seguidas. Después de cada jugada, la aplicación la repite con su número. Para parar, vuelve a pulsar el botón Dictar.",
         "Las columnas se dicen con su nombre: Ana, Bela, César, David, Eva, Félix, Gustavo y Héctor. Por ejemplo: «Eva cuatro», «caballo Félix tres», «alfil por César seis», «enroque corto». No digas solo la letra («e cuatro»), porque las letras se confunden.",
         "Si te equivocas, pulsa «Volver una jugada atrás» o «Borrar la jugada», o dilo en voz alta: «volver atrás», «borrar jugada».",
-        "Cuando acabes, pulsa «Partida completada».",
+        "Cuando acabes, pulsa «Partida completada». Escribe los datos que quieras (jugadores, torneo, fecha, resultado) y pulsa «Guardar en mis bases de datos»: eliges la carpeta y la base, y se abre la partida ya guardada. También puedes «Repasar la partida sin guardarla» o «Seguir dictando».",
         "Funciona mejor con auriculares con micrófono, hablando claro y sin ruido. La primera vez pide permiso para el micrófono y descarga unos 40 megas; después funciona sin internet. Lo que dices no sale del teléfono."
       ]
     },
