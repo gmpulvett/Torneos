@@ -642,3 +642,12 @@ dialog::backdrop { background: rgba(0, 0, 0, .62); }
 /* V72: dorado arena en vez del dorado claro, que en los iPhone nuevos se veía amarillo y chillón (amigo de Daniel, 21/12/2026). */
 :root { --acento: #C9A46C; --acento2: #C9A46C; --foco: #C9A46C; }
 :root[data-tema="claro"] { --acento: #8A5300; --acento2: #8A5300; --foco: #8A5300; }
+
+@media (max-width: 639px), (orientation: portrait) and (max-width: 899px) {
+/* V76: recuadro del motor más compacto, para que el tablero pierda el mínimo; cada línea separada por una raya y las pares con un fondo apenas distinto. */
+.sugerida h2 { padding: 4px 12px 3px; font-size: .74rem; }
+.lineasMotor button { height: 40px; min-height: 40px; line-height: 38px; padding-inline: 12px; border-top: 1px solid var(--linea); }
+.lineasMotor button:nth-child(even) { background: color-mix(in srgb, var(--capa2) 60%, transparent); }
+.lineasMotor strong { font-size: 1rem; }
+.lineasMotor .sigue { font-size: .88rem; }
+}

@@ -749,7 +749,20 @@
       }
     }
     /** Dice a los estilos cuánto ocupa el recuadro del motor, para que el tablero le deje sitio (en vertical). Su alto no cambia mientras está activado. */
-    function sitioDelMotor() { raiz.style.setProperty('--motor', P.motor ? (sugerida.offsetHeight + 10) + 'px' : '0px'); }
+    // V76 (Daniel, 21/12/2026: «el tablero se hunde» con el motor): después de colocarlo se mide el hueco que queda entre el motor y la barra de abajo
+    // y se le da al tablero (o se le quita, si el motor quedaba tapado). Una sola corrección por llamada, sin bucles. Solo cambia lo que se ve.
+    function sitioDelMotor() {
+      if (!P.motor) { raiz.style.setProperty('--motor', '0px'); return; }
+      const base = sugerida.offsetHeight + 10; raiz.style.setProperty('--motor', base + 'px');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (!P.motor || !raiz.isConnected || window.scrollY > 2) return;
+        const hueco = Math.round(nav.getBoundingClientRect().top - sugerida.getBoundingClientRect().bottom - 8);
+        if (Math.abs(hueco) >= 3) raiz.style.setProperty('--motor', Math.max(0, base - hueco) + 'px');
+      }));
+    }
+    let relojGiro = null;
+    const alGirar = () => { if (!raiz.isConnected) { window.removeEventListener('resize', alGirar); return; } clearTimeout(relojGiro); relojGiro = setTimeout(sitioDelMotor, 250); };
+    window.addEventListener('resize', alGirar);
     // Con la pantalla apagada o la aplicación en segundo plano el motor descansa, para no gastar batería.
     const alOcultar = () => { if (!P.motor) return; if (document.hidden) window.Motor.descansar(); else window.Motor.analizar(P.nodo.fen); };
     document.addEventListener('visibilitychange', alOcultar);
