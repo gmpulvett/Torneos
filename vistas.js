@@ -943,6 +943,8 @@
         if (caido || pausa) return;
         if (!turno) { turno = 'w'; antes = performance.now(); bPausa.disabled = false; window.Sonido.inicio(); pantallaDespierta(true); pintar(); return; }
         if (c !== turno) return;
+        // Suena el pulsador, como en un reloj de verdad (amigo de Daniel, 21/12/2026), y vibra.
+        if (window.Sonido.pulsador) window.Sonido.pulsador(); window.Sonido.vibrar();
         t[c] += cfg.inc * 1000; mov[c]++;
         if (cfg.jug && mov[c] === cfg.jug) t[c] += cfg.mas * 60000;
         turno = c === 'w' ? 'b' : 'w'; antes = performance.now(); pintar();

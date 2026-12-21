@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-21",
+      "titulo": "Reloj con sonido y acierto más suave",
+      "texto": "El reloj de ajedrez suena y vibra al pulsarlo, como un reloj de verdad. Y en los problemas, el sonido de acierto es ahora más suave."
+    },
+    {
+      "fecha": "2026-12-21",
       "titulo": "Más colores de tablero",
       "texto": "En Ajustes generales, Tablero, «Tipo de tablero» tiene ahora ocho opciones: Madera, Marrón clásico, Verde clásico, Azul claro, Verde suave, Morado, Gris y Azul de medianoche. Los clásicos son los colores de las páginas de ajedrez más conocidas."
     },
@@ -413,14 +418,14 @@
         "Si la jugada es buena, el rival responde solo. Si no, la jugada no se hace y puedes probar otra.",
         "Abajo hay cuatro botones: Pista dice qué pieza mover; Solución dice las jugadas que faltan; Repetir vuelve a decir el problema; Siguiente pasa a otro.",
         "Lo que llevas resuelto se guarda solo en este teléfono.",
-        "Al acertar suenan dos notas que suben y el teléfono vibra. Se dice «Correcto» y, unos segundos después, sale el problema siguiente. Si prefieres quedarte en el problema resuelto y pasar tú con Siguiente, desactiva en Ajustes generales, Problemas, «Pasar solo al problema siguiente al resolverlo»."
+        "Al acertar suena un aviso suave y el teléfono vibra. Se dice «Correcto» y, unos segundos después, sale el problema siguiente. Si prefieres quedarte en el problema resuelto y pasar tú con Siguiente, desactiva en Ajustes generales, Problemas, «Pasar solo al problema siguiente al resolverlo»."
       ]
     },
     {
       "titulo": "Reloj y cronómetro",
       "texto": [
         "Están en el menú principal, «Reloj y cronómetro».",
-        "Reloj de ajedrez: para jugar una partida en un tablero de verdad. Elige el ritmo, como 5 más 3 o 90 más 30, o pon uno a tu gusto. El reloj no habla: suena al empezar y cuando a alguien se le acaba el tiempo. Para saber el tiempo, toca cada reloj o pulsa «Decir el tiempo que queda».",
+        "Reloj de ajedrez: para jugar una partida en un tablero de verdad. Elige el ritmo, como 5 más 3 o 90 más 30, o pon uno a tu gusto. El reloj no habla: suena al empezar, al pulsarlo (como un reloj de verdad) y cuando a alguien se le acaba el tiempo. Para saber el tiempo, toca cada reloj o pulsa «Decir el tiempo que queda».",
         "Cronómetro de posiciones: para resolver ejercicios con tiempo. Elige los minutos y pulsa Empezar. Avisa a mitad del tiempo, cuando queda un minuto, 30 segundos y 10 segundos, y suena al terminar."
       ]
     },

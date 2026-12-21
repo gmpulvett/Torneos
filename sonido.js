@@ -67,6 +67,22 @@
     if (esMovil) aclarar(onda, 1.6);
     return rematar(onda, esMovil ? 0.98 : (tipo === 'captura' ? 0.97 : 0.9) * fuerza, esMovil ? 2.6 : 0);
   }
+  // V73: el pulsador del reloj de ajedrez (un clic seco, como el botón de un reloj de verdad) y el acierto de los problemas, suave, como una marimba
+  // (el de la V65, dos pitidos, no gustaba: «no tiene nada que ver»).
+  function crearPulsador() {
+    const azar = azarDe(4242), onda = new Float64Array(Math.floor(F * 0.09));
+    ruido(onda, 0, 0.9, 0.0025, 1500, 6000, azar);
+    tonos(onda, 0, [[210, 0.9, 0.012], [420, 0.5, 0.008], [1350, 0.35, 0.004]], 1, 1, azar);
+    ruido(onda, 0.004, 0.4, 0.006, 300, 1800, azar);
+    if (esMovil) aclarar(onda, 1.2);
+    return rematar(onda, esMovil ? 0.95 : 0.85, esMovil ? 2 : 0);
+  }
+  function crearAcierto() {
+    const azar = azarDe(777), onda = new Float64Array(Math.floor(F * 0.75));
+    tonos(onda, 0, [[523.25, 0.8, 0.16], [2093, 0.1, 0.03]], 1, 1, azar);
+    tonos(onda, 0.11, [[783.99, 0.85, 0.22], [3136, 0.08, 0.03]], 1, 1, azar);
+    return rematar(onda, 0.6);
+  }
   // Avisos del reloj: dos notas al empezar; una nota grave y larga al caer la bandera.
   function crearAviso(notas) {
     const total = notas.reduce((m, n) => Math.max(m, n[1] + n[2]), 0), onda = new Float64Array(Math.floor(F * total));
@@ -229,7 +245,8 @@
     pieza(tipo) { toma = (toma + 1) % 4; tocar(tipo + toma, () => crearPieza(tipo, toma)); },
     inicio() { tocar('inicio', () => crearAviso([[660, 0, 0.12], [880, 0.14, 0.2]])); },
     bandera() { tocar('bandera', () => crearAviso([[330, 0, 0.25], [220, 0.25, 0.7]])); },
-    acierto() { tocar('acierto', () => crearAviso([[784, 0, 0.09], [1175, 0.1, 0.28]])); },
+    acierto() { tocar('acierto2', crearAcierto); },
+    pulsador() { tocar('pulsador', crearPulsador); },
     fin() { tocar('fin', () => crearAviso([[880, 0, 0.15], [880, 0.22, 0.15], [660, 0.44, 0.5]])); },
   };
 })();
