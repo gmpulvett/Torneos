@@ -697,3 +697,8 @@ V58 (20/12/2026). Fuera las vueltas del foco (V56 y V57) y ajuste de sonido en s
 - Menú de la partida, «Tablero y ajustes»: «Sonar aunque el iPhone esté en silencio» (solo iPhone y iPad), para la prueba de Daniel: con él desactivado,
   sesión de audio «ambient» en vez de «playback». Si así VoiceOver no se pierde, el culpable es el modo «playback».
 - PUBLICADA el 20/12/2026 con el sí de Daniel (13:51).
+
+V59 (21/12/2026). Dictado: aviso de jugada no legal. Informe de Daniel (11:30): en la Najdorf con 6.Ag5 se saltó 9...Cbd7 y dictó «alfil david tres»;
+se oyó con seguridad 1.00 pero salía «No he entendido». dictado.js oir(): una jugada entera y bien oída que no es legal dice «"…" no es legal aquí.
+Juegan las negras/blancas.» Pantalla «plana» al parar el dictado: cierre del micrófono (cambio de sesión de audio de iOS), sin arreglo desde la web.
+PUBLICADA el 21/12/2026 con el sí de Daniel (11:32).
