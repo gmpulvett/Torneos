@@ -1049,7 +1049,8 @@
     A.poner(
       el('section', { class: 'bloque' }, el('h2', { text: 'Ajedrez en vivo' }), el('p', { text: 'Aplicación gratuita para seguir torneos de ajedrez en directo, pensada para usarse con lector de pantalla y también sin él.' }),
         d.correo ? el('p', null, 'Desarrollador. Contacto: ', el('a', { href: 'mailto:' + d.correo, text: d.correo })) : null,
-        d.apoyo && /^https:\/\//.test(d.apoyo) ? el('p', null, el('a', { href: d.apoyo, target: '_blank', rel: 'noopener', text: 'Apoyar el proyecto' })) : null),
+        d.apoyo && /^https:\/\//.test(d.apoyo) ? el('p', null, el('a', { href: d.apoyo, target: '_blank', rel: 'noopener', text: 'Apoyar el proyecto' })) : null,
+        el('p', { class: 'nota', text: 'La aplicación cuenta de forma anónima cuántas personas la usan y qué secciones abren, sin cookies y sin ningún dato personal, para saber cómo mejorarla.' })),
       el('button', { type: 'button', text: 'Novedades', onclick: () => A.ir('novedades') }),
       el('button', { type: 'button', text: 'Compartir el informe de rapidez', onclick: async () => {
         const t = A.informe();

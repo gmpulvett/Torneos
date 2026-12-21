@@ -702,3 +702,10 @@ V59 (21/12/2026). Dictado: aviso de jugada no legal. Informe de Daniel (11:30): 
 se oyó con seguridad 1.00 pero salía «No he entendido». dictado.js oir(): una jugada entera y bien oída que no es legal dice «"…" no es legal aquí.
 Juegan las negras/blancas.» Pantalla «plana» al parar el dictado: cierre del micrófono (cambio de sesión de audio de iOS), sin arreglo desde la web.
 PUBLICADA el 21/12/2026 con el sí de Daniel (11:32).
+
+V60 (21/12/2026). Final del dictado y contador anónimo de uso.
+- dictado.js: «Partida completada» va directo a los datos (sin pregunta). Botones: «Guardar en mis bases de datos» (A.Bases.guardar, abre juego/ID y quita
+  el borrador), «Repasar la partida sin guardarla», «Seguir dictando» (vuelve con las jugadas). Pedido de Daniel (11:47).
+- app.js contar(): GoatCounter, cuenta «ajedrezenvivo» (creada por Daniel el 21/12/2026). fetch no-cors a /count con la sección (primera parte de la ruta),
+  título «Ajedrez en vivo (instalada|navegador)» y pantalla. Una vez por minuto y sección; solo en github.io. Información avisa del recuento anónimo.
+- PUBLICADA el 21/12/2026 con el sí de Daniel.

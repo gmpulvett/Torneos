@@ -471,8 +471,24 @@
   }
 
   let hashVisto = null;
+  /**
+   * Contador anónimo de uso (Daniel, 21/12/2026): GoatCounter, cuenta «ajedrezenvivo». Sin cookies ni datos personales: solo la sección que se abre
+   * (nunca nombres de partidas ni de bases), si la app está instalada o en el navegador, y el tamaño de pantalla. El navegador añade el tipo de teléfono
+   * y el país lo deduce GoatCounter. Una sección cuenta una vez por minuto como mucho. No se cuenta en pruebas (localhost) ni si falla la red.
+   */
+  const contados = {};
+  function contar(seccion) {
+    try {
+      if (!/github\.io$/.test(location.hostname)) return;
+      const ahora = Date.now(); if (contados[seccion] && ahora - contados[seccion] < 60000) return; contados[seccion] = ahora;
+      const inst = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 'instalada' : 'navegador';
+      const q = new URLSearchParams({ p: '/' + seccion, t: 'Ajedrez en vivo (' + inst + ')', r: '', s: screen.width + ',' + screen.height + ',' + (window.devicePixelRatio || 1), b: '0', rnd: Math.random().toString(36).slice(2) });
+      fetch('https://ajedrezenvivo.goatcounter.com/count?' + q, { mode: 'no-cors', credentials: 'omit', keepalive: true }).catch(() => {});
+    } catch (e) { /* el contador nunca debe estorbar */ }
+  }
   async function navegar() {
     const hash = rutaActual(); hashVisto = hash; seguirMidiendo(); apuntar('pantalla: ' + (hash || 'torneos'));
+    contar((hash || 'torneos').split('/')[0] || 'torneos');
     // Un sentido fijado hace más de un segundo ya no vale: aquella navegación no llegó a ocurrir.
     const sen = Date.now() - sentidoHora < 1000 ? sentido : null; sentido = null;
     const volviendo = sen === -1 || (sen == null && pila.length > 1 && pila[pila.length - 2] === hash);
