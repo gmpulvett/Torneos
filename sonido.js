@@ -229,6 +229,7 @@
     pieza(tipo) { toma = (toma + 1) % 4; tocar(tipo + toma, () => crearPieza(tipo, toma)); },
     inicio() { tocar('inicio', () => crearAviso([[660, 0, 0.12], [880, 0.14, 0.2]])); },
     bandera() { tocar('bandera', () => crearAviso([[330, 0, 0.25], [220, 0.25, 0.7]])); },
+    acierto() { tocar('acierto', () => crearAviso([[784, 0, 0.09], [1175, 0.1, 0.28]])); },
     fin() { tocar('fin', () => crearAviso([[880, 0, 0.15], [880, 0.22, 0.15], [660, 0.44, 0.5]])); },
   };
 })();

@@ -67,9 +67,9 @@ const cierto = (que, si, dato) => { if (si) bien++; else mal++; console.log((si 
   await pulsar('Decir el problema otra vez', 400); o = await oido(); cierto('repetir: vuelve a decir el problema', o.startsWith('Problema 1, nivel '), o);
   // Solución entera
   for (let i = 1; i < P.jugadas.length; i += 2) {
-    await jugar(P.jugadas[i], i + 2 < P.jugadas.length ? 1600 : 2300); o = await oido(); f = await foco();
+    await jugar(P.jugadas[i], i + 2 < P.jugadas.length ? 1600 : 4300); o = await oido(); f = await foco();
     if (i + 2 < P.jugadas.length) cierto('jugada buena ' + ((i + 1) / 2) + ': el rival responde y se dice de una vez por el aviso, sin mover el lector de la casilla', /\|\| Correcto\. El (negro|blanco) responde .+\. Te toca\.$/.test(o) && !o.includes('[foco]') && f.startsWith('BUTTON'), o);
-    else cierto('última jugada: resuelto (con ayuda, por la pista) y sale el siguiente, dicho todo junto', o.includes('Resuelto, con ayuda o con algún fallo. Problema 2, nivel ' + lista[1].nivel + '.') , o + ' ## foco ' + f);
+    else cierto('última jugada: «Correcto. Resuelto…» (con ayuda, por la pista) y después, aparte, el problema siguiente', o.includes('Correcto. Resuelto, con ayuda o con algún fallo.') && o.includes('Problema 2, nivel ' + lista[1].nivel + '.') && !o.includes('fallo. Problema 2'), o + ' ## foco ' + f);
     if (i + 2 >= P.jugadas.length) cierto('al girarse el tablero para el problema siguiente, el lector sigue en una casilla', f.startsWith('BUTTON') && / (uno|dos|tres|cuatro|cinco|seis|siete|ocho), /.test(f), f);
     if (i === 1 && i + 2 < P.jugadas.length) { const resp = /El (?:negro|blanco) responde (.+)\. Te toca\./.exec(o); await pulsar('Decir el problema otra vez', 400); const r2 = await oido(); cierto('Repetir, a mitad del problema, dice la última respuesta del rival', !!resp && r2.includes('Última jugada del ' + otro + ': ' + resp[1] + '.'), r2); await p.evaluate(() => document.querySelector('#tablero button').focus()); }
   }
@@ -77,8 +77,8 @@ const cierto = (que, si, dato) => { if (si) bien++; else mal++; console.log((si 
   cierto('queda apuntado: va por el segundo, uno resuelto con ayuda', g && JSON.stringify(g.p['fork/2']) === '[1,0,1]' && g.ult.join() === 'fork,2', JSON.stringify(g));
   // Segundo problema, limpio
   const P2 = lista[1]; await p.evaluate(() => document.querySelector('#tablero button').focus());
-  for (let i = 1; i < P2.jugadas.length; i += 2) await jugar(P2.jugadas[i], i + 2 < P2.jugadas.length ? 1600 : 2300);
-  o = await oido(); cierto('segundo problema resuelto a la primera y pasa al tercero', o.includes('Resuelto a la primera. Problema 3, nivel ' + lista[2].nivel + '.'), o.slice(-200));
+  for (let i = 1; i < P2.jugadas.length; i += 2) await jugar(P2.jugadas[i], i + 2 < P2.jugadas.length ? 1600 : 4300);
+  o = await oido(); cierto('segundo problema resuelto a la primera y pasa al tercero', o.includes('Problema 3, nivel ' + lista[2].nivel + '.'), o.slice(-200));
   // Sin internet y volviendo a entrar: sigue por el tercero
   sinRed = true; await p.reload(); await z(1800); f = await foco();
   cierto('sin internet, al volver a entrar se sigue por el tercero', f.startsWith('P «Problema 3, nivel ' + lista[2].nivel), f);

@@ -332,10 +332,17 @@
         resuelto = true;
         const limpio = !conAyuda, frase = limpio ? 'Resuelto a la primera.' : 'Resuelto, con ayuda o con algún fallo.';
         apuntar(tema, n, (x) => { x[0] = S.numero + 1; x[limpio ? 1 : 2]++; });
-        await Promise.all([espera(aj.probAuto ? 900 : 300), sonidoFirme()]); if (!vivo || esta !== vez) return;
+        await Promise.all([espera(300), sonidoFirme()]); if (!vivo || esta !== vez) return;
+        // Con VoiceOver no se notaba el acierto: el tablero cambiaba (y a veces se giraba) a la vez que se decía, y el lector se comía el aviso (José Luis, 21/12/2026).
+        // Ahora: sonido de acierto y vibración; primero solo «Correcto…» y, dos segundos y medio después, el problema siguiente.
+        if (aj.sonido && window.Sonido.acierto) window.Sonido.acierto(); A.vibrar();
+        if (aj.probAuto) {
+          contar('Correcto. ' + frase, 'Correcto. ' + frase, true);
+          await espera(2500); if (!vivo || esta !== vez) return;
+          ocupado = false; pasar('', false); return;
+        }
         ocupado = false;
-        if (aj.probAuto) pasar(frase, true);
-        else { visto.textContent = 'Problema ' + (S.numero + 1) + ' de ' + lista.length + ' · resuelto'; bSig.classList.add('activo'); contar('Problema resuelto' + (limpio ? ' a la primera.' : ', con ayuda o con algún fallo.'), N.sanVisible(m.san), true); }
+        { visto.textContent = 'Problema ' + (S.numero + 1) + ' de ' + lista.length + ' · resuelto'; bSig.classList.add('activo'); contar('Correcto. Problema resuelto' + (limpio ? ' a la primera.' : ', con ayuda o con algún fallo.'), N.sanVisible(m.san), true); }
         return;
       }
       // Responde el rival, solo, y se dice todo de una vez cuando las dos jugadas ya están en el tablero.

@@ -733,3 +733,8 @@ botón «Compartir el informe del dictado» en la pantalla. dictado.js apunta ta
 V64 (21/12/2026). Dictado de posiciones: «listo», «hecho», «ya está», «finalizado»… dichos solos (hasta tres palabras) se aceptan con seguridad 0,4
 (antes 0,75; el informe de Daniel de las 13:57 rechazó «listo» con 0,61 y «lista» con 0,64). Mezclados con otras palabras, sigue pidiendo 0,75.
 Daniel confirma que la pregunta por cada casilla sin pieza está bien como está y que la ventana final no se toca.
+
+V65 (21/12/2026). Problemas: aviso de acierto. Sugerencia de José Luis (alumno ciego, con VoiceOver): al resolver no se enteraba de que había acertado
+ni de que había pasado al siguiente (el tablero cambiaba, y a veces se giraba, a la vez que se decía). Ahora: Sonido.acierto() (dos notas, 784 y 1175 Hz)
+y vibración; se dice solo «Correcto. Resuelto…» y 2,5 s después sale el problema siguiente, dicho aparte. Sin paso automático: «Correcto. Problema resuelto…».
+Prueba pruebas/problemas/prueba_problemas.js ajustada (39 bien en iPhone y Android simulados). Ayuda y novedades.

@@ -2,6 +2,11 @@
   "novedades": [
     {
       "fecha": "2026-12-21",
+      "titulo": "Problemas: aviso de acierto",
+      "texto": "Al resolver un problema suena un aviso de acierto y el teléfono vibra. Primero se dice «Correcto» y, unos segundos después, se pasa al problema siguiente, para que con el lector de pantalla se note bien. Gracias a José Luis por la idea."
+    },
+    {
+      "fecha": "2026-12-21",
       "titulo": "Dictar una posición (en pruebas)",
       "texto": "En Tablero de análisis hay una opción nueva: Dictar una posición por voz. Dices dónde está cada pieza, «rey Eva uno», «peones Ana dos, Bela dos», cambias de color con «negras» y terminas con «listo». La posición queda en el tablero con el bando que juega abajo. Además, al parar el dictado ya no se cierra el micrófono: al seguir, el teléfono no vuelve a pedir permiso."
     },
@@ -355,7 +360,8 @@
         "Al abrir un problema se dice la última jugada del rival y quién juega. Tu color queda abajo. Mueve tocando la pieza y la casilla.",
         "Si la jugada es buena, el rival responde solo. Si no, la jugada no se hace y puedes probar otra.",
         "Abajo hay cuatro botones: Pista dice qué pieza mover; Solución dice las jugadas que faltan; Repetir vuelve a decir el problema; Siguiente pasa a otro.",
-        "Lo que llevas resuelto se guarda solo en este teléfono."
+        "Lo que llevas resuelto se guarda solo en este teléfono.",
+        "Al acertar suenan dos notas que suben y el teléfono vibra. Se dice «Correcto» y, unos segundos después, sale el problema siguiente. Si prefieres quedarte en el problema resuelto y pasar tú con Siguiente, desactiva en Ajustes generales, Problemas, «Pasar solo al problema siguiente al resolverlo»."
       ]
     },
     {
