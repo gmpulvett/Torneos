@@ -133,6 +133,7 @@
         return;
       }
       if (!vivo) { apagar(); return; }
+      video.addEventListener('resize', medir); video.addEventListener('loadedmetadata', medir);
       video.srcObject = flujo;
       try { await video.play(); } catch (e) { /* en algunos navegadores arranca solo */ }
       pedirVela();
@@ -148,11 +149,14 @@
     }
 
     // La pantalla de la cámara se monta una sola vez (mover el vídeo de sitio lo pararía en iPhone); después solo cambian los botones.
-    const botones = el('div', { class: 'columna' });
+    const botones = el('div', { class: 'botonesEsc' });
+    const arriba = el('div', { class: 'escArriba coloca' });
+    const medir = () => { if (video && video.videoWidth) zona.style.setProperty('--razon', (video.videoWidth / video.videoHeight).toFixed(4)); };
     let montada = false;
     function pantallaDeCamara() {
-      if (!montada) { zona.replaceChildren(el('div', { class: 'escArriba' }, video, mini.caja), estado, lineaJugadas, botones); montada = true; }
+      if (!montada) { arriba.replaceChildren(video, el('div', { class: 'escLado', 'aria-hidden': 'true' }, mini.caja, lineaJugadas)); zona.replaceChildren(arriba, estado, botones); montada = true; }
       const jugando = seg && seg.fase === 'jugar', buscando = seg && seg.fase !== 'jugar' && seg.guardado;
+      medir(); arriba.className = 'escArriba ' + (jugando ? 'juega' : 'coloca');   // solo cambia el tamaño: el vídeo no se mueve de sitio
       const b = (id, texto, accion, clase, dicho) => el('button', { type: 'button', id, class: clase || null, text: texto, 'aria-label': dicho || null, onclick: accion });
       botones.replaceChildren(...(jugando ? [
         b('escDeshacer', 'Volver una jugada atrás', atras),
@@ -178,7 +182,7 @@
       mini.pintar(nodo.fen, nodo.padre ? nodo : null);
       const c = N.camino(nodo); let t = '';
       for (const n of c) t += (n.color === 'w' ? n.num + '. ' : c[0] === n ? n.num + '… ' : '') + N.sanVisible(n.san) + ' ';
-      lineaJugadas.textContent = t.trim() || 'Todavía no hay jugadas.';
+      lineaJugadas.textContent = t.trim() || 'Todavía no hay jugadas.'; lineaJugadas.scrollTop = lineaJugadas.scrollHeight;
     }
 
     // ----- Una imagen de la cámara -----

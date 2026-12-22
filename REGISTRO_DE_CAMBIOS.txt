@@ -804,3 +804,15 @@ V78 (21/12/2026)
 - Tema claro de papel cálido: fondo #EFEBE3, tarjetas #F8F5EF, letras #24221E, acento bronce #875C26.
 - Tarjetas de las listas un cuarto más bajas en los dos temas (relleno 9 px, interlineado 1,28, separación 6 px); mínimo de 48 px para el dedo.
 - Corregido: la pestaña activa (En juego) salía en blanco sobre claro en el tema claro.
+
+V79 (22/12/2026). Pedido de Daniel (00:59 a 01:09).
+- Tablero: margen de 10 px a cada lado, borde fino por fuera y esquinas CUADRADAS en todos los tableros (las redondeadas las rechazó).
+- Resumen: icono de información en lugar de la palabra; nombre para el lector, «Resumen», en aria-label. Al pulsarlo sale una tarjeta escrita 6 s
+  (aria-hidden, sin recoger toques) con la jugada, el turno y, si procede, por dónde va la partida y la jugada del motor. Lo que se dice no cambia.
+- Corregido: tras usar Resumen una vez, el botón se quedaba llamando «null» (leerLargo devolvía un aria-label que no existía).
+- Dictar una partida: tablero más grande (390x844: 344 -> 370 px, de lado a lado; 375x667: 167 -> 271), botones más bajos, jugadas en una sola línea.
+- Escáner: imagen de la cámara entera, sin recortar. Colocando, 328 px de ancho (antes 122) y sin tablero digital; jugando, 215 px, con el tablero
+  digital y las jugadas a la derecha. Botones de dos en dos, mismo orden.
+- Pruebas: escáner con cámara falsa 24 de 24 jugadas; directo, bien; foco y nombres idénticos a la V78 en iPhone y Android (comparar_foco).
+  prueba_entender (1) y prueba_en_navegador del dictado (3 y una espera) fallan igual en la V78: son textos antiguos de la prueba, sin actualizar.
+- SIN COMPROBAR: VoiceOver y cámara reales.

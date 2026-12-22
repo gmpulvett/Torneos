@@ -547,7 +547,7 @@
 
     function pintar() {
       mini.pintar(nodo.fen, nodo.padre ? nodo : null);
-      const c = N.camino(nodo); lineaJugadas.textContent = c.length ? N.textoDeLinea(c.slice(-12)) : 'Sin jugadas todavía.';
+      const c = N.camino(nodo); lineaJugadas.textContent = c.length ? N.textoDeLinea(c.slice(-12)) : 'Sin jugadas todavía.'; lineaJugadas.scrollLeft = lineaJugadas.scrollWidth;
       bAtras.disabled = !nodo.padre; bBorrar.disabled = !nodo.padre;
       bBorrar.textContent = nodo.padre ? 'Borrar la jugada ' + N.sanVisible(nodo.san) : 'Borrar la última jugada';
       bBorrar.setAttribute('aria-label', nodo.padre ? 'Borrar la jugada ' + N.decirJugada(nodo, aj.fonetico) : 'Borrar la última jugada');

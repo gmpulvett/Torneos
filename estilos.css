@@ -665,7 +665,7 @@ ul.lista { gap: 6px; }
 .tarjeta { line-height: 1.28; }
 :root[data-tema="claro"] .secciones button.activo { color: var(--texto); }
 
-/* V79 (Daniel, 22/12/2026): el tablero ya no va pegado a los bordes: un margen pequeño, esquinas algo redondeadas y un borde muy fino, también en «Máximo».
+/* V79 (Daniel, 22/12/2026): el tablero ya no va pegado a los bordes: un margen pequeño y un borde muy fino, también en «Máximo».
    El borde va por fuera (box-shadow), así las casillas no pierden nada. */
 :root { --margenTab: 10px; --bordeTab: #4A463E; }
 :root[data-tema="claro"] { --bordeTab: #B9B0A0; }
@@ -674,7 +674,10 @@ ul.lista { gap: 6px; }
     .partida { --lado: calc(min(100vw - 2 * var(--margenTab) - var(--barraVal), max(100dvh - 306px - var(--motor) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 54vw)) * var(--esc)); }
   }
 }
-#tablero, :root[data-tam="max"] #tablero { border-radius: 8px; box-shadow: 0 0 0 1px var(--bordeTab); }
+/* Esquinas cuadradas en todos los tableros (Daniel, 22/12/2026, 01:09). */
+#tablero, :root[data-tam="max"] #tablero, .editor #tablero { border-radius: 0; box-shadow: 0 0 0 1px var(--bordeTab); }
+.escTablero { border-radius: 0; border-color: var(--bordeTab); }
+.miniTab { border-radius: 0; }
 /* Resumen: para la vista, el icono de información; mismo sitio y sitio de sobra para el dedo. Al pulsarlo, el resumen sale escrito unos segundos. */
 button.resumen { width: 48px; min-height: 44px; padding: 0; display: grid; place-items: center; background: transparent; color: var(--suave); }
 button.resumen:active { background: var(--capa2); }
@@ -682,3 +685,30 @@ button.resumen svg { width: 25px; height: 25px; fill: none; stroke: currentColor
 .filaEstado { position: relative; }
 .tarjetaResumen { position: absolute; z-index: 16; top: calc(100% + 2px); left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 11px 14px; border-radius: 12px;
   background: var(--menuFondo); border: 1px solid var(--menuBorde); box-shadow: 0 6px 18px rgba(0, 0, 0, .28); font-size: .98rem; pointer-events: none; }
+
+/* V79: dictar una partida. El tablero, lo más grande que quepa sin bajar la página; los botones, más bajos (nunca menos de 48 px, para acertar con el dedo). */
+.dictado { gap: 8px; }
+.dictado .escArriba { margin-inline: -6px; }
+.dictado .escTablero { max-width: min(560px, max(150px, calc(100dvh - 396px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)))); }
+.dictado #dicMicro { min-height: 56px; font-size: 1.1rem; padding-block: 6px; }
+.dictado .botonesDictado { gap: 8px; }
+.dictado .botonesDictado button { min-height: 48px; padding-block: 4px; line-height: 1.2; }
+.dictado .escJugadas { white-space: nowrap; overflow: hidden; }
+.dictado .dicOido { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* V79: escáner. La imagen de la cámara, entera (sin recortar) y grande. --razon: ancho entre alto de la imagen (lo pone escaner.js).
+   Colocando el móvil, la cámara ocupa todo el sitio libre y el tablero digital no sale. Jugando, la cámara sigue grande y a su derecha van el tablero digital y las jugadas. */
+.escaner { --razon: .5625; }
+.escVideo { flex: none; object-fit: contain; aspect-ratio: var(--razon); max-height: none; border-radius: 0; }
+.escArriba.coloca { justify-content: center; }
+.escArriba.coloca .escVideo { width: min(100%, max(200px, calc((100dvh - 262px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * var(--razon)))); }
+.escArriba.coloca .escLado { display: none; }
+.escArriba.juega .escVideo { width: min(60%, max(150px, calc((100dvh - 458px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * var(--razon)))); }
+.escLado { flex: 1 1 0; min-width: 0; align-self: stretch; display: flex; flex-direction: column; gap: 10px; position: relative; }
+.escLado .escTablero { flex: none; width: 100%; max-width: 300px; }
+/* Las jugadas ocupan lo que queda al lado de la cámara y no la estiran: se ven siempre las últimas. */
+.escLado .escJugadas { flex: 1 1 0; min-height: 0; overflow: hidden; font-size: .95rem; line-height: 1.5; }
+.escaner:not(.dictado) .escEstado { font-size: 1.3rem; line-height: 1.3; }
+.botonesEsc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.botonesEsc button { padding: 6px 8px; line-height: 1.2; }
+.botonesEsc button:last-child:nth-child(odd) { grid-column: 1 / -1; }
