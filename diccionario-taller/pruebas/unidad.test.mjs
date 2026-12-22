@@ -156,3 +156,35 @@ test('capa propia: España y América por igual', async () => {
   assert.match(significado(L, 'ordenador').texto, /computadora/);
   assert.match(significado(L, 'chévere').texto, /muy bueno/);
 });
+
+test('asociar por sonido: lo mal oído o mal escrito lleva a la palabra real', async () => {
+  const { entender, codigoSonido, parecidas } = await import('../app/js/sonido.js');
+  const L = lexico(); const ctx = { lex: L, pulidor: new Pulidor(L) };
+  assert.equal(codigoSonido('zanahoria'), codigoSonido('sanaoria'));
+  assert.equal(codigoSonido('lluvia'), codigoSonido('yubia'));
+  assert.equal(codigoSonido('queso'), codigoSonido('keso'));
+  assert.equal(codigoSonido('gente'), codigoSonido('jente'));
+  assert.equal(parecidas(L, 'sanaoria')[0].palabra, 'zanahoria');
+  for (const [dicho, es] of [['mur ciego lago', 'murciélago'], ['ex ce lente', 'excelente'], ['res y lien cia', 'resiliencia'], ['elec tro domes tico', 'electrodoméstico'], ['ipopótamo', 'hipopótamo'], ['exelente', 'excelente'], ['desarroyo', 'desarrollo']])
+    assert.equal(entender(L, dicho, null).palabra, es, dicho);
+  // las frases de verdad no se tocan
+  for (const f of ['te quiero mucho', 'buenos días', 'hasta luego', 'por favor', 'la casa azul']) assert.equal(entender(L, f, null).aviso, '', f);
+  assert.match(responder(ctx, 'deletrear', 'mur ciego lago').texto, /^He oído mur ciego lago\. Entiendo murciélago\. murciélago: eme de mano/);
+  assert.match(responder(ctx, 'deletrear', 'sanaoria').texto, /^Se escribe zanahoria\. zanahoria: zeta de zapato/);
+  assert.match(responder(ctx, 'deletrear', 'a traves').texto, /^a través: /);
+  assert.match(responder(ctx, 'significado', 'procastinar').texto, /^Lo correcto es procrastinar/);
+  assert.match(responder(ctx, 'deletrear', 'zxqw').texto, /ni encuentro nada que suene parecido/);
+  assert.match(responder(ctx, 'deletrear', 'casa').texto, /^casa: ce de casa/);
+});
+
+test('dictado: los trozos sin sentido se juntan en la palabra que suenan, y las frases normales no se tocan', () => {
+  const P = new Pulidor(lexico());
+  const dicta = (t) => P.pulir('', { palabras: t.split(' ').map((w) => ({ w, pausa: 100 })) }).texto;
+  assert.equal(dicta('ayer vi un mur ciego lago en la cueva'), 'Ayer vi un murciélago en la cueva.');
+  assert.equal(dicta('el servicio fue ex ce lente gracias'), 'El servicio fue excelente, gracias.');
+  assert.equal(dicta('eso es in creí ble de verdad'), 'Eso es increíble de verdad.');
+  assert.equal(dicta('me duele el es ter non'), 'Me duele el esternón.');
+  assert.equal(dicta('la res está en el corral'), 'La res está en el corral.');
+  assert.equal(dicta('voy a la casa de mi mamá'), 'Voy a la casa de mi mamá.');
+  assert.equal(dicta('ya te lo dije no es así'), 'Ya te lo dije, no es así.');
+});

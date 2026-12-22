@@ -38,3 +38,12 @@ Pendiente / ideas: significados del Wikcionario (más y mejores definiciones); a
 - Nuevo propio/espana.txt: palabras de uso corriente en España (ordenador, móvil, piso, zumo, gafas, vale, guay, tío, currar, coger…), con sus equivalentes de América.
 - Quitada la regla que ponía al final las palabras solo de España. Las dos variedades valen por igual.
 - Capa propia: 3.670 palabras, 3.987 sentidos. Pruebas: todas bien (23 de piezas).
+
+22/12/2026, 15:40 - Versión 1.1 (publicada el 22/12/2026): asociar por sonido
+- Nuevo índice por sonido (datos/fon.bin, 2,7 MB) y pieza app/js/sonido.js: iguala lo que suena igual (b/v, s/z/c, ll/y, g/j, hache, qu/k, tildes) y busca la palabra real más parecida.
+- Preguntar: una palabra que no existe se asocia con la que suena igual o casi («sanaoria» → zanahoria). Varios trozos mal oídos se juntan («mur ciego lago» → murciélago). Siempre dice qué ha oído y qué ha entendido; si duda, da otra opción; si no hay nada parecido, lo dice y no inventa.
+- Preguntar sin escribir: con el campo vacío, pulsar Deletrear, Significado, Sinónimos o Cómo se escribe abre el micrófono; se dice la palabra, se pulsa Parar y contesta.
+- Dictado de textos: los trozos sin sentido que juntos suenan a una palabra se unen («ex ce lente» → excelente), y sale en la lista de cambios. Las frases normales no se tocan.
+- Significado: una palabra que el Wikcionario da como grafía incorrecta o alternativa lleva a la correcta («procastinar» → procrastinar).
+- Límite conocido: una palabra larga y rara que el micrófono rompe en palabras muy distintas (otorrinolaringólogo → «topo vino ladino lo») no se recupera; lo dice y pide repetirla.
+- Pruebas: 25 de piezas y una nueva de navegador (deletrear por voz). Todas bien.

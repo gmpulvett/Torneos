@@ -1,6 +1,7 @@
 // PULIDO: ortografía, tildes, puntuación y mayúsculas. Nunca cambia las palabras del usuario ni su orden:
 // solo corrige cómo están escritas, quita muletillas y repeticiones evidentes y arregla errores típicos.
 // Pieza independiente: recibe el léxico y la memoria, devuelve el texto y la lista de cambios.
+import { parecidas } from './sonido.js';
 import { minus, sinAcentos, comoModelo, empiezaMayuscula, todoMayusculas, variantesDeTilde } from './texto.js';
 import { trocear, componer, Ctx, DET, PREP, CLIT } from './analisis.js';
 import { corregir } from './ortografia.js';
@@ -59,6 +60,8 @@ export class Pulidor {
 
     // 2. palabras pegadas y abreviaturas
     items = this._separar(items, cambia);
+    // 2b. dictado: trozos sueltos sin sentido que juntos suenan a una palabra («mur ciego lago» → murciélago)
+    if (dictado) items = this._juntarOido(items, cambia);
     // 3. órdenes de puntuación dictadas
     if (dictado && op.ordenes !== false) items = ordenesDictadas(items);
     // 4. errores típicos (dependen de las palabras vecinas)
@@ -80,6 +83,40 @@ export class Pulidor {
     return { texto: final, cambios: resumir(reg, original, final), dudas: [...new Set(dudas)], mapa: items.filter((x) => !x.x).map((x) => ({ p: x.w, o: x.o })), original, perfil: perfil.nombre };
   }
 
+  _juntarOido(items, cambia) {
+    const lex = this.lex; if (!lex.t.fon) return items;
+    const L = (it) => minus(it.w);
+    const CORTAS = new Set('a al de del el la lo le les los las me te se mi tu su un y o u e en es ha he ya no ni si sí yo tú él va voy ve da di sé vi ir que qué por con sin más muy ay oh eh ah fue son hay mal tan una uno dos ver dar ser fe ti mí os nos has han doy soy vas ven pon haz sal ten paz luz sol mar pan té día hoy mes año rey ley voz vez fin par pie mil cien tres seis diez ojo oro uso'.split(' '));
+    // trozo raro: no es una palabra corriente ni un nombre seguro (el micrófono lo pone cuando no reconoce lo que oye)
+    const raro = (it) => { if (it.x || it.fijo || it.w.length > 6) return false; const w = L(it), n = lex.nombreInfo(w); if (n && n.seguro) return false; if (lex.propio(w).length) return false; return lex.frecuencia(w) < 1 || (w.length <= 3 && !CORTAS.has(w)); };
+    const seguido = (a, b) => !a.x && !b.x && !a.fijo && !b.fijo && !a.post && !b.pre && !a.nl && (b.pausa || 0) < 550;
+    // la palabra a la que suena un grupo de trozos, y lo lejos que queda (null si a ninguna)
+    const suena = (g) => {
+      if (g.length < 2 || !g.some(raro) || !g.every((x, k) => k === 0 || seguido(g[k - 1], x))) return null;
+      const junta = g.map(L).join(''); if (junta.length < 6) return null;
+      if (lex.forma(junta) && lex.frecuencia(junta) >= 1) return { a: junta, d: 0 };
+      const p = parecidas(lex, junta, 1)[0];
+      if (p && p.palabra.length >= 6 && (p.d === 0 || (p.d <= 0.6 && junta.length >= 8) || (p.d <= 1.2 && junta.length >= 9) || (p.d <= 2.3 && junta.length >= 10 && g.length >= 3))) return { a: p.palabra, d: p.d };
+      return null;
+    };
+    const sal = [];
+    for (let i = 0; i < items.length; i++) {
+      let hecho = false;
+      for (let n = 6; n >= 2 && !hecho; n--) {
+        const g = items.slice(i, i + n); if (g.length < n) continue;
+        const r = suena(g); if (!r) continue;
+        // si quitando la palabra de un extremo suena igual o mejor, esa palabra no era parte («el es ter non» → el esternón)
+        const sinPrimera = suena(g.slice(1)), sinUltima = suena(g.slice(0, -1));
+        if ((sinPrimera && sinPrimera.d < r.d) || (sinUltima && sinUltima.d < r.d)) continue;
+        if (!raro(g[0]) && !raro(g[n - 1]) && r.d > 0.6) continue;
+        const de = g.map((x) => x.w).join(' ');
+        const x = nuevo(comoModelo(r.a, g[0].w), g[0].o); x.pre = g[0].pre; x.pausa = g[0].pausa; x.post = g[n - 1].post; x.nl = g[n - 1].nl;
+        cambia('error', de, x.w); sal.push(x); i += n - 1; hecho = true;
+      }
+      if (!hecho) sal.push(items[i]);
+    }
+    return sal;
+  }
   _separar(items, cambia) {
     const sal = [];
     for (let i = 0; i < items.length; i++) {

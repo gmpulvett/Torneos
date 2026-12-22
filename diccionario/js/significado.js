@@ -25,7 +25,7 @@ function dePropio(lex, lema, frase, dicha) {
 }
 
 /** Respuesta a «¿qué significa X?» (frase: opcional, donde aparece). Devuelve { texto, palabra, encontrado }. */
-export function significado(lex, entrada, frase = '') {
+export function significado(lex, entrada, frase = '', vuelta = false) {
   const q = String(entrada || '').trim().replace(/[¿?¡!.,;:"]/g, '').replace(/\s+/g, ' ');
   if (!q) return { texto: 'Dime qué palabra quieres que te explique.', palabra: '', encontrado: false };
   const w = minus(q);
@@ -39,6 +39,15 @@ export function significado(lex, entrada, frase = '') {
       if (tag.lema === w) continue;
       pr = dePropio(lex, tag.lema, frase, w);
       if (pr) return { texto: capital(q) + ' es una forma de ' + tag.lema + '. ' + (pr.uno ? 'En esa frase significa: ' + pr.texto : capital(tag.lema) + ': ' + pr.texto), palabra: tag.lema, encontrado: true };
+    }
+  }
+  // el Wikcionario la tiene solo como otra manera (o una manera incorrecta) de escribir otra palabra: se explica esa
+  {
+    const ds = lex.definiciones(w);
+    const m = ds.length && /^(Deletreo incorrecto|Grafía alternativa|Grafía obsoleta|Variante|Forma alternativa|Grafía incorrecta) de ([a-záéíóúüñ]+)/i.exec(ds[0].texto.replace(/^[^:]{0,40}: /, ''));
+    if (m && minus(m[2]) !== w && !vuelta) {
+      const r = significado(lex, m[2], frase, true);
+      if (r.encontrado) return { texto: (/incorrect/i.test(m[1]) ? 'Lo correcto es ' + minus(m[2]) + '. ' : capital(q) + ' es otra forma de escribir ' + minus(m[2]) + '. ') + r.texto, palabra: minus(m[2]), encontrado: true };
     }
   }
   // tal cual (también expresiones de varias palabras)

@@ -2,6 +2,8 @@
 // Añadir un tipo de pregunta nuevo es añadir una línea en PATRONES y una función en RESPUESTAS.
 import { minus } from './texto.js';
 import { comoSeEscribe, explicarTilde } from './escritura.js';
+import { entender } from './sonido.js';
+import { candidatos } from './ortografia.js';
 import { significado } from './significado.js';
 import { sinonimos } from './sinonimos.js';
 import { deletrear } from './deletreo.js';
@@ -41,15 +43,39 @@ export function interpretar(texto) {
 }
 
 /** Responde a una pregunta ya clasificada. ctx: { lex, pulidor }. Devuelve { texto, palabra }. */
-export function responder(ctx, tipo, palabra, frase = '') {
+export function responder(ctx, tipo, palabra, frase = '', op = {}) {
+  const lex = ctx.lex;
+  const orto = (w) => candidatos(lex, w, {});
+  // lo que el micrófono oyó mal, o lo que se escribió como suena, se asocia con la palabra real más parecida
+  const e = tipo === 'escribe' || tipo === 'tilde' ? null : entender(lex, palabra, orto, op);
+  const pal = e ? e.palabra : palabra, aviso = e ? e.aviso : '';
+  if (e && e.nada) return { texto: e.aviso, palabra: '' };
   switch (tipo) {
-    case 'escribe': return comoSeEscribe(ctx.lex, palabra, frase, ctx.pulidor);
-    case 'significado': return significado(ctx.lex, palabra, frase);
-    case 'sinonimos': return sinonimos(ctx.lex, palabra, frase);
-    case 'deletrear': { const base = comoSeEscribe(ctx.lex, palabra, frase, ctx.pulidor); const p = base.seguro && base.palabra ? base.palabra : palabra; return { texto: deletrear(p).texto, palabra: p }; }
-    case 'tilde': { const r = comoSeEscribe(ctx.lex, palabra, frase, ctx.pulidor); const p = r.palabra || palabra; return { texto: /\s/.test(p) || !r.seguro ? r.texto : 'Se escribe ' + p + '. ' + explicarTilde(p), palabra: p }; }
+    case 'escribe': case 'tilde': {
+      let r = comoSeEscribe(lex, palabra, frase, ctx.pulidor);
+      // no la conoce ni con las reglas de escritura: se busca por el sonido
+      if (!r.seguro && /^No conozco/.test(r.texto) || (/\s/.test(palabra.trim()) && !r.seguro)) {
+        const x = entender(lex, palabra, orto, op);
+        if (x && x.aviso) { const r2 = comoSeEscribe(lex, x.palabra, '', ctx.pulidor); r = { texto: x.aviso + r2.texto, palabra: x.palabra, seguro: false }; }
+      } else if (/\s/.test(palabra.trim())) {
+        const x = entender(lex, palabra, orto, op);
+        if (x && x.aviso && x.palabra !== minus(r.palabra || '')) { const r2 = comoSeEscribe(lex, x.palabra, '', ctx.pulidor); r = { texto: x.aviso + r2.texto, palabra: x.palabra, seguro: false }; }
+      }
+      if (tipo === 'tilde') { const p = r.palabra || palabra; return { texto: /\s/.test(p) || !r.seguro ? r.texto : 'Se escribe ' + p + '. ' + explicarTilde(p), palabra: p }; }
+      return r;
+    }
+    case 'significado': { const r = significado(lex, pal, frase); return aviso ? { ...r, texto: aviso + r.texto } : r; }
+    case 'sinonimos': { const r = sinonimos(lex, pal, frase); return aviso ? { ...r, texto: aviso + r.texto } : r; }
+    case 'deletrear': {
+      if (!e) return { texto: 'No conozco ' + palabra + ' ni encuentro nada que suene parecido. Tal como la he oído: ' + deletrear(palabra).texto, palabra };
+      // una palabra conocida puede necesitar tilde o mayúscula: «camion» → camión
+      const base = comoSeEscribe(lex, pal, frase, ctx.pulidor);
+      const p = base.seguro && base.palabra && !/\s/.test(base.palabra) === !/\s/.test(pal) ? base.palabra : pal;
+      return { texto: aviso + deletrear(p).texto, palabra: p };
+    }
     default: return { texto: 'No he entendido la pregunta.', palabra: '' };
   }
 }
+
 export const nombreTipo = (t) => ({ escribe: 'Cómo se escribe', significado: 'Significado', sinonimos: 'Sinónimos', deletrear: 'Deletrear', tilde: 'Tilde' }[t] || '');
 export { minus };

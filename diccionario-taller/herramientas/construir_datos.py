@@ -468,4 +468,35 @@ lin = sorted(k.encode('latin-1') + b'\t' + '|'.join(';'.join([v[0], v[1], ','.jo
 with open(os.path.join(SAL, 'propio.bin'), 'wb') as f:
     f.write(b'\n'.join(lin) + b'\n')
 print('capa propia: palabras', len(lin), 'sentidos', n_sent, 'bytes', sum(len(x) + 1 for x in lin))
+# ---------- 8. indice por sonido: de como suena a como se escribe ----------
+# La misma funcion esta en app/js/sonido.js (codigoSonido): si se cambia una, se cambia la otra.
+def codigo_sonido(palabra):
+    w = palabra.lower()
+    for a_, b_ in zip('áéíóú', 'aeiou'): w = w.replace(a_, b_)
+    w = re.sub(r'[^a-zñü]', '', w)
+    w = w.replace('ch', 'C').replace('ll', 'y').replace('rr', 'r')
+    w = re.sub(r'qu(?=[ei])', 'k', w).replace('q', 'k')
+    w = w.replace('gü', 'gW').replace('ü', 'u')
+    w = re.sub(r'gu(?=[ei])', 'g', w); w = re.sub(r'g(?=[ei])', 'j', w)
+    w = re.sub(r'c(?=[ei])', 's', w).replace('c', 'k')
+    w = w.replace('z', 's').replace('v', 'b').replace('w', 'u')
+    w = re.sub(r'^x', 's', w).replace('x', 'ks').replace('h', '').replace('ñ', 'N')
+    w = re.sub(r'y$', 'i', w); w = re.sub(r'^y$', 'i', w)
+    w = w.replace('W', 'u'); w = re.sub(r'^ps', 's', w)
+    return re.sub(r'(.)\1+', r'\1', w)
+con_def = set(defs.keys()) | set(propio.keys())
+fon = collections.defaultdict(list)
+for forma in entradas:
+    if ' ' in forma or len(forma) < 2 or not re.match(r'^[a-záéíóúüñ]+$', forma): continue
+    f_ = dig(forma)
+    lemas_ = set(entradas[forma].values())
+    # palabras corrientes, y tambien las raras que tienen significado en el diccionario
+    # de las raras, no entran las formas conjugadas («subyugaríamos»): sí nombres, adjetivos, infinitivos, participios y gerundios
+    if f_ < 1 and not (forma in con_def or (lemas_ & con_def and set(entradas[forma]) - {'v'})): continue
+    c_ = codigo_sonido(forma)
+    if len(c_) >= 2: fon[c_].append((-f_, len(forma), forma))
+lin = sorted(k.encode('latin-1') + b'\t' + ','.join(x[2] for x in sorted(v)[:6]).encode('latin-1') for k, v in fon.items())
+with open(os.path.join(SAL, 'fon.bin'), 'wb') as f:
+    f.write(b'\n'.join(lin) + b'\n')
+print('indice por sonido: claves', len(lin), 'bytes', sum(len(x) + 1 for x in lin))
 json.dump({'definiciones': fuente, 'formas': len(lineas)}, open(os.path.join(SAL, 'info.json'), 'w'))

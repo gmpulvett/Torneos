@@ -51,6 +51,7 @@ function cargarLexico() {
     // significados y sinónimos: después, sin hacer esperar al pulido
     trae('defs').then((b) => E.lex.ponerTabla('defs', b)).catch(() => {});
     trae('propio').then((b) => E.lex.ponerTabla('propio', b)).catch(() => {});
+    trae('fon').then((b) => E.lex.ponerTabla('fon', b)).catch(() => {});
     trae('sinos').then((b) => E.lex.ponerTabla('sinos', b)).catch(() => {});
   })();
   cargaLex.catch(() => { cargaLex = null; });
@@ -339,24 +340,35 @@ PANTALLAS.preguntar = {
     palabra.value = datos.palabra || ''; frase.value = datos.frase || '';
     const visor = h('div', { class: 'oyendo', 'aria-hidden': 'true' });
     const resp = h('p', { id: 'pResp', class: 'respuesta', tabindex: '-1', lang: 'es', hidden: !datos.respuesta, text: datos.respuesta || '' });
-    const contesta = async (tipo) => {
+    let pendiente = '';
+    const contesta = async (tipo, op = {}) => {
       let pal = palabra.value.trim(), fr = frase.value.trim();
       const i = interpretar(pal);
       if (i) { pal = i.palabra; if (i.frase) fr = i.frase; if (!tipo) tipo = i.tipo; }
       if (!tipo) tipo = 'escribe';
-      if (!pal) { decir('Escribe o dicta una palabra primero.'); enfocar(palabra); return; }
+      // sin palabra: se abre el micrófono para decirla, y al acabar se contesta lo que se pidió
+      if (!pal) {
+        if (E.dictando) return;
+        // el micrófono se abre en el mismo toque (el iPhone lo exige) y el foco va al botón, que ya dice «Parar»
+        pendiente = tipo; bDictar.click(); enfocar(bDictar);
+        return;
+      }
       if (!(await conLexico())) return;
-      const r = responder({ lex: E.lex, pulidor: E.pulidor }, tipo, pal, fr);
+      const r = responder({ lex: E.lex, pulidor: E.pulidor }, tipo, pal, fr, op);
       datos.palabra = palabra.value; datos.frase = frase.value; datos.respuesta = r.texto;
       resp.textContent = r.texto; resp.hidden = false; enfocar(resp);
     };
     palabra.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); contesta(''); } });
     frase.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); contesta(''); } });
     const bDictar = boton('Dictar', () => alternarDictado(bDictar, visor, (palabras) => {
-      const t = palabras.map((p) => p.w).join(' ').replace(/[.,;:!?¿¡]/g, '').trim();
+      // fuera lo que el micrófono oye del propio lector al decir el nombre del botón («Parar, botón»)
+      const t = palabras.map((p) => p.w).join(' ').replace(/[.,;:!?¿¡]/g, '').trim().replace(/^(?:parar?|parad|pará|para el|parara)(?: bot[oó]n)?(?: |$)/i, '').replace(/^bot[oó]n /i, '').trim();
       const i = interpretar(t);
+      const queria = pendiente; pendiente = '';
       if (i) { palabra.value = i.palabra; frase.value = i.frase || ''; contesta(i.tipo); }
-      else { palabra.value = t; decir('He oído: ' + t + '. Elige qué quieres saber.', { espera: 700 }); }
+      else if (t && queria) { palabra.value = t; contesta(queria, { unaPalabra: true }); }
+      else if (t) { palabra.value = t; decir('He oído: ' + t + '. Elige qué quieres saber.', { espera: 700 }); }
+      else if (queria) decir('No he oído nada. Pulsa otra vez y di la palabra.');
     }), '', { id: 'pDictar' });
     v.append(
       etiqueta('pPalabra', 'Palabra'), palabra,
@@ -518,7 +530,7 @@ PANTALLAS.ayuda = {
       'Pulsa Copiar y pega el texto en WhatsApp o donde quieras.',
       'Pulir de nuevo da otra puntuación. Deshacer vuelve a tu texto.',
       'Si corriges una palabra con Editar, la recuerdo para la próxima vez.',
-      'En Preguntar puedes saber cómo se escribe una palabra, qué significa, sus sinónimos, o deletrearla.',
+      'En Preguntar puedes saber cómo se escribe una palabra, qué significa, sus sinónimos, o deletrearla. No hace falta escribirla: pulsa lo que quieres saber, di la palabra y pulsa Parar. Si el micrófono la oye mal, busco la palabra que más se le parece por el sonido y te digo cuál he entendido.',
       'Todo funciona sin internet. Si no estoy segura de algo, te lo digo.',
     ];
     v.append(h('ul', { class: 'lista' }, pasos.map((t) => h('li', { class: 'regla', text: t }))),

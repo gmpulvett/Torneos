@@ -10,5 +10,6 @@ paso node pruebas/nav/recorrido.js android
 paso node pruebas/nav/sininternet.js
 paso node pruebas/nav/nube.js
 paso node pruebas/nav/dictar.js
+paso node pruebas/nav/deletrear.js
 [ $f = 0 ] && echo "TODO BIEN" || echo "HAY FALLOS"
 exit $f

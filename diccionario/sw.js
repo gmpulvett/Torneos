@@ -2,7 +2,7 @@
 // Lo guardado va en una base propia (IndexedDB «dp-app») y no en la caché del navegador: así otra aplicación del mismo
 // sitio no puede borrarlo al limpiar sus cachés, y esta tampoco toca nada de las demás.
 // Cada archivo se guarda por su huella: al llegar una versión nueva solo se descargan los archivos que han cambiado.
-const VERSION = '1-80206ee8';
+const VERSION = '1.1-96a78c71';
 const ARCHIVOS = {
  "../voz/captura.js": [
   "cf0d84a228dd139a1ce8",
@@ -22,6 +22,10 @@ const ARCHIVOS = {
  ],
  "datos/defs.bin": [
   "9ff3cada5122ddbb5a84",
+  "application/octet-stream"
+ ],
+ "datos/fon.bin": [
+  "f30adba8df8e62b31e80",
   "application/octet-stream"
  ],
  "datos/formas.bin": [
@@ -77,11 +81,11 @@ const ARCHIVOS = {
   "text/javascript; charset=utf-8"
  ],
  "js/app.js": [
-  "5a9df2c858dfcaf3f970",
+  "de30e30438fb6aea3ff4",
   "text/javascript; charset=utf-8"
  ],
  "js/config.js": [
-  "3378caf95d702ac9e915",
+  "95a3585b9cba6d731027",
   "text/javascript; charset=utf-8"
  ],
  "js/deletreo.js": [
@@ -101,7 +105,7 @@ const ARCHIVOS = {
   "text/javascript; charset=utf-8"
  ],
  "js/lexico.js": [
-  "7a372c6945e0f516c25f",
+  "8d7ccfc59c059e2a84b3",
   "text/javascript; charset=utf-8"
  ],
  "js/memoria.js": [
@@ -117,7 +121,7 @@ const ARCHIVOS = {
   "text/javascript; charset=utf-8"
  ],
  "js/preguntas.js": [
-  "25a9174ec23b8a3e4af6",
+  "52accbad3b6022c080ed",
   "text/javascript; charset=utf-8"
  ],
  "js/propio.js": [
@@ -125,7 +129,7 @@ const ARCHIVOS = {
   "text/javascript; charset=utf-8"
  ],
  "js/pulido.js": [
-  "3bbfbac4b3a2c7804760",
+  "a8dfffa8a3e4031f6e4f",
   "text/javascript; charset=utf-8"
  ],
  "js/puntuacion.js": [
@@ -133,11 +137,15 @@ const ARCHIVOS = {
   "text/javascript; charset=utf-8"
  ],
  "js/significado.js": [
-  "95af62bc2622e17148c1",
+  "57a11397fb204d436acb",
   "text/javascript; charset=utf-8"
  ],
  "js/sinonimos.js": [
   "8a8105fd1ceb3e0e46dc",
+  "text/javascript; charset=utf-8"
+ ],
+ "js/sonido.js": [
+  "c6198d00ec0149e2737c",
   "text/javascript; charset=utf-8"
  ],
  "js/texto.js": [

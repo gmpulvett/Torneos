@@ -148,6 +148,21 @@ export class Lexico {
     const v = this.t.defs.buscar(minus(lema)); if (!v) return [];
     return v.split('|').map((x) => { const i = x.indexOf(':'); return { pos: x.slice(0, i), texto: x.slice(i + 1) }; });
   }
+  /** Todas las claves de sonido (se leen una vez; solo para la búsqueda amplia de sonido.js). */
+  clavesDeSonido() {
+    if (this._claves) return this._claves;
+    const b = this.t.fon ? this.t.fon.b : new Uint8Array(0); const r = []; let ini = 0;
+    for (let i = 0; i < b.length; i++) {
+      if (b[i] === 9) { let k = ''; for (let j = ini; j < i; j++) k += String.fromCharCode(b[j]); r.push(k); }
+      else if (b[i] === 10) ini = i + 1;
+    }
+    return (this._claves = r);
+  }
+  /** Palabras que tienen esa clave de sonido (ver sonido.js), de la más corriente a la menos. */
+  porSonido(clave) {
+    if (!this.t.fon) return [];
+    const v = this.t.fon.buscar(clave); return v ? v.split(',') : [];
+  }
   /** Sentidos de la capa propia (escrita a mano): [{ clase, etiqueta, pistas, def, sinos }], el más corriente primero. */
   propio(lema) {
     if (!this.t.propio) return [];
