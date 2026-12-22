@@ -91,3 +91,9 @@ for k, rot, ini in (('visitas', 'Visitas', INICIO), ('activos_icono', 'Activos c
 L += ['', 'DÍA A DÍA (el último, hoy, sin terminar): ' + ' | '.join(CAMPOS)] + [' | '.join(str(r[c]) for c in CAMPOS) for r in filas[-60:]]
 if avisos: L += ['', 'AVISOS: ' + '; '.join(avisos[:10])]
 open(f'{salida}/resumen.txt', 'w', encoding='utf-8').write('\n'.join(L) + '\n')
+A=INICIO
+with open(f'{salida}/prueba.txt','w') as f:
+    f.write(f"partida {total(A,A,'partida')} torneo {total(A,A,'torneo')} /partida {total(A,A,'/partida')} nada {total(A,A,'zzz')}\npaises todo {paises(A,A,'')} partida {paises(A,A,'partida')} zzz {paises(A,A,'zzz')}\navisos {avisos}\n")
+    for o in ('','&offset=1','&offset=6'):
+        f.write(o+' => '+recuadro(6,A,A,'',o)['html'][:1500]+'\n\n')
+    f.write(recuadro(1,A,A,'partida')['html'][:1200])
