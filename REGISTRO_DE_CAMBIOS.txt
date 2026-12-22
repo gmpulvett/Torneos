@@ -867,3 +867,8 @@ V83 (22/12/2026). Repaso a fondo de la V82, pedido por Daniel (15:48: ajustar ha
 - Tableta grande en vertical: al colocar piezas y al dictar, el tablero ya no se queda en 560 px. Menú principal entero a la vista en móviles bajos girados. Muestras de «Tipo de tablero» separadas del nombre.
 - Prueba nueva: pruebas/android/muchos_tamanos.js (26 tamaños por 10 pantallas, iPhone y Android; LETRA=20 imita la letra grande). Probado también con el motor WebKit (el de Safari) y el escáner con cámara de pega en horizontal.
 - Conocido: en 320 px de ancho en vertical los botones estrechos miden 28 a 31 px (igual que en la V81). Al salir del dictado a mitad de carga, el reconocedor Vosk deja un error interno sin efecto (ya estaba).
+
+V84 (23/12/2026). Pedido de Daniel (00:42): al volver de otra aplicación a una partida en directo, «La partida va por la 24…» se cortaba con la palabra «web» (VoiceOver colocándose en la página).
+- vistas.js aplicar: si se estaba repasando, lo jugado mientras la aplicación estaba oculta se pone sin decir nada (enSilencio: hasta ponerse al día y al menos 3 s). Resumen lo dice a demanda.
+- Sin cambios: estando en la última jugada se siguen diciendo las nuevas; las que llegan después también; el resultado también.
+- Prueba nueva: pruebas/auditoria/volver.js. SIN COMPROBAR: VoiceOver real (puede que al volver siga diciendo «web» por su cuenta, pero ya no corta nada).

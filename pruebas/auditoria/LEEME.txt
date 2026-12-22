@@ -15,3 +15,4 @@ Servidor en la raíz (python3 -m http.server 8123) y NODE_PATH=/opt/npm-tools/no
   Para comprobar que un cambio no altera nada en iPhone: pasar el recorrido con la versión anterior y con la nueva y comparar los dos informes (diff).
 - node pruebas/auditoria/sinred.js iphone|android: Lichess caído y sin internet: qué se dice, dónde queda el lector, partida ya vista desde el Portapapeles, tablero y motor.
 - node pruebas/auditoria/rapidez.js: procesador seis veces más lento, base de 3020 partidas y libro de 1500 jugadas: milisegundos desde el toque hasta la pantalla lista.
+- node pruebas/auditoria/volver.js iphone|android [flujo]: ir a otra aplicación y volver a una partida en directo (V84).

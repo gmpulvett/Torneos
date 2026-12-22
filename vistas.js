@@ -732,7 +732,12 @@
 
     /** Pone en la partida el PGN que acaba de llegar (por la conexión abierta o preguntando) y dice lo nuevo. estado: «*», «1-0», «0-1» o «½-½». */
     let ultimoTexto = '';
+    // Al volver de otra aplicación, lo jugado mientras tanto se pone en silencio si se estaba repasando (Daniel, 23/12/2026): VoiceOver se estaba colocando otra vez en la página
+    // y cortaba el aviso diciendo «web». Para saber por dónde va la partida está Resumen. Dura hasta ponerse al día y, como poco, tres segundos.
+    let volviendo = false, volvioEn = -1e9;
+    const enSilencio = () => volviendo || performance.now() - volvioEn < 3000;
     const aplicar = (texto, estado) => {
+      const callar = enSilencio(); volviendo = false;
       // El mismo texto otra vez no trae nada nuevo, salvo que la ronda diga ya que la partida ha terminado y aquí siga «en juego» (V81).
       if (texto === ultimoTexto && !(estado !== '*' && L.vivo)) return; ultimoTexto = texto; crudo = texto;
       const linea = () => { const ids = []; for (let x = N.ultimoOficial(arbol); x.padre; x = x.padre) ids.push(x.id); return ids.reverse().join(','); };
@@ -769,7 +774,8 @@
         if (!soloCrece || termina) v.pintar();
         // Corrección que solo quita la última jugada, estando en ella: el tablero ha vuelto atrás y hay que decirlo.
         if (s.quitadas && estabaAlFinal && !s.nuevas.length && s.ultimo.padre) A.decirSeguido('La partida vuelve a la ' + v.conBando(s.ultimo), 80, true);
-        if (s.nuevas.length > 4) A.decirSeguido('La partida va por la ' + v.conBando(s.ultimo), 80, true); else for (const x of s.nuevas) A.decirSeguido(v.conBando(x), 80, true);
+        if (callar) { /* recién vuelto a la aplicación: nada */ }
+        else if (s.nuevas.length > 4) A.decirSeguido('La partida va por la ' + v.conBando(s.ultimo), 80, true); else for (const x of s.nuevas) A.decirSeguido(v.conBando(x), 80, true);
       }
       if (termina) setTimeout(() => { if (sigue()) A.decirSeguido('Partida terminada: ' + A.resultadoDicho(estado) + '.'); }, 400);
     };
@@ -787,6 +793,7 @@
         L.g = g2; L.llegada = Date.now(); fijarCaida();
         // Si la jugada ya llegó por la conexión abierta, no hace falta pedir la partida otra vez.
         const yaEsta = g2.status === '*' && g2.fen && tablero(N.ultimoOficial(arbol).fen) === tablero(g2.fen);
+        if (yaEsta) volviendo = false;
         if (cambio && !yaEsta) { const texto = await A.pedir(rutaPgn, 'pgn'); await A.libre(); if (!sigue()) return; aplicar(texto, g2.status); }
       } catch (e) { if (sigue() && !document.hidden) sinLinea(); /* se reintenta en la próxima vuelta */ } finally { ocupado = false; }
     };
@@ -868,7 +875,7 @@
     const vuelta = () => { sondeo = setTimeout(async () => { if (flujoVivo) await mirar(); else { vueltas++; await mirarPgn(); if (vueltas % 10 === 0) await mirar(); } if (!cerrado) vuelta(); }, flujoVivo ? 5000 : 1000); };
     if (L.vivo) { abrirFlujo(); vuelta(); }
     // En segundo plano el teléfono corta la conexión de todos modos: se cierra y, al volver, se abre otra y se pregunta en el acto.
-    const alVolver = () => { if (document.hidden) cerrarFlujo(); else { abrirFlujo(); mirar(); } }; document.addEventListener('visibilitychange', alVolver);
+    const alVolver = () => { if (document.hidden) cerrarFlujo(); else { volviendo = true; volvioEn = performance.now(); abrirFlujo(); mirar(); } }; document.addEventListener('visibilitychange', alVolver);
     return () => { cerrado = true; clearTimeout(sondeo); clearTimeout(relojFlujo); clearTimeout(relojFlujo2); cerrarFlujo(); document.removeEventListener('visibilitychange', alVolver); vig.soltar(); v.destruir(); };
   };
 
