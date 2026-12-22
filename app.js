@@ -486,6 +486,32 @@
       fetch('https://ajedrezenvivo.goatcounter.com/count?' + q, { mode: 'no-cors', credentials: 'omit', keepalive: true }).catch(() => {});
     } catch (e) { /* el contador nunca debe estorbar */ }
   }
+  /**
+   * Cuántos dispositivos la usan (V80, Daniel, 22/12/2026). Dos avisos anónimos al mismo contador: «dispositivo», una sola vez por aparato, y «dia», una vez al día.
+   * El nombre lleva solo icono o navegador y el sistema, más dos cifras al azar que no se guardan: GoatCounter junta en una las visitas con la misma red y el mismo modelo
+   * de teléfono, y así dos iPhone de la misma red casi nunca caen juntos. En el teléfono queda la marca (dc.contado), solo si el aviso ha salido.
+   */
+  function contarDispositivo() {
+    try {
+      if (!/github\.io$/.test(location.hostname)) return;
+      const inst = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 'instalada' : 'navegador';
+      const ua = navigator.userAgent, so = /Android/.test(ua) ? 'android' : /iPhone|iPod/.test(ua) ? 'iphone' : /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ipad' : 'otro';
+      const f = new Date(), dia = f.getFullYear() + '-' + (f.getMonth() + 1) + '-' + f.getDate(), clave = 'dc.contado';
+      const marcas = () => { try { return JSON.parse(localStorage.getItem(clave)) || {}; } catch (e) { return {}; } };
+      // Sin sitio donde dejar la marca no se cuenta: se contaría cada vez.
+      localStorage.setItem(clave, JSON.stringify(marcas()));
+      const mandar = (que, k, v) => {
+        if (marcas()[k] === v) return;
+        const q = new URLSearchParams({ p: que + '-' + inst + '-' + so + '-' + String(Math.floor(Math.random() * 100)).padStart(2, '0'), t: que, e: 'true', r: '', s: screen.width + ',' + screen.height + ',' + (window.devicePixelRatio || 1), b: '0', rnd: Math.random().toString(36).slice(2) });
+        fetch('https://ajedrezenvivo.goatcounter.com/count?' + q, { mode: 'no-cors', credentials: 'omit', keepalive: true })
+          .then(() => { const m = marcas(); m[k] = v; localStorage.setItem(clave, JSON.stringify(m)); }).catch(() => {});
+      };
+      mandar('dispositivo', 'nuevo-' + inst, 1); mandar('dia', 'dia-' + inst, dia);
+    } catch (e) { /* el contador nunca debe estorbar */ }
+  }
+  // Al abrir y al volver a la aplicación (en el teléfono puede quedar abierta varios días).
+  setTimeout(contarDispositivo, 4000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(contarDispositivo, 2000); });
   async function navegar() {
     const hash = rutaActual(); hashVisto = hash; seguirMidiendo(); apuntar('pantalla: ' + (hash || 'torneos'));
     contar((hash || 'torneos').split('/')[0] || 'torneos');
