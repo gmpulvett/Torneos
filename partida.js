@@ -252,8 +252,31 @@
         p.push(m ? 'Motor: ' + valorDicho(l) + ', ' + N.decirJugada(m, aj.fonetico) + '.' : 'El motor está calculando.');
       }
       leerLargo(p.join(' '), bResumen);
+      // V79: lo mismo, a la vista y en notación normal, para quien no usa lector. Los relojes ya se ven encima del tablero.
+      const v = [n.padre ? visible(n, true) : 'Posición inicial'];
+      v.push(fin ? resultadoFinal().replace('1/2-1/2', '½-½') : n.fen.split(' ')[1] === 'w' ? 'Juegan blancas' : 'Juegan negras');
+      if (detras) v.push('La partida va por ' + visible(u, true));
+      if (P.motor) {
+        const l = P.lineas.filter((x) => x.fen === n.fen)[0], m = l && N.lineaDeMotor(n.fen, l.pv, 1)[0];
+        if (m) v.push('Motor: ' + N.sanVisible(m.san));
+      }
+      verResumen(v);
     }
-    const bResumen = el('button', { type: 'button', class: 'resumen', text: 'Resumen', onclick: resumen });
+    /**
+     * Tarjeta del resumen (V79, Daniel, 22/12/2026): sale unos segundos encima de lo que hay bajo la jugada, sin mover nada de sitio.
+     * El lector no la ve (aria-hidden) y no recoge toques (pointer-events: none): el doble toque de VoiceOver cae siempre en lo de debajo.
+     */
+    let relojTarjeta = null;
+    function quitarResumen() { clearTimeout(relojTarjeta); tarjetaResumen.hidden = true; }
+    function verResumen(partes) {
+      clearTimeout(relojTarjeta);
+      tarjetaResumen.replaceChildren(...partes.map((t, i) => el(i ? 'span' : 'strong', { text: t }))); tarjetaResumen.hidden = false;
+      relojTarjeta = setTimeout(quitarResumen, 6000);
+    }
+    const tarjetaResumen = el('div', { class: 'tarjetaResumen', 'aria-hidden': 'true', hidden: true });
+    // El nombre va en aria-label: así leerLargo lo devuelve tal cual (sin él, tras la primera lectura el botón se quedaba llamando «null»).
+    const bResumen = el('button', { type: 'button', class: 'resumen', 'aria-label': 'Resumen', onclick: resumen });
+    bResumen.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>');
     const enDirecto = el('span', { class: 'insignia', 'aria-hidden': 'true', hidden: true, text: 'En directo' });
     const bNotacion = el('button', { type: 'button', class: 'soloEnSolo destacado', text: 'Mostrar notación', onclick: alternarSolo });
     const comentario = el('p', { class: 'comentario', hidden: true });
@@ -272,7 +295,7 @@
     });
     const sugerida = el('section', { class: 'sugerida', hidden: true }, motorInfo, el('div', { class: 'lineasMotor' }, bLineas));
     const notacion = el('div', { class: 'notacion' }, el('h2', { text: 'Jugadas' }), jugadas);
-    const panel = el('div', { class: 'panel' }, el('div', { class: 'filaEstado' }, estado, enDirecto, bResumen), sugerida, bNotacion, comentario, continuaciones, notacion);
+    const panel = el('div', { class: 'panel' }, el('div', { class: 'filaEstado' }, estado, enDirecto, bResumen, tarjetaResumen), sugerida, bNotacion, comentario, continuaciones, notacion);
     // El orden es el que recorre el lector al deslizar el dedo: jugadores, tablero, barra de moverse y, justo después del botón Motor, la jugada, las líneas del motor y la notación.
     raiz.append(marcador, zona, nav, panel);
 
@@ -391,7 +414,7 @@
       if (res && alFinal) t += ' · ' + res.replace('1/2-1/2', '½-½');
       // Junto a la jugada no se dice «en directo»: no es un dato de la jugada. Que la partida está en juego se dice al abrirla.
       const fin = finDicho(n), d = textoDe(n) + (fin ? ' ' + fin : '');
-      if (estadoVisto.textContent !== t) estadoVisto.textContent = t;
+      if (estadoVisto.textContent !== t) { estadoVisto.textContent = t; quitarResumen(); }
       if (estadoDicho.textContent !== d) estadoDicho.textContent = d;
       if (enDirecto.hidden === vivo()) enDirecto.hidden = !vivo();
       const c = [n.antes, n.comLi, n.coment].filter(Boolean).join(' — ');

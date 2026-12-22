@@ -664,3 +664,21 @@ ul.lista { gap: 6px; }
 .tarjeta.conMini { padding-top: 9px; padding-bottom: 9px; }
 .tarjeta { line-height: 1.28; }
 :root[data-tema="claro"] .secciones button.activo { color: var(--texto); }
+
+/* V79 (Daniel, 22/12/2026): el tablero ya no va pegado a los bordes: un margen pequeño, esquinas algo redondeadas y un borde muy fino, también en «Máximo».
+   El borde va por fuera (box-shadow), así las casillas no pierden nada. */
+:root { --margenTab: 10px; --bordeTab: #4A463E; }
+:root[data-tema="claro"] { --bordeTab: #B9B0A0; }
+@media not all and ((orientation: landscape) and (min-width: 640px)) {
+  @media (max-width: 899px) {
+    .partida { --lado: calc(min(100vw - 2 * var(--margenTab) - var(--barraVal), max(100dvh - 306px - var(--motor) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 54vw)) * var(--esc)); }
+  }
+}
+#tablero, :root[data-tam="max"] #tablero { border-radius: 8px; box-shadow: 0 0 0 1px var(--bordeTab); }
+/* Resumen: para la vista, el icono de información; mismo sitio y sitio de sobra para el dedo. Al pulsarlo, el resumen sale escrito unos segundos. */
+button.resumen { width: 48px; min-height: 44px; padding: 0; display: grid; place-items: center; background: transparent; color: var(--suave); }
+button.resumen:active { background: var(--capa2); }
+button.resumen svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+.filaEstado { position: relative; }
+.tarjetaResumen { position: absolute; z-index: 16; top: calc(100% + 2px); left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 11px 14px; border-radius: 12px;
+  background: var(--menuFondo); border: 1px solid var(--menuBorde); box-shadow: 0 6px 18px rgba(0, 0, 0, .28); font-size: .98rem; pointer-events: none; }
