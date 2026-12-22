@@ -1,0 +1,206 @@
+# SUSTANTIVOS por temas: trabajo, dinero, ciudad, escuela, sociedad, tiempo, ideas y sentimientos
+oficio|n||Trabajo que se aprende con la práctica|profesión, ocupación
+obrero|n||Persona que trabaja con las manos por un sueldo|trabajador
+albañil|n||Persona que construye casas|
+carpintero|n||Persona que trabaja la madera|
+electricista|n||Persona que instala y arregla la electricidad|
+mecánico|n||Persona que arregla máquinas y carros|
+abogado|n||Persona que defiende a otros ante la ley|
+ingeniero|n||Persona que diseña y dirige obras o máquinas|
+arquitecto|n||Persona que diseña edificios|
+contador|n||Persona que lleva las cuentas de un negocio|contable
+vendedor|n||Persona que vende|comerciante
+comerciante|n||Persona que compra y vende|vendedor, negociante
+gerente|n||Persona que dirige una empresa o una parte de ella|director, jefe
+secretario|n||Persona que lleva los papeles y las citas de una oficina|
+cocinero|n||Persona que cocina|chef
+campesino|n||Persona que vive y trabaja en el campo|agricultor
+agricultor|n||Persona que cultiva la tierra|campesino
+pescador|n||Persona que pesca|
+bombero|n||Persona que apaga incendios|
+periodista|n||Persona que busca y cuenta las noticias|reportero
+artista|n||Persona que hace obras de arte o actúa|
+cantante|n||Persona que canta|
+músico|n||Persona que toca un instrumento o hace música|
+actor|n||Persona que representa un papel en el cine o el teatro|
+deportista|n||Persona que practica un deporte|atleta
+entrenador|n||Persona que prepara a los deportistas|técnico
+árbitro|n||Persona que hace cumplir las reglas en un partido|juez
+socio|n||Persona que tiene un negocio con otra o pertenece a un club|compañero, miembro
+colega|n||Persona que tiene la misma profesión que otra|compañero
+jornada|n||Tiempo de trabajo de un día|día
+horario|n||Horas en que se hace algo|
+turno|n|de trabajo|noche,mañana,trabajo,doble|Tiempo de trabajo que le toca a alguien|
+salario|n||Dinero que se cobra por un trabajo|sueldo, paga
+ingreso|n||Dinero que entra, o hecho de entrar|entrada, ganancia
+ahorro|n||Dinero que se guarda|
+inversión|n||Dinero que se pone en algo para ganar más|
+ganancia|n|de un negocio|negocio,venta,mes|Dinero que se gana|beneficio, utilidad
+pérdida|n||Hecho de dejar de tener algo|
+presupuesto|n||Cálculo de lo que va a costar algo|cálculo
+descuento|n||Parte que se rebaja de un precio|rebaja
+rebaja|n||Bajada del precio|descuento, oferta
+cuota|n||Parte que se paga cada cierto tiempo|pago, mensualidad
+multa|n||Dinero que se paga como castigo por una falta|sanción
+alquiler|n||Dinero que se paga por usar algo ajeno|renta, arriendo
+renta|n||Dinero que se paga por usar algo ajeno, o que produce un bien|alquiler, arriendo
+herencia|n||Bienes que deja alguien al morir|legado
+bienes|n||Cosas de valor que alguien tiene|propiedades, patrimonio
+mercancía|n||Cosa que se compra y se vende|producto, género
+almacén|n||Lugar donde se guardan mercancías, o tienda|depósito, bodega, tienda
+bodega|n||Lugar donde se guardan cosas. En varios países, tienda pequeña|depósito, almacén, abasto
+abasto|n||En Venezuela: tienda pequeña de comida|bodega, tienda
+supermercado|n||Tienda grande donde uno mismo toma lo que va a comprar|súper, mercado
+panadería|n||Tienda donde se hace y se vende pan|
+carnicería|n||Tienda donde se vende carne|
+ferretería|n||Tienda de herramientas y materiales|
+librería|n||Tienda donde se venden libros|
+peluquería|n||Lugar donde se corta y se arregla el pelo|barbería
+avenida|n||Calle ancha|
+esquina|n||Lugar donde se juntan dos calles o dos lados|
+semáforo|n|de la calle|rojo,verde,pasar,esperar|Aparato de luces que ordena el paso|
+acera|n|de la calle|caminar,calle|Orilla de la calle para caminar|vereda, banqueta
+autopista|n||Carretera ancha para ir rápido|
+tráfico|n||Movimiento de carros por las calles|tránsito, cola
+tránsito|n||Movimiento de carros y personas por las calles|tráfico, circulación
+cola|n|de carros|carros,tráfico,hora,autopista|En Venezuela: fila de carros que avanza despacio|tráfico, tranca, embotellamiento
+parada|n||Lugar donde se detiene el autobús|estación, paradero
+terminal|n||Lugar de donde salen y adonde llegan los autobuses|estación
+puerto|n||Lugar de la costa donde llegan los barcos|
+alcaldía|n||Oficina del gobierno de una ciudad o municipio|ayuntamiento, municipalidad
+alcalde|n||Persona que gobierna una ciudad o municipio|
+municipio|n||Parte en que se divide un estado o provincia|
+cárcel|n||Lugar donde se encierra a los presos|prisión, penal
+delito|n||Acto que la ley castiga|crimen, infracción
+crimen|n||Delito grave|delito
+robo|n||Hecho de quitarle a alguien lo suyo|hurto, asalto, atraco
+atraco|n||Robo con amenaza|asalto, robo
+víctima|n||Persona que sufre un daño|
+testigo|n||Persona que ve algo y puede contarlo|
+ciudadano|n||Persona que pertenece a un país y tiene sus derechos|habitante
+habitante|n||Persona que vive en un lugar|vecino, poblador
+población|n||Conjunto de personas que viven en un lugar|habitantes, gente
+multitud|n||Gran número de personas juntas|gentío, muchedumbre
+vecindario|n||Conjunto de vecinos o de casas cercanas|barrio
+urbanización|n||Conjunto de casas con calles y servicios|barrio, conjunto
+aula|n||Cuarto donde se dan clases|salón, clase
+salón|n||Cuarto grande para reuniones o clases|sala, aula
+pupitre|n||Mesa del alumno|
+recreo|n||Descanso entre clases|descanso, receso
+asignatura|n||Cada materia que se estudia|materia
+calificación|n||Nota de un examen|nota, puntaje
+boletín|n||Papel con las notas de un alumno, o con noticias|informe
+beca|n||Ayuda en dinero para estudiar|
+grado|n||Cada año de la escuela, o nivel de algo|curso, nivel
+primaria|n||Primeros años de escuela|
+secundaria|n||Años de escuela entre la primaria y la universidad|bachillerato, liceo
+bachillerato|n||Estudios anteriores a la universidad|secundaria
+graduación|n||Acto en que se recibe un título|grado
+diccionario|n||Libro que explica las palabras|
+ortografía|n||Reglas para escribir bien las palabras|
+gramática|n||Reglas de un idioma|
+párrafo|n||Cada parte de un texto separada por un punto y aparte|
+oración|n||Grupo de palabras con sentido completo, o rezo|frase, plegaria
+sílaba|n||Cada golpe de voz en que se divide una palabra|
+tilde|n||Rayita que se pone sobre una vocal|acento
+acento|n||Fuerza con que se dice una sílaba, o manera de hablar de un lugar|tilde, entonación
+coma|n||Signo que marca una pausa corta|
+mayúscula|n||Letra grande, como la A|
+minúscula|n||Letra pequeña, como la a|
+vocabulario|n||Conjunto de palabras que se usan o se conocen|léxico
+sociedad|n|grupo de personas|vivir,en,actual,nuestra|Conjunto de personas que viven juntas con unas normas|comunidad
+ejército|n||Conjunto de soldados de un país|tropa
+elecciones|n||Votación para elegir a los gobernantes|comicios, votación
+voto|n||Elección que hace cada persona en una votación|
+candidato|n||Persona que se presenta para un cargo|aspirante
+diputado|n||Persona elegida para hacer las leyes|
+ministro|n||Persona que dirige una parte del gobierno|
+embajada|n||Oficina que representa a un país en otro|
+huelga|n||Paro del trabajo para reclamar algo|paro
+protesta|n||Acto para mostrar desacuerdo|reclamo, manifestación
+manifestación|n||Reunión de gente en la calle para reclamar algo|marcha, protesta
+libertad|n|derecho|de,expresión,prensa,derecho|Derecho de hacer y decir lo que uno quiere dentro de la ley|
+igualdad|n||Hecho de tener todos los mismos derechos|equidad
+pobreza|n|falta de dinero|vivir,en,extrema|Falta de lo necesario para vivir|miseria
+violencia|n||Uso de la fuerza para hacer daño|agresión
+instante|n||Tiempo muy corto|momento, segundo
+período|n||Espacio de tiempo|etapa, época, lapso
+temporada|n||Tiempo del año en que pasa algo|época, estación
+aniversario|n||Día en que se cumplen años de un hecho|
+quincena|n|quince días|primera,segunda,mes|Tiempo de quince días|
+década|n||Tiempo de diez años|decenio
+antigüedad|n||Tiempo muy lejano, o tiempo que alguien lleva en un trabajo|
+actualidad|n||Tiempo de ahora|presente
+porvenir|n||Tiempo que va a venir|futuro
+calendario|n||Lista de los días del año|almanaque
+horario|n|tabla de horas|clases,tren,trabajo|Tabla con las horas de algo|
+plazo|n||Tiempo que se da para hacer algo|término, límite
+retraso|n||Hecho de llegar o pasar más tarde|demora, atraso
+demora|n||Tiempo de más que tarda algo|retraso, atraso
+prisa|n|apuro|tengo,de,sin|Necesidad de hacer algo rápido|apuro, urgencia
+pensamiento|n|idea|un,mi,profundo|Lo que se piensa|idea, reflexión
+creencia|n||Lo que alguien cree|convicción, fe
+conclusión|n||Idea a la que se llega al final de pensar algo|resultado, final
+propuesta|n|idea|hacer,aceptar,una|Idea que se presenta para que otros la acepten|oferta, sugerencia
+sugerencia|n||Idea que se propone sin imponerla|consejo, propuesta, recomendación
+recomendación|n||Consejo que se da|consejo, sugerencia
+advertencia|n||Aviso de un peligro|aviso, amenaza
+reclamo|n||Queja para pedir lo que corresponde|queja, protesta
+solicitud|n||Papel o acto con que se pide algo|petición, pedido
+petición|n||Lo que se pide|solicitud, ruego
+instrucción|n||Explicación de cómo se hace algo|indicación, orden
+indicación|n||Lo que se dice para mostrar cómo hacer algo|instrucción, señal
+aclaración|n||Lo que se dice para que algo quede claro|explicación
+descripción|n||Explicación de cómo es alguien o algo|retrato, detalle
+comparación|n||Hecho de ver en qué se parecen y en qué no dos cosas|
+ejemplo|n|caso|por,dar,un,buen|Caso que sirve para explicar|muestra, caso
+pista|n||Señal que ayuda a descubrir algo, o terreno para correr o aterrizar|señal, indicio
+truco|n||Manera hábil de conseguir algo|trampa, maña
+trampa|n||Engaño para ganar, o aparato para atrapar|engaño, truco
+engaño|n||Hecho de hacer creer lo que no es|mentira, trampa, estafa
+estafa|n||Robo con engaño|engaño, fraude
+rumor|n||Noticia que corre sin que se sepa si es cierta|chisme
+escándalo|n||Ruido grande, o hecho que causa indignación|alboroto, bulla
+lío|n||Situación enredada|problema, enredo, embrollo
+enredo|n||Mezcla desordenada de hilos o de asuntos|lío, confusión
+apuro|n|aprieto|estar,en,sacar,de|Situación difícil|aprieto, problema
+obstáculo|n||Lo que impide pasar o avanzar|barrera, dificultad, estorbo
+ventaja|n|beneficio|tener,sobre,gran|Lo que pone a alguien por delante|beneficio, provecho
+desventaja|n||Lo que pone a alguien por detrás|inconveniente
+logro|n||Lo que se consigue con esfuerzo|éxito, triunfo, conquista
+fracaso|n||Mal resultado|derrota, fallo
+derrota|n||Hecho de perder|fracaso, caída
+triunfo|n||Hecho de ganar|victoria, éxito
+reto|n||Tarea difícil que anima a superarse|desafío
+desafío|n||Tarea difícil, o invitación a competir|reto
+esfuerzo|n|empeño|hacer,gran,mucho|Uso de la fuerza o del ánimo para lograr algo|empeño, sacrificio
+sacrificio|n||Esfuerzo grande o renuncia que se hace por algo|esfuerzo, renuncia
+talento|n||Facilidad natural para hacer algo|habilidad, don, capacidad
+habilidad|n||Facilidad para hacer algo bien|destreza, capacidad, talento
+destreza|n||Habilidad, sobre todo con las manos|habilidad, maña
+virtud|n||Cualidad buena de una persona|cualidad, mérito
+cualidad|n||Cada manera de ser de alguien o algo|virtud, característica
+característica|n||Lo que distingue a alguien o algo|rasgo, cualidad
+personalidad|n||Manera de ser de cada persona|carácter
+comportamiento|n||Manera de portarse|conducta
+ilusión|n||Esperanza y alegría por algo que se desea|esperanza, sueño
+entusiasmo|n|ánimo|con,mucho,gran|Ánimo y alegría con que se hace algo|ánimo, pasión
+ternura|n||Cariño suave y delicado|cariño, dulzura
+pasión|n||Sentimiento muy fuerte|entusiasmo, ardor, amor
+celos|n||Temor de que la persona querida prefiera a otro|
+odio|n||Rechazo muy fuerte|rencor, aversión
+ira|n||Enojo muy violento|rabia, furia, cólera
+susto|n||Impresión repentina de miedo|sobresalto
+pánico|n||Miedo muy grande|terror, pavor
+terror|n||Miedo muy grande|pánico, horror, pavor
+soledad|n||Hecho de estar solo|aislamiento
+aburrimiento|n||Cansancio por falta de interés|tedio, fastidio
+alivio|n||Sensación de que se quita un peso o un dolor|descanso, consuelo
+consuelo|n||Lo que alivia una pena|alivio
+calma|n||Falta de agitación|tranquilidad, serenidad, paz
+tranquilidad|n||Estado de calma|calma, paz, serenidad
+bienestar|n||Estado de quien se siente bien|comodidad, salud
+orgullo|n|satisfacción|sentir,de,mi|Satisfacción por algo propio|satisfacción
+lástima|n||Pena por el mal de otro|pena, compasión
+desilusión|n||Tristeza al ver que algo no es como se esperaba|decepción, desengaño
+decepción|n||Tristeza al ver que algo no es como se esperaba|desilusión, desengaño

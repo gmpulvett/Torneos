@@ -1,0 +1,50 @@
+// DUDAS TÍPICAS: reglas cortas de ortografía. Pieza independiente (solo contenido).
+export const DUDAS = [
+  { id: 'bv', titulo: 'Be o uve', reglas: [
+    'Con be: antes de consonante, como en blanco, abrazo y obtener.',
+    'Con be: los pasados que acaban en aba, como cantaba, estábamos y jugaban. También iba, ibas, íbamos.',
+    'Con be: después de eme, como en cambio y también.',
+    'Con be: las palabras que empiezan por bu, bur y bus, como bueno, burla y buscar.',
+    'Con uve: después de las letras ene, de y be, como en enviar, adverbio y obvio.',
+    'Con uve: los adjetivos que acaban en avo, ave, evo, eve, ivo e iva, como octavo, suave, nuevo, breve y activo.',
+    'Con uve: los pasados tuve, estuve, anduve, y voy, vas, vamos.',
+    'Ojo: haber es el verbo y a ver es mirar. Tuvo es de tener y tubo es un cilindro.',
+  ] },
+  { id: 'h', titulo: 'Hache', reglas: [
+    'Con hache: todas las formas de haber y hacer, como he, has, ha, había, hago, hice y hecho.',
+    'Con hache: las palabras que empiezan por hue, hie, hui e hia, como huevo, hielo, huir y hiato.',
+    'Con hache: las que empiezan por hum, hidr, hiper, hipo, hosp y horr, como humano, hidratar, hospital y horror.',
+    'Sin hache: a, preposición, como en voy a casa. Con hache: ha, del verbo haber, como en ha llegado.',
+    'Sin hache: echo, de echar, como en te echo de menos. Con hache: hecho, de hacer, como en lo he hecho.',
+    'Hay es del verbo haber, ahí es un lugar y ay es una exclamación.',
+    'Hola es el saludo y ola es la del mar. Hasta indica límite y asta es un palo.',
+  ] },
+  { id: 'gj', titulo: 'Ge o jota', reglas: [
+    'El problema solo aparece antes de e y de i, porque ahí suenan igual.',
+    'Con ge: los verbos que acaban en ger y gir, como coger, proteger y dirigir. Excepciones: tejer y crujir.',
+    'Pero esos verbos cambian a jota antes de a y de o: cojo, proteja, dirijo.',
+    'Con ge: las palabras con gen, gia, gio y gión, como gente, magia, colegio y región.',
+    'Con jota: las palabras que acaban en aje y eje, como viaje, garaje y mensaje.',
+    'Con jota: los pasados dije, traje, conduje y sus formas, como dijiste, trajeron y condujo.',
+    'Con jota: las palabras que acaban en jero, jera y jería, como extranjero, mensajera y relojería.',
+  ] },
+  { id: 'lly', titulo: 'Elle o i griega', reglas: [
+    'Con elle: las palabras que acaban en illo e illa, como bolsillo, silla y tortilla.',
+    'Con elle: los verbos que acaban en llar, como hallar, callar y brillar.',
+    'Con i griega: las formas de verbos que no tienen elle ni i griega en su nombre, como cayó de caer, leyó de leer, oyó de oír y construyó de construir.',
+    'Con i griega: el final de palabra, como hoy, muy, rey y estoy. Y también yendo, de ir.',
+    'Haya es del verbo haber, halla es de encontrar y allá es un lugar.',
+    'Vaya es del verbo ir y valla es una cerca. Cayó es de caer y calló es de callar.',
+  ] },
+  { id: 'tildes', titulo: 'Tildes', reglas: [
+    'Agudas, con la fuerza en la última sílaba: llevan tilde si acaban en vocal, en ene o en ese. Ejemplos: café, camión, compás.',
+    'Llanas, con la fuerza en la penúltima: llevan tilde si no acaban en vocal, ni en ene ni en ese. Ejemplos: árbol, lápiz, fácil.',
+    'Esdrújulas, con la fuerza antes de la penúltima: llevan tilde siempre. Ejemplos: música, teléfono, dímelo.',
+    'Una i o una u con fuerza junto a otra vocal lleva tilde: día, país, baúl, reír.',
+    'Palabras de una sílaba: no llevan tilde. Ejemplos: fue, dio, vio, fe, ti.',
+    'Salvo para distinguir: él es persona y el es artículo. Tú es persona y tu es posesivo. Mí es persona y mi es posesivo. Sí afirma y si es condición. Sé es de saber y se es pronombre. Té es la bebida y te es pronombre. Más es cantidad.',
+    'Para preguntar o exclamar llevan tilde: qué, cómo, cuándo, dónde, quién, cuál y cuánto.',
+    'Solo, sin tilde. Y los pasados de ellos nunca llevan: hablaron, comieron.',
+  ] },
+];
+export const dudaPorId = (id) => DUDAS.find((d) => d.id === id) || null;

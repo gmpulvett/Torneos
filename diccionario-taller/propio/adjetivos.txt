@@ -1,0 +1,357 @@
+# ADJETIVOS. En masculino singular.
+abierto|a|no cerrado|puerta,ventana,tienda,local,libro|Que no está cerrado|destapado
+abierto|a|de carácter|persona,mente,gente,carácter|Que acepta ideas nuevas y trata con facilidad a la gente|franco, tolerante, sociable
+absurdo|a||Que no tiene sentido|ilógico, disparatado, ridículo
+abundante|a||Que hay en gran cantidad|copioso, numeroso, cuantioso
+aburrido|a||Que cansa porque no interesa ni divierte|tedioso, pesado, monótono
+adecuado|a||Que sirve bien para algo|apropiado, conveniente, indicado
+agradable|a||Que gusta o hace sentir bien|grato, placentero, ameno
+agresivo|a||Que tiende a atacar|violento, hostil, bravo
+agrio|a||De sabor ácido|ácido
+agudo|a|que corta o pincha|punta,cuchillo,filo|Que tiene filo o punta muy fina|afilado, puntiagudo, filoso
+agudo|a|dolor o sonido|dolor,sonido,voz,grito|Fuerte y penetrante|intenso, penetrante
+agudo|a|de mente|mente,comentario,persona,ingenio|De mente rápida|ingenioso, perspicaz, sagaz
+alegre|a||Que siente o muestra alegría|contento, feliz, animado
+alto|a|de estatura|hombre,mujer,edificio,árbol,montaña,persona,torre|Que mide mucho de abajo hacia arriba|elevado, grande
+alto|a|de volumen o cantidad|volumen,precio,voz,música,temperatura,nivel|De mucha intensidad o cantidad|fuerte, elevado
+amable|a||Que trata bien a los demás|atento, cordial, gentil
+amargo|a||De sabor fuerte, como el del café sin azúcar|áspero, acre
+amplio|a||Que tiene mucho espacio|espacioso, extenso, ancho
+ancho|a||Que mide mucho de lado a lado|amplio, holgado
+anciano|a||Que tiene muchos años|viejo, mayor
+antiguo|a||Que existe desde hace mucho tiempo|viejo, anterior
+apropiado|a||Que sirve bien para algo|adecuado, conveniente, oportuno
+ardiente|a||Que quema o que siente con mucha fuerza|caliente, apasionado
+arrogante|a||Que se cree superior a los demás|soberbio, altivo, presumido
+asombroso|a||Que causa gran sorpresa|sorprendente, increíble, impresionante
+áspero|a||Que raspa al tocarlo|rugoso, tosco
+astuto|a||Hábil para engañar o para no dejarse engañar|listo, sagaz, vivo
+atento|a|que pone atención|clase,pendiente,detalles,escuchando|Que pone atención|concentrado, pendiente, alerta
+atento|a|amable|persona,servicio,empleado,muy,conmigo|Que trata bien a los demás|amable, cortés, considerado
+atractivo|a||Que gusta por su aspecto|guapo, lindo, bonito
+auténtico|a||Que es de verdad|verdadero, genuino, real
+avanzado|a||Que está más adelante que lo normal|adelantado, moderno, desarrollado
+bajo|a|de estatura|hombre,mujer,persona,muro,estatura|Que mide poco de abajo hacia arriba|pequeño, chaparro
+bajo|a|de volumen o cantidad|volumen,precio,voz,nivel,temperatura,sueldo|De poca intensidad o cantidad|reducido, escaso
+barato|a||Que cuesta poco|económico, módico
+básico|a||Que es lo más necesario o lo más sencillo|fundamental, elemental, esencial
+bello|a||Que da gusto ver|hermoso, lindo, bonito
+blando|a||Que cede con facilidad al tocarlo|suave, tierno, flojo
+bonito|a||Que da gusto ver|lindo, hermoso, bello
+bravo|a|enojado|estaba,se,puso,conmigo,jefe,mamá|Que está enojado|enojado, molesto, furioso
+bravo|a|valiente|soldado,guerrero,toro,mar|Que no tiene miedo o que es fiero|valiente, fiero
+breve|a||Que dura poco o tiene poca extensión|corto, conciso
+brillante|a|que da luz|luz,estrella,color,metal,piso|Que brilla|reluciente, luminoso, resplandeciente
+brillante|a|muy bueno|alumno,idea,carrera,mente,jugada|Que destaca por su inteligencia o su calidad|sobresaliente, genial, destacado
+brusco|a||Que actúa sin suavidad o de repente|tosco, rudo, repentino
+bueno|a|de calidad|libro,película,trabajo,comida,carro,resultado|Que tiene calidad o hace bien su función|excelente, estupendo, magnífico
+bueno|a|de corazón|persona,hombre,mujer,niño,gente,corazón|Que hace el bien|bondadoso, noble, generoso
+caliente|a||Que tiene temperatura alta|cálido, ardiente, tibio
+callado|a||Que habla poco|silencioso, reservado
+calmado|a||Que no está nervioso ni agitado|tranquilo, sereno, sosegado
+cansado|a||Que no tiene fuerzas por el esfuerzo|agotado, fatigado, rendido
+capaz|a||Que puede hacer bien algo|apto, competente, hábil
+cariñoso|a||Que demuestra cariño|afectuoso, tierno, amoroso
+caro|a||Que cuesta mucho|costoso
+celoso|a||Que tiene celos|
+cercano|a||Que está a poca distancia|próximo, vecino, inmediato
+cerrado|a||Que no está abierto|trancado, sellado
+chico|a||De poco tamaño o de poca edad|pequeño, joven
+chistoso|a||Que hace reír|gracioso, divertido, cómico
+cierto|a||Que es verdad|verdadero, real, seguro
+claro|a|de color o luz|color,día,cuarto,agua,cielo,ojos|Que tiene mucha luz o un color poco fuerte|luminoso, iluminado
+claro|a|fácil de entender|explicación,idea,mensaje,respuesta,ejemplo|Que se entiende bien|evidente, comprensible, obvio
+cobarde|a||Que no tiene valor para enfrentar el peligro|miedoso, temeroso
+cómico|a||Que hace reír|gracioso, chistoso, divertido
+cómodo|a||Que permite estar a gusto|confortable, acogedor
+completo|a||Que tiene todas sus partes|entero, íntegro, total
+complicado|a||Difícil de entender o de resolver|difícil, complejo, enredado
+común|a||Que se da con frecuencia o es de varios|corriente, frecuente, habitual
+confiable|a||Que merece confianza|seguro, fiable, serio
+conocido|a||Que mucha gente conoce|famoso, popular, célebre
+consciente|a||Que se da cuenta de lo que pasa o de lo que hace|responsable, sensato
+contento|a||Que siente alegría o satisfacción|alegre, feliz, satisfecho
+correcto|a||Que no tiene errores|exacto, acertado, adecuado
+corriente|a||Que es normal, sin nada especial|común, normal, ordinario
+corto|a||De poca longitud o duración|breve, pequeño
+costoso|a||Que cuesta mucho|caro
+creativo|a||Que tiene facilidad para inventar|imaginativo, ingenioso, original
+cruel|a||Que hace sufrir sin compasión|despiadado, brutal, inhumano
+crudo|a||Que no está cocinado|
+cuidadoso|a||Que hace las cosas con atención|atento, esmerado, prudente
+culpable|a||Que tiene la culpa|responsable
+curioso|a|que quiere saber|niño,persona,mirada,gente|Que tiene ganas de saber|interesado, preguntón
+curioso|a|raro|caso,dato,hecho,cosa,detalle|Que llama la atención por raro|raro, extraño, interesante
+débil|a||Que tiene poca fuerza|flojo, frágil, endeble
+decente|a||Que actúa con honradez o tiene una calidad aceptable|honesto, digno, correcto
+delgado|a||De pocas carnes o poco grueso|flaco, fino, esbelto
+delicado|a||Que se daña con facilidad o es fino y suave|frágil, fino, sensible
+delicioso|a||De sabor muy agradable|rico, sabroso, exquisito
+denso|a||Que tiene mucha materia en poco espacio|espeso, compacto, apretado
+desagradable|a||Que no gusta o causa rechazo|molesto, feo, incómodo
+desordenado|a||Que no tiene orden|revuelto, descuidado
+despierto|a||Que no está dormido, o que es vivo de mente|atento, listo, vivo
+diferente|a||Que no es igual|distinto, diverso, desigual
+difícil|a||Que cuesta trabajo hacer o entender|complicado, duro, complejo
+digno|a||Que merece respeto o que merece algo|honorable, merecedor, respetable
+directo|a||Que va derecho, sin rodeos|recto, derecho, franco
+disponible|a||Que se puede usar o que está libre|libre, desocupado
+distinto|a||Que no es igual|diferente, diverso
+divertido|a||Que hace pasar un buen rato|entretenido, ameno, gracioso
+doble|a||Que tiene dos veces la cantidad|duplicado
+dulce|a||De sabor como el del azúcar, o de trato suave|azucarado, tierno, suave
+duro|a|al tacto|piedra,pan,cama,suelo,madera,material|Que no se deforma con facilidad|rígido, firme, sólido
+duro|a|difícil|trabajo,vida,día,examen,golpe,momento|Que exige mucho esfuerzo|difícil, pesado, fuerte
+educado|a||Que tiene buenos modales|cortés, respetuoso, correcto
+eficaz|a||Que logra lo que se busca|efectivo, útil
+egoísta|a||Que solo piensa en sí mismo|interesado
+elegante|a||Que tiene buen gusto y distinción|fino, distinguido
+emocionante|a||Que causa una emoción fuerte|apasionante, conmovedor, excitante
+enfermo|a||Que no tiene salud|indispuesto, malo
+enojado|a||Que siente enojo|molesto, bravo, furioso
+enorme|a||Muy grande|gigante, inmenso, gigantesco
+entero|a||Que tiene todas sus partes|completo, íntegro, total
+equivocado|a||Que no es correcto|erróneo, incorrecto, errado
+escaso|a||Que hay poco|poco, limitado, insuficiente
+especial|a||Que no es como los demás|particular, singular, único
+espeso|a||Que no es líquido del todo o que está muy junto|denso, grueso, tupido
+estrecho|a||Que mide poco de lado a lado|angosto, apretado, ajustado
+estricto|a||Que exige que se cumplan las normas|severo, riguroso, exigente
+estupendo|a||Muy bueno|excelente, magnífico, fantástico
+eterno|a||Que no tiene fin|perpetuo, infinito, interminable
+evidente|a||Que se ve tan claro que no hay duda|claro, obvio, notorio
+exacto|a||Que no tiene error ni diferencia|preciso, justo, correcto
+excelente|a||Que es de lo mejor|magnífico, estupendo, sobresaliente
+exigente|a||Que pide mucho|estricto, riguroso, severo
+extraño|a||Que no es normal o no se conoce|raro, curioso, desconocido
+extraordinario|a||Que se sale de lo normal por bueno o por grande|excepcional, increíble, fabuloso
+fácil|a||Que se hace o se entiende sin esfuerzo|sencillo, simple
+falso|a||Que no es verdad o no es auténtico|mentiroso, fingido, irreal
+famoso|a||Que mucha gente conoce|conocido, célebre, popular
+fantástico|a||Muy bueno, o que solo existe en la imaginación|estupendo, magnífico, maravilloso
+feliz|a||Que siente felicidad|contento, alegre, dichoso
+feo|a||Que no da gusto ver|horrible, desagradable
+fiel|a||Que no falla a quien confía en él|leal, constante
+fijo|a||Que no se mueve ni cambia|firme, estable, permanente
+final|a||Que está al final|último, definitivo
+fino|a|delgado|hilo,pelo,arena,lluvia,capa,papel|Que tiene poco grosor|delgado
+fino|a|de calidad|ropa,restaurante,persona,modales,tela|De mucha calidad o de buenos modales|elegante, delicado, refinado
+firme|a||Que no se mueve ni cambia|estable, sólido, seguro
+flaco|a||De pocas carnes|delgado
+flojo|a|perezoso|alumno,persona,trabajar,estudiar,muchacho|Que no tiene ganas de trabajar|perezoso, vago
+flojo|a|poco apretado|tornillo,nudo,cuerda,pantalón,diente|Que no está apretado|suelto, holgado
+formal|a||Que cumple las normas o que es serio|serio, correcto, responsable
+frágil|a||Que se rompe con facilidad|delicado, débil, quebradizo
+frecuente|a||Que pasa muchas veces|habitual, común, repetido
+fresco|a|un poco frío|agua,día,brisa,clima,viento,bebida|Que está un poco frío|frío, helado
+fresco|a|reciente|pan,fruta,pescado,verduras,leche,flores|Que acaba de hacerse o de recogerse|reciente, nuevo
+frío|a||Que tiene temperatura baja|helado, gélido, fresco
+fuerte|a|con fuerza|hombre,brazos,persona,mujer,golpe,viento|Que tiene mucha fuerza|robusto, resistente, vigoroso
+fuerte|a|intenso|dolor,olor,sabor,ruido,lluvia,sol,color|De mucha intensidad|intenso, potente
+fundamental|a||Que es lo más importante y sirve de base|esencial, básico, principal
+furioso|a||Que tiene mucha rabia|rabioso, enfurecido, iracundo
+general|a||Que es de todos o de la mayoría|común, global, total
+generoso|a||Que da de lo suyo con gusto|desprendido, espléndido, bondadoso
+genial|a||Muy bueno o muy inteligente|estupendo, magnífico, brillante
+gigante|a||Muy grande|enorme, inmenso, colosal
+gordo|a||De muchas carnes|grueso, robusto
+gracioso|a||Que hace reír|chistoso, divertido, cómico
+grande|a|de tamaño|casa,carro,ciudad,mesa,perro,cuarto,tamaño|De mucho tamaño|enorme, amplio, inmenso
+grande|a|de edad|niño,hijo,cuando,ya,persona|De más edad|mayor, adulto
+gratis|a||Que no cuesta dinero|gratuito
+grave|a||Que tiene mucha importancia o mucho peligro|serio, delicado, crítico
+grosero|a||Que no tiene educación ni respeto|maleducado, vulgar, descortés
+grueso|a||Que tiene mucho grosor|gordo, ancho
+guapo|a||De buen aspecto|atractivo, lindo, buenmozo
+hábil|a||Que hace algo con facilidad y bien|diestro, capaz, experto
+hermoso|a||Que da mucho gusto ver|bello, lindo, precioso
+honesto|a||Que dice la verdad y no engaña|honrado, sincero, recto
+honrado|a||Que no roba ni engaña|honesto, íntegro, recto
+horrible|a||Muy feo o muy malo|espantoso, terrible, horroroso
+húmedo|a||Que tiene un poco de agua|mojado
+humilde|a|sin orgullo|persona,carácter,actitud|Que no presume de lo que es o tiene|modesto, sencillo
+humilde|a|pobre|familia,barrio,casa,origen,gente|Que tiene pocos recursos|pobre, modesto
+ideal|a||Que es perfecto para algo|perfecto, excelente, adecuado
+igual|a||Que no tiene diferencia|idéntico, mismo, parecido
+ilegal|a||Que va contra la ley|ilícito, prohibido
+importante|a||Que tiene mucho valor o interés|fundamental, esencial, principal
+imposible|a||Que no puede ser ni hacerse|irrealizable
+impresionante|a||Que causa una emoción fuerte|asombroso, increíble, espectacular
+increíble|a||Tan grande o tan bueno que cuesta creerlo|asombroso, impresionante, extraordinario
+independiente|a||Que no depende de otro|autónomo, libre
+indispensable|a||Que hace falta sin remedio|necesario, imprescindible, esencial
+inevitable|a||Que no se puede evitar|ineludible, forzoso
+infeliz|a||Que no es feliz|desdichado, desgraciado, triste
+inmediato|a||Que pasa en seguida o está al lado|instantáneo, urgente, cercano
+inmenso|a||Muy grande|enorme, gigante, infinito
+inocente|a||Que no tiene culpa o no tiene malicia|ingenuo, cándido
+inquieto|a||Que no se está quieto o está preocupado|intranquilo, nervioso, travieso
+inteligente|a||Que entiende y aprende con facilidad|listo, brillante, hábil
+intenso|a||Que tiene mucha fuerza|fuerte, potente, vivo
+interesante|a||Que despierta interés|atractivo, curioso, llamativo
+interno|a||Que está dentro|interior
+inútil|a||Que no sirve|inservible, ineficaz
+joven|a||De poca edad|juvenil, muchacho
+junto|a||Que está unido o muy cerca|unido, cercano, pegado
+justo|a|con justicia|juez,decisión,trato,precio,castigo,persona|Que da a cada uno lo que le corresponde|imparcial, equitativo, correcto
+justo|a|exacto|medida,momento,tiempo,tamaño,cantidad|Que es exacto, ni más ni menos|exacto, preciso
+largo|a||De mucha longitud o duración|extenso, prolongado, alargado
+leal|a||Que no falla a quien confía en él|fiel, noble
+legal|a||Que está permitido por la ley|lícito, legítimo, permitido
+lejano|a||Que está a mucha distancia|distante, remoto, apartado
+lento|a||Que va despacio|pausado, calmado
+leve|a||De poco peso o poca importancia|ligero, suave
+libre|a|con libertad|persona,país,pueblo,preso,pájaro|Que puede decidir por sí mismo o no está preso|independiente, suelto
+libre|a|sin ocupar|asiento,tiempo,mesa,día,taxi,puesto|Que no está ocupado|disponible, desocupado, vacío
+ligero|a||Que pesa poco|liviano, leve
+limpio|a||Que no tiene suciedad|aseado, pulcro
+lindo|a||Que da gusto ver|bonito, hermoso, bello
+liso|a||Que no tiene asperezas ni arrugas|plano, llano, parejo
+listo|a|preparado|comida,todo,estoy,ya,trabajo|Que está preparado|preparado, dispuesto, terminado
+listo|a|inteligente|niño,alumno,muy,persona,chico|Que entiende con rapidez|inteligente, despierto, vivo
+liviano|a||Que pesa poco|ligero, leve
+llamativo|a||Que atrae mucho la atención|vistoso, atractivo
+lleno|a||Que no le cabe más|repleto, colmado, completo
+loco|a||Que ha perdido la razón o actúa sin pensar|demente, chiflado
+lógico|a||Que es natural y razonable|razonable, natural, coherente
+lujoso|a||Que tiene mucho lujo|suntuoso, elegante
+maduro|a|una fruta|fruta,mango,plátano,tomate,aguacate|Que ya está en su punto para comerse|
+maduro|a|una persona|persona,hombre,mujer,muy,para,edad|Que actúa con juicio|sensato, juicioso, adulto
+magnífico|a||Muy bueno|excelente, estupendo, espléndido
+malo|a|de calidad|película,libro,comida,idea,servicio,resultado,día|Que no tiene calidad o no conviene|pésimo, deficiente
+malo|a|de corazón|persona,hombre,gente,intención|Que hace daño a propósito|malvado, perverso, cruel
+maravilloso|a||Tan bueno que causa admiración|estupendo, extraordinario, fantástico
+máximo|a||Lo más grande o más alto posible|mayor, superior
+mayor|a||Más grande o de más edad|superior, adulto
+mejor|a||Más bueno|superior, preferible
+menor|a||Más pequeño o de menos edad|inferior
+mentiroso|a||Que dice mentiras|embustero, falso
+mínimo|a||Lo más pequeño posible|menor, ínfimo
+miserable|a||Muy pobre, o que da muy poco|pobre, mezquino, tacaño
+moderno|a||Que es de la época actual|actual, nuevo, reciente
+modesto|a||Que no presume, o que es de poco lujo|humilde, sencillo
+mojado|a||Que tiene agua encima|empapado, húmedo
+molesto|a|que fastidia|ruido,dolor,mosquito,olor|Que causa fastidio|fastidioso, incómodo, desagradable
+molesto|a|enojado|estoy,estaba,contigo,conmigo,jefe|Que está enojado|enojado, disgustado, bravo
+natural|a||Que no está hecho por las personas o no es fingido|auténtico, espontáneo, normal
+necesario|a||Que hace falta|indispensable, preciso, esencial
+negativo|a||Que dice que no, o que es malo|malo, desfavorable, pesimista
+nervioso|a||Que no está tranquilo|inquieto, intranquilo, alterado
+noble|a||Que tiene buenos sentimientos|generoso, bondadoso, leal
+normal|a||Que es como casi siempre o como la mayoría|común, corriente, habitual
+notable|a||Que merece atención|destacado, importante, sobresaliente
+nuevo|a||Que acaba de hacerse o no se ha usado|reciente, moderno, flamante
+obligatorio|a||Que hay que hacerlo|forzoso, necesario
+obvio|a||Que se ve muy claro|evidente, claro
+ocupado|a||Que tiene mucho que hacer o no está libre|atareado
+oficial|a||Que viene de la autoridad|legal, formal
+opuesto|a||Que es lo contrario|contrario, inverso
+ordenado|a||Que tiene cada cosa en su sitio|organizado, arreglado
+orgulloso|a||Que siente satisfacción por algo propio, o que se cree mucho|satisfecho, arrogante
+original|a||Que no es copia o es distinto de lo conocido|auténtico, único, novedoso
+oscuro|a||Que tiene poca luz o tira a negro|sombrío, tenebroso, opaco
+paciente|a||Que sabe esperar con calma|tranquilo, tolerante
+pálido|a||Que tiene poco color|descolorido, blanco
+parecido|a||Que es casi igual|similar, semejante
+particular|a||Que es propio de alguien o no es común|especial, propio, privado
+peligroso|a||Que puede causar daño|arriesgado, riesgoso
+peor|a||Más malo|inferior
+pequeño|a||De poco tamaño|chico, diminuto, reducido
+perezoso|a||Que no tiene ganas de trabajar|flojo, vago
+perfecto|a||Que no tiene ningún defecto|excelente, ideal, impecable
+pesado|a|de peso|caja,maleta,bolsa,piedra,mueble,carga|Que pesa mucho|macizo
+pesado|a|molesto|persona,hombre,tipo,niño,jefe,clase|Que fastidia o aburre|fastidioso, molesto, aburrido
+pobre|a||Que tiene poco dinero|humilde, necesitado
+poderoso|a||Que tiene mucho poder|fuerte, potente, influyente
+popular|a||Que gusta a mucha gente|famoso, conocido
+positivo|a||Que es bueno o dice que sí|favorable, bueno, optimista
+posible|a||Que puede ser o hacerse|probable, factible, viable
+práctico|a||Que es útil y fácil de usar|útil, cómodo, funcional
+precioso|a||Muy bonito o de mucho valor|hermoso, lindo, valioso
+preciso|a||Que es exacto|exacto, justo, puntual
+preocupado|a||Que no está tranquilo por algo|inquieto, angustiado, intranquilo
+principal|a||Que es lo más importante|fundamental, esencial, central
+privado|a||Que es solo de una persona o de unos pocos|particular, personal, íntimo
+probable|a||Que es fácil que pase|posible
+profundo|a||Que tiene el fondo muy lejos|hondo
+pronto|a||Que pasa en poco tiempo|rápido, inmediato
+propio|a||Que es de uno mismo|personal, particular
+próximo|a||Que está cerca o viene después|cercano, siguiente
+prudente|a||Que actúa con cuidado|cuidadoso, sensato, precavido
+público|a||Que es de todos o lo sabe todo el mundo|común, conocido, general
+puntual|a||Que llega a la hora|exacto
+puro|a||Que no tiene mezcla|limpio, natural
+quieto|a||Que no se mueve|inmóvil, tranquilo
+rápido|a||Que va a mucha velocidad|veloz, ligero, ágil
+raro|a||Que no es normal o se ve pocas veces|extraño, curioso, inusual
+razonable|a||Que es justo y tiene sentido|sensato, lógico, justo
+real|a||Que existe de verdad|verdadero, auténtico, cierto
+reciente|a||Que pasó hace poco|nuevo, último
+recto|a||Que no tiene curvas|derecho, directo
+redondo|a||Que tiene forma de círculo o de bola|circular, esférico
+relajado|a||Que no tiene tensión|tranquilo, calmado
+responsable|a||Que cumple con lo que debe|cumplido, serio, cuidadoso
+rico|a|con dinero|hombre,familia,país,gente,empresario|Que tiene mucho dinero|adinerado, millonario, acaudalado
+rico|a|de sabor|comida,postre,sopa,jugo,torta,sabor|De sabor muy agradable|sabroso, delicioso, exquisito
+ridículo|a||Que da risa por absurdo|absurdo, grotesco
+ruidoso|a||Que hace mucho ruido|escandaloso, bullicioso
+sabio|a||Que sabe mucho y actúa con buen juicio|culto, sensato, erudito
+sabroso|a||De sabor muy agradable|rico, delicioso, exquisito
+sagrado|a||Que tiene que ver con Dios o merece el mayor respeto|santo, divino
+salado|a||Que tiene sal|
+salvaje|a||Que vive libre en la naturaleza o actúa con violencia|silvestre, feroz, bruto
+sano|a||Que tiene buena salud o es bueno para la salud|saludable
+satisfecho|a||Que está contento con lo que tiene o lo que hizo|contento, complacido
+seco|a||Que no tiene agua|árido, reseco
+secreto|a||Que no se da a conocer|oculto, reservado, confidencial
+seguro|a|sin peligro|lugar,barrio,carro,casa,zona,ciudad|Que no tiene peligro|protegido, confiable
+seguro|a|sin duda|estoy,de,que,completamente|Que no tiene duda|convencido, cierto
+semejante|a||Que es casi igual|parecido, similar
+sencillo|a|fácil|ejercicio,problema,tarea,pregunta,trabajo|Que no tiene dificultad|fácil, simple
+sencillo|a|sin lujo|persona,casa,vida,gente,vestido|Que no tiene lujo ni presume|humilde, modesto, natural
+sensato|a||Que piensa y actúa con buen juicio|prudente, juicioso, razonable
+sensible|a||Que siente con facilidad|delicado, emotivo, tierno
+serio|a|sin reír|cara,persona,hombre,muy,estaba|Que no ríe ni bromea|formal, callado
+serio|a|grave|problema,asunto,enfermedad,situación,accidente|Que tiene importancia o peligro|grave, importante, delicado
+severo|a||Que no perdona las faltas|estricto, duro, riguroso
+siguiente|a||Que va después|próximo, posterior
+silencioso|a||Que no hace ruido|callado, mudo
+similar|a||Que es casi igual|parecido, semejante
+simpático|a||Que cae bien|agradable, amable, encantador
+simple|a||Que no tiene complicación|sencillo, fácil
+sincero|a||Que dice lo que de verdad piensa|franco, honesto, veraz
+sobrio|a||Que no ha tomado alcohol, o que no tiene adornos|moderado, sencillo
+solo|a||Que no tiene compañía|solitario, único
+suave|a||Que es agradable al tocarlo o no es brusco|blando, delicado, liso
+sucio|a||Que tiene suciedad|manchado, mugriento, cochino
+suelto|a||Que no está sujeto ni apretado|libre, flojo, holgado
+suficiente|a||Que alcanza para lo que se necesita|bastante
+superior|a||Que está más alto o es mejor|mejor, mayor
+tacaño|a||Que no le gusta gastar ni dar|avaro, mezquino
+terco|a||Que no cambia de idea aunque no tenga razón|testarudo, obstinado, porfiado
+terrible|a||Que causa miedo o es muy malo|horrible, espantoso, tremendo
+tibio|a||Que no está ni frío ni caliente|templado
+tierno|a||Que es blando, o que demuestra cariño|blando, cariñoso, dulce
+tímido|a||Que le cuesta tratar con la gente|vergonzoso, retraído, penoso
+tonto|a||Que tiene poco entendimiento|bobo, necio
+total|a||Que lo incluye todo|completo, entero, absoluto
+tranquilo|a||Que no está nervioso ni agitado|calmado, sereno, quieto
+travieso|a||Que hace cosas que no debe, sin maldad|inquieto, juguetón
+tremendo|a||Muy grande o que impresiona|enorme, terrible, impresionante
+triste|a||Que siente pena|afligido, apenado, melancólico
+último|a||Que no tiene nada detrás o es lo más reciente|final, reciente
+único|a||Que no hay otro igual|solo, exclusivo, singular
+urgente|a||Que hay que hacerlo ya|apremiante, inmediato
+útil|a||Que sirve|provechoso, práctico, valioso
+vacío|a||Que no tiene nada dentro|desocupado, hueco, libre
+valiente|a||Que no se deja vencer por el miedo|valeroso, audaz
+valioso|a||Que vale mucho|preciado, importante, útil
+variado|a||Que tiene cosas distintas|diverso, surtido
+veloz|a||Que va a mucha velocidad|rápido, ligero
+verdadero|a||Que es verdad|cierto, real, auténtico
+viejo|a||Que tiene muchos años o mucho uso|anciano, antiguo, gastado
+violento|a||Que usa la fuerza para hacer daño|agresivo, brutal, feroz
+visible|a||Que se puede ver|evidente, claro
+vivo|a|con vida|está,sigue,animal,persona,planta|Que tiene vida|
+vivo|a|despierto|niño,muy,persona,ojos|Que entiende rápido y sabe aprovechar|listo, despierto, astuto
+vulgar|a||Que es de mal gusto|grosero, ordinario, corriente

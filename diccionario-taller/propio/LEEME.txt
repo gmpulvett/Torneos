@@ -1,0 +1,11 @@
+CAPA PROPIA de Diccionario Pro: significados y sinónimos escritos a mano. Español de América y de España, los dos por igual.
+Manda sobre el Wikcionario y el tesauro. Cada línea es UN SENTIDO de una palabra:
+
+palabra|clase|etiqueta|pistas|definición|sinónimos
+
+clase: v verbo (en infinitivo), n sustantivo, a adjetivo, r adverbio, x otra cosa (expresión, interjección, conector)
+etiqueta: dos o tres palabras que nombran el sentido (vacía si solo hay uno)
+pistas: palabras que, si están en la frase, delatan ese sentido (separadas por comas; valen sus formas)
+sinónimos: separados por comas, del más corriente al menos; en la forma básica
+El primer sentido de cada palabra es el más corriente. Las líneas que empiezan por # no cuentan.
+Forma corta para palabras de un solo sentido:  palabra|clase||definición|sinónimos

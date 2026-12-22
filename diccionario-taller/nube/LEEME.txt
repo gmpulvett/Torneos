@@ -1,0 +1,5 @@
+Copia en la nube de la memoria (opcional)
+
+- worker.js: el servicio, para Cloudflare Workers (plan gratuito, sin tarjeta) con un almacén KV enlazado con el nombre MEMORIA.
+- Al publicarlo, Cloudflare da una dirección (https://NOMBRE.SUBDOMINIO.workers.dev). Esa dirección se pone en app/js/config.js (nubeUrl) y se vuelve a empaquetar.
+- El servicio solo ve bloques cifrados. La clave sale del código del usuario y nunca se envía.

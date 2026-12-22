@@ -1,0 +1,1 @@
+wik.tsv.gz: extracción del Wikcionario en español (kaikki.org, CC-BY-SA), 22/12/2026. Para reconstruir: descomprimir en DATOS/wik/wik.tsv y pasar herramientas/wikcionario.py.

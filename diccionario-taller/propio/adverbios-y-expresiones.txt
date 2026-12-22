@@ -1,0 +1,164 @@
+# ADVERBIOS, CONECTORES Y EXPRESIONES
+ahora|r||En este momento|ya, actualmente, hoy
+ahorita|r||En América, ahora mismo o dentro de un rato|ahora, ya
+ayer|r||En el día anterior a hoy|
+hoy|r||En este día|actualmente
+mañana|r||En el día que sigue a hoy|
+antes|r||En un tiempo anterior|anteriormente, previamente
+después|r||En un tiempo posterior|luego, posteriormente, más tarde
+luego|r||Más tarde|después, posteriormente
+pronto|r||Dentro de poco tiempo|rápido, enseguida, temprano
+temprano|r||En las primeras horas, o antes de lo normal|pronto
+tarde|r||A una hora avanzada, o después de lo debido|
+siempre|r||En todo momento|constantemente, eternamente
+nunca|r||En ningún momento|jamás
+jamás|r||En ningún momento|nunca
+todavía|r||Hasta este momento|aún
+aún|r||Hasta este momento. Sin tilde, aun significa incluso|todavía
+ya|r||En este momento o antes de lo esperado|ahora
+enseguida|r||Sin tardar|inmediatamente, ahora mismo, ya
+inmediatamente|r||Sin tardar|enseguida, al instante
+mientras|r||Durante el tiempo en que pasa otra cosa|entretanto
+entonces|r||En aquel momento, o en ese caso|luego, así
+recién|r||En América, hace muy poco|apenas
+aquí|r||En este lugar|acá
+acá|r||En este lugar|aquí
+allí|r||En aquel lugar|allá, ahí
+allá|r||En aquel lugar, más lejos|allí
+ahí|r||En ese lugar|allí
+cerca|r||A poca distancia|próximo, al lado
+lejos|r||A mucha distancia|
+arriba|r||En un lugar más alto|encima
+abajo|r||En un lugar más bajo|debajo
+adentro|r||En la parte interior|dentro
+afuera|r||En la parte exterior|fuera
+adelante|r||Más allá, hacia el frente|delante
+atrás|r||En la parte posterior|detrás
+encima|r||En un lugar más alto que otro, tocándolo o no|arriba, sobre
+debajo|r||En un lugar más bajo que otro|abajo, bajo
+bien|r||De buena manera|correctamente, perfectamente
+mal|r||De mala manera|incorrectamente, pésimo
+mejor|r||De manera más buena|
+peor|r||De manera más mala|
+así|r||De esta manera|de este modo
+despacio|r||Poco a poco, sin prisa|lento, lentamente
+rápido|r||A mucha velocidad|deprisa, rápidamente, velozmente
+rápidamente|r||A mucha velocidad|rápido, deprisa, velozmente
+lentamente|r||A poca velocidad|despacio
+muy|r||En alto grado|bastante, sumamente
+mucho|r||En gran cantidad|bastante, demasiado
+poco|r||En pequeña cantidad|apenas, escasamente
+bastante|r||En cantidad suficiente o grande|suficiente, mucho
+demasiado|r||Más de lo necesario|excesivamente
+más|r||En mayor cantidad|
+menos|r||En menor cantidad|
+casi|r||Por poco, no del todo|prácticamente
+apenas|r||Casi no, o hace muy poco|escasamente
+solo|r||Nada más que eso|solamente, únicamente
+solamente|r||Nada más que eso|solo, únicamente
+también|r||De la misma manera, además|además, igualmente
+tampoco|r||Se usa para negar una cosa después de haber negado otra|
+además|r||A más de esto|también, asimismo
+incluso|r||Hasta eso también|hasta, aun
+quizás|r||Puede ser|tal vez, a lo mejor, acaso
+quizá|r||Puede ser|tal vez, a lo mejor, acaso
+tal vez|r||Puede ser|quizás, a lo mejor
+a lo mejor|r||Puede ser|quizás, tal vez
+seguramente|r||Es muy probable|probablemente
+probablemente|r||Es fácil que pase|seguramente, posiblemente
+claro|r||Se usa para decir que sí con seguridad|por supuesto, desde luego
+obviamente|r||De manera que no hay duda|evidentemente, claramente
+realmente|r||De verdad|verdaderamente, en realidad
+exactamente|r||Sin ninguna diferencia|precisamente, justamente
+totalmente|r||Del todo|completamente, por completo
+completamente|r||Del todo|totalmente, por completo
+actualmente|r||En el tiempo de ahora|hoy, ahora
+anteriormente|r||En un tiempo anterior|antes
+finalmente|r||Al final|por fin, por último
+frecuentemente|r||Muchas veces|a menudo, seguido
+generalmente|r||Casi siempre|normalmente, por lo general
+normalmente|r||Casi siempre|generalmente, por lo general
+especialmente|r||De manera particular|sobre todo, en especial
+principalmente|r||Antes que nada|sobre todo, especialmente
+simplemente|r||De manera sencilla, nada más|sencillamente, solo
+directamente|r||Sin pasar por otro lugar ni otra persona|
+fácilmente|r||Sin esfuerzo|sencillamente
+igualmente|r||De la misma manera|también, asimismo
+lamentablemente|r||Por desgracia|desgraciadamente, tristemente
+afortunadamente|r||Por suerte|felizmente, por fortuna
+últimamente|r||En los últimos tiempos|recientemente
+recientemente|r||Hace poco|últimamente
+urgentemente|r||Con mucha prisa|ya, de inmediato
+# conectores y expresiones
+pero|x||Une dos ideas que se oponen|sin embargo, aunque, mas
+sin embargo|x||A pesar de eso|pero, no obstante, aun así
+no obstante|x||A pesar de eso|sin embargo, aun así
+aunque|x||A pesar de que|a pesar de que, si bien
+porque|x||Introduce la causa de algo. Junto y sin tilde|ya que, pues, puesto que
+ya que|x||Introduce la causa de algo|porque, puesto que, dado que
+puesto que|x||Introduce la causa de algo|porque, ya que, dado que
+por eso|x||Por esa razón|por lo tanto, así que
+por lo tanto|x||Como consecuencia|por eso, así que, entonces
+así que|x||Como consecuencia|por eso, por lo tanto, entonces
+es decir|x||Sirve para explicar con otras palabras lo que se acaba de decir|o sea, en otras palabras
+o sea|x||Sirve para explicar con otras palabras lo que se acaba de decir|es decir
+por ejemplo|x||Sirve para dar un caso que aclara lo dicho|
+en cambio|x||Por el contrario|por el contrario
+por cierto|x||Sirve para añadir algo que viene al caso|a propósito
+a propósito|x||Con intención, o a raíz de lo que se dice|adrede, por cierto
+de repente|x||Sin que se espere|de pronto, de golpe
+de pronto|x||Sin que se espere|de repente, de golpe
+a veces|x||En algunas ocasiones|de vez en cuando, en ocasiones
+de vez en cuando|x||En algunas ocasiones|a veces, cada tanto
+a menudo|x||Muchas veces|con frecuencia, seguido
+en seguida|x||Sin tardar|enseguida, inmediatamente
+por fin|x||Al final, después de mucho esperar|finalmente, al fin
+al final|x||En el último momento|finalmente, por último
+por supuesto|x||Sin duda|claro, desde luego
+desde luego|x||Sin duda|claro, por supuesto
+sobre todo|x||Más que nada. Se escribe separado|especialmente, principalmente
+a pesar de|x||Sin que lo impida algo|pese a
+en vez de|x||En lugar de otra cosa|en lugar de
+en lugar de|x||En el sitio de otra cosa|en vez de
+gracias a|x||Por causa de algo bueno|por
+debido a|x||Por causa de|por, a causa de
+a través de|x||Pasando por, o por medio de|mediante, por
+de acuerdo|x||Sirve para decir que sí o que se piensa igual|conforme, está bien
+de nada|x||Respuesta de cortesía cuando alguien da las gracias|no hay de qué, con gusto
+por favor|x||Expresión de cortesía para pedir algo|
+gracias|x||Palabra con la que se agradece|
+perdón|x||Palabra con la que se pide disculpas|disculpa, lo siento
+lo siento|x||Expresión para pedir disculpas o mostrar pena|perdón, disculpa
+hola|x||Saludo|buenas
+adiós|x||Despedida|chao, hasta luego
+chao|x||Despedida informal|adiós, hasta luego
+hasta luego|x||Despedida cuando se piensa volver a ver a la persona|nos vemos, chao
+ojalá|x||Expresa el deseo de que algo pase|
+a ver|x||Se usa para pedir que se muestre algo o para mostrar interés. Dos palabras|veamos
+tal cual|x||Exactamente así|igual, así mismo
+más o menos|x||De manera aproximada|aproximadamente, casi
+poco a poco|x||Despacio, por partes|gradualmente, lentamente
+de una vez|x||En este mismo momento, sin esperar más|ya, enseguida
+a la vez|x||En el mismo momento|al mismo tiempo, juntos
+al mismo tiempo|x||En el mismo momento|a la vez
+en realidad|x||De verdad|realmente, de hecho
+de hecho|x||En realidad|en realidad, efectivamente
+en general|x||Sin entrar en detalles o casi siempre|generalmente, por lo general
+en serio|x||Sin bromear|de verdad
+de verdad|x||Sin mentir ni bromear|en serio, realmente
+sin duda|x||Con toda seguridad|seguro, ciertamente
+tal como|x||De la misma manera que|igual que, como
+cada vez|x||En cada ocasión|siempre que
+hace falta|x||Es necesario|es necesario, se necesita
+tener que|x||Estar obligado a hacer algo|deber
+darse cuenta|x||Notar o entender algo|notar, percatarse, advertir
+echar de menos|x||Sentir la falta de alguien o de algo|extrañar, añorar
+tener ganas|x||Querer hacer algo|querer, desear
+valer la pena|x||Merecer el esfuerzo que cuesta|merecer
+llevar a cabo|x||Hacer algo hasta terminarlo|realizar, ejecutar, hacer
+tomar en cuenta|x||Considerar algo al decidir|considerar, tener en cuenta
+tener en cuenta|x||Considerar algo al decidir|considerar, tomar en cuenta
+ponerse de acuerdo|x||Llegar a pensar o decidir lo mismo|acordar, coincidir
+dar igual|x||No importar|no importar
+hacer caso|x||Poner atención u obedecer|obedecer, atender
+pasarla bien|x||En América, divertirse|divertirse, disfrutar

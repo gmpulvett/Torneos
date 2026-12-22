@@ -1,0 +1,234 @@
+# VERBOS (E-O)
+echar|v|tirar|basura,agua,sal,azúcar,tierra,gasolina|Hacer que algo vaya a parar a un sitio|poner, tirar, lanzar
+echar|v|expulsar|trabajo,casa,clase,fuera,jefe|Hacer salir a alguien de un lugar|expulsar, despedir, sacar
+educar|v||Enseñar a alguien y formar su manera de ser|enseñar, formar, instruir
+ejercer|v||Practicar una profesión o usar un derecho|practicar, desempeñar
+elaborar|v||Preparar algo con trabajo y cuidado|preparar, hacer, producir
+elegir|v||Tomar una opción entre varias|escoger, seleccionar, optar
+eliminar|v||Quitar algo o hacerlo desaparecer|quitar, borrar, suprimir
+empacar|v||Meter cosas en cajas o maletas|embalar, envolver
+empezar|v||Dar principio a algo|comenzar, iniciar, arrancar
+emplear|v|usar|tiempo,método,herramienta,palabra,recursos|Usar algo para un fin|usar, utilizar, aprovechar
+emplear|v|dar trabajo|personas,trabajadores,empresa,obreros|Dar trabajo a alguien|contratar
+empujar|v||Hacer fuerza contra algo para moverlo|impulsar, mover
+enamorar|v||Despertar amor en alguien|conquistar, cautivar, seducir
+encantar|v||Gustar muchísimo|fascinar, gustar, agradar
+encargar|v||Pedir que se haga o se traiga algo|pedir, ordenar, encomendar
+encender|v||Hacer que algo arda o que un aparato funcione|prender, conectar, activar
+encerrar|v||Meter en un lugar del que no se puede salir|recluir, aislar, guardar
+encontrar|v|dar con algo|llaves,trabajo,solución,casa,respuesta,lugar|Dar con lo que se buscaba|hallar, localizar, descubrir
+encontrar|v|verse con alguien|amigo,calle,nos,vernos,café|Coincidir o reunirse con alguien|reunirse, coincidir, ver
+enfermar|v||Perder la salud|
+enfrentar|v||Hacer frente a un problema o a un rival|afrontar, encarar, desafiar
+engañar|v||Hacer creer a alguien algo que no es verdad|mentir, estafar, burlar
+enojar|v||Causar enojo. Enojarse es ponerse bravo|molestar, irritar, disgustar
+enseñar|v|dar clases|matemáticas,niños,alumnos,escuela,inglés,clase,profesor|Hacer que alguien aprenda algo|instruir, educar, explicar
+enseñar|v|mostrar|foto,casa,camino,documento,me,te|Dejar ver algo|mostrar, indicar, exhibir
+ensuciar|v||Poner sucio|manchar
+entender|v||Tener clara una idea o lo que alguien dice|comprender, captar
+enterarse|v||Llegar a saber algo|saber, informarse, descubrir
+enterrar|v||Poner bajo tierra|sepultar
+entrar|v||Pasar de fuera adentro|ingresar, pasar, acceder
+entregar|v||Poner algo en manos de otro|dar, llevar, repartir
+entrenar|v||Prepararse o preparar a otros con práctica|practicar, preparar, ejercitar
+entretener|v||Hacer que el tiempo pase de manera agradable|divertir, distraer
+entrevistar|v||Hacer preguntas a alguien para conocer lo que sabe o piensa|interrogar, preguntar
+enviar|v||Hacer que algo llegue a otro lugar o persona|mandar, remitir, despachar
+envolver|v||Cubrir algo rodeándolo con papel o tela|empacar, cubrir, forrar
+equivocarse|v||Cometer un error|errar, fallar, confundirse
+escapar|v||Salir de un lugar donde se estaba encerrado o en peligro|huir, fugarse, evadirse
+escoger|v||Tomar una opción entre varias|elegir, seleccionar, preferir
+esconder|v||Poner algo donde no se vea|ocultar, guardar, tapar
+escribir|v||Poner palabras en papel o en una pantalla|redactar, anotar, apuntar
+escuchar|v||Poner atención a lo que se oye|oír, atender
+esperar|v|aguardar|autobús,bus,turno,cola,aquí,llegue,minuto|Quedarse en un sitio hasta que llegue alguien o pase algo|aguardar
+esperar|v|tener esperanza|que,ojalá,pronto,bien|Desear que algo pase y creer que pasará|confiar, desear
+establecer|v||Dejar algo fijo o fundarlo|fijar, fundar, crear
+estar|v||Hallarse en un lugar o de cierta manera|encontrarse, hallarse, permanecer
+estimar|v|calcular|costo,valor,precio,tiempo,cantidad|Calcular más o menos una cantidad|calcular, evaluar, valorar
+estimar|v|apreciar|amigo,te,mucho,persona|Sentir aprecio por alguien|apreciar, querer, respetar
+estirar|v||Hacer más largo algo tirando de sus extremos|alargar, extender, tensar
+estrenar|v||Usar o mostrar algo por primera vez|inaugurar
+estudiar|v||Dedicarse a aprender algo|aprender, repasar, analizar
+evaluar|v||Decidir qué valor o calidad tiene algo|valorar, calificar, examinar
+evitar|v||Hacer que algo no pase o apartarse de ello|impedir, prevenir, eludir
+exagerar|v||Hacer parecer algo más grande de lo que es|agrandar, inflar
+examinar|v||Mirar algo con mucho cuidado|revisar, analizar, estudiar
+exigir|v||Pedir algo con fuerza porque se tiene derecho|reclamar, demandar, requerir
+existir|v||Tener vida o ser real|vivir, haber
+explicar|v||Decir algo de manera que se entienda|aclarar, exponer, enseñar
+explorar|v||Recorrer un lugar para conocerlo|recorrer, investigar, examinar
+explotar|v|estallar|bomba,globo,tanque,llanta,gas|Reventar con ruido|estallar, reventar
+explotar|v|aprovechar|recursos,mina,negocio,trabajadores,tierra|Sacar provecho de algo o de alguien|aprovechar, usar
+exponer|v|explicar|tema,idea,trabajo,caso,clase|Explicar algo ante otros|explicar, presentar, plantear
+exponer|v|poner en riesgo|vida,sol,peligro,riesgo|Dejar sin protección|arriesgar
+expresar|v||Hacer saber con palabras o gestos lo que se piensa o se siente|decir, manifestar, comunicar
+extender|v||Hacer que algo ocupe más espacio o dure más|ampliar, alargar, estirar
+extrañar|v|echar de menos|te,mucho,familia,casa,país,mamá|Sentir la falta de alguien o de algo|añorar
+extrañar|v|parecer raro|me,raro,que,sorprende|Parecer raro|sorprender, asombrar
+fabricar|v||Hacer productos, sobre todo con máquinas|producir, elaborar, construir
+facilitar|v||Hacer más fácil, o darle algo a alguien|simplificar, proporcionar, dar
+fallar|v||No acertar o dejar de funcionar|errar, fracasar
+faltar|v|no haber|dinero,tiempo,sal,poco,mucho|No haber algo o haber menos de lo necesario|escasear
+faltar|v|no ir|clase,trabajo,escuela,reunión,cita|No ir a un sitio donde se debía estar|
+felicitar|v||Decirle a alguien que uno se alegra por algo bueno que le pasó|congratular
+festejar|v||Hacer una fiesta por algo|celebrar
+fijar|v||Dejar algo firme o decidir algo de manera definitiva|sujetar, asegurar, establecer
+filmar|v||Tomar imágenes en movimiento con una cámara|grabar, rodar
+firmar|v||Poner la firma en un papel|suscribir, rubricar
+formar|v||Dar forma a algo o hacer que exista|crear, constituir, componer
+fracasar|v||No conseguir lo que se buscaba|fallar
+frenar|v||Hacer que algo vaya más despacio o se pare|parar, detener, contener
+fumar|v||Aspirar y echar el humo del tabaco|
+funcionar|v||Hacer algo el trabajo para el que fue hecho|servir, andar, marchar
+ganar|v|vencer|partido,juego,carrera,premio,campeonato,elecciones|Quedar primero o vencer a otro|vencer, triunfar, derrotar
+ganar|v|recibir dinero|dinero,sueldo,plata,pesos,dólares,mes|Recibir dinero por un trabajo|cobrar, recibir, obtener
+garantizar|v||Dar la seguridad de que algo pasará|asegurar, prometer
+gastar|v||Usar el dinero u otra cosa hasta que se acaba|consumir, usar, invertir
+generar|v||Hacer que algo aparezca|producir, crear, causar
+girar|v|dar vueltas|rueda,trompo,tierra,cabeza|Moverse en círculo|rodar, rotar
+girar|v|cambiar de dirección|derecha,izquierda,esquina,calle|Cambiar de dirección|doblar, voltear, torcer
+golpear|v||Dar golpes|pegar, azotar, chocar
+gozar|v||Sentir placer o alegría|disfrutar
+grabar|v||Guardar imágenes o sonidos en un aparato|registrar, filmar
+graduarse|v||Terminar unos estudios y recibir el título|titularse, recibirse
+gritar|v||Hablar muy alto|chillar, vocear
+guardar|v|poner en su sitio|ropa,llaves,dinero,cajón,bolso,juguetes|Poner algo donde está seguro|meter, colocar
+guardar|v|conservar|secreto,recuerdo,archivo,documento,cambios|Tener algo sin perderlo|conservar, mantener, retener
+guiar|v||Mostrar el camino|orientar, dirigir, conducir
+gustar|v||Resultar agradable|agradar, encantar, atraer
+haber|v||Existir o estar en un sitio. También ayuda a formar tiempos como «he comido»|existir
+hablar|v||Decir palabras para comunicarse|conversar, charlar, platicar, dialogar
+hacer|v|fabricar|casa,mesa,pan,torta,comida,dibujo|Dar existencia a algo|crear, fabricar, elaborar, preparar
+hacer|v|llevar a cabo|tarea,trabajo,ejercicio,favor,deporte,algo|Llevar a cabo una acción|realizar, ejecutar, efectuar
+hallar|v||Dar con algo o con alguien|encontrar, descubrir, localizar
+herir|v||Causar una herida o un dolor|lastimar, lesionar, dañar
+hervir|v||Calentar un líquido hasta que hace burbujas|bullir, cocer
+huir|v||Irse rápido de un lugar por miedo o peligro|escapar, fugarse
+identificar|v||Reconocer quién es alguien o qué es algo|reconocer, distinguir
+ignorar|v|no hacer caso|me,te,mensajes,llamadas,consejo|No hacer caso de alguien o de algo|desatender, despreciar
+ignorar|v|no saber|motivo,causa,si,qué|No saber algo|desconocer
+iluminar|v||Dar luz|alumbrar, aclarar
+imaginar|v||Formar en la mente la imagen de algo|suponer, pensar, figurarse
+imitar|v||Hacer lo mismo que otro|copiar, remedar
+impedir|v||Hacer que algo no se pueda hacer|evitar, prohibir, bloquear
+implicar|v||Traer algo como consecuencia o meter a alguien en un asunto|suponer, significar, involucrar
+imponer|v||Obligar a aceptar algo|obligar, forzar, exigir
+importar|v|tener importancia|me,no,te,nada,mucho|Tener importancia para alguien|interesar
+importar|v|traer de otro país|productos,carros,mercancía,país,exterior|Traer productos de otro país|
+impresionar|v||Causar un efecto fuerte en el ánimo|asombrar, sorprender, conmover
+imprimir|v||Pasar un texto o una imagen al papel|estampar, publicar
+impulsar|v||Dar fuerza para que algo se mueva o avance|empujar, promover, estimular
+incluir|v||Poner algo dentro de un conjunto|contener, incorporar, abarcar
+indicar|v||Dar a entender o mostrar algo|señalar, mostrar, decir
+influir|v||Producir un efecto en alguien o en algo|afectar, pesar
+informar|v||Dar noticia de algo|avisar, comunicar, notificar
+ingresar|v||Entrar en un lugar o en un grupo|entrar, acceder
+iniciar|v||Dar principio a algo|empezar, comenzar, arrancar
+insistir|v||Repetir algo varias veces para conseguirlo|persistir, perseverar
+inspirar|v||Hacer nacer ideas o sentimientos en alguien|motivar, sugerir, animar
+instalar|v||Poner algo en su sitio para que funcione|colocar, montar, poner
+insultar|v||Decir palabras que ofenden|ofender, agraviar
+intentar|v||Hacer el esfuerzo de lograr algo|tratar, probar, procurar
+intercambiar|v||Dar una cosa y recibir otra|cambiar, canjear
+interesar|v||Despertar el deseo de saber o de tener algo|atraer, importar
+interpretar|v||Explicar el sentido de algo o representar un papel|explicar, entender, representar
+interrumpir|v||Cortar algo que se estaba haciendo o diciendo|cortar, suspender, detener
+intervenir|v||Tomar parte en un asunto|participar, mediar, actuar
+introducir|v||Meter una cosa dentro de otra|meter, insertar, incluir
+inventar|v||Crear algo que no existía|crear, idear
+invertir|v|dinero|dinero,plata,negocio,acciones,empresa,tiempo|Poner dinero o tiempo en algo esperando un beneficio|colocar, destinar
+invertir|v|dar la vuelta|orden,posición,papeles|Cambiar el orden o la posición de algo por el contrario|voltear, cambiar
+investigar|v||Buscar con cuidado para descubrir algo|indagar, averiguar, estudiar
+invitar|v||Pedirle a alguien que vaya a un lugar o pagarle algo|convidar
+ir|v||Moverse de un lugar a otro|acudir, dirigirse, marchar
+jalar|v||Hacer fuerza para traer algo hacia uno|halar, tirar, arrastrar
+jugar|v||Hacer algo para divertirse o participar en un deporte|divertirse, entretenerse
+juntar|v||Poner cosas o personas unas con otras|unir, reunir, agrupar
+jurar|v||Afirmar o prometer algo con toda seriedad|prometer, asegurar
+juzgar|v||Formar una opinión o decidir si alguien es culpable|opinar, valorar, sentenciar
+ladrar|v||Dar su voz el perro|
+lamentar|v||Sentir pena por algo|sentir, deplorar
+lanzar|v|tirar|pelota,piedra,balón,objeto|Hacer que algo salga con fuerza por el aire|tirar, arrojar, aventar
+lanzar|v|sacar al público|producto,disco,campaña,libro,película|Dar a conocer algo nuevo|presentar, publicar, estrenar
+lastimar|v||Causar un daño o un dolor|herir, dañar, lesionar
+lavar|v||Limpiar con agua|limpiar, enjuagar, asear
+leer|v||Pasar la vista por lo escrito y entenderlo|repasar, ojear
+levantar|v|poner arriba|mano,caja,peso,cabeza,bandera,brazo|Mover algo de abajo hacia arriba|alzar, subir, elevar
+levantar|v|de la cama|me,temprano,cama,mañana,hora|Dejar la cama. Se dice levantarse|despertar
+liberar|v||Dejar libre|soltar, librar, rescatar
+limitar|v||Poner un tope a algo|restringir, reducir, acotar
+limpiar|v||Quitar la suciedad|asear, lavar, barrer
+llamar|v|por teléfono|teléfono,celular,número,ayer,llámame|Comunicarse con alguien por teléfono|telefonear, marcar
+llamar|v|decir el nombre|nombre,me,se,cómo|Tener o dar un nombre|nombrar, denominar
+llamar|v|pedir que venga|médico,policía,mesero,atención,puerta|Decirle a alguien que venga o que atienda|avisar, convocar
+llegar|v||Terminar el camino hasta un lugar|arribar, venir, alcanzar
+llenar|v||Ocupar todo el espacio de algo|colmar, completar, cargar
+llevar|v|transportar|maleta,niños,escuela,carro,casa,comida,paquete|Hacer que algo o alguien vaya a otro lugar|transportar, trasladar, cargar
+llevar|v|ropa|camisa,vestido,lentes,sombrero,puesto,zapatos|Tener puesta una prenda|usar, vestir, portar
+llorar|v||Derramar lágrimas|sollozar, lagrimear
+llover|v||Caer agua de las nubes|lloviznar, diluviar
+localizar|v||Averiguar dónde está algo o alguien|encontrar, ubicar, hallar
+lograr|v||Llegar a tener o a hacer lo que se buscaba|conseguir, alcanzar, obtener
+luchar|v||Pelear o esforzarse mucho por algo|pelear, combatir, batallar
+madrugar|v||Levantarse muy temprano|
+maltratar|v||Tratar mal|abusar, golpear, dañar
+manchar|v||Dejar una marca de suciedad|ensuciar
+mandar|v|enviar|mensaje,carta,paquete,foto,correo,dinero|Hacer que algo llegue a otra persona o lugar|enviar, remitir, despachar
+mandar|v|dar órdenes|jefe,aquí,casa,órdenes,quién|Decir lo que otros tienen que hacer|ordenar, dirigir, gobernar
+manejar|v|un vehículo|carro,camión,moto,licencia,autobús,borracho|Llevar un vehículo|conducir, guiar
+manejar|v|dirigir|negocio,empresa,dinero,situación,equipo,programa|Dirigir o usar algo con las manos o con la cabeza|dirigir, administrar, controlar
+manifestar|v||Dar a conocer lo que se piensa o se siente|expresar, declarar, mostrar
+mantener|v|conservar|orden,calma,limpio,ritmo,contacto,peso|Hacer que algo siga como está|conservar, sostener, guardar
+mantener|v|pagar los gastos|familia,hijos,casa,padres|Dar lo necesario para vivir|sostener, alimentar
+marcar|v|poner una señal|página,ropa,lugar,casilla,respuesta|Poner una señal|señalar, indicar
+marcar|v|un número|número,teléfono,celular|Pulsar los números para llamar|llamar
+marcar|v|un gol|gol,punto,tanto|Conseguir un tanto en un deporte|anotar, convertir
+marchar|v||Caminar, o irse de un lugar|caminar, andar, partir
+matar|v||Quitar la vida|asesinar, eliminar
+medir|v||Averiguar el tamaño o la cantidad de algo|calcular, evaluar
+mejorar|v||Hacer o hacerse mejor|progresar, perfeccionar, avanzar
+mencionar|v||Nombrar a alguien o algo al hablar|nombrar, citar, aludir
+mentir|v||Decir algo que uno sabe que no es verdad|engañar, falsear
+merecer|v||Ser digno de un premio o de un castigo|ameritar, ganarse
+meter|v||Poner una cosa dentro de otra|introducir, poner, guardar
+mezclar|v||Juntar varias cosas hasta que quedan unidas|combinar, revolver, unir
+mirar|v||Dirigir la vista hacia algo|ver, observar, contemplar
+modificar|v||Hacer cambios en algo|cambiar, alterar, variar
+mojar|v||Hacer que el agua toque algo|empapar, humedecer, remojar
+molestar|v||Causar fastidio|fastidiar, incomodar, irritar
+montar|v|subirse|caballo,bicicleta,moto,bici|Subirse en un animal o en un vehículo|subir, cabalgar
+montar|v|armar|mueble,negocio,tienda,espectáculo,pieza|Poner las piezas de algo en su sitio o preparar un negocio|armar, instalar, organizar
+morder|v||Apretar con los dientes|mordisquear
+morir|v||Dejar de vivir|fallecer, perecer
+mostrar|v||Poner algo a la vista|enseñar, exhibir, presentar
+motivar|v||Dar ganas de hacer algo|animar, estimular, impulsar
+mover|v||Cambiar algo de lugar o de posición|desplazar, trasladar, menear
+mudarse|v||Irse a vivir a otra casa o a otra ciudad|trasladarse, cambiarse
+nacer|v||Venir al mundo|brotar, surgir
+nadar|v||Avanzar en el agua moviendo el cuerpo|bracear
+narrar|v||Decir lo que pasó|contar, relatar
+necesitar|v||Tener necesidad de algo|requerir, precisar
+negar|v||Decir que algo no es verdad o no dar lo que se pide|rechazar, desmentir, rehusar
+negociar|v||Tratar un asunto para llegar a un acuerdo|pactar, tratar, acordar
+nombrar|v||Decir el nombre de alguien o darle un cargo|mencionar, designar, citar
+notar|v||Darse cuenta de algo|percibir, advertir, observar
+obedecer|v||Hacer lo que otro manda|acatar, cumplir
+obligar|v||Hacer que alguien haga algo aunque no quiera|forzar, exigir, imponer
+observar|v||Mirar con atención|mirar, contemplar, examinar
+obtener|v||Llegar a tener algo|conseguir, lograr, alcanzar
+ocultar|v||Poner algo donde no se vea o no decirlo|esconder, tapar, callar
+ocupar|v|llenar un espacio|espacio,lugar,asiento,casa,puesto|Estar en un espacio o llenarlo|llenar, habitar, tomar
+ocupar|v|necesitar|ayuda,dinero,ocupo|En México y Centroamérica, necesitar|necesitar, requerir
+ocurrir|v||Pasar algo|suceder, pasar, acontecer
+odiar|v||Sentir un rechazo muy fuerte|detestar, aborrecer
+ofender|v||Hacer o decir algo que hiere a otro|insultar, agraviar, herir
+ofrecer|v||Decir que se está dispuesto a dar algo|brindar, dar, proponer
+oír|v||Percibir los sonidos|escuchar, percibir
+oler|v||Percibir los olores o echar olor|olfatear
+olvidar|v||Dejar de tener algo en la memoria|descuidar, omitir
+opinar|v||Decir lo que uno piensa de algo|pensar, creer, considerar
+ordenar|v|poner en orden|cuarto,papeles,ropa,libros,escritorio|Poner cada cosa en su sitio|organizar, arreglar, acomodar
+ordenar|v|mandar|jefe,general,que,juez|Mandar que se haga algo|mandar, disponer, exigir
+ordenar|v|pedir comida|comida,pizza,restaurante,menú|Pedir algo en un restaurante o por encargo|pedir, encargar
+organizar|v||Preparar algo y disponer cómo se hará|planear, preparar, ordenar

@@ -1,0 +1,151 @@
+# TECNOLOGÍA Y VIDA DE HOY
+internet|n||Red mundial que conecta computadoras y teléfonos|red, web
+wifi|n||Conexión a internet sin cables|
+web|n||Conjunto de páginas de internet|internet, red
+página web|n||Documento de internet que se ve con un navegador|sitio, página
+sitio web|n||Conjunto de páginas de internet de una misma persona o empresa|página, portal
+navegador|n||Programa para ver páginas de internet|explorador
+buscador|n||Página de internet que encuentra otras páginas|
+enlace|n||Texto o botón que lleva a otra página de internet|link, vínculo
+link|n||Texto o botón que lleva a otra página de internet|enlace, vínculo
+aplicación|n|programa|celular,teléfono,descargar,instalar,abrir|Programa para el teléfono o la computadora|app, programa
+aplicación|n|uso|de,ley,crema,norma|Hecho de aplicar algo|uso, empleo
+app|n||Programa para el teléfono|aplicación
+programa|n|de computadora|computadora,instalar,abrir,descargar|Conjunto de instrucciones que hace funcionar una computadora|aplicación, software
+software|n||Conjunto de programas de una computadora|programas
+archivo|n||Documento guardado en una computadora o un teléfono|fichero, documento
+carpeta|n||Lugar de la computadora donde se guardan archivos, o cubierta para papeles|directorio, fólder
+contraseña|n||Palabra secreta para entrar a una cuenta|clave, password
+clave|n|contraseña|correo,cuenta,banco,olvidé,cambiar|Palabra secreta para entrar a una cuenta|contraseña
+clave|n|lo principal|del,éxito,la,es,punto|Lo más importante para entender o lograr algo|secreto, base
+usuario|n||Persona que usa un servicio, o nombre con que entra a una cuenta|
+cuenta|n|de internet|correo,usuario,contraseña,crear,instagram,red|Registro personal para usar un servicio de internet|perfil
+perfil|n||Página con los datos de una persona en una red social|cuenta
+correo electrónico|n||Mensaje que se envía por internet, o dirección para recibirlo|email, correo
+email|n||Mensaje que se envía por internet|correo
+mensaje|n|de texto|mandar,escribir,whatsapp,celular,audio|Texto corto que se envía por teléfono|texto
+chat|n||Conversación escrita por internet|conversación
+chatear|v||Conversar por escrito por internet|escribirse, conversar
+red social|n||Página de internet donde la gente comparte mensajes, fotos y videos|
+publicación|n||Texto, foto o video que se pone en una red social|post, entrada
+seguidor|n||Persona que sigue a otra en una red social|fan
+compartir|v|en internet|foto,enlace,video,publicación,pantalla|Enviar a otros algo que se ve en internet|reenviar, publicar
+reenviar|v||Enviar a otra persona un mensaje recibido|
+descargar|v|bajar|archivo,aplicación,foto,video|Copiar algo de internet al teléfono|bajar
+subir|v|publicar|foto,video,historia,redes|Poner un archivo en internet|publicar, cargar
+instalar|v|un programa|aplicación,programa,celular,computadora|Poner un programa en el teléfono o la computadora|
+actualizar|v|un programa|aplicación,teléfono,sistema,versión|Poner la versión más nueva de un programa|
+reiniciar|v||Apagar y volver a encender un aparato|
+bloquear|v||Impedir el paso, el uso o el contacto|impedir, cerrar, obstruir
+desbloquear|v||Quitar un bloqueo|abrir, liberar
+borrar|v|eliminar|mensaje,foto,archivo,contacto,chat|Quitar algo guardado|eliminar, suprimir
+copiar|v|texto|texto,pegar,enlace,mensaje|Guardar un texto para ponerlo en otro lugar|duplicar
+pegar|v|texto|texto,copiar,enlace,mensaje,aquí|Poner en un lugar el texto copiado|
+pulsar|v||Apretar un botón o una tecla|presionar, oprimir, tocar
+tocar|v|la pantalla|pantalla,botón,dos,veces|Poner el dedo sobre la pantalla|pulsar, presionar
+deslizar|v||Pasar el dedo por la pantalla|arrastrar
+escanear|v||Pasar un documento o una imagen a la computadora o al teléfono|digitalizar
+imprimir|v|un documento|documento,hoja,impresora,copia|Pasar un texto o una imagen al papel|
+grabar|v|audio o video|audio,video,voz,nota,pantalla|Guardar sonido o imagen|registrar
+dictar|v||Decir algo en voz alta para que otro, o un aparato, lo escriba|
+dictado|n||Hecho de decir un texto para que se escriba|
+pantalla|n|de un aparato|celular,teléfono,computadora,tocar,rota|Parte de un aparato donde se ven las imágenes|monitor
+teclado|n||Conjunto de teclas para escribir|
+tecla|n||Cada pieza que se pulsa en un teclado|botón
+ratón|n|de computadora|computadora,clic,mover,inalámbrico|Aparato que se mueve con la mano para manejar la computadora|mouse
+botón|n||Pieza o dibujo que se pulsa para hacer funcionar algo|tecla
+micrófono|n||Aparato que recoge el sonido|
+altavoz|n||Aparato que hace sonar el audio|parlante, bocina, corneta
+parlante|n||En América: aparato que hace sonar el audio|altavoz, bocina, corneta
+audífonos|n||Aparatos que se ponen en los oídos para escuchar|auriculares, cascos
+auriculares|n||Aparatos que se ponen en los oídos para escuchar|audífonos, cascos
+cargador|n||Aparato que carga la batería|
+batería|n||Pieza que guarda la energía de un aparato|pila
+pila|n||Pieza pequeña que da energía a un aparato|batería
+cable|n||Hilo de metal cubierto que lleva electricidad o datos|
+enchufe|n||Pieza donde se conecta un aparato a la corriente|tomacorriente
+memoria|n|de un aparato|celular,llena,espacio,tarjeta,gigas|Parte de un aparato donde se guardan los datos|almacenamiento
+nube|n|de internet|guardar,archivos,fotos,copia,subir|Servicio de internet donde se guardan archivos|
+copia de seguridad|n||Copia de los datos que se guarda por si se pierden|respaldo
+respaldo|n||Copia de los datos por si se pierden, o apoyo que se da a alguien|copia, apoyo
+virus|n||Programa que daña una computadora, o microbio que causa enfermedades|
+notificación|n||Aviso que da el teléfono cuando llega algo|aviso, alerta
+alarma|n||Sonido que avisa de un peligro o de una hora|aviso, alerta
+captura de pantalla|n||Imagen de lo que se ve en la pantalla|pantallazo
+pantallazo|n||Imagen de lo que se ve en la pantalla|captura
+selfi|n||Foto que uno se toma a sí mismo|autofoto
+emoji|n||Dibujo pequeño que se pone en los mensajes|emoticono
+videollamada|n||Llamada en la que las personas se ven|
+audio|n||Sonido grabado, o mensaje de voz|grabación
+nota de voz|n||Mensaje de voz grabado|audio
+pódcast|n||Programa de audio que se escucha por internet|
+streaming|n||Manera de ver o escuchar algo por internet sin descargarlo|transmisión
+transmisión|n||Hecho de enviar imagen o sonido para que otros lo reciban|emisión
+en vivo|x||En el mismo momento en que pasa|en directo
+en línea|x||Conectado a internet|conectado
+conexión|n||Unión entre dos cosas, o acceso a internet|enlace, unión
+señal|n|del teléfono|no,hay,celular,buena,mala,wifi|Onda que permite que funcione el teléfono o el internet|cobertura
+datos|n||Información, o servicio de internet del teléfono|información
+saldo|n||Dinero que queda en una cuenta o en el teléfono|
+recarga|n||Hecho de poner saldo o energía|
+transferencia|n||Envío de dinero de una cuenta a otra|giro, traspaso
+pago móvil|n||En Venezuela: pago que se hace con el teléfono de un banco a otro|
+tarjeta de crédito|n||Tarjeta para comprar y pagar después|
+tarjeta de débito|n||Tarjeta que paga con el dinero de la cuenta|
+cajero automático|n||Máquina para sacar dinero del banco|cajero
+factura|n||Papel que detalla lo comprado y lo que cuesta|recibo, cuenta
+recibo|n||Papel que prueba que se pagó algo|comprobante, factura
+comprobante|n||Papel o imagen que prueba un pago|recibo
+código|n||Conjunto de números o letras que sirve de clave|clave
+código qr|n||Cuadro de puntos que el teléfono lee con la cámara|
+ubicación|n||Lugar donde está algo o alguien|localización, posición, lugar
+mapa|n||Dibujo que representa un lugar|plano
+gps|n||Sistema que dice dónde se está por medio de satélites|localizador
+pedido|n|compra|llegar,entregar,hacer,internet,domicilio|Compra que se encarga para que la lleven|encargo, orden
+envío|n||Hecho de mandar algo a un lugar|entrega, despacho
+entrega|n||Hecho de poner algo en manos de alguien|reparto, envío
+domicilio|n||Casa donde vive alguien. A domicilio: llevado hasta la casa|dirección, casa
+suscripción|n||Pago que se hace cada cierto tiempo por un servicio|abono
+plan|n|del teléfono|celular,datos,mensual,pagar,contratar|Servicio de teléfono que se paga cada mes|
+teletrabajo|n||Trabajo que se hace desde la casa por internet|trabajo remoto
+reunión virtual|n||Reunión que se hace por internet|videoconferencia
+inteligencia artificial|n||Programas que hacen tareas que parecen propias de la mente humana|
+robot|n||Máquina que hace sola ciertos trabajos|autómata
+dron|n||Aparato pequeño que vuela sin piloto|
+algoritmo|n||Serie ordenada de pasos para resolver un problema|procedimiento
+base de datos|n||Conjunto ordenado de datos guardados en una computadora|
+hoja de cálculo|n||Programa para hacer cuentas en tablas|
+documento|n|archivo|word,pdf,abrir,guardar,enviar|Archivo con texto|archivo
+impresora|n||Máquina que pasa textos e imágenes al papel|
+tableta|n||Aparato de pantalla grande que se maneja con el dedo|tablet
+televisor|n||Aparato en el que se ve la televisión|televisión, tele
+control remoto|n||Aparato para manejar a distancia el televisor u otro equipo|mando, control
+aire acondicionado|n||Aparato que enfría el aire de un lugar|
+microondas|n||Horno que calienta rápido la comida|
+lavadora|n||Máquina para lavar la ropa|
+pandemia|n||Enfermedad que se extiende por muchos países|epidemia
+cuarentena|n||Tiempo en que alguien no sale para no contagiar|aislamiento
+vacuna|n||Sustancia que se da para no enfermarse de algo|
+mascarilla|n||Pieza que cubre la boca y la nariz|tapabocas, cubrebocas, barbijo
+tapabocas|n||En Colombia y Venezuela: mascarilla|mascarilla, cubrebocas
+reciclar|v||Volver a usar un material|reutilizar
+medio ambiente|n||Conjunto de la naturaleza que nos rodea|naturaleza, entorno
+cambio climático|n||Cambio del clima de la Tierra por causa de la actividad humana|
+emprendedor|n||Persona que empieza negocios propios|empresario
+emprendimiento|n||Negocio que alguien empieza por su cuenta|negocio, proyecto
+currículum|n||Documento con los estudios y trabajos de una persona|hoja de vida
+hoja de vida|n||En varios países de América: currículum|currículum
+entrevista de trabajo|n||Conversación para decidir si se contrata a alguien|
+pasantía|n||Tiempo de práctica en una empresa mientras se estudia|práctica
+remesa|n||Dinero que alguien envía a su familia desde otro país|envío, giro
+migrante|n||Persona que se va a vivir a otro lugar|emigrante, inmigrante
+emigrar|v||Irse a vivir a otro país|migrar
+visa|n||Permiso para entrar a un país|visado
+trámite|n||Cada paso que hay que dar para resolver un asunto oficial|gestión, diligencia
+diligencia|n||En América: trámite o mandado|trámite, gestión, mandado
+mandado|n||Compra o encargo pequeño|encargo, recado
+cita médica|n||Hora acordada para ver al médico|consulta
+consulta|n||Pregunta que se hace para saber algo, o visita al médico|pregunta, cita
+receta|n|del médico|médico,doctor,farmacia,medicina|Papel donde el médico escribe las medicinas|récipe, fórmula
+receta|n|de cocina|cocina,torta,preparar,ingredientes|Explicación de cómo se prepara una comida|fórmula
+seguro|n||Contrato que paga los daños si pasa algo|póliza

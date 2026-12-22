@@ -1,0 +1,252 @@
+# PALABRAS DE AMÉRICA (de uso corriente en uno o varios países)
+chévere|a||En Venezuela, Colombia y el Caribe: muy bueno o agradable|bueno, excelente, agradable
+bacano|a||En Colombia: muy bueno o agradable|chévere, bueno, excelente
+chido|a||En México: muy bueno o bonito|bueno, bonito, chévere
+padre|a||En México: muy bueno o bonito|bueno, chido, estupendo
+macanudo|a||En Argentina y Uruguay: muy bueno o simpático|bueno, estupendo
+copado|a||En Argentina: muy bueno o entretenido|bueno, genial
+pana|n||En Venezuela y otros países: amigo de confianza|amigo, compañero
+chamo|n||En Venezuela: niño o muchacho|muchacho, joven, niño
+chavo|n||En México: niño o muchacho|muchacho, joven, niño
+pibe|n||En Argentina: niño o muchacho|muchacho, niño, chico
+chico|n||Niño o muchacho|muchacho, niño, joven
+pelado|n||En Colombia: niño o muchacho|muchacho, niño
+guagua|n|autobús|subir,tomar,parada,esperar,pasaje|En el Caribe: autobús|autobús, bus
+guagua|n|niño pequeño|bebé,llora,mi,cargar|En Chile, Ecuador y Perú: bebé|bebé, niño
+güero|a||En México: de pelo o piel claros|rubio, claro
+catire|a||En Venezuela: de pelo rubio|rubio
+vaina|n||En Venezuela, Colombia y el Caribe: cosa o asunto cualquiera, a veces molesto|cosa, asunto, problema
+broma|n|cosa|esa,qué,pásame,una|En Venezuela: cosa o asunto cualquiera|cosa, vaina
+chamba|n||En México, Perú y otros países: trabajo|trabajo, empleo
+laburo|n||En Argentina y Uruguay: trabajo|trabajo, empleo
+camello|n|trabajo|tengo,mucho,buscar,conseguir|En Colombia y Ecuador: trabajo|trabajo, empleo
+lana|n|dinero|tengo,no,mucha,ganar,prestar|En México: dinero|dinero, plata
+guita|n||En Argentina y Uruguay: dinero|dinero, plata
+real|n||En Venezuela, en plural: dinero|dinero, plata
+bolívar|n||Moneda de Venezuela|
+sol|n|moneda|soles,cuesta,peruanos|Moneda del Perú|
+quetzal|n||Moneda de Guatemala, y ave de Centroamérica|
+arepa|n||Pan redondo de maíz, típico de Venezuela y Colombia|
+empanada|n||Masa rellena de carne, queso u otra cosa, frita o al horno|
+tamal|n||Masa de maíz rellena, envuelta en hojas y cocida|
+hallaca|n||Plato navideño de Venezuela: masa de maíz rellena de guiso, envuelta en hojas de plátano|
+taco|n||Tortilla de maíz doblada con relleno, típica de México|
+tortilla|n||En México y Centroamérica: pan plano y redondo de maíz o de trigo|
+cambur|n||En Venezuela: banana|banana, plátano, guineo
+banana|n||Fruta alargada de cáscara amarilla|plátano, cambur, guineo, banano
+guineo|n||En el Caribe y Ecuador: banana|banana, plátano
+caraota|n||En Venezuela: frijol|frijol, poroto, habichuela
+frijol|n||Semilla comestible que se cocina en granos|poroto, caraota, habichuela
+poroto|n||En Argentina, Chile y Uruguay: frijol|frijol, caraota
+papa|n||Raíz comestible que se cocina frita, hervida o en puré|patata
+choclo|n||En Sudamérica: mazorca de maíz tierno|elote, jojoto, mazorca
+elote|n||En México y Centroamérica: mazorca de maíz tierno|choclo, jojoto, mazorca
+jojoto|n||En Venezuela: mazorca de maíz tierno|choclo, elote, mazorca
+aguacate|n||Fruto verde de carne suave y semilla grande|palta
+palta|n||En Chile, Perú y Argentina: aguacate|aguacate
+jugo|n||Líquido que se saca de las frutas|zumo
+durazno|n||Fruta redonda de piel suave y hueso duro|melocotón
+frutilla|n||En Sudamérica: fresa|fresa
+fresa|n||Fruta pequeña, roja y dulce|frutilla
+ají|n||Fruto picante que se usa para dar sabor|chile, pimiento
+chile|n||En México y Centroamérica: fruto picante|ají, pimiento
+maní|n||Semilla que se come tostada|cacahuate
+cacahuate|n||En México: maní|maní
+torta|n||En buena parte de América: pastel dulce|pastel, bizcocho, ponqué
+cotufa|n||En Venezuela: palomitas de maíz|palomitas, pochoclo, canchita
+refresco|n||Bebida dulce con gas|gaseosa, soda
+gaseosa|n||Bebida dulce con gas|refresco, soda
+tinto|n||En Colombia: café negro|café
+mate|n||Bebida de hierbas típica de Argentina, Uruguay y Paraguay|
+nevera|n||Aparato que mantiene fríos los alimentos|refrigerador, heladera, refrigeradora
+refrigerador|n||Aparato que mantiene fríos los alimentos|nevera, heladera
+heladera|n||En Argentina y Uruguay: nevera|nevera, refrigerador
+estufa|n||En México y Colombia: aparato para cocinar|cocina
+licuadora|n||Aparato de cocina para moler y mezclar alimentos|
+closet|n||Mueble o hueco en la pared para guardar ropa|armario, ropero
+cobija|n||Tela gruesa para abrigarse en la cama|manta, frazada
+frazada|n||Tela gruesa para abrigarse en la cama|manta, cobija
+alberca|n||En México: piscina|piscina, pileta
+pileta|n||En Argentina: piscina|piscina, alberca
+piscina|n||Depósito grande de agua para nadar|alberca, pileta
+cuadra|n||Espacio de una calle entre dos esquinas|manzana
+vereda|n||En Sudamérica: orilla de la calle por donde camina la gente|acera, banqueta
+banqueta|n||En México: orilla de la calle por donde camina la gente|acera, vereda
+acera|n||Orilla de la calle por donde camina la gente|vereda, banqueta
+departamento|n||Vivienda dentro de un edificio|apartamento
+apartamento|n||Vivienda dentro de un edificio|departamento
+rancho|n||En Venezuela, casa muy pobre. En México, finca del campo|finca
+finca|n||Terreno en el campo, con casa|hacienda, rancho, granja
+chacra|n||En Sudamérica: terreno pequeño de cultivo|finca, granja
+carro|n|automóvil|manejar,comprar,nuevo,estacionar|En casi toda América: automóvil|auto, automóvil
+camioneta|n||Vehículo más grande que un carro, para carga o pasajeros|
+buseta|n||En Colombia, Venezuela y Ecuador: autobús pequeño|autobús, bus
+colectivo|n||En Argentina: autobús|autobús, bus
+camión|n|autobús|tomar,pasaje,parada|En México: autobús|autobús, bus
+micro|n||En Chile: autobús|autobús, bus
+ómnibus|n||Autobús|autobús, bus
+bus|n||Autobús|autobús
+metro|n||Tren de ciudad que va casi siempre bajo tierra|subterráneo, subte
+subte|n||En Argentina: tren de ciudad que va bajo tierra|metro, subterráneo
+llanta|n||En América: rueda de goma del carro|caucho, neumático, goma
+caucho|n||En Venezuela: llanta|llanta, neumático
+cajuela|n||En México: maletero del carro|maletero, maleta, baúl
+maletero|n||Parte del carro donde se llevan las maletas|baúl, cajuela, maleta
+estacionamiento|n||Lugar para dejar los carros|parqueadero, parqueo
+parqueadero|n||En Colombia y Ecuador: estacionamiento|estacionamiento, parqueo
+estacionar|v||Dejar el carro en un lugar|parquear, aparcar
+parquear|v||Dejar el carro en un lugar|estacionar
+gasolina|n||Combustible de los carros|nafta, bencina
+nafta|n||En Argentina y Uruguay: gasolina|gasolina
+semáforo|n||Aparato de luces que ordena el paso de los carros|
+licencia|n||Documento que permite manejar|permiso
+celular|n|teléfono|llamar,mensaje,cargar,número|En América: teléfono que se lleva encima|teléfono, móvil
+computador|n||En Colombia y Chile: computadora|computadora
+laptop|n||Computadora portátil|portátil
+lentes|n||Cristales con montura para ver mejor|anteojos, gafas, espejuelos
+anteojos|n||Cristales con montura para ver mejor|lentes, gafas
+espejuelos|n||En Cuba y Puerto Rico: lentes|lentes, anteojos
+zarcillo|n||En Venezuela: adorno que se lleva en la oreja|arete, pendiente, aro
+arete|n||Adorno que se lleva en la oreja|zarcillo, aro, pendiente
+franela|n||En Venezuela: camiseta|camiseta, playera, remera
+playera|n||En México: camiseta|camiseta, franela
+remera|n||En Argentina: camiseta|camiseta, franela
+camiseta|n||Prenda sin cuello ni botones que cubre el cuerpo|franela, playera, remera
+polera|n||En Chile: camiseta|camiseta
+chaqueta|n||Prenda de abrigo con mangas, abierta por delante|chamarra, campera, saco
+chamarra|n||En México: chaqueta|chaqueta, campera
+campera|n||En Argentina: chaqueta|chaqueta, chamarra
+saco|n||En América: chaqueta de vestir|chaqueta
+suéter|n||Prenda de punto para abrigar el cuerpo|pulóver, buzo, chompa
+chompa|n||En Perú, Bolivia y Ecuador: suéter|suéter
+medias|n||Prenda que cubre el pie y parte de la pierna|calcetines
+calcetín|n||Prenda que cubre el pie|media
+falda|n||Prenda de mujer que cae de la cintura hacia abajo|pollera
+pollera|n||En Sudamérica: falda|falda
+blue jean|n||Pantalón de tela azul resistente|jean, vaquero, mezclilla
+tenis|n||Zapatos deportivos|zapatillas, championes
+cholas|n||En Venezuela: sandalias sencillas|chanclas, sandalias, chancletas
+chancla|n||Sandalia sencilla sin talón|chancleta, sandalia
+cartera|n|bolso|mujer,guardar,llevar,dentro|En América: bolso de mujer|bolso
+morral|n||Bolsa que se lleva a la espalda|mochila, bulto
+mochila|n||Bolsa que se lleva a la espalda|morral
+valija|n||En Argentina y Uruguay: maleta|maleta
+boleto|n||Papel que da derecho a viajar o a entrar|pasaje, entrada, tiquete
+tiquete|n||En Colombia y Centroamérica: boleto|boleto, pasaje
+estampilla|n||Papel pequeño que se pega en las cartas para pagar el envío|sello, timbre
+plomero|n||Persona que arregla tuberías|fontanero, gasfitero
+mesero|n||Persona que atiende las mesas en un restaurante|mesonero, camarero, mozo
+mesonero|n||En Venezuela: mesero|mesero, camarero
+mozo|n||En Argentina y otros países: mesero|mesero, camarero
+chofer|n||Persona que maneja un vehículo|conductor
+licenciado|n||Persona con título universitario|profesional, graduado
+bachiller|n||Persona que terminó la secundaria|
+liceo|n||En Venezuela, Chile y Uruguay: escuela secundaria|colegio, secundaria
+kínder|n||Escuela para niños pequeños|preescolar, jardín
+maestra|n||Mujer que enseña|profesora, docente
+tarea|n|de la escuela|hacer,escuela,maestra,matemáticas|Trabajo que la escuela manda para la casa|deberes
+pizarrón|n||Tabla grande en la que se escribe en clase|pizarra, tablero
+borrador|n||Objeto para borrar|goma
+lapicero|n||Instrumento con tinta para escribir|bolígrafo, lapicera, pluma, esfero
+bolígrafo|n||Instrumento con tinta para escribir|lapicero, pluma, lapicera
+engrapadora|n||Aparato que une papeles con grapas|grapadora, abrochadora
+cédula|n||Documento de identidad en varios países de América|identificación
+planilla|n||Formulario para llenar|formulario, forma
+cheque|n||Papel con el que se manda pagar dinero de una cuenta|
+quincena|n||Pago que se recibe cada quince días|sueldo, pago
+aguinaldo|n||Pago extra o regalo de Navidad|bono
+propina|n||Dinero que se da de más por un servicio|
+vuelto|n||Dinero que devuelven al pagar con más de lo que cuesta|cambio, vuelta
+sencillo|n||Dinero en monedas o billetes pequeños|cambio, suelto, menudo
+chance|n||En América: oportunidad|oportunidad, ocasión
+apuro|n||Prisa, o situación difícil|prisa, urgencia, aprieto
+afán|n||En Colombia: prisa. En general: mucho empeño|prisa, apuro, empeño
+flojera|n||Falta de ganas de hacer algo|pereza
+pereza|n||Falta de ganas de hacer algo|flojera, desgano
+bronca|n||Enojo, o pelea|rabia, enojo, pelea
+arrechera|n||En Venezuela: rabia muy grande. Es palabra vulgar|rabia, enojo
+berrinche|n||Enojo con llanto, sobre todo de un niño|rabieta, pataleta
+relajo|n||Desorden con ruido o falta de seriedad|desorden, alboroto
+bochinche|n||Ruido y desorden de gente|alboroto, escándalo, relajo
+rumba|n||Fiesta con baile|fiesta, parranda
+parranda|n||Fiesta con música y baile|fiesta, rumba, farra
+pachanga|n||Fiesta alegre y ruidosa|fiesta, rumba
+farra|n||Fiesta con mucha diversión|fiesta, parranda
+ratón|n|malestar|tengo,amanecí,bebí,tomé|En Venezuela: malestar del día después de beber|resaca, guayabo, cruda
+cruda|n||En México: malestar del día después de beber|resaca, ratón, guayabo
+guayabo|n||En Colombia: malestar del día después de beber|resaca, ratón, cruda
+trago|n||Bebida con alcohol|copa, bebida
+chela|n||En México, Perú y otros países: cerveza|cerveza, birra
+birra|n||En Argentina y Venezuela: cerveza|cerveza
+piropo|n||Palabras bonitas que se dicen a alguien por su aspecto|halago, cumplido
+chisme|n||Noticia, cierta o falsa, que se cuenta de otra persona|rumor, cuento
+chismoso|a||Que cuenta cosas de los demás|entrometido, metiche
+metiche|a||Que se mete en lo que no le importa|entrometido, chismoso
+tacaño|a|que no gasta|con,dinero,muy,es|Que no le gusta gastar|pichirre, avaro, codo
+pichirre|a||En Venezuela: tacaño|tacaño, avaro
+fresa|a||En México: persona presumida, de familia con dinero|presumido, sifrino
+sifrino|a||En Venezuela: persona presumida, de familia con dinero|presumido, fresa, cheto
+cheto|a||En Argentina: persona presumida, de familia con dinero|presumido, sifrino
+arrecho|a||En Venezuela: muy enojado, o muy bueno. Es palabra vulgar|enojado, furioso
+bobo|a||Que tiene poco entendimiento o hace tonterías|tonto, necio
+pendejo|a||En buena parte de América: tonto. Es palabra vulgar|tonto, bobo
+gafo|a||En Venezuela: tonto|tonto, bobo
+flaco|n||En varios países, manera amistosa de llamar a alguien|amigo
+gordo|n||En varios países, manera cariñosa de llamar a alguien|
+viejo|n||En América, manera cariñosa de llamar al padre o a un amigo|papá, amigo
+mijo|n||Manera cariñosa de decir «mi hijo»|hijo
+compadre|n||Padrino del hijo de uno, o amigo muy cercano|amigo
+comadre|n||Madrina del hijo de uno, o amiga muy cercana|amiga
+cuate|n||En México: amigo|amigo, compañero
+parcero|n||En Colombia: amigo|amigo, compañero
+enamorado|n||Persona que quiere a otra o es su pareja|novio, pareja
+apurarse|v||En América: darse prisa|apresurarse, correr
+pararse|v||En América: ponerse de pie|levantarse
+platicar|v|conversar|con,rato,amigos|En México y Centroamérica: conversar|conversar, charlar, hablar
+chequear|v||Revisar algo|revisar, comprobar, verificar
+rentar|v|alquilar|casa,carro,departamento|En México y otros países: alquilar|alquilar, arrendar
+botar|v|tirar|basura,ropa,papel|En América: tirar algo|tirar, desechar
+halar|v||Hacer fuerza para traer algo hacia uno|jalar, tirar
+empujar|v|mover|puerta,carro,fuerte|Hacer fuerza contra algo para moverlo|impulsar
+agarrar|v|tomar|mano,bus,taxi,fuerte|En América: tomar o coger|tomar, coger
+enojarse|v||Ponerse bravo|molestarse, enfadarse, disgustarse
+pelear|v|discutir|con,novia,novio,hermano|Enfrentarse con golpes o palabras|discutir, reñir
+regañar|v|reprender|mamá,maestra,me,jefe|Llamar la atención a alguien por algo mal hecho|reprender, retar
+retar|v||En Argentina y Chile: regañar. En general: desafiar|regañar, desafiar
+chambear|v||En México y Perú: trabajar|trabajar
+laburar|v||En Argentina y Uruguay: trabajar|trabajar
+camellar|v||En Colombia y Ecuador: trabajar|trabajar
+rumbear|v||En Colombia y Venezuela: ir de fiesta|festejar, bailar
+vacilar|v||En varios países: bromear o divertirse|bromear, divertirse
+fregar|v||En América: molestar. También, lavar restregando|molestar, fastidiar, lavar
+fastidiar|v||Causar molestia o aburrimiento|molestar, aburrir, incomodar
+cachar|v||En varios países: atrapar, o darse cuenta de algo|atrapar, pillar, entender
+pillar|v||Atrapar a alguien en algo|atrapar, sorprender, agarrar
+trancar|v||Cerrar con llave o con tranca|cerrar, atrancar
+alistar|v||Dejar algo o a alguien listo|preparar
+alistarse|v||Prepararse|prepararse, arreglarse
+demorarse|v||Tardar|tardar, retrasarse
+devolverse|v||En América: volver al lugar de donde se salió|regresar, volver
+voltearse|v||Darse la vuelta|girarse, volverse
+antojarse|v||Tener de pronto ganas de algo|apetecer, provocar
+provocar|v|apetecer|me,te,qué,helado,café,comer|En Venezuela, Colombia y Perú: apetecer|apetecer, antojarse
+amanecer|v||Empezar el día, o estar de cierta manera al despertar|
+anochecer|v||Empezar la noche|oscurecer
+ahorita|r|pronto|voy,vengo,lo,hago|En América: ahora mismo o dentro de un rato|ahora, ya
+acá|r|aquí|ven,para,estoy|En este lugar|aquí
+bien|r|muy|bueno,bonito,lejos,caro,rico|En América, delante de un adjetivo: muy|muy, bastante
+medio|r||Un poco, no del todo|algo, un poco
+harto|r||En México, Chile y otros países: mucho|mucho, bastante
+qué pena|x||En Colombia y Venezuela: expresión para disculparse|disculpa, perdón
+a la orden|x||Expresión de cortesía para ofrecer ayuda o responder a las gracias|con gusto, de nada
+con gusto|x||Expresión de cortesía para aceptar un pedido o responder a las gracias|de nada, a la orden
+qué tal|x||Saludo informal|cómo estás, hola
+nos vemos|x||Despedida informal|hasta luego, chao
+ni modo|x||En México y Centroamérica: no hay remedio|qué se le va a hacer
+órale|x||En México: expresión de acuerdo o de ánimo|vamos, de acuerdo
+dale|x||En Argentina, Venezuela y otros países: expresión de acuerdo|de acuerdo, está bien, vamos
+listo|x||En Colombia y otros países: expresión de acuerdo|de acuerdo, está bien
+épale|x||En Venezuela: saludo informal|hola
+vale|x||En España, de acuerdo. En Venezuela, manera amistosa de llamar a alguien|de acuerdo, está bien
+che|x||En Argentina y Uruguay: palabra para llamar la atención de alguien|oye
+ándale|x||En México: expresión para animar o para decir que sí|vamos, de acuerdo

@@ -1,0 +1,40 @@
+DICCIONARIO PRO — REGISTRO DE CAMBIOS (solo para Claude)
+
+V1 — 22/12/2026 — primera versión, hecha desde cero en un chat.
+- Pulido por reglas (ortografía, tildes, puntuación, mayúsculas, muletillas, repeticiones, errores típicos), con lista de cambios,
+  «Pulir de nuevo» (otras formas de puntuar, nunca la misma), Deshacer y Editar.
+- Dictado con motor interno (Vosk, sin internet, el mismo de Ajedrez en vivo en modo de texto libre) y motor del navegador como ajuste.
+  El dictado se puntúa solo: pausas, órdenes dichas («coma», «punto»...) y reglas.
+- Preguntas escritas o dictadas: cómo se escribe, significado, sinónimos, deletrear, tilde. Dudas típicas.
+- Memoria que aprende de las correcciones hechas con Editar. Copia cifrada en la nube preparada (falta la cuenta de Cloudflare: nubeUrl vacío).
+- Historial de los últimos 30 textos (30 días), con borrar uno y borrar todo.
+- Guardado para uso sin internet en IndexedDB («dp-app»), no en la caché del navegador, porque el service worker de Ajedrez en vivo
+  borra al actualizarse todas las cachés del sitio que no son suyas.
+- Medido aquí: dictado interno con cuatro voces sintéticas, entre 2 y 9 % de palabras erróneas. Sin medir: voz real, iPhone y Android de verdad,
+  VoiceOver y TalkBack reales.
+Pendiente / ideas: significados del Wikcionario (más y mejores definiciones); activar la nube; elegir mejor el sentido en los sinónimos.
+
+22/12/2026, 12:45 - Wikcionario
+- Significados: ahora salen del Wikcionario en español (81.993 palabras y expresiones; antes 33.218 de WordNet, que queda de reserva). Total: 103.245.
+- Sinónimos: se añaden los del Wikcionario (26.023 palabras), ordenados por acepción, con el sentido principal marcado.
+- Elección de sinónimos: pesa el sentido principal, la prueba en las definiciones y la frecuencia; se conjugan también verbos irregulares corrientes (dijo, tuve, hicieron, digo, tengo).
+- «Casas», «gafas»: una forma con entrada propia solo regional se explica por su palabra base.
+- Nuevo: herramientas/wikcionario.py. Datos de origen: kaikki.org (extracción del Wikcionario, CC-BY-SA).
+- Pruebas: todas bien (21 de unidad, recorridos iPhone y Android, sin internet, nube, dictado).
+
+22/12/2026, 14:10 - Capa propia (escrita a mano)
+- Nueva carpeta propio/: 3.570 palabras y expresiones con 3.870 sentidos, cada uno con definición corta, sinónimos y pistas de contexto. Español de América. Manda sobre el Wikcionario y el tesauro.
+- La frase elige el sentido: «te quiero mucho» da amo, adoro o aprecio; «quiero un café» da deseo o anhelo.
+- Sin frase, si la palabra tiene varios sentidos, se dan los sinónimos de cada uno, nombrando el sentido.
+- «¿Qué significa X en la frase…?» responde con el sentido que encaja.
+- Si la palabra está revisada y no tiene sinónimo corriente, se dice («Mesa no tiene un sinónimo corriente») en vez de dar uno forzado.
+- Las palabras de América que faltaban en el léxico (parquear, pichirre, chambear…) se añaden solas, con sus formas, para que el pulido las conozca.
+- En lo que no es de la capa propia, las palabras solo de España van al final.
+- Conjugación de sinónimos: arreglado «querían» (antes fallaba por la terminación) y primeras personas irregulares (sé, doy, voy…).
+- Nuevo: app/js/propio.js, pruebas/propio.mjs (revisor de la capa), prueba de piezas número 22.
+- Pruebas: todas bien.
+
+22/12/2026, 14:35 - Español de España
+- Nuevo propio/espana.txt: palabras de uso corriente en España (ordenador, móvil, piso, zumo, gafas, vale, guay, tío, currar, coger…), con sus equivalentes de América.
+- Quitada la regla que ponía al final las palabras solo de España. Las dos variedades valen por igual.
+- Capa propia: 3.670 palabras, 3.987 sentidos. Pruebas: todas bien (23 de piezas).

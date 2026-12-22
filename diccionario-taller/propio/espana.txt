@@ -1,0 +1,128 @@
+# PALABRAS DE ESPAÑA (de uso corriente allí)
+ordenador|n||En España: computadora|computadora, computador
+portátil|n||Computadora que se puede llevar de un lado a otro|laptop
+móvil|n||En España: teléfono que se lleva encima|celular, teléfono
+coche|n|automóvil|conducir,aparcar,comprar,nuevo|En España: automóvil|carro, auto, automóvil
+conducir|v|un coche|coche,carné,moto,borracho|En España: llevar un vehículo|manejar, guiar
+aparcar|v||En España: dejar el coche en un lugar|estacionar, parquear
+aparcamiento|n||En España: lugar para dejar los coches|estacionamiento, parqueadero, parking
+carné|n||Documento que acredita algo, como el permiso de conducir|licencia, credencial
+maletero|n|del coche|coche,maletas,abrir|Parte del coche donde se llevan las maletas|baúl, cajuela
+neumático|n||Rueda de goma de un vehículo|llanta, caucho, goma
+gasolinera|n||Lugar donde se echa gasolina|bomba, estación de servicio
+atasco|n||Fila de coches que casi no avanza|embotellamiento, cola, tranca
+autobús|n|de ciudad|parada,billete,coger|Vehículo grande para llevar a muchas personas|bus, colectivo
+billete|n|de transporte|tren,avión,autobús,ida,vuelta|En España: papel que da derecho a viajar|boleto, pasaje, tiquete
+piso|n|vivienda|alquilar,comprar,vivir,compartir,habitaciones|En España: vivienda dentro de un edificio|apartamento, departamento
+alquilar|v|un piso|piso,coche,casa|Usar algo ajeno a cambio de un pago|rentar, arrendar
+ascensor|n||Aparato que sube y baja a las personas en un edificio|elevador
+nevera|n|frigorífico|comida,leche,meter,fría|Aparato que mantiene fríos los alimentos|frigorífico, refrigerador, heladera
+frigorífico|n||En España: nevera|nevera, refrigerador
+vitrocerámica|n||En España: cocina eléctrica de superficie lisa|cocina, estufa
+grifo|n||Llave por donde sale el agua|llave, canilla, pluma
+bombilla|n||En España: pieza de vidrio que da luz eléctrica|bombillo, foco
+armario|n|ropero|ropa,guardar,puerta|Mueble para guardar ropa|closet, ropero
+manta|n||Tela gruesa para abrigarse en la cama|cobija, frazada
+piscina|n|para nadar|nadar,verano,agua|Depósito grande de agua para nadar|alberca, pileta
+zumo|n||En España: líquido que se saca de las frutas|jugo
+patata|n||En España: papa|papa
+melocotón|n||En España: durazno|durazno
+judía|n||En España: frijol|frijol, alubia, habichuela
+alubia|n||En España: frijol|frijol, judía
+plátano|n||Fruta alargada de cáscara amarilla|banana, cambur, guineo
+cacahuete|n||En España: maní|maní, cacahuate
+palomitas|n||Granos de maíz que se abren con el calor|cotufas, pochoclo, canchita
+tarta|n||En España: pastel dulce|torta, pastel
+bocadillo|n||En España: pan abierto con comida dentro|sándwich, emparedado
+tapa|n|comida|bar,caña,pedir,tomar|En España: porción pequeña de comida que acompaña la bebida|aperitivo, pincho
+caña|n|cerveza|bar,tomar,pedir,tapa|En España: vaso de cerveza|cerveza
+camarero|n||En España: persona que atiende las mesas|mesero, mesonero, mozo
+gafas|n||En España: cristales con montura para ver mejor|lentes, anteojos
+pendiente|n|joya|oreja,oro,ponerse,perder|En España: adorno que se lleva en la oreja|arete, zarcillo, aro
+jersey|n||En España: prenda de punto para abrigar el cuerpo|suéter, pulóver
+cazadora|n||En España: chaqueta corta|chaqueta, chamarra, campera
+sudadera|n||Prenda deportiva de manga larga|buzo, suéter
+vaqueros|n||En España: pantalón de tela azul resistente|jeans, blue jean
+zapatillas|n||En España: zapatos deportivos|tenis, deportivas
+bañador|n||En España: prenda para bañarse|traje de baño, malla
+calcetines|n||Prendas que cubren los pies|medias
+bolso|n|de mujer|llevar,guardar,dentro|Bolsa de mano|cartera
+mochila|n|de espalda|llevar,colegio,espalda|Bolsa que se lleva a la espalda|morral
+bolígrafo|n|para escribir|escribir,tinta,azul|Instrumento con tinta para escribir|lapicero, boli, pluma
+boli|n||En España: bolígrafo|bolígrafo, lapicero
+goma|n|de borrar|borrar,lápiz|Objeto para borrar lo escrito con lápiz|borrador
+pizarra|n||Tabla en la que se escribe en clase|pizarrón, tablero
+deberes|n||En España: trabajo que la escuela manda para casa|tarea
+asignatura|n|materia|aprobar,suspender,estudiar|Cada materia que se estudia|materia
+suspender|v|un examen|examen,asignatura,curso,matemáticas|En España: no aprobar|reprobar, aplazar
+instituto|n||En España: centro de enseñanza secundaria|liceo, colegio, secundaria
+guardería|n||Lugar donde se cuida a los niños pequeños|jardín, kínder
+sello|n||Papel pequeño que se pega en las cartas, o marca que se estampa|estampilla, timbre
+fontanero|n||En España: persona que arregla tuberías|plomero
+paro|n||En España: situación de quien no tiene trabajo|desempleo
+currar|v||En España: trabajar. Es coloquial|trabajar
+curro|n||En España: trabajo. Es coloquial|trabajo, empleo
+pasta|n|dinero|tengo,no,mucha,ganar,cuesta|En España: dinero. Es coloquial|dinero, plata
+dinero|n|plata|tengo,ganar,falta|Monedas y billetes con que se paga|plata, efectivo
+euro|n||Moneda de España y de otros países de Europa|
+hucha|n||En España: recipiente para guardar monedas|alcancía
+nómina|n||Sueldo, o papel que lo detalla|sueldo, salario
+vacaciones|n|descanso|verano,irse,de|Días de descanso del trabajo|descanso
+puente|n|días libres|hacer,festivo,de|En España: días libres seguidos por un festivo|feriado largo
+festivo|n||En España: día en que no se trabaja|feriado
+guay|a||En España: muy bueno o agradable. Es coloquial|bueno, estupendo, chévere
+chulo|a||En España: bonito o que gusta. Es coloquial|bonito, lindo, bueno
+majo|a||En España: simpático y agradable|simpático, agradable, amable
+mono|a||En España: bonito o gracioso|bonito, lindo, tierno
+guapo|a|de buen aspecto|muy,qué,chico,chica|De buen aspecto|atractivo, lindo, buenmozo
+enfadado|a|enojado|estoy,está,contigo,conmigo|En España: que siente enojo|enojado, molesto, bravo
+cabreado|a||En España: muy enfadado. Es coloquial|enojado, furioso, bravo
+enfadar|v||En España: causar enojo. Enfadarse es ponerse así|enojar, molestar, disgustar
+cabrear|v||En España: enfadar mucho. Es coloquial|enojar, enfurecer
+pijo|a||En España: persona presumida, de familia con dinero|presumido, sifrino, fresa
+cutre|a||En España: pobre, descuidado o de mala calidad|pobre, miserable, ordinario
+hortera|a||En España: de mal gusto|vulgar, ordinario
+borde|a||En España: antipático y de mal trato|antipático, grosero
+pesado|a|persona molesta|tío,qué,muy,eres|Que fastidia o aburre|fastidioso, molesto, cansón
+soso|a||Que no tiene sal o no tiene gracia|insípido, aburrido
+listo|a|inteligente|muy,qué,chico|En España: inteligente|inteligente, vivo, despierto
+tonto|a|bobo|qué,eres,no,seas|Que tiene poco entendimiento|bobo, necio
+gilipollas|a||En España: tonto. Es palabra vulgar|tonto, estúpido
+cotilla|a||En España: que cuenta cosas de los demás|chismoso, entrometido
+cotilleo|n||En España: noticia que se cuenta de otra persona|chisme, rumor
+tío|n|persona|ese,un,qué,oye|En España: persona cualquiera, o manera de llamar a un amigo. Es coloquial|tipo, amigo, hombre
+chaval|n||En España: niño o muchacho|muchacho, chico, joven
+crío|n||En España: niño pequeño|niño, chico, pequeño
+colega|n|amigo|mi,un,los|En España: amigo. Es coloquial|amigo, compañero
+vosotros|x||En España: ustedes, cuando hay confianza|ustedes
+vale|x|de acuerdo|está,bien,sí|En España: de acuerdo|de acuerdo, está bien, listo
+venga|x||En España: expresión para animar o para decir que sí|vamos, dale, de acuerdo
+hombre|x||En España: expresión de sorpresa o para dar énfasis|vaya, claro
+vaya|x||Expresión de sorpresa o de disgusto|caramba
+ostras|x||En España: expresión de sorpresa|caramba, vaya
+jolín|x||En España: expresión suave de fastidio o sorpresa|caramba
+qué va|x||En España: de ninguna manera|para nada, no
+de nada|x|respuesta|gracias|Respuesta de cortesía a las gracias|no hay de qué, con gusto
+enseguida|r|pronto|voy,vuelvo,lo|Sin tardar|inmediatamente, ya, ahorita
+ahora mismo|x||En este momento, sin esperar|ya, enseguida, ahorita
+coger|v|tomar|autobús,tren,taxi,teléfono,mano,bolso|En España: tomar o agarrar|tomar, agarrar
+echar de menos|x|añorar|te,mucho,casa|En España: sentir la falta de alguien|extrañar, añorar
+molar|v||En España: gustar mucho. Es coloquial|gustar, encantar
+flipar|v||En España: asombrarse o gustar muchísimo. Es coloquial|asombrarse, alucinar
+alucinar|v||Asombrarse mucho|asombrarse, sorprenderse
+quedar|v|con alguien|con,amigos,tarde,hora,mañana|En España: ponerse de acuerdo para verse|citarse, encontrarse
+apetecer|v||Tener ganas de algo|provocar, antojarse, gustar
+darse prisa|x||En España: hacer algo rápido|apurarse, apresurarse
+tirar|v|a la basura|basura,papel,ropa|Echar algo a la basura|botar, desechar
+fregar|v|lavar|platos,suelo,cocina|En España: lavar restregando|lavar, limpiar
+aseo|n||En España: cuarto de baño pequeño|baño, servicio, sanitario
+servicio|n|baño|dónde,ir,al|En España: cuarto de baño de un lugar público|baño, aseo, sanitario
+váter|n||En España: inodoro|inodoro, poceta, excusado
+cubo|n||Recipiente con asa para llevar líquidos o basura|balde, tobo
+acera|n|en España|caminar,calle|Orilla de la calle por donde camina la gente|vereda, banqueta
+manzana|n|de casas|dar,vuelta,calles|Grupo de casas rodeado de calles|cuadra
+paso de cebra|n||En España: rayas blancas para cruzar la calle|paso peatonal
+metro|n|tren|coger,estación,línea|Tren de ciudad que va bajo tierra|subte, subterráneo
+ayuntamiento|n||En España: gobierno de un pueblo o ciudad, y su edificio|alcaldía, municipalidad
+dni|n||En España: documento de identidad|cédula, identificación
+comunidad autónoma|n||Cada región con gobierno propio en que se divide España|región

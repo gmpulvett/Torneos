@@ -1,0 +1,223 @@
+# SUSTANTIVOS por temas: cuerpo, salud, casa, comida, ropa, familia, animales, naturaleza
+barriga|n||Parte del cuerpo donde están el estómago y los intestinos|panza, vientre, abdomen
+estómago|n||Órgano donde se digiere la comida|barriga, panza
+nariz|n||Parte de la cara con la que se huele y se respira|
+oreja|n||Parte de fuera del oído|
+frente|n||Parte de la cara encima de las cejas|
+mejilla|n||Cada lado carnoso de la cara|cachete
+cachete|n||Cada lado carnoso de la cara|mejilla
+barbilla|n||Parte de la cara debajo de la boca|mentón, quijada
+garganta|n||Parte de dentro del cuello por donde pasa la comida y el aire|
+rodilla|n||Parte donde se dobla la pierna|
+codo|n||Parte donde se dobla el brazo|
+tobillo|n||Parte donde se une el pie con la pierna|
+muñeca|n|del brazo|mano,dolor,reloj,doblar|Parte donde se une la mano con el brazo|
+muñeca|n|juguete|niña,jugar,regalo,juguete|Juguete con figura de niña o de mujer|
+cintura|n||Parte más estrecha del cuerpo, encima de las caderas|talle
+uña|n||Parte dura que cubre la punta de los dedos|
+cabello|n||Pelo de la cabeza|pelo
+barba|n||Pelo que crece en la cara|
+bigote|n||Pelo que crece sobre el labio de arriba|
+pulmón|n||Órgano con el que se respira|
+hígado|n||Órgano que limpia la sangre y ayuda a digerir|
+riñón|n||Órgano que limpia la sangre y produce la orina|
+músculo|n||Parte del cuerpo que permite moverse|
+nervio|n||Hilo del cuerpo que lleva las sensaciones y las órdenes|
+herida|n||Daño en el cuerpo que rompe la piel|lesión, cortada
+fiebre|n||Temperatura del cuerpo más alta de lo normal|calentura
+gripe|n||Enfermedad con fiebre, tos y dolor de cuerpo|gripa, resfriado
+resfriado|n||Enfermedad leve con mocos y tos|catarro, gripe
+tos|n||Salida brusca y ruidosa del aire de los pulmones|
+pastilla|n||Medicina pequeña y sólida que se traga|píldora, tableta
+inyección|n||Medicina que se pone con una aguja|
+operación|n||Trabajo del médico que abre el cuerpo para curar, o cuenta de matemáticas|cirugía, intervención
+farmacia|n||Tienda donde se venden medicinas|botica, droguería
+enfermero|n||Persona que cuida a los enfermos y ayuda al médico|
+dentista|n||Médico que cuida los dientes|odontólogo
+embarazo|n||Tiempo en que una mujer lleva un bebé en el vientre|gestación
+parto|n||Momento en que nace un bebé|nacimiento, alumbramiento
+dieta|n||Manera de comer, sobre todo cuando se controla|régimen
+vitamina|n||Sustancia que el cuerpo necesita en pequeña cantidad|
+dormitorio|n||Cuarto para dormir|habitación, cuarto, alcoba
+comedor|n||Cuarto donde se come|
+pasillo|n||Parte larga y estrecha de una casa que lleva a los cuartos|corredor
+escritorio|n||Mesa para escribir o trabajar|
+sofá|n||Asiento cómodo para varias personas|sillón, mueble
+sillón|n||Asiento grande y cómodo para una persona|butaca
+almohada|n||Cojín para apoyar la cabeza al dormir|
+sábana|n||Tela que cubre el colchón o a quien duerme|
+colchón|n||Parte blanda de la cama sobre la que se duerme|
+cortina|n||Tela que cubre una ventana|
+alfombra|n||Tejido que cubre el suelo|tapete
+espejo|n||Cristal en el que se refleja lo que tiene delante|
+lámpara|n||Aparato que da luz|
+bombillo|n||En América: pieza de vidrio que da luz eléctrica|foco, bombilla, ampolleta
+foco|n||En México y otros países: bombillo|bombillo, bombilla
+armario|n||Mueble para guardar ropa|closet, ropero
+gaveta|n||Caja que se abre y se cierra dentro de un mueble|cajón
+cajón|n||Caja que se abre y se cierra dentro de un mueble|gaveta
+estante|n||Tabla para poner cosas|repisa, anaquel
+horno|n||Aparato cerrado donde se cocina con calor|
+olla|n||Recipiente hondo para cocinar|cacerola
+sartén|n||Recipiente plano con mango para freír|
+cuchillo|n||Instrumento con filo para cortar|
+cuchara|n||Instrumento para tomar líquidos|
+tenedor|n||Instrumento con puntas para pinchar la comida|
+servilleta|n||Tela o papel para limpiarse al comer|
+botella|n||Recipiente alto de cuello estrecho para líquidos|
+jarra|n||Recipiente con asa para servir líquidos|
+ducha|n||Aparato que echa agua para bañarse|regadera
+regadera|n||En México y otros países: ducha|ducha
+inodoro|n||Aparato del baño donde se hacen las necesidades|poceta, excusado, sanitario
+poceta|n||En Venezuela: inodoro|inodoro
+lavamanos|n||Pila del baño para lavarse las manos|lavabo
+jabón|n||Producto para lavar|
+toalla|n||Tela para secarse|paño
+cepillo|n||Objeto con cerdas para limpiar o peinar|
+escoba|n||Objeto con palo para barrer|
+basurero|n||Recipiente para la basura|papelera, caneca, tacho
+candado|n||Cerradura suelta que se engancha|
+cerradura|n||Mecanismo que cierra una puerta con llave|chapa
+timbre|n||Aparato que suena para llamar a la puerta|
+techo|n|de la casa|casa,gotera,arreglar|Parte de arriba que cubre una casa|tejado
+garaje|n||Lugar donde se guarda el carro|cochera, estacionamiento
+arroz|n||Grano blanco que se come cocido|
+carne|n|comida|res,cerdo,asada,molida,pollo|Parte del animal que se come|
+pollo|n||Ave de corral joven, y su carne|
+pescado|n||Pez sacado del agua para comer|
+queso|n||Alimento que se hace con leche cuajada|
+mantequilla|n||Grasa que se saca de la leche|manteca
+harina|n||Polvo que sale de moler granos|
+sopa|n||Comida líquida con verduras, carne o fideos|caldo
+ensalada|n||Mezcla de verduras crudas con aliño|
+postre|n||Dulce que se come al final de la comida|
+helado|n||Dulce frío hecho con leche o frutas|
+galleta|n||Dulce pequeño y seco hecho al horno|
+caramelo|n||Dulce pequeño de azúcar|dulce, chupeta
+chocolate|n||Dulce que se hace con cacao|
+verdura|n||Planta que se come, como la lechuga o la zanahoria|hortaliza, vegetal
+cebolla|n||Verdura redonda de capas que hace llorar al cortarla|
+tomate|n||Fruto rojo y jugoso que se usa en ensaladas y salsas|jitomate
+zanahoria|n||Raíz anaranjada que se come|
+limón|n||Fruta pequeña y ácida, verde o amarilla|
+naranja|n||Fruta redonda, dulce y jugosa de color anaranjado|
+manzana|n||Fruta redonda, roja o verde, de carne blanca|
+mango|n||Fruta tropical dulce, de carne amarilla|
+piña|n||Fruta tropical grande, de cáscara dura y carne amarilla|ananá
+patilla|n||En Venezuela y Colombia: sandía|sandía
+sandía|n||Fruta muy grande, verde por fuera y roja por dentro|patilla
+lechosa|n||En Venezuela: papaya|papaya
+papaya|n||Fruta tropical de carne anaranjada y semillas negras|lechosa
+parchita|n||En Venezuela: maracuyá|maracuyá
+cerveza|n||Bebida con alcohol hecha de cebada|chela, birra
+vino|n||Bebida con alcohol hecha de uvas|
+almuerzo|n|comida del mediodía|hora,cocinar,restaurante|Comida del mediodía|comida
+merienda|n||Comida ligera de la tarde|
+vestimenta|n||Conjunto de la ropa que se lleva|ropa, vestuario
+abrigo|n||Prenda larga y gruesa para el frío|
+corbata|n||Tira de tela que se anuda al cuello de la camisa|
+cinturón|n||Tira que sujeta el pantalón a la cintura|correa
+correa|n||Tira de cuero para sujetar|cinturón
+sombrero|n||Prenda para cubrir la cabeza, con ala|
+gorra|n||Prenda para la cabeza con visera|cachucha
+bufanda|n||Prenda larga que abriga el cuello|
+guante|n||Prenda que cubre la mano|
+bolsillo|n||Bolsa cosida a la ropa para guardar cosas|
+botón|n|de la ropa|camisa,coser,abrochar|Pieza que cierra una prenda|
+zapatilla|n||Zapato cómodo y ligero|
+bota|n||Zapato que cubre parte de la pierna|
+sandalia|n||Zapato abierto que se sujeta con tiras|chancla
+anillo|n||Aro que se lleva en el dedo|sortija
+collar|n||Adorno que se lleva al cuello|cadena
+pulsera|n||Adorno que se lleva en la muñeca|brazalete
+paraguas|n||Objeto para cubrirse de la lluvia|sombrilla
+parientes|n||Personas de la misma familia|familiares, familia
+tío|n||Hermano del padre o de la madre|
+primo|n||Hijo del tío o de la tía|
+sobrino|n||Hijo del hermano o de la hermana|
+nieto|n||Hijo del hijo o de la hija|
+suegro|n||Padre del esposo o de la esposa|
+cuñado|n||Hermano del esposo o de la esposa, o esposo de la hermana|
+yerno|n||Esposo de la hija|
+nuera|n||Esposa del hijo|
+padrino|n||Hombre que acompaña a alguien en su bautizo o en su boda|
+madrina|n||Mujer que acompaña a alguien en su bautizo o en su boda|
+gemelo|n||Cada uno de los hermanos nacidos del mismo parto|mellizo, morocho
+huérfano|n||Persona a la que se le murieron los padres|
+viudo|n||Persona a la que se le murió el esposo o la esposa|
+soltero|n||Persona que no se ha casado|
+infancia|n||Primeros años de la vida|niñez
+niñez|n||Primeros años de la vida|infancia
+vejez|n||Últimos años de la vida|ancianidad
+adolescente|n||Persona que está entre la niñez y la edad adulta|joven, muchacho
+anciano|n||Persona de mucha edad|viejo, abuelo
+vaca|n||Animal grande que da leche|
+toro|n||Macho de la vaca|
+cerdo|n||Animal de granja gordo, de hocico chato|cochino, puerco, chancho, marrano
+cochino|n||Cerdo|cerdo, puerco, chancho
+gallina|n||Ave de corral que pone huevos|
+gallo|n||Macho de la gallina|
+burro|n||Animal parecido al caballo, más pequeño y de orejas largas|asno
+oveja|n||Animal de granja que da lana|
+cabra|n||Animal de granja con cuernos que da leche|chiva
+conejo|n||Animal pequeño de orejas largas|
+ratón|n|animal|queso,casa,gato,trampa|Animal pequeño de cola larga que roe|
+pez|n||Animal que vive en el agua y respira por branquias|
+tiburón|n||Pez grande y peligroso del mar|
+ballena|n||Animal marino, el más grande que existe|
+pato|n||Ave que nada, de pico ancho|
+paloma|n||Ave de ciudad, de cuerpo redondo|
+águila|n||Ave grande que caza, de vista muy fina|
+loro|n||Ave de colores que puede repetir palabras|perico, cotorra
+mono|n||Animal que trepa a los árboles y se parece al ser humano|mico, chango
+león|n||Animal salvaje grande, de la familia del gato. El macho tiene melena|
+tigre|n||Animal salvaje grande, de piel con rayas|
+oso|n||Animal grande y peludo que camina sobre las cuatro patas|
+lobo|n||Animal salvaje parecido a un perro grande|
+zorro|n||Animal salvaje parecido a un perro pequeño, de cola larga|
+serpiente|n||Animal largo, sin patas, que se arrastra|culebra, víbora
+culebra|n||Serpiente|serpiente, víbora
+rana|n||Animal pequeño que salta y vive cerca del agua|
+tortuga|n||Animal lento que lleva un caparazón|
+mosca|n||Insecto pequeño que vuela y molesta|
+mosquito|n||Insecto pequeño que pica|zancudo
+zancudo|n||En América: mosquito|mosquito
+abeja|n||Insecto que hace miel|
+hormiga|n||Insecto pequeño que vive en grupos bajo tierra|
+araña|n||Animal pequeño de ocho patas que teje telas|
+mariposa|n||Insecto de alas grandes y de colores|
+cucaracha|n||Insecto oscuro y aplastado que vive en las casas|
+mascota|n||Animal que se tiene en casa por compañía|
+cerro|n||Elevación del terreno, más baja que una montaña|loma, colina, monte
+colina|n||Elevación pequeña del terreno|loma, cerro
+valle|n||Terreno llano entre montañas|
+selva|n||Bosque muy grande y espeso de zonas calientes|jungla
+desierto|n||Lugar muy seco, con arena y casi sin plantas|
+llanura|n||Terreno grande y llano|llano, planicie
+orilla|n||Borde de un río, de un lago o del mar|borde, ribera
+ola|n||Onda que se forma en el agua del mar|
+arena|n||Granos muy pequeños de piedra que hay en la playa|
+roca|n||Piedra grande y dura|piedra, peña
+cueva|n||Hueco grande en la tierra o en una montaña|caverna, gruta
+volcán|n||Montaña por donde sale fuego y lava|
+terremoto|n||Movimiento fuerte de la tierra|sismo, temblor
+temblor|n||Movimiento de la tierra, o sacudida del cuerpo|sismo, terremoto
+tormenta|n||Lluvia fuerte con viento, truenos y rayos|tempestad, temporal
+huracán|n||Tormenta con vientos muy fuertes que giran|ciclón
+relámpago|n||Luz muy viva que produce un rayo|rayo
+trueno|n||Ruido fuerte que sigue al rayo|
+niebla|n||Nube muy baja que no deja ver bien|neblina, bruma
+rocío|n||Gotas de agua que aparecen en las plantas al amanecer|
+sequía|n||Tiempo largo sin lluvia|
+inundación|n||Hecho de cubrir el agua un lugar|
+amanecer|n||Momento en que empieza a salir el sol|alba, aurora, madrugada
+atardecer|n||Momento en que cae la tarde|ocaso, crepúsculo
+madrugada|n||Horas entre la medianoche y el amanecer|
+mediodía|n||Hora en que el sol está más alto, las doce|
+medianoche|n||Las doce de la noche|
+semilla|n|de planta|sembrar,tierra,fruta|Parte del fruto de la que nace una planta|pepa, grano
+tronco|n||Parte gruesa y dura del árbol|
+hierba|n||Planta pequeña y verde que cubre el suelo|pasto, grama, césped
+pasto|n||Hierba que cubre el suelo o que come el ganado|hierba, grama, césped
+grama|n||En Venezuela y otros países: hierba que cubre el suelo|pasto, césped
+cosecha|n||Frutos que se recogen del campo|recolección
