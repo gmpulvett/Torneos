@@ -37,7 +37,9 @@ def recuadro(n, a, b, filtro='', mas=''):
     return json.loads(bajar(f'{BASE}load-widget?{q}{mas}'))
 def existe(a, b, filtro):
     # Si ninguna página encaja con el filtro, GoatCounter no filtra y lo da todo: se mira antes si en la lista de páginas sale de verdad.
-    return re.search(r'id="/?' + re.escape(filtro), recuadro(0, a, b, filtro)['html']) is not None
+    time.sleep(0.35)
+    t = texto(BASE + '?' + urllib.parse.urlencode({'period-start': a, 'period-end': b, 'filter': filtro}))
+    return re.search(r'(?m)^/?' + re.escape(filtro), t) is not None
 def total(a, b, filtro=''):
     if filtro and not existe(a, b, filtro): return 0
     m = re.search(r'data-stats="([^"]*)"', recuadro(1, a, b, filtro)['html'])
@@ -99,4 +101,4 @@ open(f'{salida}/resumen.txt', 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 
 A=INICIO
 with open(f'{salida}/prueba.txt','w') as f:
-    f.write(f"partida {total(A,A,'partida')} torneo {total(A,A,'torneo')} todo {total(A,A)} nada {total(A,A,'zzz')}\npaises partida {paises(A,A,'partida')} zzz {paises(A,A,'zzz')}\navisos {avisos}\n"+recuadro(0,A,A,'partida')['html'][:1800])
+    f.write(f"v3 partida {total(A,A,'partida')} torneo {total(A,A,'torneo')} todo {total(A,A)} nada {total(A,A,'zzz')}\npaises partida {paises(A,A,'partida')} zzz {paises(A,A,'zzz')}\navisos {avisos}\n")
