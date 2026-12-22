@@ -816,3 +816,9 @@ V79 (22/12/2026). Pedido de Daniel (00:59 a 01:09).
 - Pruebas: escáner con cámara falsa 24 de 24 jugadas; directo, bien; foco y nombres idénticos a la V78 en iPhone y Android (comparar_foco).
   prueba_entender (1) y prueba_en_navegador del dictado (3 y una espera) fallan igual en la V78: son textos antiguos de la prueba, sin actualizar.
 - SIN COMPROBAR: VoiceOver y cámara reales.
+
+V80 (22/12/2026). Pedido de Daniel (01:46): saber cuántos dispositivos la usan, país, sistema y visitas, con promedios. En la pantalla no cambia nada (solo la frase del contador en Información).
+- app.js contarDispositivo: avisos anónimos a GoatCounter «dispositivo-(instalada|navegador)-(iphone|ipad|android|otro)-NN», una vez por aparato, y «dia-…», una vez al día.
+  NN: dos cifras al azar en cada aviso, sin guardarlas (GoatCounter junta en una las visitas de la misma red y modelo). Marca en localStorage dc.contado, solo si el aviso salió.
+- tareas/uso.py: resumen.txt (dispositivos, sistema, país, promedios diario, semanal y mensual, día a día) y dias.csv en la rama «uso», cada hora.
+- OJO: si nada encaja con el filtro, GoatCounter no filtra y lo da todo; por eso existe() mira antes la lista de páginas. El total sale de data-stats, no del rótulo.

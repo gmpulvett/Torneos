@@ -1200,7 +1200,7 @@
       el('section', { class: 'bloque' }, el('h2', { text: 'Ajedrez en vivo' }), el('p', { text: 'Aplicación gratuita para seguir torneos de ajedrez en directo, pensada para usarse con lector de pantalla y también sin él.' }),
         d.correo ? el('p', null, 'Desarrollador. Contacto: ', el('a', { href: 'mailto:' + d.correo, text: d.correo })) : null,
         d.apoyo && /^https:\/\//.test(d.apoyo) ? el('p', null, el('a', { href: d.apoyo, target: '_blank', rel: 'noopener', text: 'Apoyar el proyecto' })) : null,
-        el('p', { class: 'nota', text: 'La aplicación cuenta de forma anónima cuántas personas la usan y qué secciones abren, sin cookies y sin ningún dato personal, para saber cómo mejorarla.' })),
+        el('p', { class: 'nota', text: 'La aplicación cuenta de forma anónima cuántos dispositivos la usan, en qué países, y qué secciones se abren, sin cookies y sin ningún dato personal, para saber cómo mejorarla.' })),
       el('button', { type: 'button', text: 'Novedades', onclick: () => A.ir('novedades') }),
       el('section', { class: 'bloque' }, el('h2', { text: 'Datos y licencias' }),
         el('p', { text: 'Las retransmisiones vienen de Lichess, que publica sus datos de forma abierta.' }),

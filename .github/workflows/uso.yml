@@ -17,7 +17,7 @@ jobs:
       - name: Copiar las cifras
         run: |
           mkdir -p salida && (git fetch -q --depth 1 origin uso && git show FETCH_HEAD:dias.csv > antes.csv 2>/dev/null || rm -f antes.csv)
-          python3 tareas/uso.py salida
+          python3 tareas/uso.py salida antes.csv
           cd salida && git init -q -b uso && git add -A
           git -c user.name='uso' -c user.email='uso@users.noreply.github.com' commit -q -m 'Cifras de uso'
           git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" uso
