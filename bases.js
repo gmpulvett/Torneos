@@ -213,7 +213,7 @@
     const bPiezas = {};
     const botonPieza = (cod) => {
       const bt = bPiezas[cod] = el('button', { type: 'button', class: 'pieza', onclick: () => { E.mano = cod; pintarMano(); A.decir(cod === 'x' ? 'Borrador en la mano.' : nombreEd(cod) + ' en la mano.', { ya: true }); } });
-      if (cod === 'x') bt.append(el('span', { 'aria-hidden': 'true', text: 'Borrador' })); else bt.insertAdjacentHTML('beforeend', dibujo(cod));
+      if (cod === 'x') bt.append(el('span', { 'aria-hidden': 'true', text: 'Borrador' })); else { bt.insertAdjacentHTML('beforeend', dibujo(cod)); bt.dataset.cod = cod; }
       return bt;
     };
     const paleta = el('div', { class: 'paleta', role: 'group', 'aria-label': 'Piezas' }, PIEZAS_ED.map(botonPieza), botonPieza('x'));

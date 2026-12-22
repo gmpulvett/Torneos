@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "titulo": "Mejor en horizontal y en Android",
+      "fecha": "2026-12-22",
+      "texto": "Con el teléfono o la tableta en horizontal, el tablero es más grande y los botones quedan a mano, en las partidas, los problemas, el dictado y al colocar las piezas. Volver, el menú y Cerrar están siempre a la vista. En Android, las barras del teléfono ya no tapan los botones, y el tablero y las piezas conservan sus colores en todos los navegadores."
+    },
+    {
       "titulo": "Revisión general antes del lanzamiento",
       "fecha": "2026-12-22",
       "texto": "Al guardar un cambio en una partida de tus bases ya no se pierden las flechas, las casillas de colores ni las valoraciones que traía. La jugada nula de los libros se dice «jugada nula». En directo, si la retransmisión corrige una jugada, ya no queda una variante de más. Y las partidas de ajedrez 960 avisan de que solo se pueden seguir hasta el enroque."

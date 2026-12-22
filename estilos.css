@@ -69,7 +69,7 @@ label { display: block; font-weight: 600; margin-bottom: 6px; }
 /* Barra superior */
 .barra {
   position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 2px;
-  padding: calc(6px + env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) 6px max(8px, env(safe-area-inset-left, 0px));
+  padding: calc(6px + max(env(safe-area-inset-top, 0px), var(--xt, 0px))) max(8px, env(safe-area-inset-right, 0px)) 6px max(8px, env(safe-area-inset-left, 0px));
   background: var(--fondo); border-bottom: 1px solid var(--linea);
 }
 .barra button.icono { background: transparent; }
@@ -84,10 +84,10 @@ label { display: block; font-weight: 600; margin-bottom: 6px; }
 .barra h1 { flex: 1; min-width: 0; font-size: 1.1rem; padding-inline: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; outline: none; }
 
 main {
-  padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(28px + max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))) max(16px, env(safe-area-inset-left, 0px));
   max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px;
 }
-.enPartida main { padding-top: 8px; padding-bottom: calc(var(--altoNav) + 22px + env(safe-area-inset-bottom, 0px)); }
+.enPartida main { padding-top: 8px; padding-bottom: calc(var(--altoNav) + 22px + max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))); }
 .fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .fila > * { flex: 1 1 auto; }
 .fila.fija > * { flex: 0 0 auto; }
@@ -138,7 +138,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
   /* --motor: el alto del recuadro del motor mientras está activado (lo pone partida.js). El tablero se encoge lo justo para que el motor quepa entero
      entre el tablero y la barra de abajo, sin tener que bajar la página: así está siempre en el mismo punto de la pantalla. */
   --barraVal: 0px; --motor: 0px;
-  --lado: calc(min(100vw - var(--barraVal), max(100dvh - 306px - var(--motor) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 54vw)) * var(--esc));
+  --lado: calc(min(100vw - var(--barraVal), max(100dvh - 306px - var(--motor) - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px)), 54vw)) * var(--esc));
   display: flex; flex-direction: column; gap: 10px;
 }
 .partida.conBarra { --barraVal: 18px; }
@@ -211,7 +211,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 /* Barra de moverse por la partida: fija abajo, siempre en el mismo sitio. */
 .navPartida {
   position: fixed; z-index: 18; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, 1fr);
-  padding: 4px max(6px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
+  padding: 4px max(6px, env(safe-area-inset-right, 0px)) calc(4px + max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))) max(6px, env(safe-area-inset-left, 0px));
   background: var(--capa); border-top: 1px solid var(--linea);
 }
 .navPartida button { min-height: calc(var(--altoNav) - 8px); padding: 4px 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 12px; }
@@ -221,7 +221,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .navPartida button.activo span { color: var(--acento); }
 
 /* Reloj y cronómetro */
-.relojes { display: grid; grid-template-rows: 1fr auto 1fr; gap: 10px; height: calc(100dvh - 120px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); min-height: 380px; }
+.relojes { display: grid; grid-template-rows: 1fr auto 1fr; gap: 10px; height: calc(100dvh - 120px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))); min-height: 380px; }
 .relojes .cara { font-size: clamp(3rem, 17vw, 7rem); font-weight: 750; font-variant-numeric: tabular-nums; border-radius: 22px; background: var(--capa); border: 1px solid var(--linea); display: grid; place-items: center; line-height: 1; }
 .relojes .cara small { display: block; font-size: 1rem; font-weight: 600; color: var(--suave); margin-top: 8px; }
 .relojes .cara.arriba { transform: rotate(180deg); }
@@ -240,11 +240,11 @@ dialog::backdrop { background: rgba(4, 8, 16, .62); }
 dialog > * + * { margin-top: 12px; }
 dialog button { background: var(--capa2); }
 /* El menú principal ocupa media pantalla, a la izquierda: lo de detrás sigue a la vista. */
-#menu { margin: 0; height: 100dvh; max-height: 100dvh; width: clamp(186px, 50vw, 320px); border-radius: 0 18px 18px 0; border-left: 0; padding: calc(16px + env(safe-area-inset-top, 0px)) 10px calc(16px + env(safe-area-inset-bottom, 0px)); }
+#menu { margin: 0; height: 100dvh; max-height: 100dvh; width: clamp(186px, 50vw, 320px); border-radius: 0 18px 18px 0; border-left: 0; padding: calc(16px + max(env(safe-area-inset-top, 0px), var(--xt, 0px))) 10px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))); }
 #menu h2 { font-size: 1.05rem; padding: 0 8px; outline: none; }
 #menu > button { width: 100%; background: transparent; border-color: var(--linea); color: var(--suave); }
 /* El menú de la partida sale por la derecha; el general, por la izquierda. */
-#dlg.hoja { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(360px, 88vw); border-radius: 18px 0 0 18px; border-right: 0; padding-top: calc(16px + env(safe-area-inset-top, 0px)); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+#dlg.hoja { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(360px, 88vw); border-radius: 18px 0 0 18px; border-right: 0; padding-top: calc(16px + max(env(safe-area-inset-top, 0px), var(--xt, 0px))); padding-bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))); }
 #dlg.hoja h3 { margin-top: 18px; }
 #dlg.hoja .columna > button { text-align: left; background: transparent; border-color: var(--linea); font-weight: 550; }
 .cabDialogo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -259,11 +259,11 @@ dialog button { background: var(--capa2); }
 /* Apaisado y tableta: tablero a la izquierda; a la derecha, los jugadores y, debajo, las jugadas */
 @media (orientation: landscape) and (min-width: 640px), (min-width: 900px) {
   .partida {
-    --lado: calc(min(100dvh - 170px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 58vw - var(--barraVal)) * var(--esc));
+    --lado: calc(min(100dvh - 170px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px)), 58vw - var(--barraVal)) * var(--esc));
     display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "tablero marcador" "tablero panel"; align-items: start; gap: 10px 16px;
   }
   .zona { display: contents; }
-  .filaTablero { grid-area: tablero; position: sticky; top: calc(66px + env(safe-area-inset-top, 0px)); }
+  .filaTablero { grid-area: tablero; position: sticky; top: calc(66px + max(env(safe-area-inset-top, 0px), var(--xt, 0px))); }
   .marcador { grid-area: marcador; position: static; margin-inline: 0; padding: 0; background: none; }
   .panel { grid-area: panel; }
   :root[data-tam="max"] #tablero { border-radius: 8px; }
@@ -278,9 +278,8 @@ dialog button { background: var(--capa2); }
 /* Móvil girado: la barra de arriba deja de quedarse fija para que el tablero ocupe casi todo el alto. */
 @media (orientation: landscape) and (max-height: 520px) {
   :root { --altoNav: 52px; }
-  .barra { position: static; }
   .navPartida button span { display: none; }
-  .partida { --lado: calc(min(100dvh - 132px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 52vw - var(--barraVal)) * var(--esc)); }
+  .partida { --lado: calc(min(100dvh - 132px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px)), 52vw - var(--barraVal)) * var(--esc)); }
   .filaTablero { top: 4px; }
   .enPartida main { padding-top: 4px; }
   .jug { padding: 5px 9px; gap: 3px; } .jug .reloj { min-height: 30px; font-size: .98rem; }
@@ -427,7 +426,7 @@ button.mas svg { width: 24px; height: 24px; fill: none; stroke: currentColor; st
 @media (orientation: landscape) and (max-width: 899px) { .navPartida { grid-template-columns: .82fr 1.3fr 1.3fr .82fr 1.06fr .82fr .9fr; } }
 
 /* Colocar las piezas (V15): el tablero, debajo todas las piezas en dos filas de seis y el borrador. Caben sin bajar la página. */
-.editor { --lado: min(100vw - 28px, 100dvh - 320px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 560px); gap: 10px; }
+.editor { --lado: min(100vw - 28px, 100dvh - 320px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px)), 560px); gap: 10px; }
 .paleta { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; width: 100%; max-width: 560px; }
 .paleta button { min-height: 50px; padding: 2px; display: grid; place-items: center; background: #8FA0BF; border: 2px solid transparent; border-radius: 12px; }
 .paleta button svg { width: 42px; height: 42px; }
@@ -450,16 +449,16 @@ dialog::backdrop { background: rgba(3, 6, 14, .5); }
 dialog button.fuera, dialog button.fuera:active { flex: 1; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; transform: none; }
 .fuera:focus-visible { outline-offset: -6px; }
 /* Menú principal, a la izquierda; menú de la partida, a la derecha: media pantalla. */
-#menu .caja { width: clamp(200px, 52vw, 320px); height: 100%; border-width: 0 2px 0 0; border-radius: 0 20px 20px 0; padding: calc(16px + env(safe-area-inset-top, 0px)) 10px calc(16px + env(safe-area-inset-bottom, 0px)); }
+#menu .caja { width: clamp(200px, 52vw, 320px); height: 100%; border-width: 0 2px 0 0; border-radius: 0 20px 20px 0; padding: calc(16px + max(env(safe-area-inset-top, 0px), var(--xt, 0px))) 10px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))); }
 #dlg.hoja { flex-direction: row-reverse; }
-#dlg.hoja .caja { width: clamp(212px, 58vw, 340px); height: 100%; border-width: 0 0 0 2px; border-radius: 20px 0 0 20px; padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px)); }
+#dlg.hoja .caja { width: clamp(212px, 58vw, 340px); height: 100%; border-width: 0 0 0 2px; border-radius: 20px 0 0 20px; padding: calc(12px + max(env(safe-area-inset-top, 0px), var(--xt, 0px))) 12px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))); }
 #dlg.hoja .cabDialogo h2 { font-size: 1.1rem; }
 #dlg.hoja .columna > button { padding: 9px 12px; font-size: .95rem; line-height: 1.25; }
 /* Las demás ventanas salen abajo, del alto que necesiten y como mucho tres cuartos de la pantalla; las de escribir, arriba, para que no las tape el teclado. */
 #dlg:not(.hoja) { flex-direction: column-reverse; }
-#dlg:not(.hoja) .caja { width: min(100%, 520px); align-self: center; max-height: 76dvh; border-radius: 22px 22px 0 0; border-bottom: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+#dlg:not(.hoja) .caja { width: min(100%, 520px); align-self: center; max-height: 76dvh; border-radius: 22px 22px 0 0; border-bottom: 0; padding-bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))); }
 #dlg.texto { flex-direction: column; }
-#dlg.texto .caja { border-radius: 0 0 22px 22px; border: 2px solid var(--menuBorde); border-top: 0; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 16px; }
+#dlg.texto .caja { border-radius: 0 0 22px 22px; border: 2px solid var(--menuBorde); border-top: 0; padding: calc(14px + max(env(safe-area-inset-top, 0px), var(--xt, 0px))) 16px 16px; }
 #menu nav a.aqui, #dlg .columna > button:not(.destacado):not(.activo), #dlg.hoja .columna > button { background: var(--menuBoton); }
 #dlg .columna > button:not(.destacado):not(.activo) { border-color: color-mix(in srgb, var(--menuBorde) 45%, transparent); }
 #dlg .columna > button.peligro { background: color-mix(in srgb, var(--vivo) 12%, var(--menuBoton)); }
@@ -494,7 +493,7 @@ button.resumen { flex: none; min-height: 38px; padding: 4px 14px; border-radius:
 
 /* ---------- V26: menú principal de arriba abajo ---------- */
 /* Las opciones ocupan toda la altura de la mitad izquierda: tocando en cualquier punto de ese lado se cae en una opción. El título queda solo para el lector. */
-#menu .caja { display: flex; flex-direction: column; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); width: clamp(200px, 54vw, 340px); }
+#menu .caja { display: flex; flex-direction: column; padding: max(env(safe-area-inset-top, 0px), var(--xt, 0px)) 0 max(env(safe-area-inset-bottom, 0px), var(--xb, 0px)); width: clamp(200px, 54vw, 340px); }
 #menu .caja > * + * { margin-top: 0; }
 #menu h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0; margin: 0; }
 #menu nav { flex: 1; min-height: 0; gap: 0; }
@@ -528,15 +527,15 @@ button.ambar { color: var(--acento); border-color: color-mix(in srgb, var(--acen
 .datosJugador { gap: 6px; }
 a.enlaceFila { display: flex; align-items: center; min-height: 48px; font-weight: 600; }
 /* La X del menú principal: arriba a la derecha, dentro de la zona que cierra al tocar fuera. */
-#menu .fuera { display: flex; align-items: flex-start; justify-content: flex-end; padding: calc(8px + env(safe-area-inset-top, 0px)) 10px; }
+#menu .fuera { display: flex; align-items: flex-start; justify-content: flex-end; padding: calc(8px + max(env(safe-area-inset-top, 0px), var(--xt, 0px))) 10px; }
 #menu .fuera svg { width: 44px; height: 44px; padding: 9px; border-radius: 50%; background: var(--menuFondo); border: 2px solid var(--menuBorde); fill: none; stroke: var(--texto); stroke-width: 2.4; stroke-linecap: round; }
 #dlg.hoja .cabDialogo { flex-wrap: wrap; }
 #dlg.hoja .cabDialogo:has(.conTexto) h2 { order: 3; flex: 1 0 100%; }
 #dlg.hoja .columna > button.abre { padding-right: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238390B4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 18px; }
 /* El título y la X de una ventana larga se quedan arriba al bajar. */
 #dlg .cabDialogo { position: sticky; top: -16px; z-index: 2; margin: -16px -16px 0; padding: 12px 16px 8px; background: var(--menuFondo); }
-#dlg.hoja .cabDialogo { top: calc(-12px - env(safe-area-inset-top, 0px)); margin: calc(-12px - env(safe-area-inset-top, 0px)) -12px 0; padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 8px; }
-#dlg.texto .cabDialogo { top: calc(-14px - env(safe-area-inset-top, 0px)); margin-top: calc(-14px - env(safe-area-inset-top, 0px)); padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+#dlg.hoja .cabDialogo { top: calc(-12px - max(env(safe-area-inset-top, 0px), var(--xt, 0px))); margin: calc(-12px - max(env(safe-area-inset-top, 0px), var(--xt, 0px))) -12px 0; padding: calc(12px + max(env(safe-area-inset-top, 0px), var(--xt, 0px))) 12px 8px; }
+#dlg.texto .cabDialogo { top: calc(-14px - max(env(safe-area-inset-top, 0px), var(--xt, 0px))); margin-top: calc(-14px - max(env(safe-area-inset-top, 0px), var(--xt, 0px))); padding-top: calc(14px + max(env(safe-area-inset-top, 0px), var(--xt, 0px))); }
 .fila.deDos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .fila.deDos button { padding-inline: 8px; }
 
@@ -546,7 +545,7 @@ a.enlaceFila { display: flex; align-items: center; min-height: 48px; font-weight
 .dictado .escArriba { justify-content: center; }
 /* Toda la pantalla de dictado cabe sin bajar (Daniel, 19/12/2026: con VoiceOver «Más opciones» quedaba debajo del borde y costaba llegar).
    El tablero se encoge lo que haga falta y los cuatro botones van de dos en dos. */
-.dictado .escTablero { max-width: max(150px, min(56vh, calc(100dvh - 500px - env(safe-area-inset-bottom, 0px)))); }
+.dictado .escTablero { max-width: max(150px, min(56vh, calc(100dvh - 500px - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))))); }
 .dictado .botonesDictado { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .dictado .botonesDictado button { padding-inline: 8px; min-height: 52px; }
 /* Opción de ajuste con explicación debajo (Jugadas al instante): el nombre y la marca en una línea; la explicación, entera, en la siguiente. */
@@ -671,7 +670,7 @@ ul.lista { gap: 6px; }
 :root[data-tema="claro"] { --bordeTab: #B9B0A0; }
 @media not all and ((orientation: landscape) and (min-width: 640px)) {
   @media (max-width: 899px) {
-    .partida { --lado: calc(min(100vw - 2 * var(--margenTab) - var(--barraVal), max(100dvh - 306px - var(--motor) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 54vw)) * var(--esc)); }
+    .partida { --lado: calc(min(100vw - 2 * var(--margenTab) - var(--barraVal), max(100dvh - 306px - var(--motor) - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px)), 54vw)) * var(--esc)); }
   }
 }
 /* Esquinas cuadradas en todos los tableros (Daniel, 22/12/2026, 01:09). */
@@ -689,7 +688,7 @@ button.resumen svg { width: 25px; height: 25px; fill: none; stroke: currentColor
 /* V79: dictar una partida. El tablero, lo más grande que quepa sin bajar la página; los botones, más bajos (nunca menos de 48 px, para acertar con el dedo). */
 .dictado { gap: 8px; }
 .dictado .escArriba { margin-inline: -6px; }
-.dictado .escTablero { max-width: min(560px, max(150px, calc(100dvh - 396px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)))); }
+.dictado .escTablero { max-width: min(560px, max(150px, calc(100dvh - 396px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))))); }
 .dictado #dicMicro { min-height: 56px; font-size: 1.1rem; padding-block: 6px; }
 .dictado .botonesDictado { gap: 8px; }
 .dictado .botonesDictado button { min-height: 48px; padding-block: 4px; line-height: 1.2; }
@@ -701,9 +700,9 @@ button.resumen svg { width: 25px; height: 25px; fill: none; stroke: currentColor
 .escaner { --razon: .5625; }
 .escVideo { flex: none; object-fit: contain; aspect-ratio: var(--razon); max-height: none; border-radius: 0; }
 .escArriba.coloca { justify-content: center; }
-.escArriba.coloca .escVideo { width: min(100%, max(200px, calc((100dvh - 262px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * var(--razon)))); }
+.escArriba.coloca .escVideo { width: min(100%, max(200px, calc((100dvh - 262px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))) * var(--razon)))); }
 .escArriba.coloca .escLado { display: none; }
-.escArriba.juega .escVideo { width: min(60%, max(150px, calc((100dvh - 458px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * var(--razon)))); }
+.escArriba.juega .escVideo { width: min(60%, max(150px, calc((100dvh - 458px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))) * var(--razon)))); }
 .escLado { flex: 1 1 0; min-width: 0; align-self: stretch; display: flex; flex-direction: column; gap: 10px; position: relative; }
 .escLado .escTablero { flex: none; width: 100%; max-width: 300px; }
 /* Las jugadas ocupan lo que queda al lado de la cámara y no la estiran: se ven siempre las últimas. */
@@ -712,3 +711,111 @@ button.resumen svg { width: 25px; height: 25px; fill: none; stroke: currentColor
 .botonesEsc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .botonesEsc button { padding: 6px 8px; line-height: 1.2; }
 .botonesEsc button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* ===== V82 (22/12/2026): Android en cualquier navegador y mejor distribución en horizontal ===== */
+/* Solo Android (clase «dibujado», ver index.html): tableros, piezas y discos van pintados en un lienzo (lienzo.js), que los navegadores que oscurecen la página a la fuerza no cambian. */
+:root.dibujado[data-tema="claro"] { color-scheme: only light; }
+.conLienzo { position: relative; }
+.conLienzo > canvas.lienzo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#tablero.conLienzo { isolation: isolate; }
+#tablero.conLienzo > canvas.lienzo { z-index: -1; }
+#tablero.conLienzo > button, #tablero.conLienzo > button.o { background: transparent; }
+#tablero.conLienzo > button > svg, #tablero.conLienzo .coord, #tablero.conLienzo > #flechas { visibility: hidden; }
+#tablero.conLienzo > button::before, #tablero.conLienzo > button::after { display: none; }
+.escTablero.conLienzo > div { visibility: hidden; }
+.escTablero > canvas.lienzo { grid-area: 1 / 1; }
+.paleta button.conLienzo > svg { visibility: hidden; }
+.jug .ficha.conLienzo, .mtDisco.conLienzo { background: transparent; border-color: transparent; box-shadow: none; }
+.ficha.conLienzo > canvas.lienzo, .mtDisco.conLienzo > canvas.lienzo { inset: -1.5px; width: calc(100% + 3px); height: calc(100% + 3px); }
+canvas.miniTab { height: auto; }
+
+/* Tableta en horizontal: el tablero aprovecha todo el alto que queda entre las dos barras. */
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 521px), (min-width: 900px) and (min-height: 521px) {
+  .partida { --lado: calc(min(100dvh - 146px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px)), 58vw - var(--barraVal)) * var(--esc)); }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 521px) {
+  .enPartida main:has(> p.nota:not([hidden])) .partida { --lado: calc(min(100dvh - 184px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px)), 58vw - var(--barraVal)) * var(--esc)); }
+}
+/* Lista de partidas con tablerito: de dos en dos cuando hay ancho. El orden de lectura es el mismo, por filas. */
+@media (min-width: 700px) { ul.lista:has(> li > .conMini) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } ul.lista:has(> li > .conMini) .tarjeta { height: 100%; } }
+
+/* Colocar las piezas y Dictar una posición, con ancho de sobra: el tablero a la izquierda, siempre a la vista, y todo lo demás a la derecha.
+   Antes el tablero se quedaba en 70 puntos en un móvil girado. */
+@media (orientation: landscape) and (min-width: 560px) {
+  .editor {
+    --lado: min(100dvh - 78px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px)), 100vw - 300px, 760px, 58vw);
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; align-content: start; gap: 10px 18px; width: 100%;
+  }
+  .editor > * { grid-column: 2; }
+  .editor > #tablero { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: calc(66px + max(env(safe-area-inset-top, 0px), var(--xt, 0px))); }
+  .editor .paleta { max-width: none; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .editor .paleta button svg { max-width: 100%; }
+  /* Escáner y dictado de partidas: lo mismo, con la cámara o el tablero a la izquierda. */
+  .escaner:has(> .escArriba) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; align-content: start; gap: 8px 18px; }
+  .escaner:has(> .escArriba) > * { grid-column: 2; }
+  .escaner > .escArriba { grid-column: 1; grid-row: 1 / span 20; margin-inline: 0; position: sticky; top: calc(66px + max(env(safe-area-inset-top, 0px), var(--xt, 0px))); }
+  .dictado .escArriba .escTablero, .dictado .escArriba { --ladoDic: min(100dvh - 78px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px)), 100vw - 320px, 56vw, 760px); }
+  .dictado .escArriba .escTablero { flex: none; width: var(--ladoDic); max-width: none; }
+  .dictado .escJugadas { white-space: normal; max-height: 4.6em; }
+  .escArriba.coloca .escVideo { width: auto; height: auto; max-width: min(60vw, 100vw - 300px); max-height: calc(100dvh - 78px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))); }
+  .escArriba.juega { max-width: 64vw; }
+  .escArriba.juega .escVideo { width: auto; height: auto; max-width: 36vw; max-height: calc(100dvh - 78px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))); }
+  .escArriba.juega .escLado { flex: none; width: min(26vw, 300px); }
+}
+
+/* Móvil girado. La barra de arriba ya no se va al bajar: Volver, el menú y Cerrar están siempre a la vista. */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
+  .barra { position: sticky; padding-top: calc(2px + max(env(safe-area-inset-top, 0px), var(--xt, 0px))); padding-bottom: 2px; }
+  main { padding-top: 10px; }
+  .editor > #tablero, .escaner > .escArriba { top: calc(58px + max(env(safe-area-inset-top, 0px), var(--xt, 0px))); }
+
+  /* Partida y problemas: el tablero ocupa todo el alto a la izquierda; a la derecha, arriba la barra con Volver y el menú, en medio los jugadores y las jugadas,
+     y abajo, junto al pulgar, los botones de moverse en dos filas. El orden en que los recorre el lector es el de siempre. */
+  .enPartida {
+    --ai: max(8px, env(safe-area-inset-left, 0px)); --ad: max(8px, env(safe-area-inset-right, 0px));
+    --at: max(env(safe-area-inset-top, 0px), var(--xt, 0px)); --ab: max(env(safe-area-inset-bottom, 0px), var(--xb, 0px));
+    --ladoH: min(100dvh - 16px - var(--at) - var(--ab), 100vw - var(--ai) - var(--ad) - 326px);
+    --col: calc(var(--ai) + var(--ladoH) + 12px); --altoNav: 100px;
+  }
+  .enPartida .barra { position: fixed; top: 0; right: 0; left: var(--col); min-height: 48px; padding: calc(2px + var(--at)) var(--ad) 2px 0; background: var(--fondo); }
+  .enPartida .barra button.icono, .enPartida .barra button.conTexto { width: 38px; }
+  .enPartida main { padding: calc(8px + var(--at)) var(--ad) 0 var(--ai); max-width: none; margin: 0; }
+  .partida { --lado: calc(var(--ladoH) * var(--esc)); grid-template-columns: var(--ladoH) minmax(0, 1fr); gap: 8px 12px; min-height: calc(100dvh - 16px - var(--at) - var(--ab)); }
+  .partida.conBarra { --lado: calc((var(--ladoH) - 18px) * var(--esc)); }
+  .filaTablero { top: calc(8px + var(--at)); justify-content: center; }
+  .marcador { margin-top: 48px; }
+  /* El torneo y la fecha de una partida propia, que iban encima del tablero, pasan a la columna de la derecha en un solo renglón. */
+  .enPartida main { position: relative; }
+  .enPartida main > p.nota { position: absolute; top: calc(50px + var(--at)); left: var(--col); right: var(--ad); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .85rem; }
+  .enPartida main:has(> p.nota:not([hidden])) .marcador { margin-top: 74px; }
+  .enPartida .barra h1 { font-size: .86rem; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .enPartida .barra { gap: 0; }
+  /* Sitio para las jugadas: el nombre de pila y el rótulo «Jugadas» no se ven (el lector los tiene igual). */
+  .jug .pila { display: none; } .jug .reloj { min-height: 28px; }
+  .notacion h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .panel { padding-bottom: calc(var(--altoNav) + 14px + var(--ab)); }
+  .jugadas { line-height: 2.1; }
+  .navPartida, .navPartida.conVar { left: var(--col); right: 0; padding: 4px var(--ad) calc(4px + var(--ab)) 0; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 44px; gap: 4px; justify-content: stretch; background: var(--fondo); }
+  .navPartida button { min-height: 44px; padding: 2px 0; background: var(--capa); border-radius: 10px; grid-column: span 3; gap: 0; }
+  .navPartida button span, .navPartida.conVar button span { display: block; font-size: .62rem; line-height: 1.15; }
+  .navPartida button svg { width: 20px; height: 20px; }
+  .navPartida button.paso svg { width: 25px; height: 25px; }
+  .navPartida:not(.cuatro) > :nth-child(1) { grid-column: span 2; }
+  .navPartida:not(.cuatro) > .paso { grid-column: span 5; }
+  .navPartida.conVar > .paso, .navPartida.conVar > :nth-child(1) { grid-column: span 3; }
+  .navPartida.conVar > .paso { grid-column: span 4; } .navPartida.conVar > :nth-child(1), .navPartida.conVar > .variantes { grid-column: span 2; }
+  .navPartida.cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 52px; } .navPartida.cuatro button { grid-column: auto; }
+  .enPartida:has(.navPartida.cuatro) { --altoNav: 60px; }
+  /* El motor, en filas bajas, como en vertical: se ven más líneas. */
+  .sugerida h2 { padding: 4px 12px 3px; font-size: .74rem; }
+  .lineasMotor button { flex-direction: row; align-items: baseline; gap: 9px; height: 40px; min-height: 40px; line-height: 38px; padding: 0 12px; white-space: nowrap; border-top: 1px solid var(--linea); }
+  .lineasMotor .val { margin-left: 0; } .lineasMotor .sigue { flex: 1; display: block; white-space: nowrap; font-size: .88rem; }
+
+  /* Reloj de ajedrez: los dos relojes uno al lado del otro, como en uno de verdad, y los botones debajo de la hora de ninguno: en medio. */
+  .relojes { grid-template-rows: none; grid-template-columns: 1fr 116px 1fr; min-height: 0; height: calc(100dvh - 72px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))); }
+  .relojes .cara { font-size: clamp(3rem, 11vw, 6rem); } .relojes .cara.arriba { transform: none; }
+  .relojes .fila { flex-direction: column; justify-content: center; align-items: stretch; flex-wrap: nowrap; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) and (max-width: 700px) {
+  .enPartida .barra button.icono, .enPartida .barra button.conTexto { width: 36px; } .enPartida .barra h1 { font-size: .72rem; padding-inline: 1px; }
+}

@@ -851,3 +851,13 @@ DUDOSO, sin tocar (decide Daniel): avisos viejos que quedan en las dos zonas de 
 SIN COMPROBAR: VoiceOver, TalkBack y Lichess reales.
 - V77 completada: el sonido se despierta también al tocar una partida en el Portapapeles y en «Sus partidas» de la ficha de un jugador (antes solo en las listas de la ronda y de las bases):
   en iPhone, si no, el arranque del sonido caía en el primer Siguiente.
+
+V82 (22/12/2026). ANDROID EN CUALQUIER NAVEGADOR Y DISTRIBUCIÓN EN HORIZONTAL (capturas de un alumno, Rodrigo, 14:26 a 14:46). Publicada con el sí de Daniel (15:05).
+- Barras del teléfono encima de Volver, menú y Cerrar: la página pedía toda la pantalla (viewport-fit=cover) y ese navegador no decía cuánto tapan sus barras (env() a cero). En Android ya no se pide
+  (guion de la cabecera de index.html). Red de seguridad: app.js huecoDeBarras pone --xt y --xb si, instalada, sigue ocupando la pantalla entera con env() a cero. iPhone, igual que antes.
+- Colores: Samsung Internet oscurece la página a la fuerza aunque declare sus colores. lienzo.js (solo Android, clase «dibujado») pinta tableros, tableritos, piezas para elegir, discos y muestras en <canvas>,
+  detrás de los mismos botones. Se entera por MutationObserver: los demás archivos no saben que existe. Si falla, queda el dibujo de siempre. Además meta color-scheme y «only light» en el tema claro.
+- Límite: si el navegador oscurece a la fuerza e ignora esas señales, el resto de la aplicación en tema Claro se seguirá viendo oscuro (legible). El tablero y las piezas, siempre bien.
+- Horizontal, móvil: tablero de arriba abajo a la izquierda; a la derecha barra, jugadores, jugadas y botones en dos filas. Colocar piezas, dictados y escáner en dos columnas (el tablero medía 40 a 110 px). Relojes uno al lado del otro.
+  Tableta: tablero algo mayor; lista de partidas de dos en dos. El orden de lectura no cambia.
+- Pruebas nuevas: pruebas/android/oscuro_forzado.js (SIN=1 imita a Samsung) y barras_tapadas.js. SIN COMPROBAR: Samsung real, VoiceOver y TalkBack reales.

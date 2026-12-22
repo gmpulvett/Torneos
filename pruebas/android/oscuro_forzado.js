@@ -1,0 +1,9 @@
+// Chrome oscureciendo a la fuerza. SIN=1 quita color-scheme (imita a Samsung, que lo ignora).
+const { chromium } = require('playwright'); const M = require('../auditoria/mock.js'); const [,,pu,sal,claro]=process.argv;
+(async()=>{const nav=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--enable-features=WebContentsForceDark:inversion_method/cielab_based/image_behavior/selective/foreground_lightness_threshold/150/background_lightness_threshold/205']});
+const ctx=await nav.newContext({viewport:{width:384,height:832},screen:{width:384,height:832},userAgent:'Mozilla/5.0 (Linux; Android 16; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36',hasTouch:true,isMobile:true,deviceScaleFactor:2,colorScheme:'light',serviceWorkers:'block'});
+const p=await ctx.newPage();p.on('pageerror',e=>console.log('ERROR',e.message));await M.instalar(p);
+if(process.env.SIN){await p.route('**/estilos.css*',async r=>{const x=await r.fetch();r.fulfill({response:x,body:(await x.text()).replace(/color-scheme:[^;]*;/g,'')})});await p.route(/localhost:\d+\/(#.*)?$/,async r=>{const x=await r.fetch();r.fulfill({response:x,body:(await x.text()).replace(/document\.head\.appendChild[^\n]*color-scheme[^\n]*/,'')})});}
+await p.addInitScript(c=>{localStorage.setItem('tv.ajustes',JSON.stringify({tema:c?'claro':'oscuro'}))},!!claro);
+const f=async(r,n,q)=>{await p.goto('http://localhost:'+pu+'/#/'+r);await p.waitForTimeout(1500);if(q){await p.evaluate(t=>{const b=[...document.querySelectorAll('#vista button')].find(x=>(x.getAttribute('aria-label')||x.textContent).startsWith(t));b&&b.click()},q);await p.waitForTimeout(1500)}await p.screenshot({path:`/tmp/${sal}_x_${n}.png`})};
+await f('partida/RONDA001/PARTIDA1','partida');await f('editor/0','editor');await f('torneo/TORNEO01/RONDA001','ronda');await f('dictar','dictar','Empezar a dictar');await f('ajustes/tablero/tablero','muestras');await nav.close()})();

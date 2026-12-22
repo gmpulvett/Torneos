@@ -663,9 +663,21 @@
     const t = performance.now(); window.Sonido.despertar(); const d = performance.now() - t; if (d > 5) apuntar('sonido en marcha: ' + Math.round(d) + ' ms');
   }, { capture: true, passive: true });
 
+  /**
+   * Red de seguridad, solo Android (V82): si la aplicación instalada sigue ocupando la pantalla de punta a punta y el teléfono no dice cuánto tapan sus barras
+   * (env(safe-area-inset-*) a cero), se deja un hueco fijo arriba y abajo. --xt y --xb solo existen aquí; en los demás teléfonos los estilos no cambian.
+   */
+  function huecoDeBarras() {
+    if (!document.documentElement.classList.contains('dibujado') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) return;
+    const r = document.documentElement.style, sonda = el('div', { style: 'position:fixed;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)' });
+    document.body.append(sonda); const c = getComputedStyle(sonda), dichas = parseFloat(c.paddingTop) + parseFloat(c.paddingBottom); sonda.remove();
+    const instalada = !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), tapada = instalada && !dichas && window.innerHeight >= screen.height - 6;
+    if (tapada) { r.setProperty('--xt', window.innerWidth > window.innerHeight ? '24px' : '36px'); r.setProperty('--xb', window.innerWidth > window.innerHeight ? '24px' : '48px'); }
+    else { r.removeProperty('--xt'); r.removeProperty('--xb'); }
+  }
   function medirBarra() { const b = $('header.barra'); if (b) document.documentElement.style.setProperty('--altoBarra', b.offsetHeight + 'px'); }
   function arrancar() {
-    aplicarAjustes(); medirBarra(); window.addEventListener('resize', medirBarra);
+    aplicarAjustes(); huecoDeBarras(); medirBarra(); window.addEventListener('resize', () => { huecoDeBarras(); medirBarra(); });
     window.addEventListener('popstate', alMoverse); window.addEventListener('hashchange', alMoverse);
     navegar().then(libre).then(() => { if (App.alArrancar) App.alArrancar(); });
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
