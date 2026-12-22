@@ -861,3 +861,9 @@ V82 (22/12/2026). ANDROID EN CUALQUIER NAVEGADOR Y DISTRIBUCIÓN EN HORIZONTAL (
 - Horizontal, móvil: tablero de arriba abajo a la izquierda; a la derecha barra, jugadores, jugadas y botones en dos filas. Colocar piezas, dictados y escáner en dos columnas (el tablero medía 40 a 110 px). Relojes uno al lado del otro.
   Tableta: tablero algo mayor; lista de partidas de dos en dos. El orden de lectura no cambia.
 - Pruebas nuevas: pruebas/android/oscuro_forzado.js (SIN=1 imita a Samsung) y barras_tapadas.js. SIN COMPROBAR: Samsung real, VoiceOver y TalkBack reales.
+
+V83 (22/12/2026). Repaso a fondo de la V82, pedido por Daniel (15:48: ajustar hasta el límite y publicar directamente).
+- Móvil muy pequeño girado (568 x 320, iPhone SE antiguo): el tablero quedaba tapado por los botones. Corregido; y en pantallas de menos de 345 px de alto se quita lo prescindible para que se vea la jugada.
+- Tableta grande en vertical: al colocar piezas y al dictar, el tablero ya no se queda en 560 px. Menú principal entero a la vista en móviles bajos girados. Muestras de «Tipo de tablero» separadas del nombre.
+- Prueba nueva: pruebas/android/muchos_tamanos.js (26 tamaños por 10 pantallas, iPhone y Android; LETRA=20 imita la letra grande). Probado también con el motor WebKit (el de Safari) y el escáner con cámara de pega en horizontal.
+- Conocido: en 320 px de ancho en vertical los botones estrechos miden 28 a 31 px (igual que en la V81). Al salir del dictado a mitad de carga, el reconocedor Vosk deja un error interno sin efecto (ya estaba).

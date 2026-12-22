@@ -780,7 +780,8 @@ canvas.miniTab { height: auto; }
   .enPartida .barra { position: fixed; top: 0; right: 0; left: var(--col); min-height: 48px; padding: calc(2px + var(--at)) var(--ad) 2px 0; background: var(--fondo); }
   .enPartida .barra button.icono, .enPartida .barra button.conTexto { width: 38px; }
   .enPartida main { padding: calc(8px + var(--at)) var(--ad) 0 var(--ai); max-width: none; margin: 0; }
-  .partida { --lado: calc(var(--ladoH) * var(--esc)); grid-template-columns: var(--ladoH) minmax(0, 1fr); gap: 8px 12px; min-height: calc(100dvh - 16px - var(--at) - var(--ab)); }
+  .zona { display: contents; } .filaTablero { grid-area: tablero; position: sticky; } .marcador { grid-area: marcador; position: static; margin-inline: 0; padding: 0; background: none; } .panel { grid-area: panel; }
+  .partida { display: grid; grid-template-areas: "tablero marcador" "tablero panel"; grid-template-rows: auto 1fr; align-items: start; --lado: calc(var(--ladoH) * var(--esc)); grid-template-columns: var(--ladoH) minmax(0, 1fr); gap: 8px 12px; min-height: calc(100dvh - 16px - var(--at) - var(--ab)); }
   .partida.conBarra { --lado: calc((var(--ladoH) - 18px) * var(--esc)); }
   .filaTablero { top: calc(8px + var(--at)); justify-content: center; }
   .marcador { margin-top: 48px; }
@@ -806,6 +807,8 @@ canvas.miniTab { height: auto; }
   .navPartida.conVar > .paso { grid-column: span 4; } .navPartida.conVar > :nth-child(1), .navPartida.conVar > .variantes { grid-column: span 2; }
   .navPartida.cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 52px; } .navPartida.cuatro button { grid-column: auto; }
   .enPartida:has(.navPartida.cuatro) { --altoNav: 60px; }
+  /* El menú principal, entero a la vista también en los móviles más bajos. */
+  #menu nav a { min-height: min(44px, calc(11dvh - 2px)); }
   /* El motor, en filas bajas, como en vertical: se ven más líneas. */
   .sugerida h2 { padding: 4px 12px 3px; font-size: .74rem; }
   .lineasMotor button { flex-direction: row; align-items: baseline; gap: 9px; height: 40px; min-height: 40px; line-height: 38px; padding: 0 12px; white-space: nowrap; border-top: 1px solid var(--linea); }
@@ -819,3 +822,19 @@ canvas.miniTab { height: auto; }
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) and (max-width: 700px) {
   .enPartida .barra button.icono, .enPartida .barra button.conTexto { width: 36px; } .enPartida .barra h1 { font-size: .72rem; padding-inline: 1px; }
 }
+/* Pantallas bajísimas (móvil pequeño girado, con las barras del navegador): solo lo imprescindible, para que se vea la jugada. */
+@media (orientation: landscape) and (max-height: 345px) and (min-width: 560px) {
+  .enPartida { --altoNav: 88px; } .enPartida .barra { min-height: 44px; }
+  .navPartida, .navPartida.conVar { grid-auto-rows: 40px; gap: 3px; padding-top: 2px; } .navPartida button { min-height: 40px; }
+  .marcador { margin-top: 44px; } .enPartida main > p.nota { display: none; } .enPartida main:has(> p.nota:not([hidden])) .marcador { margin-top: 44px; }
+  .jug { padding: 3px 8px; } .jug .datos { display: none; } .jug .reloj { min-height: 24px; padding: 0 8px; font-size: .92rem; } .panel { gap: 5px; }
+  .estado { font-size: .98rem; }
+}
+/* Tableta en vertical: al colocar piezas y al dictar, el tablero también aprovecha el ancho (se quedaba en 560). */
+@media (orientation: portrait) and (min-width: 700px) {
+  .editor { --lado: min(100vw - 48px, 100dvh - 330px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px)), 900px); }
+  .paleta { max-width: var(--lado); }
+  .dictado .escTablero { max-width: min(100vw - 48px, 900px, calc(100dvh - 396px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px)))); }
+}
+/* La muestra de color de cada tablero, separada de su nombre. */
+.opcionFila .m { margin-right: 12px; }
