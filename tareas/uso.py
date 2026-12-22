@@ -35,12 +35,17 @@ def recuadro(n, a, b, filtro='', mas=''):
     time.sleep(0.35)
     q = urllib.parse.urlencode({'widget': n, 'period-start': a, 'period-end': b, 'total': 100000, 'filter': filtro})
     return json.loads(bajar(f'{BASE}load-widget?{q}{mas}'))
+def existe(a, b, filtro):
+    # Si ninguna página encaja con el filtro, GoatCounter no filtra y lo da todo: se mira antes si en la lista de páginas sale de verdad.
+    return re.search(r'id="/?' + re.escape(filtro), recuadro(0, a, b, filtro)['html']) is not None
 def total(a, b, filtro=''):
-    t = texto(None, recuadro(1, a, b, filtro)['html']); m = re.search(r'([\d.,\u202f ]+)\s*visits?', t)
-    if not m: avisos.append(f'total sin leer ({filtro}): {t[:80]!r}'); return 0
-    return int(re.sub(r'\D', '', m.group(1)) or 0)
+    if filtro and not existe(a, b, filtro): return 0
+    m = re.search(r'data-stats="([^"]*)"', recuadro(1, a, b, filtro)['html'])
+    if not m: avisos.append(f'total sin leer ({filtro or "todo"}, {a})'); return 0
+    return sum(x['daily'] for x in json.loads(html.unescape(m.group(1))))
 def paises(a, b, filtro):
     d, salto = {}, 0
+    if not existe(a, b, filtro): return d
     while salto < 240:
         l = texto(None, recuadro(6, a, b, filtro, f'&offset={salto}')['html']).split('\n'); nuevos = 0
         for i in range(len(l) - 2):
@@ -91,9 +96,7 @@ for k, rot, ini in (('visitas', 'Visitas', INICIO), ('activos_icono', 'Activos c
 L += ['', 'DÍA A DÍA (el último, hoy, sin terminar): ' + ' | '.join(CAMPOS)] + [' | '.join(str(r[c]) for c in CAMPOS) for r in filas[-60:]]
 if avisos: L += ['', 'AVISOS: ' + '; '.join(avisos[:10])]
 open(f'{salida}/resumen.txt', 'w', encoding='utf-8').write('\n'.join(L) + '\n')
+
 A=INICIO
 with open(f'{salida}/prueba.txt','w') as f:
-    f.write(f"partida {total(A,A,'partida')} torneo {total(A,A,'torneo')} /partida {total(A,A,'/partida')} nada {total(A,A,'zzz')}\npaises todo {paises(A,A,'')} partida {paises(A,A,'partida')} zzz {paises(A,A,'zzz')}\navisos {avisos}\n")
-    for o in ('','&offset=1','&offset=6'):
-        f.write(o+' => '+recuadro(6,A,A,'',o)['html'][:1500]+'\n\n')
-    f.write(recuadro(1,A,A,'partida')['html'][:1200])
+    f.write(f"partida {total(A,A,'partida')} torneo {total(A,A,'torneo')} todo {total(A,A)} nada {total(A,A,'zzz')}\npaises partida {paises(A,A,'partida')} zzz {paises(A,A,'zzz')}\navisos {avisos}\n"+recuadro(0,A,A,'partida')['html'][:1800])
