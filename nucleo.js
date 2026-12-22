@@ -16,6 +16,8 @@
   /** La jugada dicha con palabras. j: { san, piece, from, to, captured, promotion, flags }. */
   function decirJugada(j, fon) {
     const san = j.san;
+    // La jugada nula de los libros («--»: el bando pasa, para enseñar una amenaza). Antes se decía como una jugada de rey inventada.
+    if (san === '--') return 'jugada nula';
     let cola = '';
     if (san.endsWith('#')) cola = ', jaque mate'; else if (san.endsWith('+')) cola = ', jaque';
     if (san.startsWith('O-O-O')) return 'enroque largo' + cola;
@@ -162,7 +164,7 @@
 
   // ---------- Árbol ----------
   function nuevoArbol(fen) {
-    const raiz = { id: 0, san: null, fen: fen || FEN_INICIAL, padre: null, hijos: [], ply: 0, coment: '', comLi: '' };
+    const raiz = { id: 0, san: null, fen: fen || FEN_INICIAL, padre: null, hijos: [], ply: 0, coment: '', comLi: '', graf: '' };
     return { raiz, sig: 1, porId: new Map([[0, raiz]]) };
   }
 
@@ -197,7 +199,7 @@
         h = {
           id: arbol.sig++, san: m.san, fen: m.fen, padre, hijos: [], ply: padre.ply + 1,
           color: m.color, num: +padre.fen.split(' ')[5] || 1, from: m.from, to: m.to, piece: m.piece, captured: m.captured,
-          promotion: m.promotion, flags: m.flags, oficial: false, mio: false, deLichess: false, clk: null, ev: null, coment: '', comLi: '', antes: '', nags: [],
+          promotion: m.promotion, flags: m.flags, oficial: false, mio: false, deLichess: false, clk: null, ev: null, coment: '', comLi: '', antes: '', nags: [], graf: '', grafAntes: '',
         };
         arbol.porId.set(h.id, h);
         padre.hijos.push(h);
@@ -221,13 +223,15 @@
   function finalDeLinea(nodo) { let n = nodo, h; while ((h = siguiente(n))) n = h; return n; }
   function camino(nodo) { const c = []; for (let n = nodo; n.padre; n = n.padre) c.unshift(n); return c; }
   /** ¿Hay algo del usuario? Variantes que ha movido, comentarios o valoraciones que ha puesto. */
-  function tieneMias(arbol) { for (const n of arbol.porId.values()) if (n.mio || n.coment || n.antes || (n.nags && n.nags.length) || (n.padre && !n.oficial && !n.deLichess && n !== siguiente(n.padre))) return true; return false; }
+  function tieneMias(arbol) { for (const n of arbol.porId.values()) if (n.mio || n.coment || n.antes || n.graf || n.grafAntes || (n.nags && n.nags.length) || (n.padre && !n.oficial && !n.deLichess && n !== siguiente(n.padre))) return true; return false; }
   /** ¿Hay análisis de Lichess? Sus variantes, sus comentarios o sus valoraciones. */
   function tieneLichess(arbol) { for (const n of arbol.porId.values()) if (n.deLichess || n.comLi || n.ev != null) return true; return false; }
   function tieneTiempos(arbol) { for (const n of arbol.porId.values()) if (n.clk != null) return true; return false; }
 
   // ---------- Valoraciones ----------
   const SIGNO_A_NAG = { '!': 1, '?': 2, '!!': 3, '??': 4, '!?': 5, '?!': 6 };
+  // Valoraciones de la posición escritas con signos en vez de con su número ($14…).
+  const SIGNO_SUELTO = { '=': 10, '∞': 13, '+=': 14, '+/=': 14, '⩲': 14, '=+': 15, '=/+': 15, '⩱': 15, '+/-': 16, '±': 16, '-/+': 17, '∓': 17, '+-': 18, '-+': 19 };
   // número: [signo en pantalla, cómo se dice, grupo: 'j' de la jugada o 'p' de la posición]
   const NAGS = {
     1: ['!', 'buena jugada', 'j'], 2: ['?', 'mala jugada', 'j'], 3: ['!!', 'jugada excelente', 'j'], 4: ['??', 'error grave', 'j'],
@@ -267,12 +271,33 @@
     return h + ':' + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0');
   }
 
+  /**
+   * La posición de salida de una partida que no empieza en la inicial (etiqueta FEN). Muchos programas la escriben con descuidos que las reglas no admiten
+   * (número de jugada 0, una captura al paso o unos enroques imposibles, datos que faltan): se arregla lo que no cambia la posición. Si aun así no vale
+   * (dos reyes de un color, peones en la primera fila…), se deja como venía para poder verla, sin jugadas; y si ni siquiera se puede dibujar, la inicial.
+   */
+  function fenDeSalida(texto) {
+    const vale = (f) => { try { new Chess(f); return true; } catch (e) { return false; } };
+    if (vale(texto)) return { fen: texto, bien: true };
+    const p = String(texto).trim().split(/\s+/);
+    const q = [p[0], /^[wb]$/.test(p[1]) ? p[1] : 'w', p[2] || '-', p[3] || '-', /^\d+$/.test(p[4]) ? p[4] : '0', /^[1-9]\d*$/.test(p[5]) ? p[5] : '1'];
+    if (vale(q.join(' '))) return { fen: q.join(' '), bien: true };
+    q[3] = '-'; if (vale(q.join(' '))) return { fen: q.join(' '), bien: true };
+    q[2] = '-'; if (vale(q.join(' '))) return { fen: q.join(' '), bien: true };
+    const dibujable = p[0].split('/').length === 8 && p[0].split('/').every((f) => [...f].reduce((s, c) => s + (/\d/.test(c) ? +c : 1), 0) === 8);
+    return { fen: dibujable ? texto : FEN_INICIAL, bien: false };
+  }
+
   /** Lee una partida PGN (con variantes y comentarios) y la devuelve como árbol. */
   function leerPGN(texto) {
     const tags = leerEtiquetas(texto);
     const cuerpo = texto.replace(/^\s*\[\w+\s+"(?:[^"\\]|\\.)*"\]\s*$/gm, '');
-    const arbol = nuevoArbol(tags.FEN && tags.SetUp !== '0' ? tags.FEN : FEN_INICIAL);
-    let actual = arbol.raiz; const pila = []; let saltar = 0, i = 0, inicio = true, previo = ''; const n = cuerpo.length, errores = [];
+    // Una posición de salida que no vale (mal escrita, o de una modalidad que no es el ajedrez normal) dejaba la partida sin poder abrirse: se avisa como una jugada ilegal más (V81).
+    const errores = []; let fen0 = FEN_INICIAL;
+    if (tags.FEN && tags.SetUp !== '0') { const f = fenDeSalida(tags.FEN); fen0 = f.fen; if (!f.bien) errores.push('posición de salida'); }
+    const arbol = nuevoArbol(fen0);
+    if (errores.length) return { tags, arbol, errores };
+    let actual = arbol.raiz; const pila = []; let saltar = 0, i = 0, inicio = true, previo = '', previoG = ''; const n = cuerpo.length;
     while (i < n) {
       const c = cuerpo[i];
       if (c === '{') {
@@ -282,6 +307,10 @@
         if (clk && actual.padre) actual.clk = relojASegundos(clk[1]);
         const ev = /\[%eval\s+(#?-?[\d.]+)/.exec(com);
         if (ev && actual.padre) actual.ev = ev[1];
+        // Flechas y casillas de colores de ChessBase y Lichess ([%cal …], [%csl …]) y cualquier otra marca que no sea el reloj ni la valoración:
+        // no se enseñan, pero se conservan tal cual para que no se pierdan al guardar la partida (V81).
+        const graf = (com.match(/\[%(?!clk\b|eval\b)[^\]]*\]/g) || []).join(' ').replace(/[{}]/g, '');
+        if (graf) { if (inicio && pila.length) previoG = previoG ? previoG + ' ' + graf : graf; else actual.graf = actual.graf ? actual.graf + ' ' + graf : graf; }
         const limpio = com.replace(/\[%[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
         if (!limpio) continue;
         // Al empezar una variante, el comentario va delante de su primera jugada; al empezar la partida, es la introducción.
@@ -290,7 +319,7 @@
         continue;
       }
       if (c === ';') { const fin = cuerpo.indexOf('\n', i); i = fin < 0 ? n : fin + 1; continue; }
-      if (c === '(') { i++; if (saltar || !actual.padre) { saltar++; continue; } pila.push(actual); actual = actual.padre; inicio = true; previo = ''; continue; }
+      if (c === '(') { i++; if (saltar || !actual.padre) { saltar++; continue; } pila.push(actual); actual = actual.padre; inicio = true; previo = ''; previoG = ''; continue; }
       if (c === ')') { i++; if (saltar) { saltar--; continue; } if (pila.length) actual = pila.pop(); inicio = false; continue; }
       if (/\s/.test(c)) { i++; continue; }
       let j = i; while (j < n && !/[\s{}()]/.test(cuerpo[j])) j++;
@@ -302,6 +331,11 @@
       const signo = /[!?]+$/.exec(tok); if (signo) tok = tok.slice(0, signo.index);
       if (!tok || /^\.+$/.test(tok)) continue;
       if (/^0-0/.test(tok)) tok = tok.replace(/0/g, 'O');
+      // Lo que algunos programas escriben entre las jugadas y no es una jugada (V81): antes cortaba la lectura de la partida en ese punto.
+      // La jugada nula de ChessBase («Z0») es «--». Las valoraciones escritas con signos pasan a ser la valoración de la jugada anterior. «e.p.» y los jaques sueltos se saltan.
+      if (/^(Z0|0000|@@@@)$/.test(tok)) tok = '--';
+      if (Object.prototype.hasOwnProperty.call(SIGNO_SUELTO, tok)) { const g = SIGNO_SUELTO[tok]; if (actual.padre && !actual.nags.includes(g)) actual.nags.push(g); continue; }
+      if (/^(e\.?p\.?|\+{1,2}|#)$/i.test(tok)) continue;
       const h = agregar(arbol, actual, tok);
       if (!h) {
         // Jugada ilegal: en la línea principal se deja de leer; en una variante se salta lo que queda de ella.
@@ -311,6 +345,7 @@
       }
       if (signo && SIGNO_A_NAG[signo[0]] && !h.nags.includes(SIGNO_A_NAG[signo[0]])) h.nags.push(SIGNO_A_NAG[signo[0]]);
       if (previo) { if (!h.antes) h.antes = previo; previo = ''; }
+      if (previoG) { if (!h.grafAntes) h.grafAntes = previoG; previoG = ''; }
       inicio = false;
       actual = h;
     }
@@ -325,6 +360,8 @@
       if (marcas && marcas.deLichess) { const t = [c.antes, c.coment].filter(Boolean).join(' '); if (t && !h.comLi) h.comLi = t; if (c.ev != null) h.ev = c.ev; fusionar(arbol, c, h, marcas); continue; }
       if (c.coment && !h.coment) h.coment = c.coment;
       if (c.antes && !h.antes) h.antes = c.antes;
+      if (c.graf && !h.graf) h.graf = c.graf;
+      if (c.grafAntes && !h.grafAntes) h.grafAntes = c.grafAntes;
       if (c.nags.length && !h.nags.length) h.nags = c.nags.slice();
       if (c.clk != null && h.clk == null) h.clk = c.clk;
       fusionar(arbol, c, h, marcas);
@@ -342,6 +379,7 @@
     let n = arbol.raiz, t = leido.arbol.raiz; const nuevas = [];
     if (t.fen !== n.fen && arbol.porId.size === 1) n.fen = t.fen;
     if (op.propio && t.coment) n.coment = t.coment;
+    if (op.propio && t.graf) n.graf = t.graf;
     while (t.hijos[0]) {
       const tp = t; t = t.hijos[0];
       const h = agregar(arbol, n, t.san);
@@ -350,17 +388,22 @@
       if (t.clk != null) h.clk = t.clk;
       if (t.ev != null && (op.propio || op.lichess || op.valoraciones)) h.ev = t.ev;
       // Lo que no es la partida misma. De una retransmisión es el análisis de Lichess y solo entra si se pide; de un análisis guardado, es del usuario.
-      if (op.propio) { if (t.coment) h.coment = t.coment; if (t.antes) h.antes = t.antes; if (t.nags.length) h.nags = t.nags.slice(); }
+      if (op.propio) { if (t.coment) h.coment = t.coment; if (t.antes) h.antes = t.antes; if (t.nags.length) h.nags = t.nags.slice(); if (t.graf) h.graf = t.graf; if (t.grafAntes) h.grafAntes = t.grafAntes; }
       else if (op.lichess && t.coment) h.comLi = t.coment;
       n.hijos = [h].concat(n.hijos.filter((x) => x !== h));
       if (!antes.has(h.id)) nuevas.push(h);
       if (op.propio || op.lichess) for (const lateral of tp.hijos.slice(1)) {
         const marcas = op.propio ? { mio: true } : { deLichess: true }, r = agregar(arbol, n, lateral.san, marcas);
-        if (r) { if (!op.propio) { if (lateral.coment) r.comLi = lateral.coment; if (lateral.ev != null) r.ev = lateral.ev; } else { if (lateral.coment) r.coment = lateral.coment; if (lateral.antes) r.antes = lateral.antes; if (lateral.nags.length) r.nags = lateral.nags.slice(); } fusionar(arbol, lateral, r, marcas); }
+        if (r) { if (!op.propio) { if (lateral.coment) r.comLi = lateral.coment; if (lateral.ev != null) r.ev = lateral.ev; } else { if (lateral.coment) r.coment = lateral.coment; if (lateral.antes) r.antes = lateral.antes; if (lateral.nags.length) r.nags = lateral.nags.slice(); if (lateral.graf) r.graf = lateral.graf; if (lateral.grafAntes) r.grafAntes = lateral.grafAntes; } fusionar(arbol, lateral, r, marcas); }
       }
       n = h;
     }
-    return { tags: leido.tags, ultimo: n, nuevas, errores: leido.errores };
+    // Jugadas que eran de la partida y ya no lo son: el operador de la retransmisión ha corregido una jugada mal transmitida (V81). Antes se quedaban para siempre
+    // como una variante que nadie había puesto (y Siguiente abría el cuadro de variantes). Se quitan, salvo que el usuario haya añadido algo suyo en ellas o detrás de ellas.
+    const algoMio = (x) => x.mio || !!x.coment || !!x.antes || (x.nags && x.nags.length > 0) || x.hijos.some(algoMio);
+    let quitadas = 0;
+    for (const id of antes) { const x = arbol.porId.get(id); if (x && !x.oficial && x.padre && !algoMio(x)) { borrarRama(arbol, x); quitadas++; } }
+    return { tags: leido.tags, ultimo: n, nuevas, errores: leido.errores, quitadas };
   }
 
   const ORDEN_TAGS = ['Event', 'Site', 'Date', 'Round', 'White', 'Black', 'Result'];
@@ -388,6 +431,7 @@
       const p = [];
       if (op.lichess && nodo.ev != null) p.push('[%eval ' + nodo.ev + ']');
       if (op.tiempos && nodo.clk != null) p.push('[%clk ' + segundosAReloj(nodo.clk) + ']');
+      if (op.mios && nodo.graf) p.push(limpio(nodo.graf));
       if (op.lichess && nodo.comLi) p.push(limpio(nodo.comLi));
       if (op.mios && nodo.coment) p.push(limpio(nodo.coment));
       return p.length ? '{ ' + p.join(' ') + ' }' : '';
@@ -395,7 +439,7 @@
     function linea(nodo, forzarNumero) {
       let n = nodo, forzar = forzarNumero;
       while (n) {
-        if (op.mios && n.antes) { piezas.push('{ ' + limpio(n.antes) + ' }'); forzar = true; }
+        if (op.mios && (n.antes || n.grafAntes)) { piezas.push('{ ' + [n.grafAntes, n.antes].filter(Boolean).map(limpio).join(' ') + ' }'); forzar = true; }
         if (n.color === 'w') piezas.push(n.num + '.'); else if (forzar) piezas.push(n.num + '...');
         piezas.push(n.san);
         if (op.mios) for (const g of n.nags) piezas.push('$' + g);
@@ -408,7 +452,7 @@
       }
     }
     const primero = sig(arbol.raiz);
-    const intro = [op.lichess && arbol.raiz.comLi ? limpio(arbol.raiz.comLi) : '', op.mios && arbol.raiz.coment ? limpio(arbol.raiz.coment) : ''].filter(Boolean).join(' ');
+    const intro = [op.mios && arbol.raiz.graf ? limpio(arbol.raiz.graf) : '', op.lichess && arbol.raiz.comLi ? limpio(arbol.raiz.comLi) : '', op.mios && arbol.raiz.coment ? limpio(arbol.raiz.coment) : ''].filter(Boolean).join(' ');
     if (intro) piezas.push('{ ' + intro + ' }');
     if (primero) linea(primero, true);
     piezas.push(t.Result);

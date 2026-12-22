@@ -822,3 +822,32 @@ V80 (22/12/2026). Pedido de Daniel (01:46): saber cuántos dispositivos la usan,
   NN: dos cifras al azar en cada aviso, sin guardarlas (GoatCounter junta en una las visitas de la misma red y modelo). Marca en localStorage dc.contado, solo si el aviso salió.
 - tareas/uso.py: resumen.txt (dispositivos, sistema, país, promedios diario, semanal y mensual, día a día) y dias.csv en la rama «uso», cada hora.
 - OJO: si nada encaja con el filtro, GoatCounter no filtra y lo da todo; por eso existe() mira antes la lista de páginas. El total sale de data-stats, no del rótulo.
+
+V81 (22/12/2026). AUDITORÍA antes del lanzamiento del 24/12 (pedido de Daniel, 09:24). PREPARADA, SIN PUBLICAR: falta su sí.
+Fallos encontrados con pruebas y corregidos:
+- Directo: cuando el operador de la retransmisión corrige una jugada mal transmitida, la jugada retirada se quedaba para siempre como una variante que nadie había puesto:
+  salía en la notación, Siguiente abría el cuadro de variantes y al compartir se preguntaba «con mis análisis». nucleo.js sincronizarOficial quita ahora lo que deja de ser
+  de la partida (salvo que el usuario haya añadido algo suyo en ello o detrás) y devuelve «quitadas». vistas.js aplicar: si se estaba en la jugada quitada, se pasa a la anterior;
+  si la corrección solo quita la última, se dice «La partida vuelve a la 4 blancas, …».
+- Directo: si la ronda dice que la partida terminó y el PGN es el mismo de antes, ya no se queda «en juego» con el reloj corriendo (aplicar).
+- Ajedrez 960 (Freestyle): chess.js no sabe sus enroques; la partida se quedaba parada en el primer enroque sin decir nada. Ahora se dice una vez y queda escrito encima del tablero
+  (mirarErrores); compartir y guardar usan el PGN entero de Lichess (crudo) si el usuario no ha añadido nada suyo.
+- Mis bases: al guardar un cambio en una partida se perdían las flechas y casillas de colores ([%cal], [%csl]) y las valoraciones ([%eval]). Ahora se conservan
+  (nodo.graf y nodo.grafAntes: no se enseñan, se vuelven a escribir; bases.js pgnDe con lichess: true).
+- Mis bases: una partida con una jugada ilegible se enseña hasta ahí; «Guardar los cambios» pisaba el original y se perdía el resto. Ahora va a una partida nueva al final de la base y se dice.
+- PGN: «Z0» (jugada nula de ChessBase), valoraciones escritas con signos (+=, +/-, -+, =, ∞…) y «e.p.» cortaban la lectura de la partida en ese punto. Ahora se leen o se saltan.
+- Jugada nula «--»: se decía como una jugada de rey inventada («rey Ana ocho») y marcaba a8 en el tablero. Ahora «jugada nula», sin marca.
+- Posición de salida (FEN) mal escrita (jugada número 0, enroques o captura al paso imposibles, datos que faltan): la partida salía sin jugadas o no se podía abrir. Ahora se arregla lo que
+  no cambia la posición (fenDeSalida); si no tiene arreglo se ve la posición, sin jugadas, con un aviso.
+- Partida de torneo con comentario de introducción propio sin guardar: al volver a entrar se perdía (R.partida, borrador).
+- Resumen en la última jugada de una partida terminada decía «Última jugada» dos veces.
+- Ajustes, Tipo de tablero: los cuatro tableros de la V73 no tenían su muestra de color. Reloj: la nota decía que solo suena dos veces (desde la V73 suena también al pulsarlo).
+- Ayuda: «Decir el tiempo que queda» estaba puesto en el reloj de ajedrez y es del cronómetro; se dice cuándo aparece el botón Atrás en las partidas de torneos.
+- Tablerito de la lista: solo acepta letras de pieza (por si un dato de fuera trajera otra cosa).
+Sin tocar, a propósito: dictado.js, posvoz.js, voz.js, escaner.js, vision.js, sonido.js, motor.js, problemas.js, zip.js, app.js, estilos.css.
+Pruebas nuevas: pruebas/auditoria (LEEME.txt). Recorrido de 102 pantallas y ventanas: 0 avisos en iPhone y en Android; mismo foco y mismos nombres en los dos.
+DUDOSO, sin tocar (decide Daniel): avisos viejos que quedan en las dos zonas de aviso, al principio de la página (deslizando a la izquierda desde Volver se puede oír el último aviso);
+«Compartir el PGN» sale en UTF-8 y el respaldo en Windows-1252; texto «envía el informe a quien te pasó la aplicación» (pendiente de su orden).
+SIN COMPROBAR: VoiceOver, TalkBack y Lichess reales.
+- V77 completada: el sonido se despierta también al tocar una partida en el Portapapeles y en «Sus partidas» de la ficha de un jugador (antes solo en las listas de la ronda y de las bases):
+  en iPhone, si no, el arranque del sonido caía en el primer Siguiente.

@@ -762,7 +762,8 @@
     const arbol = o.leida.arbol, tags = o.leida.tags;
     // Al portapapeles va toda partida que se abre, menos una nueva en la que todavía no hay nada.
     if (!o.ruta.startsWith('nueva/') || o.pgn) A.portapapeles.abrir(Object.assign({ ruta: o.ruta, titulo: o.titulo, origen: o.origen, estado: o.estado }, o.pgn ? { pgn: o.pgn } : {}));
-    const pgnDe = () => N.escribirPGN(arbol, tags, { mios: true, tiempos: true });
+    // Con todo lo que traía la partida: también las valoraciones numéricas ([%eval]) de las partidas analizadas, que antes se perdían al guardar un cambio (V81).
+    const pgnDe = () => N.escribirPGN(arbol, tags, { mios: true, lichess: true, tiempos: true });
     const vig = A.vigilar({ ruta: o.ruta, sucia: o.sucia, dato: () => o.dato(pgnDe()), titulo: o.aviso, opciones: o.opciones, guardar: (donde) => o.guardar(donde, pgnDe()) });
     const v = A.visor({
       arbol, tags, nodo: arbol.raiz, propia: true, vecinas: o.vecinas || null, orient: o.orient,
@@ -781,7 +782,8 @@
     const datos = [limpio(tags.Event), limpio((tags.Date || '').replace(/\.\?\?/g, '')), tags.Result && tags.Result !== '*' ? tags.Result : ''].filter(Boolean).join(' · ');
     A.titulo(o.titulo, o.corto);
     A.poner(datos ? el('p', { class: 'nota', text: datos }) : null,
-      o.leida.errores.length ? el('p', { class: 'nota', role: 'status', text: 'Aviso: el archivo tiene jugadas que no son legales (' + o.leida.errores.slice(0, 3).join(', ') + '). Se muestra hasta donde la partida es correcta.' }) : null, v.raiz);
+      o.leida.errores.length ? el('p', { class: 'nota', role: 'status', text: o.leida.errores[0] === 'posición de salida' ? 'Aviso: la posición de salida de esta partida no es de ajedrez normal y la aplicación no puede mostrarla. El archivo no se ha cambiado.'
+        : 'Aviso: el archivo tiene jugadas que no son legales (' + o.leida.errores.slice(0, 3).join(', ') + '). Se muestra hasta donde la partida es correcta.' }) : null, v.raiz);
     // Al abrir no se leen los datos de la partida (Daniel, 19/12/2026: ya los ha oído en la lista; si duda, toca a los jugadores). El lector va directo a Siguiente.
     // Solo se dice el comentario de introducción, si lo hay (un capítulo de libro), detrás de lo que el lector diga de Siguiente.
     const dicho = [o.nota, A.aj.leerComentarios && arbol.raiz.coment ? arbol.raiz.coment : ''].filter(Boolean).join(' ');
@@ -796,13 +798,16 @@
     if (!sigue()) return;
     A.arriba = 'base/' + p.base;
     const tituloPartida = tituloDe(p), nombreBase = b ? dichoDe(b.nombre) : 'su base';
+    // Una partida con jugadas que no se han podido leer se enseña solo hasta ahí. Guardar encima borraría el resto del original: sus cambios van a una partida nueva (V81).
+    const original = N.leerPGN(p.pgn), incompleta = original.errores.length > 0;
     return abrirVisor({
-      ruta, origen: nombreBase, estado: p.resultado, leida: N.leerPGN(borrador ? borrador.pgn : p.pgn), sucia: !!borrador, titulo: tituloPartida, corto: 'Partida ' + (pos + 1) + ' de ' + vecinas.length,
+      ruta, origen: nombreBase, estado: p.resultado, leida: borrador ? N.leerPGN(borrador.pgn) : original, sucia: !!borrador, titulo: tituloPartida, corto: 'Partida ' + (pos + 1) + ' de ' + vecinas.length,
       dato: (pgn) => ({ titulo: tituloPartida, pgn }),
       aviso: () => 'Has hecho cambios en ' + tituloPartida + '.',
       opciones: () => [{ texto: 'Guardar los cambios', valor: 'aqui' }, { texto: 'Guardar como partida nueva en otro sitio', valor: 'otra' }],
       async guardar(donde, pgn) {
         if (donde === 'otra') return !!(await guardarEnBases(pgn, tituloPartida));
+        if (incompleta) { await anadirPartida(p.base, pgn); A.decir('Guardada como partida nueva, al final de ' + nombreBase + '. La original se conserva entera.', { espera: 700 }); return true; }
         Object.assign(p, fichaDe(pgn, p.base, p.orden)); await ponerPartida(p);
         A.decir('Cambios guardados en ' + nombreBase + '.', { espera: 700 }); return true;
       },

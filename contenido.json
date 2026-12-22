@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "titulo": "Revisión general antes del lanzamiento",
+      "fecha": "2026-12-22",
+      "texto": "Al guardar un cambio en una partida de tus bases ya no se pierden las flechas, las casillas de colores ni las valoraciones que traía. La jugada nula de los libros se dice «jugada nula». En directo, si la retransmisión corrige una jugada, ya no queda una variante de más. Y las partidas de ajedrez 960 avisan de que solo se pueden seguir hasta el enroque."
+    },
+    {
       "fecha": "2026-12-21",
       "titulo": "Tema claro más suave y listas más compactas",
       "texto": "El fondo claro ya no es blanco puro: es un tono papel que cansa menos la vista, con letras gris casi negro y detalles en bronce. Además, las tarjetas de las listas ocupan menos alto, en los dos temas, y caben más en la pantalla. Con lector de pantalla todo se oye igual. Para cambiar al tema claro: Menú, Ajustes generales, Preferencias, Fondo de la aplicación."
@@ -273,7 +278,7 @@
     {
       "titulo": "Pasar las jugadas",
       "texto": [
-        "Abajo hay una barra fija con ocho botones, en este orden: Inicio, Anterior, Siguiente, Atrás, Final, Reproducir, Girar y Motor.",
+        "Abajo hay una barra fija con ocho botones, en este orden: Inicio, Anterior, Siguiente, Atrás, Final, Reproducir, Girar y Motor. En las partidas de torneos, Atrás aparece cuando añades una jugada tuya.",
         "Siguiente hace la jugada que viene y Anterior la deshace. Inicio va al principio de la partida y Final a la última jugada.",
         "Al pasar una jugada suena la pieza y el lector la dice. El número se dice solo en las jugadas de las blancas: «uno, Eva cuatro», y después «César cinco».",
         "Estos botones dicen su nombre cuando llegas a ellos. Mientras los pulsas seguido se quedan callados, para que solo oigas la jugada.",
@@ -435,8 +440,8 @@
       "titulo": "Reloj y cronómetro",
       "texto": [
         "Están en el menú principal, «Reloj y cronómetro».",
-        "Reloj de ajedrez: para jugar una partida en un tablero de verdad. Elige el ritmo, como 5 más 3 o 90 más 30, o pon uno a tu gusto. El reloj no habla: suena al empezar, al pulsarlo (como un reloj de verdad) y cuando a alguien se le acaba el tiempo. Para saber el tiempo, toca cada reloj o pulsa «Decir el tiempo que queda».",
-        "Cronómetro de posiciones: para resolver ejercicios con tiempo. Elige los minutos y pulsa Empezar. Avisa a mitad del tiempo, cuando queda un minuto, 30 segundos y 10 segundos, y suena al terminar."
+        "Reloj de ajedrez: para jugar una partida en un tablero de verdad. Elige el ritmo, como 5 más 3 o 90 más 30, o pon uno a tu gusto. El reloj no habla: suena al empezar, al pulsarlo (como un reloj de verdad) y cuando a alguien se le acaba el tiempo. Para saber el tiempo, toca cada reloj.",
+        "Cronómetro de posiciones: para resolver ejercicios con tiempo. Elige los minutos y pulsa Empezar. Avisa a mitad del tiempo, cuando queda un minuto, 30 segundos y 10 segundos, y suena al terminar. «Decir el tiempo que queda» lo dice cuando tú quieras."
       ]
     },
     {

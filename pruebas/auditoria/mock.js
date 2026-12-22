@@ -1,0 +1,71 @@
+// Lichess de pega para las pruebas de la auditoría. El estado lo cambia la prueba (no el reloj).
+const fs = require('fs'), vm = require('vm'); const R = require('path').join(__dirname, '../../') + '/';
+vm.runInThisContext(fs.readFileSync(R + 'lib/chess.js', 'utf8') + ';globalThis.ChessLib=ChessLib;');
+const { Chess } = globalThis.ChessLib;
+const TID = 'TORNEO01', RID = 'RONDA001', RID0 = 'RONDA000';
+function pos(sans) { const c = new Chess(); let m = null; for (const s of sans) m = c.move(s); return { fen: c.fen(), last: m ? m.from + m.to + (m.promotion || '') : '' }; }
+function pgnDe(g) {
+  if (g.crudo) return g.crudo;
+  let t = `[Event "Torneo de prueba"]\n[Site "https://lichess.org/broadcast/-/-/${RID}/${g.id}"]\n[Date "2026.12.22"]\n[Round "1.${g.mesa}"]\n[White "${g.w.name}"]\n[Black "${g.b.name}"]\n[Result "${g.res.replace('½-½', '1/2-1/2')}"]\n[WhiteElo "${g.w.rating}"]\n[BlackElo "${g.b.rating}"]\n[ECO "C60"]\n[Opening "Ruy Lopez"]\n[ChapterURL "https://lichess.org/broadcast/-/-/${RID}/${g.id}"]\n\n`;
+  let clk = 5400; const p = [];
+  g.sans.forEach((s, i) => { if (i % 2 === 0) p.push((i / 2 + 1) + '.'); p.push(s); clk -= 20; p.push('{ [%clk ' + Math.floor(clk / 3600) + ':' + String(Math.floor(clk % 3600 / 60)).padStart(2, '0') + ':' + String(clk % 60).padStart(2, '0') + '] }'); });
+  return t + p.join(' ') + ' ' + g.res.replace('½-½', '1/2-1/2') + '\n';
+}
+const E = {
+  flujo: false, cortar: false, pedidas: { pgn: 0, ronda: 0, top: 0, flujo: 0 }, enviarFlujo: null,
+  partidas: [
+    { id: 'PARTIDA1', mesa: 1, w: { name: 'Carlsen, Magnus', title: 'GM', rating: 2839, fed: 'NOR', fideId: 1503014 }, b: { name: 'Sethuraman, S.P.', title: 'GM', rating: 2600, fed: 'IND', fideId: 5021596 }, sans: ['e4', 'e5'], res: '*' },
+    { id: 'PARTIDA2', mesa: 2, w: { name: 'Uno, Ana', title: 'FM', rating: 2301, fed: 'ESP' }, b: { name: 'Dos, Bela', title: 'WIM', rating: 2250, fed: 'VEN' }, sans: ['d4', 'd5', 'c4', 'e6', 'Nc3', 'Nf6'], res: '1-0' },
+    { id: 'PARTIDA3', mesa: 3, w: { name: 'Tres, César', rating: 2100, fed: 'ARG' }, b: { name: 'Cuatro, David', rating: 2050, fed: 'MEX' }, sans: [], res: '*' },
+  ],
+};
+const jugadorJson = (j, clock) => Object.assign({}, j, clock != null ? { clock } : {});
+function rondaJson(rid) {
+  const viva = rid === RID;
+  return { tour: { id: TID, name: 'Torneo de prueba', info: { format: '9 rondas, suizo', tc: '90 min + 30 s', location: 'Madrid, Spain', players: 'Carlsen, Sethuraman', website: 'https://example.org' }, dates: [Date.UTC(2026, 11, 20, 15), Date.UTC(2026, 11, 28, 15)] },
+    round: { id: rid, name: viva ? 'Round 2' : 'Round 1', slug: 'r', ongoing: viva && E.partidas.some((g) => g.res === '*'), finished: !viva || !E.partidas.some((g) => g.res === '*'), startsAt: Date.UTC(2026, 11, viva ? 22 : 21, 15, 0) },
+    games: viva ? E.partidas.map((g) => { const p = g.fen ? { fen: g.fen, last: g.last } : pos(g.sans); return { id: g.id, name: g.w.name + ' - ' + g.b.name, fen: p.fen, lastMove: p.last || undefined, status: g.res, thinkTime: g.res === '*' ? 7 : undefined, players: [jugadorJson(g.w, g.res === '*' ? 500000 : undefined), jugadorJson(g.b, g.res === '*' ? 480000 : undefined)] }; })
+      : [{ id: 'VIEJA001', name: 'x', fen: pos(['e4']).fen, lastMove: 'e2e4', status: '½-½', players: [E.partidas[1].w, E.partidas[0].w] }] };
+}
+const torneoJson = () => ({ tour: rondaJson(RID).tour, rounds: [rondaJson(RID0).round, rondaJson(RID).round], defaultRoundId: RID });
+const tarjeta = (id, name, extra) => Object.assign({ tour: { id, name, info: { location: 'Lima, Peru', tc: 'Rapid' }, dates: [Date.now() - 864e5, Date.now() + 864e5], createdAt: Date.now() - 2 * 864e5 }, round: { id: 'R' + id, name: 'Round 3', startsAt: Date.now() - 36e5, finished: true } }, extra);
+function topJson() {
+  return { active: [tarjeta('SINVIVO1', 'Abierto sin partidas ahora'), { tour: torneoJson().tour, round: rondaJson(RID).round, roundToLink: rondaJson(RID).round }, tarjeta('ESPANA01', 'Liga de España', { tour: { id: 'ESPANA01', name: 'Liga de España', info: { location: 'Madrid, Spain', tc: 'Classical' }, dates: [Date.now() - 864e5] } })],
+    upcoming: [tarjeta('PROX0001', 'Torneo que empieza mañana', { round: { id: 'RP', name: 'Round 1', startsAt: Date.now() + 864e5 } })],
+    past: { currentPage: 1, currentPageResults: [tarjeta('PAS00001', 'Memorial terminado')], nextPage: null } };
+}
+const clasif = () => ({ hora: Date.now() - 6e5, jugadores: [
+  { name: 'Carlsen, Magnus', title: 'GM', rating: 2839, fed: 'NOR', fideId: 1503014, score: 1.5, played: 2, rank: 1, ratingDiffs: { standard: 3 }, performances: { standard: { rating: 2900 } }, tiebreaks: [{ extendedCode: 'BH-C1', points: 3.5 }, { extendedCode: 'SB', points: 2.25 }] },
+  { name: 'Sethuraman, S.P.', title: 'GM', rating: 2600, fed: 'IND', fideId: 5021596, score: 1, played: 2, rank: 2, ratingDiffs: { standard: -1 } },
+  { name: 'Uno, Ana', title: 'FM', rating: 2301, fed: 'ESP', score: 0.5, played: 1, rank: 3, ratingDiffs: { standard: 0 } }] });
+const CORS = { 'access-control-allow-origin': '*' };
+async function instalar(p) {
+  await p.route(/goatcounter/, (r) => r.abort());
+  await p.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify(clasif()) }));
+  await p.route('https://lichess.org/**', async (r) => {
+    const u = r.request().url();
+    if (E.cortar) return r.abort();
+    const js = (o) => r.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify(o) });
+    const tx = (t) => r.fulfill({ status: 200, contentType: 'application/x-chess-pgn', headers: CORS, body: t });
+    if (u.includes('/api/stream/broadcast/round/')) { E.pedidas.flujo++; if (!E.flujo) return r.fulfill({ status: 500, headers: CORS, body: '' });
+      // Playwright no deja ir mandando trozos: cada «conexión» entrega lo que haya y se cierra; la aplicación la reabre sola.
+      await new Promise((ok) => { E.enviarFlujo = ok; setTimeout(ok, 1500); }); E.enviarFlujo = null;
+      return tx(E.partidas.map(pgnDe).join('\n\n') + '\n\n'); }
+    if (u.includes('/api/study/')) { E.pedidas.pgn++; const g = E.partidas.find((x) => u.includes(x.id)); return g ? tx(pgnDe(g)) : r.fulfill({ status: 404, headers: CORS, body: '' }); }
+    if (u.includes('/api/broadcast/round/')) return tx(E.partidas.map(pgnDe).join('\n\n') + '\n');
+    if (u.includes('/api/broadcast/-/-/')) { E.pedidas.ronda++; return js(rondaJson(u.includes(RID0) ? RID0 : RID)); }
+    if (u.includes('/api/broadcast/top')) { E.pedidas.top++; return js(topJson()); }
+    if (u.includes('/api/broadcast/search')) return js({ currentPage: 1, currentPageResults: [topJson().active[1], topJson().past.currentPageResults[0]], nextPage: null });
+    if (u.includes('/api/broadcast/' + TID)) return js(torneoJson());
+    if (u.includes('/api/fide/player/')) return js({ year: 1990, standard: 2839, rapid: 2820, blitz: 2880 });
+    if (u.includes('/broadcast/') && u.endsWith('/players')) return r.fulfill({ status: 403, headers: {}, body: '' });
+    return r.fulfill({ status: 404, headers: CORS, body: '' });
+  });
+}
+// Escucha lo que se manda al lector (las dos zonas de aviso), la voz del teléfono y cada cambio de foco.
+const ESPIA = () => {
+  window.dichos = []; window.focos = []; window.voz = [];
+  document.addEventListener('focusin', (e) => { const t = e.target; window.focos.push((t.id ? '#' + t.id : t.tagName) + ' «' + (t.getAttribute('aria-label') || t.textContent || '').replace(/\u200B/g, '').trim().slice(0, 50) + '»'); }, true);
+  document.addEventListener('DOMContentLoaded', () => { for (const id of ['aviso', 'avisoYa']) { const z = document.getElementById(id); new MutationObserver(() => { const t = z.textContent.replace(/\u200B/g, '').trim(); if (t) window.dichos.push((id === 'avisoYa' ? '! ' : '· ') + t); }).observe(z, { childList: true, subtree: true, characterData: true }); } });
+};
+module.exports = { E, instalar, ESPIA, pos, pgnDe, TID, RID, RID0 };

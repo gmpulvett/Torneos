@@ -1,0 +1,17 @@
+Pruebas de la auditoría del 22/12/2026 (V81). No forman parte de la aplicación: nada de esta carpeta se carga al usarla.
+Todas usan un Lichess de pega (mock.js): torneos, rondas, partidas en directo, conexión al instante, clasificación y ficha FIDE. El estado lo cambia la prueba, no el reloj.
+Servidor en la raíz (python3 -m http.server 8123) y NODE_PATH=/opt/npm-tools/node_modules.
+
+- node pruebas/auditoria/nucleo_pgn.js y nucleo_fen.js: sin pantalla. Leer y escribir PGN con casos difíciles (flechas, jugadas nulas, signos sueltos, posiciones de salida mal escritas)
+  y una corrección del operador de la retransmisión.
+- node pruebas/auditoria/directo.js iphone|android [flujo]: una partida en directo de principio a fin: jugada nueva, tres de golpe, repasando, variante propia,
+  dos correcciones del operador y final de la partida. Comprueba lo que se dice, que no se salta ninguna jugada y que no quedan variantes fantasma.
+- node pruebas/auditoria/c960.js iphone|android: una retransmisión de ajedrez 960: aviso al llegar el enroque y PGN compartido entero.
+- python3 pruebas/auditoria/hacer_datos.py (una vez) y node pruebas/auditoria/bases.js iphone|android [sininflar]: importar dos PGN (302 partidas, UTF-8 y Windows-1252),
+  exportar, guardar cambios sin perder flechas ni valoraciones, partida con una jugada ilegible, borrador tras recargar, respaldo, recuperar, ZIP de Windows, ZIP roto.
+  «sininflar» quita el descompresor del teléfono para probar el propio (teléfonos antiguos).
+- node pruebas/auditoria/recorrido.js iphone|android > informe.txt: recorre 102 pantallas y ventanas y apunta dónde cae el foco, qué se oye en cada control y en qué orden,
+  y avisa (líneas con «>>») de controles sin nombre, nombres repetidos seguidos, controles dentro de controles, cosas ocultas que se pueden enfocar y orden que contradice la pantalla.
+  Para comprobar que un cambio no altera nada en iPhone: pasar el recorrido con la versión anterior y con la nueva y comparar los dos informes (diff).
+- node pruebas/auditoria/sinred.js iphone|android: Lichess caído y sin internet: qué se dice, dónde queda el lector, partida ya vista desde el Portapapeles, tablero y motor.
+- node pruebas/auditoria/rapidez.js: procesador seis veces más lento, base de 3020 partidas y libro de 1500 jugadas: milisegundos desde el toque hasta la pantalla lista.

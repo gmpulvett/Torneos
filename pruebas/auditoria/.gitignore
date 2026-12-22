@@ -1,0 +1,4 @@
+datos/
+salida_*/
+*.pgn
+!libro.pgn

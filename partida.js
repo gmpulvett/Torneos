@@ -242,7 +242,8 @@
       const n = P.nodo, u = N.ultimoOficial(P.arbol), fin = finDicho(n);
       // Repasando una partida en juego, se dice dónde se está y, después, por dónde va la partida de verdad: el número, quién ha movido y la jugada.
       const detras = vivo() && u.padre && u !== n;
-      const p = [!n.padre ? 'Posición inicial.' : detras ? 'Estás en la ' + conBando(n) : 'Última jugada: ' + N.decirConNumero(n, aj.fonetico) + '.'];
+      // En la última jugada de una partida terminada, «fin» ya dice «Última jugada, ganan blancas»: no se dice «Última jugada» dos veces (V81).
+      const p = [!n.padre ? 'Posición inicial.' : detras ? 'Estás en la ' + conBando(n) : (fin ? '' : 'Última jugada: ') + N.decirConNumero(n, aj.fonetico) + '.'];
       p.push(fin || (n.fen.split(' ')[1] === 'w' ? 'Juegan las blancas.' : 'Juegan las negras.'));
       if (detras) p.push('La partida va por la ' + conBando(u));
       const r = cfg.relojes ? cfg.relojes(n) : null;
@@ -328,7 +329,7 @@
         }
         const elegida = P.sel === c, dicho = N.casilla(c, aj.fonetico) + ', ' + (p ? N.nombrePieza(p) : 'vacía') + (elegida ? ', seleccionada' : '');
         if (b.getAttribute('aria-label') !== dicho) b.setAttribute('aria-label', dicho);
-        b.classList.toggle('ultima', !!P.nodo.padre && (P.nodo.from === c || P.nodo.to === c));
+        b.classList.toggle('ultima', !!P.nodo.padre && P.nodo.san !== '--' && (P.nodo.from === c || P.nodo.to === c));
         b.classList.toggle('elegida', elegida);
         b.classList.toggle('destino', aj.destinos && P.destinos.includes(c));
       }
@@ -737,10 +738,10 @@
     /** La última jugada lleva siempre una línea amarilla fina, de la casilla de salida a la de llegada. Las del motor, las dos en verde. */
     function pintarFlechas(sugeridas) {
       const fl = tab.querySelector('#flechas'); if (!fl) return;
-      const clave = P.orient + '|' + (P.nodo.padre ? P.nodo.from + P.nodo.to : '') + '|' + sugeridas.map((m) => m.from + m.to).join(',');
+      const hayUltima = !!P.nodo.padre && P.nodo.san !== '--', clave = P.orient + '|' + (hayUltima ? P.nodo.from + P.nodo.to : '') + '|' + sugeridas.map((m) => m.from + m.to).join(',');
       if (fl.dataset.clave === clave) return;
       fl.dataset.clave = clave; fl.replaceChildren();
-      if (P.nodo.padre) flecha(fl, P.nodo.from, P.nodo.to, '#FFD21F', '0.07', 0.13, '0.95');
+      if (hayUltima) flecha(fl, P.nodo.from, P.nodo.to, '#FFD21F', '0.07', 0.13, '0.95');
       for (const m of sugeridas) flecha(fl, m.from, m.to, '#2FB866', '0.17', 0.26, '0.85');
     }
 

@@ -123,7 +123,7 @@
     const u = String(ultima || '');
     if (/^[a-h][1-8][a-h][1-8]/.test(u)) for (const q of [u.slice(0, 2), u.slice(2, 4)]) h += '<rect x="' + 'abcdefgh'.indexOf(q[0]) + '" y="' + (8 - +q[1]) + '" width="1" height="1" class="mtU"/>';
     const filas = String(fen || N.FEN_INICIAL).split(' ')[0].split('/');
-    filas.forEach((fila, y) => { let x = 0; for (const ch of fila) { if (/\d/.test(ch)) { x += +ch; continue; } const k = (ch === ch.toUpperCase() ? 'w' : 'b') + ch.toLowerCase(); h += '<use href="#mp-' + k + '" x="' + x + '" y="' + y + '" width="1" height="1"/>'; x++; } });
+    filas.forEach((fila, y) => { let x = 0; for (const ch of fila) { if (/\d/.test(ch)) { x += +ch; continue; } if (!/[prnbqk]/i.test(ch)) continue; const k = (ch === ch.toUpperCase() ? 'w' : 'b') + ch.toLowerCase(); h += '<use href="#mp-' + k + '" x="' + x + '" y="' + y + '" width="1" height="1"/>'; x++; } });
     s.innerHTML = h; return s;
   }
   function tarjetaPartida(g, rid, conTab) {
@@ -486,7 +486,7 @@
         nota.textContent = ps.length ? partidasDichas(ps.length) + '.' : 'Todavía no ha jugado ninguna partida.';
         lista.replaceChildren(...ps.map(({ r, g, i, rival }) => {
           const ronda = A.nombreRonda(r.name), est = estadoPara(g, i), color = i === 0 ? 'con blancas' : 'con negras';
-          return el('li', null, el('button', { type: 'button', class: 'tarjeta' + (g.status === '*' ? ' viva' : ''), 'aria-label': ronda + ', ' + color + ' contra ' + A.nombreDicho(rival.name) + (rival.rating ? ', ' + rival.rating : '') + '. ' + mayus1(est) + '.', onclick: () => A.ir('partida/' + r.id + '/' + g.id) },
+          return el('li', null, el('button', { type: 'button', class: 'tarjeta' + (g.status === '*' ? ' viva' : ''), 'aria-label': ronda + ', ' + color + ' contra ' + A.nombreDicho(rival.name) + (rival.rating ? ', ' + rival.rating : '') + '. ' + mayus1(est) + '.', onclick: () => { despertarSonido(); A.ir('partida/' + r.id + '/' + g.id); } },
             el('strong', { text: nombreCorto(rival) }), el('span', { class: 'sub', text: ronda + ' · ' + color + ' · ' + est })));
         }));
       }, (e) => { if (sigue()) nota.textContent = A.mensajeDeError(e); });
@@ -598,7 +598,18 @@
     // El análisis de Lichess (variantes, comentarios y valoraciones) solo entra si se ha pedido en Ajustes.
     const opSinc = () => (sinRed ? { propio: true } : { lichess: aj.lichess, valoraciones: aj.verEvals });
     let s = N.sincronizarOficial(arbol, sinRed ? guardado.pgn : pgn, opSinc()); L.tags = s.tags;
-    if (borrador && !sinRed) { const g = N.leerPGN(borrador.pgn); N.fusionar(arbol, g.arbol.raiz, arbol.raiz, { mio: true }); }
+    // Lo último que mandó Lichess, tal cual: si la aplicación no puede leer la partida entera (ajedrez 960, una jugada rara), es lo que se comparte y se guarda, completo.
+    let crudo = sinRed ? '' : pgn, avisado = false;
+    const avisoLectura = el('p', { class: 'nota', role: 'status', hidden: true });
+    /** Una partida que la aplicación no puede leer entera se queda parada sin motivo aparente: se dice por qué, una vez, y queda escrito encima del tablero (V81). */
+    function mirarErrores() {
+      if (sinRed || !s.errores || !s.errores.length) return;
+      const t = /960|freestyle|fischer/i.test(L.tags.Variant || '') ? 'Esta partida es de ajedrez 960, o Freestyle: las piezas empiezan en otras casillas. La aplicación solo puede seguirla hasta el primer enroque.'
+        : 'Aviso: en esta partida hay una jugada que la aplicación no puede leer. Se muestra hasta ahí.';
+      if (avisoLectura.textContent !== t) avisoLectura.textContent = t; avisoLectura.hidden = false;
+      if (!avisado) { avisado = true; A.decirSeguido(t, 900, true); }
+    }
+    if (borrador && !sinRed) { const g = N.leerPGN(borrador.pgn); N.fusionar(arbol, g.arbol.raiz, arbol.raiz, { mio: true }); if (g.arbol.raiz.coment && !arbol.raiz.coment) arbol.raiz.coment = g.arbol.raiz.coment; }
     L.vivo = !sinRed && !!L.g && L.g.status === '*';
     const enJuegoSinRed = sinRed && (!L.tags.Result || L.tags.Result === '*');
     /**
@@ -623,7 +634,8 @@
     const mesas = () => (!sinRed && rd && rd.games) || [], mesa = () => mesas().findIndex((x) => x.id === gid);
     const jug = (i, c) => { const p = L.g && L.g.players && L.g.players[i]; return p ? { nombre: p.name, titulo: p.title, elo: p.rating, fed: p.fed } : { nombre: L.tags[c], titulo: L.tags[c + 'Title'], elo: L.tags[c + 'Elo'] }; };
     const fichaAnalisis = () => ({ titulo: tituloPartida, torneo: (rd && rd.tour && rd.tour.name) || (guardado && guardado.torneo) || '', fecha: Date.now(), pgn: N.escribirPGN(arbol, L.tags, { mios: true, tiempos: true }) });
-    const enBases = () => A.Bases.guardar(N.escribirPGN(arbol, L.tags, { mios: true, lichess: true, tiempos: true }), tituloPartida, (rd && rd.tour && rd.tour.name) || '');
+    const entera = () => !(s.errores && s.errores.length && crudo && !N.tieneMias(arbol));
+    const enBases = () => A.Bases.guardar(entera() ? N.escribirPGN(arbol, L.tags, { mios: true, lichess: true, tiempos: true }) : crudo.trim(), tituloPartida, (rd && rd.tour && rd.tour.name) || '');
     const vig = A.vigilar({
       ruta, sucia: !!borrador, dato: fichaAnalisis, titulo: () => 'Has añadido jugadas o comentarios a ' + tituloPartida + '.',
       opciones: () => [{ texto: 'Guardar en mis bases de datos', valor: 'bases' }],
@@ -648,8 +660,10 @@
       // Las otras mesas de la ronda, para pasar de una partida a otra sin salir.
       vecinas() { const gs = mesas(), k = mesa(); return k < 0 ? null : { pos: k, total: gs.length, de: 'de la ronda', ir: (d) => A.reemplazar('partida/' + rid + '/' + gs[k + d].id) }; },
       exportar() {
-        A.exportar({ titulo: 'Compartir la partida', nombre: N.nombreDeArchivo(tituloPartida), preparar: async () => ({
-          hay: { mios: N.tieneMias(arbol), lichess: N.tieneLichess(arbol), tiempos: N.tieneTiempos(arbol) }, generar: (op) => N.escribirPGN(arbol, L.tags, op) }) });
+        A.exportar({ titulo: 'Compartir la partida', nombre: N.nombreDeArchivo(tituloPartida), preparar: async () => {
+          if (!entera()) { const h = N.filtrarPGN(crudo, {}).hay; return { hay: { lichess: h.analisis, tiempos: h.tiempos }, generar: (op) => N.filtrarPGN(crudo, { analisis: op.lichess, tiempos: op.tiempos }).texto }; }
+          return { hay: { mios: N.tieneMias(arbol), lichess: N.tieneLichess(arbol), tiempos: N.tieneTiempos(arbol) }, generar: (op) => N.escribirPGN(arbol, L.tags, op) };
+        } });
       },
       exportarMas: sinRed || !rd || !rd.tour ? null : async () => {
         if (!rondas) { try { rondas = (await A.pedir('/api/broadcast/' + rd.tour.id, 'json')).rounds || []; } catch (e) { A.decir(A.mensajeDeError(e)); return; } if (!sigue()) return; }
@@ -694,7 +708,8 @@
     // «Volver» lleva siempre a la lista de partidas de esta ronda, también si el teléfono ha vuelto a cargar la aplicación estando en la partida.
     if (!sinRed && rd && rd.tour && rd.tour.id) { A.arriba = 'torneo/' + rd.tour.id + '/' + rid; nombresDeTorneo.set(rd.tour.id, rd.tour.name); traerRonda(rid, rd.games); }
     A.poner(sinRed ? el('p', { class: 'nota', role: 'status', text: 'Sin conexión: se muestra la partida hasta donde la habías visto.' }) : null,
-      v.raiz);
+      avisoLectura, v.raiz);
+    mirarErrores();
     // Arriba solo cabe algo corto: la mesa. Los nombres enteros van en el marcador, encima del tablero.
     A.titulo(tituloPartida, mesa() >= 0 ? 'Mesa ' + (mesa() + 1) + ' de ' + mesas().length : 'Partida');
     // Al abrir no se leen los jugadores ni el resultado (Daniel, 19/12/2026: ya los ha oído en la lista). Partida terminada: nada, el lector va directo a Siguiente.
@@ -718,10 +733,14 @@
     /** Pone en la partida el PGN que acaba de llegar (por la conexión abierta o preguntando) y dice lo nuevo. estado: «*», «1-0», «0-1» o «½-½». */
     let ultimoTexto = '';
     const aplicar = (texto, estado) => {
-      if (texto === ultimoTexto) return; ultimoTexto = texto;
+      // El mismo texto otra vez no trae nada nuevo, salvo que la ronda diga ya que la partida ha terminado y aquí siga «en juego» (V81).
+      if (texto === ultimoTexto && !(estado !== '*' && L.vivo)) return; ultimoTexto = texto; crudo = texto;
       const linea = () => { const ids = []; for (let x = N.ultimoOficial(arbol); x.padre; x = x.padre) ids.push(x.id); return ids.reverse().join(','); };
       const estabaAlFinal = v.P.nodo === N.ultimoOficial(arbol), antes = linea();
       s = N.sincronizarOficial(arbol, texto, opSinc()); Object.assign(L.tags, s.tags);
+      // Si el operador ha corregido una jugada y se estaba justo en la que ha quitado, se pasa en silencio a la última anterior que sigue en la partida (V81).
+      if (s.quitadas && !arbol.porId.has(v.P.nodo.id)) { let x = v.P.nodo; while (x && !arbol.porId.has(x.id)) x = x.padre; v.P.nodo = x || arbol.raiz; }
+      mirarErrores();
       // Lo normal: la partida sigue igual y trae jugadas nuevas al final. Entonces solo se añaden, sin tocar el resto de la pantalla.
       const soloCrece = !aj.lichess && !aj.verEvals && linea() === [antes].concat(s.nuevas.map((x) => x.id)).filter((x) => x !== '').join(',');
       if (soloCrece) { if (s.nuevas.length) v.anadir(s.nuevas); } else v.reconstruir();
@@ -748,6 +767,8 @@
       }
       else {
         if (!soloCrece || termina) v.pintar();
+        // Corrección que solo quita la última jugada, estando en ella: el tablero ha vuelto atrás y hay que decirlo.
+        if (s.quitadas && estabaAlFinal && !s.nuevas.length && s.ultimo.padre) A.decirSeguido('La partida vuelve a la ' + v.conBando(s.ultimo), 80, true);
         if (s.nuevas.length > 4) A.decirSeguido('La partida va por la ' + v.conBando(s.ultimo), 80, true); else for (const x of s.nuevas) A.decirSeguido(v.conBando(x), 80, true);
       }
       if (termina) setTimeout(() => { if (sigue()) A.decirSeguido('Partida terminada: ' + A.resultadoDicho(estado) + '.'); }, 400);
@@ -865,7 +886,7 @@
     const l = await A.Bases.comprobar(A.portapapeles.todas()); if (!sigue()) return;
     A.portapapeles.poner(l);
     const tarjeta = (x) => {
-      const b = el('button', { type: 'button', class: 'tarjeta', 'data-r': x.ruta, onclick: () => { ultimaPorta = x.ruta; A.ir(A.Bases.reabrir(x)); } }); b.pintar = () => {
+      const b = el('button', { type: 'button', class: 'tarjeta', 'data-r': x.ruta, onclick: () => { ultimaPorta = x.ruta; despertarSonido(); A.ir(A.Bases.reabrir(x)); } }); b.pintar = () => {
         const vivo = x.ruta.startsWith('partida/') && x.estado === '*', res = RESULTADO[x.estado] || '';
         b.classList.toggle('viva', vivo);
         b.setAttribute('aria-label', [x.titulo.replace(' – ', ' contra '), vivo ? 'En juego' : res, x.origen, cuando(x.hora)].filter(Boolean).map((t) => t[0].toUpperCase() + t.slice(1)).join('. ') + '.');
@@ -924,7 +945,7 @@
           cfg = i === -1 ? { i, min: Math.max(v('rMin'), 0.1), inc: v('rInc'), jug: v('rJug'), mas: v('rMas') } : { i, min: RITMOS[i][1], inc: RITMOS[i][2], jug: RITMOS[i][3] || 0, mas: RITMOS[i][4] || 0 };
           A.guardar('tv.reloj', cfg); jugar();
         } }),
-        el('p', { class: 'nota', text: 'El reloj no habla: suena una vez al empezar y otra cuando a alguien se le acaba el tiempo. Para saber el tiempo, toca cada reloj con el lector de pantalla.' }));
+        el('p', { class: 'nota', text: 'El reloj no habla: suena al empezar, al pulsarlo y cuando a alguien se le acaba el tiempo. Para saber el tiempo, toca cada reloj con el lector de pantalla.' }));
     }
     function jugar() {
       const t = { w: cfg.min * 60000, b: cfg.min * 60000 }, mov = { w: 0, b: 0 };
@@ -999,7 +1020,8 @@
   // ---------- Ajustes generales ----------
   // Un apartado por pantalla. Dos clases de ajuste: de activar y desactivar (un toque lo cambia)
   // y de elegir una opción entre varias (se entra y se marca una; las demás quedan sin marcar).
-  const TABLEROS = { madera: ['#C9A06A', '#66422A'], azul: ['#8EA4BD', '#274F80'], verde: ['#EEEED2', '#769656'], gris: ['#DADADA', '#6E6E6E'] };
+  const TABLEROS = { madera: ['#C9A06A', '#66422A'], azul: ['#8EA4BD', '#274F80'], verde: ['#EEEED2', '#769656'], gris: ['#DADADA', '#6E6E6E'],
+    marron: ['#F0D9B5', '#B58863'], azulclaro: ['#DEE3E6', '#8CA2AD'], verdesuave: ['#FFFFDD', '#86A666'], morado: ['#E9E0F0', '#8E73A8'] };
   const ESTADO_SONIDO = { running: 'en marcha', suspended: 'detenido por el sistema', interrupted: 'interrumpido por el sistema', closed: 'cerrado', sin: 'este navegador no deja sonar' };
   function probarSonido() {
     window.Sonido.despertar(); window.Sonido.pieza('jugada'); window.Sonido.vibrar();

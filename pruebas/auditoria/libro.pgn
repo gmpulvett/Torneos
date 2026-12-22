@@ -1,0 +1,31 @@
+[Event "Capítulo 1: Apertura Española"]
+[Site "?"]
+[Date "2024.05.01"]
+[Round "?"]
+[White "Línea principal"]
+[Black "?"]
+[Result "*"]
+[ECO "C60"]
+[Annotator "Pulvett"]
+
+{Introducción al capítulo.} 1. e4 {[%cal Ge2e4] El peón al centro.} e5 2. Nf3 $1 Nc6 (2... Nf6 {La Petrov.} 3. Nxe5 d6 (3... Nxe4 $2 4. Qe2) 4. Nf3) 3. Bb5 {[%csl Rc6] La Española.} a6 4. Ba4 Nf6 5. O-O $14 *
+
+[Event "Torneo de Linares"]
+[Site "Linares"]
+[Date "1993.03.01"]
+[Round "5"]
+[White "Kasparov, Garry"]
+[Black "Karpov, Anatoly"]
+[Result "1-0"]
+[WhiteElo "2805"]
+[BlackElo "2725"]
+[ECO "E86"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 e5 7. Nge2 c6 8. Qd2 Nbd7 1-0
+
+[Event "Partida con fallo"]
+[White "Mal, Escrito"]
+[Black "Peor, Leído"]
+[Result "0-1"]
+
+1. e4 e5 2. Cf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 0-1
