@@ -18,12 +18,38 @@ if (/Android|SamsungBrowser/i.test(navigator.userAgent) || (/Linux/i.test(naviga
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ajedrez en vivo">
 <title>Ajedrez en vivo</title>
-<link rel="manifest" href="manifest.webmanifest?v=85">
-<link rel="icon" href="iconos/icono-192.png?v=85">
-<link rel="apple-touch-icon" href="iconos/icono-180.png?v=85">
-<link rel="stylesheet" href="estilos.css?v=85">
+<!-- Lo que enseñan WhatsApp y las demás aplicaciones al compartir el enlace (V86). Solo ahí se dice «accesibles» (Daniel, 23/12/2026). -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ajedrez en vivo">
+<meta property="og:title" content="Ajedrez en vivo">
+<meta property="og:description" content="Torneos de ajedrez en directo, accesibles">
+<meta property="og:url" content="https://gmpulvett.github.io/Torneos/">
+<meta property="og:image" content="https://gmpulvett.github.io/Torneos/iconos/enlace.jpg?v=86">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest?v=86">
+<link rel="icon" href="iconos/icono-192.png?v=86">
+<link rel="apple-touch-icon" href="iconos/icono-180.png?v=86">
+<link rel="stylesheet" href="estilos.css?v=86">
 </head>
 <body>
+<div id="presentacion" aria-hidden="true"><div class="dibujo"><img src="iconos/presentacion-base.webp?v=86" alt=""><img class="onda1" src="iconos/presentacion.webp?v=86" alt=""><img class="onda2" src="iconos/presentacion.webp?v=86" alt=""></div><span>Ajedrez en vivo</span></div>
+<script>
+// Presentación al abrir (V86): va por encima, solo para la vista. Debajo la aplicación carga igual y el lector no la encuentra (aria-hidden, sin toques).
+// Se quita al estar listos los torneos (como pronto a los 0,9 s, para que no sea un destello), a los 2,5 s como tarde o en cuanto se toca algo. Una vez por apertura.
+(function () {
+  var p = document.getElementById('presentacion'), t0 = Date.now(), fin = false;
+  function quitar() { if (fin) return; fin = true; p.classList.add('fuera'); setTimeout(function () { p.remove(); }, 260); }
+  window.quitarPresentacion = function () { setTimeout(quitar, Math.max(0, 900 - (Date.now() - t0))); };
+  try { if (sessionStorage.getItem('dc.presentada')) { fin = true; p.remove(); return; } sessionStorage.setItem('dc.presentada', '1'); } catch (e) { /* se enseña igual */ }
+  try { if (JSON.parse(localStorage.getItem('tv.ajustes') || '{}').tema === 'claro') document.documentElement.dataset.tema = 'claro'; } catch (e) { /* fondo oscuro */ }
+  setTimeout(quitar, 2500);
+  ['pointerdown', 'click', 'keydown'].forEach(function (x) { document.addEventListener(x, quitar, { capture: true, once: true, passive: true }); });
+})();
+</script>
 <div id="aviso" class="soloLector" role="status" aria-live="polite"></div>
 <div id="avisoYa" class="soloLector" aria-live="assertive" aria-atomic="true"></div>
 <header class="barra">
@@ -73,17 +99,17 @@ if (/Android|SamsungBrowser/i.test(navigator.userAgent) || (/Linux/i.test(naviga
   <button type="button" class="fuera" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </dialog>
 <dialog id="dlg" aria-labelledby="dlgTitulo"></dialog>
-<script src="lib/chess.js?v=85"></script>
-<script src="nucleo.js?v=85"></script>
-<script src="aperturas.js?v=85"></script>
-<script src="piezas.js?v=85"></script>
-<script src="lienzo.js?v=85"></script>
-<script src="sonido.js?v=85"></script>
-<script src="motor.js?v=85"></script>
-<script src="app.js?v=85"></script>
-<script src="partida.js?v=85"></script>
-<script src="vistas.js?v=85"></script>
-<script src="zip.js?v=85"></script>
-<script src="bases.js?v=85"></script>
+<script src="lib/chess.js?v=86"></script>
+<script src="nucleo.js?v=86"></script>
+<script src="aperturas.js?v=86"></script>
+<script src="piezas.js?v=86"></script>
+<script src="lienzo.js?v=86"></script>
+<script src="sonido.js?v=86"></script>
+<script src="motor.js?v=86"></script>
+<script src="app.js?v=86"></script>
+<script src="partida.js?v=86"></script>
+<script src="vistas.js?v=86"></script>
+<script src="zip.js?v=86"></script>
+<script src="bases.js?v=86"></script>
 </body>
 </html>

@@ -686,7 +686,7 @@
   function arrancar() {
     aplicarAjustes(); huecoDeBarras(); medirBarra(); window.addEventListener('resize', () => { huecoDeBarras(); medirBarra(); });
     window.addEventListener('popstate', alMoverse); window.addEventListener('hashchange', alMoverse);
-    navegar().then(libre).then(() => { if (App.alArrancar) App.alArrancar(); });
+    navegar().then(libre).then(() => { if (window.quitarPresentacion) window.quitarPresentacion(); if (App.alArrancar) App.alArrancar(); });
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       const sw = navigator.serviceWorker, alAbrir = Date.now();
       // En cuanto se toca algo, ya no se vuelve a cargar sola: se haría a mitad de un menú. Queda para la próxima vez que se abra.

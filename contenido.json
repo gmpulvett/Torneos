@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "titulo": "Próximos torneos y correo de contacto",
+      "fecha": "2026-12-23",
+      "texto": "La sección Próximos enseña ya los torneos que están por empezar, el más cercano primero; antes salía vacía. En juego quedan solo los que ya han empezado. En Información hay un correo de contacto, y «Enviar un informe de fallos» abre un correo con el informe ya puesto. La aplicación tiene icono nuevo."
+    },
+    {
       "titulo": "El botón Piezas, en todos los tableros",
       "fecha": "2026-12-23",
       "texto": "El botón Piezas, arriba, a la derecha de «Leer posición», está ahora también en los problemas, al colocar las piezas, en los dictados y en el escáner. Abre la lista de las piezas para recorrerla deslizando, una a una. En los dictados, mientras la lista está abierta no se escucha; al cerrarla, el dictado sigue."
@@ -494,7 +499,7 @@
     {
       "titulo": "Si algo va mal",
       "texto": [
-        "Si algo falla o va lento, justo después entra en Información, baja hasta el final y pulsa «Enviar un informe de fallos». Envíalo a quien te pasó la aplicación y cuenta en el mensaje qué pasó y qué teléfono tienes. El informe recoge lo que hizo la aplicación, también si estabas dictando o escaneando.",
+        "Si algo falla o va lento, justo después entra en Información, baja hasta el final y pulsa «Enviar un informe de fallos». Se abre un correo con el informe ya puesto: escribe qué te pasó y qué teléfono tienes, y envíalo. El informe recoge lo que hizo la aplicación, también si estabas dictando o escaneando.",
         "Si un ajuste no aparece o algo no se pone al día, cierra la aplicación del todo y ábrela otra vez."
       ]
     },
@@ -523,7 +528,8 @@
     "profesores": []
   },
   "desarrollador": {
-    "correo": "",
+    "nombre": "Daniel Pulvett",
+    "correo": "ajedrezenvivoapp@gmail.com",
     "apoyo": ""
   }
 }

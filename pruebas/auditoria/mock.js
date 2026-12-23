@@ -29,9 +29,11 @@ function rondaJson(rid) {
 }
 const torneoJson = () => ({ tour: rondaJson(RID).tour, rounds: [rondaJson(RID0).round, rondaJson(RID).round], defaultRoundId: RID });
 const tarjeta = (id, name, extra) => Object.assign({ tour: { id, name, info: { location: 'Lima, Peru', tc: 'Rapid' }, dates: [Date.now() - 864e5, Date.now() + 864e5], createdAt: Date.now() - 2 * 864e5 }, round: { id: 'R' + id, name: 'Round 3', startsAt: Date.now() - 36e5, finished: true } }, extra);
+const futuro = (id, name, dias) => { const f = Date.now() + dias * 864e5; return tarjeta(id, name, { tour: { id, name, info: { location: 'Doha, Qatar', tc: 'Rapid' }, dates: [f, f + 2 * 864e5] }, round: { id: 'R' + id, name: 'Round 1', startsAt: f, ongoing: false, finished: false } }); };
 function topJson() {
-  return { active: [tarjeta('SINVIVO1', 'Abierto sin partidas ahora'), { tour: torneoJson().tour, round: rondaJson(RID).round, roundToLink: rondaJson(RID).round }, tarjeta('ESPANA01', 'Liga de España', { tour: { id: 'ESPANA01', name: 'Liga de España', info: { location: 'Madrid, Spain', tc: 'Classical' }, dates: [Date.now() - 864e5] } })],
-    upcoming: [tarjeta('PROX0001', 'Torneo que empieza mañana', { round: { id: 'RP', name: 'Round 1', startsAt: Date.now() + 864e5 } })],
+  return { active: [tarjeta('SINVIVO1', 'Abierto sin partidas ahora'), { tour: torneoJson().tour, round: rondaJson(RID).round, roundToLink: rondaJson(RID).round }, tarjeta('ESPANA01', 'Liga de España', { tour: { id: 'ESPANA01', name: 'Liga de España', info: { location: 'Madrid, Spain', tc: 'Classical' }, dates: [Date.now() - 864e5] } }),
+    futuro('PROX0002', 'Torneo que empieza en una semana', 7), futuro('PROX0001', 'Torneo que empieza mañana', 1)],
+    upcoming: [], // Lichess la manda siempre vacía
     past: { currentPage: 1, currentPageResults: [tarjeta('PAS00001', 'Memorial terminado')], nextPage: null } };
 }
 const clasif = () => ({ hora: Date.now() - 6e5, jugadores: [

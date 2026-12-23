@@ -881,3 +881,11 @@ V85 (23/12/2026). Pedido de Daniel (01:29, con captura de un problema): no encon
 - Prueba nueva: pruebas/auditoria/piezas.js. SIN COMPROBAR: VoiceOver y micrófono reales.
 - Escáner (01:32): la cámara, casi de lado a lado, como un tablero, colocando y jugando (antes 215 px jugando); debajo, el tablero digital pequeño y las jugadas. Se pide 4:3 a la cámara (antes 16:9): en vertical es más ancha;
   si el teléfono no la da, vale cualquiera. La pantalla del escáner va siempre en claro (app.js fondoClaro), sin tocar el ajuste; al salir vuelve el fondo elegido. SIN COMPROBAR: cámara real.
+
+V86 (23/12/2026). Icono y presentación de Daniel, correo de contacto, vista previa del enlace y Próximos.
+- Iconos sacados de su imagen (corona con ondas): fondo hasta los bordes, sin marco; icono-512-android.png, con más margen, para el recorte de Android. En iPhone, quien ya la tiene instalada sigue con el icono viejo.
+- Presentación al abrir (index.html, estilos.css): icono, ondas que salen y laten, y el nombre. Oculta al lector y sin toques; no retrasa la carga. De 0,9 a 2,5 s.
+- Vista previa (og:) para WhatsApp: iconos/enlace.jpg. «Accesibles» solo se dice ahí.
+- Información: «Desarrollador: Daniel Pulvett», contacto ajedrezenvivoapp@gmail.com. El informe de fallos se abre en un correo ya preparado; si no se abre, se ofrece compartirlo.
+- Próximos salía siempre vacía: Lichess manda «upcoming» vacía (código de lila, RelayJsonView: Json.arr(), por compatibilidad). Los próximos se sacan de «active» por sus fechas y ya no salen en En juego.
+- Finalizados: Lichess solo da 5 páginas; ya no se ofrece la sexta, que daba error.

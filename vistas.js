@@ -72,6 +72,14 @@
     return !!p && p[2].split('|').some((n) => lugar.includes(n));
   }
 
+  /** Los que aún no han empezado, el más cercano primero. */
+  function proximos(lista) {
+    const ini = (t) => (t.tour.dates && t.tour.dates[0]) || (t.round && t.round.startsAt) || Infinity;
+    return lista.filter((t) => estadoDeTorneo(t) === 'prox').sort((a, b) => ini(a) - ini(b) || 0);
+  }
+  // Lichess solo da cinco páginas de torneos terminados, aunque siga anunciando una más: pedir la sexta da error (V86).
+  const paginaSiguiente = (past) => (past && past.nextPage && past.nextPage <= 5 ? past.nextPage : null);
+
   // ---------- Torneos ----------
   let top = null, topHora = 0, pestana = 'juego';
   // Lo último que se abrió, para caer encima de ello al volver atrás, y los nombres ya vistos, para decirlos sin esperar a la red.
@@ -200,13 +208,14 @@
       nota.textContent = 'Cargando…';
       try {
         const t = await cargarTop(); A.apuntar('torneos recibidos'); await A.libre(); if (!vale()) return;
-        const items = pestana === 'juego' ? ordenEnJuego(t.active || []) : pestana === 'fin' ? t.past.currentPageResults : t.upcoming || [];
+        // Lichess ya no llena la lista de próximos («upcoming», siempre vacía): los que aún no han empezado vienen mezclados con los activos (V86).
+        const activos = t.active || [], items = pestana === 'juego' ? ordenEnJuego(activos.filter((x) => estadoDeTorneo(x) !== 'prox')) : pestana === 'fin' ? t.past.currentPageResults : proximos(activos.concat(t.upcoming || []));
         lista.replaceChildren(...items.map(tarjetaTorneo));
         const vivos = items.filter(enVivo).length;
         const frase = !items.length ? (pestana === 'prox' ? 'Lichess no anuncia ahora ningún torneo próximo.' : 'No hay torneos en esta sección.')
           : items.length + (items.length === 1 ? ' torneo' : ' torneos') + (pestana === 'juego' ? ', ' + (vivos ? vivos + ' con partidas en vivo ahora; son los primeros de la lista.' : 'ninguno con partidas en vivo ahora.') : '.');
         nota.textContent = frase; if (avisar) A.decir(frase);
-        if (pestana === 'fin' && t.past.nextPage) ponerMas(t.past.nextPage);
+        if (pestana === 'fin' && paginaSiguiente(t.past)) ponerMas(paginaSiguiente(t.past));
       } catch (e) { if (vale()) nota.textContent = A.mensajeDeError(e) + (e && e.tipo === 'red' ? ' Sin internet puedes usar tus bases de datos, el tablero de análisis, el motor y el reloj.' : ''); }
     }
     function ponerMas(pagina) {
@@ -216,7 +225,7 @@
           const r = await A.pedir('/api/broadcast/top?page=' + pagina, 'json'); if (!sigue()) return;
           const nuevos = r.past.currentPageResults.map(tarjetaTorneo); lista.append(...nuevos);
           A.decir('Añadidos ' + nuevos.length + ' torneos.'); if (nuevos[0]) nuevos[0].firstChild.focus();
-          if (r.past.nextPage) ponerMas(r.past.nextPage); else mas.replaceChildren();
+          if (paginaSiguiente(r.past)) ponerMas(paginaSiguiente(r.past)); else mas.replaceChildren();
         } catch (e) { ev.target.disabled = false; A.decir(A.mensajeDeError(e)); }
       } }));
     }
@@ -241,7 +250,7 @@
         } else {
           const t = await cargarTop(); if (!sigue() || p !== pedido) return;
           items = (t.active || []).concat(t.upcoming || [], (t.past && t.past.currentPageResults) || []);
-          siguiente = t.past && t.past.nextPage ? { q: '', pagina: t.past.nextPage } : null;
+          siguiente = paginaSiguiente(t.past) ? { q: '', pagina: paginaSiguiente(t.past) } : null;
         }
         poner(items, p, true);
       } catch (e) { if (sigue() && p === pedido) { nota.textContent = A.mensajeDeError(e); A.decir(nota.textContent); } }
@@ -262,7 +271,7 @@
         try {
           const r2 = await A.pedir(s0.q ? '/api/broadcast/search?q=' + encodeURIComponent(s0.q) + '&page=' + s0.pagina : '/api/broadcast/top?page=' + s0.pagina, 'json'); if (!sigue() || p2 !== pedido) return;
           const nuevos = s0.q ? (r2.currentPageResults || []) : ((r2.past && r2.past.currentPageResults) || []);
-          const prox = s0.q ? r2.nextPage : r2.past && r2.past.nextPage; siguiente = prox ? { q: s0.q, pagina: prox } : null;
+          const prox = s0.q ? r2.nextPage : paginaSiguiente(r2.past); siguiente = prox ? { q: s0.q, pagina: prox } : null;
           poner(nuevos.filter((x) => x && x.tour), p2, false);
         } catch (e) { ev.target.disabled = false; A.decir(A.mensajeDeError(e)); }
       } }) : null);
@@ -1226,12 +1235,39 @@
       (k.profesores || []).map((p) => el('article', { class: 'bloque' }, el('h2', { text: p.nombre }), p.texto ? el('p', { text: p.texto }) : null,
         p.enlace && /^https:\/\//.test(p.enlace) ? el('a', { href: p.enlace, target: '_blank', rel: 'noopener', text: p.textoEnlace || 'Más información' }) : null)));
   };
+  async function compartirInforme(t) {
+    if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    navigator.clipboard.writeText(t).then(() => A.decir('Informe copiado. Pégalo en un mensaje.'), () => A.decir('No se pudo copiar.'));
+  }
+  /**
+   * El informe, en un correo ya preparado (V86). Un enlace de correo no admite textos largos: van el principio (versión, teléfono, arranque) y lo último que pasó, lo que quepa.
+   * Si a los dos segundos y medio no se ha abierto nada (teléfono sin aplicación de correo), se ofrece compartirlo entero.
+   */
+  const TOPE_CORREO = 6000;
+  function enlaceDeCorreo(correo, t) {
+    const cuerpo = 'Qué me pasó:\n\n\nQué teléfono tengo:\n\n\n--- Informe (no hace falta tocarlo) ---\n', l = t.split('\n'), largo = (x) => encodeURIComponent(x).length;
+    const cabeza = l.slice(0, 3).join('\n'), cola = []; let queda = TOPE_CORREO - largo(cuerpo + cabeza) - 30;
+    for (let i = l.length - 1; i > 2; i--) { queda -= largo('\n' + l[i]); if (queda < 0) { cola.unshift('(…)'); break; } cola.unshift(l[i]); }
+    return 'mailto:' + correo + '?subject=' + encodeURIComponent('Informe de fallos de Ajedrez en vivo') + '&body=' + encodeURIComponent([cuerpo + cabeza].concat(cola).join('\n')).replace(/%0A/g, '%0D%0A');
+  }
+  function porCorreo(correo, t) {
+    let abierto = false; const si = () => { abierto = true; };
+    window.addEventListener('blur', si); window.addEventListener('pagehide', si); document.addEventListener('visibilitychange', si);
+    el('a', { href: enlaceDeCorreo(correo, t) }).click();
+    setTimeout(() => {
+      window.removeEventListener('blur', si); window.removeEventListener('pagehide', si); document.removeEventListener('visibilitychange', si);
+      if (abierto || document.hidden || !/^#\/acerca/.test(location.hash) || A.conVentana()) return;
+      A.ventana('No se ha abierto el correo', [el('p', { class: 'nota', text: 'Puedes compartir el informe con otra aplicación y enviarlo a ' + correo + '.' }),
+        el('button', { type: 'button', class: 'destacado', text: 'Compartir el informe', onclick: () => { A.cerrarVentana(); compartirInforme(t); } })]);
+    }, 2500);
+  }
   R.acerca = async function (args, sigue) {
     A.titulo('Información'); const c = await cargarContenido(); if (!sigue()) return;
     const d = c.desarrollador || {};
     A.poner(
-      el('section', { class: 'bloque' }, el('h2', { text: 'Ajedrez en vivo' }), el('p', { text: 'Aplicación gratuita para seguir torneos de ajedrez en directo, pensada para usarse con lector de pantalla y también sin él.' }),
-        d.correo ? el('p', null, 'Desarrollador. Contacto: ', el('a', { href: 'mailto:' + d.correo, text: d.correo })) : null,
+      el('section', { class: 'bloque' }, el('h2', { text: 'Ajedrez en vivo' }), el('p', { text: 'Aplicación gratuita para seguir torneos de ajedrez en directo.' }),
+        d.nombre ? el('p', { text: 'Desarrollador: ' + d.nombre + '.' }) : null,
+        d.correo ? el('p', null, 'Contacto: ', el('a', { href: 'mailto:' + d.correo, text: d.correo })) : null,
         d.apoyo && /^https:\/\//.test(d.apoyo) ? el('p', null, el('a', { href: d.apoyo, target: '_blank', rel: 'noopener', text: 'Apoyar el proyecto' })) : null,
         el('p', { class: 'nota', text: 'La aplicación cuenta de forma anónima cuántos dispositivos la usan, en qué países, y qué secciones se abren, sin cookies y sin ningún dato personal, para saber cómo mejorarla.' })),
       el('button', { type: 'button', text: 'Novedades', onclick: () => A.ir('novedades') }),
@@ -1245,15 +1281,14 @@
         el('p', null, 'Ajedrez en vivo no pertenece a Lichess. El código de esta aplicación es público: ', el('a', { href: 'https://github.com/gmpulvett/Torneos', target: '_blank', rel: 'noopener', text: 'github.com/gmpulvett/Torneos' }), '.')),
       // Un solo informe para todo (Daniel, 21/12/2026): rapidez y, si se han usado en esta sesión, el dictado de partidas, el de posiciones y el escáner. Al final, para que no estorbe.
       el('section', { class: 'bloque' }, el('h2', { text: 'Si algo falla' }),
-        el('p', { class: 'nota', text: 'Justo después del fallo, pulsa este botón y envía el informe a quien te pasó la aplicación, contando qué pasó y qué teléfono tienes.' }),
+        el('p', { class: 'nota', text: 'Si algo falla, pulsa este botón justo después. Se abre un correo con el informe ya puesto: escribe qué te pasó y qué teléfono tienes, y envíalo.' }),
         el('button', { type: 'button', text: 'Enviar un informe de fallos', onclick: async () => {
           let t = A.informe();
           for (const [k, nombre] of [['dc.dicDiario', 'Dictado de partidas'], ['dc.posDiario', 'Dictado de posiciones'], ['dc.escDiario', 'Escáner']]) {
             let d = []; try { d = JSON.parse(sessionStorage.getItem(k) || '[]'); } catch (e) { d = []; }
             if (d.length) t += '\n\n--- ' + nombre + ' ---\n' + d.slice(-300).join('\n');
           }
-          if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-          navigator.clipboard.writeText(t).then(() => A.decir('Informe copiado. Pégalo en un mensaje.'), () => A.decir('No se pudo copiar.'));
+          if (d.correo) porCorreo(d.correo, t); else compartirInforme(t);
         } })));
   };
 })();
