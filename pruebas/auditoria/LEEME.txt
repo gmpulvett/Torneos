@@ -17,3 +17,6 @@ Servidor en la raíz (python3 -m http.server 8123) y NODE_PATH=/opt/npm-tools/no
 - node pruebas/auditoria/rapidez.js: procesador seis veces más lento, base de 3020 partidas y libro de 1500 jugadas: milisegundos desde el toque hasta la pantalla lista.
 - node pruebas/auditoria/volver.js iphone|android [flujo]: ir a otra aplicación y volver a una partida en directo (V84).
 - node pruebas/auditoria/piezas.js iphone|android: el botón Piezas en problemas, colocar las piezas y los dos dictados, con reconocedor de pega (V85).
+- node pruebas/auditoria/limite.js iphone|android [red]: Lichess pide esperar (429) o se cae: lo visto sigue en pantalla y se pone al día solo (V87).
+- node pruebas/auditoria/otro_camino.js iphone|android: Lichess cierra solo las fichas de torneo y ronda; todo sigue en vivo por el PGN de la ronda (V87).
+- node pruebas/auditoria/tema.js: el fondo al abrir por primera vez y lo que conserva quien ya la tenía (V87).

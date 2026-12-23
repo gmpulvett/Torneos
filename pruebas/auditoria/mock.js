@@ -47,6 +47,7 @@ async function instalar(p) {
   await p.route('https://lichess.org/**', async (r) => {
     const u = r.request().url();
     if (E.cortar) return r.abort();
+    if (E.limite === true || (E.limite === 'ficha' && /\/api\/broadcast\/(-\/-\/|TORNEO|search)/.test(r.request().url()) && !/\.pgn$/.test(r.request().url()))) return r.fulfill({ status: 429, headers: { 'access-control-allow-origin': '*' }, body: 'Too Many Requests' });
     const js = (o) => r.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify(o) });
     const tx = (t) => r.fulfill({ status: 200, contentType: 'application/x-chess-pgn', headers: CORS, body: t });
     if (u.includes('/api/stream/broadcast/round/')) { E.pedidas.flujo++; if (!E.flujo) return r.fulfill({ status: 500, headers: CORS, body: '' });
@@ -54,8 +55,17 @@ async function instalar(p) {
       await new Promise((ok) => { E.enviarFlujo = ok; setTimeout(ok, 1500); }); E.enviarFlujo = null;
       return tx(E.partidas.map(pgnDe).join('\n\n') + '\n\n'); }
     if (u.includes('/api/study/')) { E.pedidas.pgn++; const g = E.partidas.find((x) => u.includes(x.id)); return g ? tx(pgnDe(g)) : r.fulfill({ status: 404, headers: CORS, body: '' }); }
-    if (u.includes('/api/broadcast/round/')) return tx(E.partidas.map(pgnDe).join('\n\n') + '\n');
+    // E.lento: lo que tarda de verdad Lichess en mandar el PGN de una ronda (unos 5 s por cada 50 partidas). Se cuenta cuántas descargas hay a la vez; la tercera se rechaza, como hace Lichess.
+    if (u.includes('/api/broadcast/round/')) {
+      E.bajando = (E.bajando || 0) + 1; E.maxBajando = Math.max(E.maxBajando || 0, E.bajando);
+      try { if (E.bajando > 2) return r.fulfill({ status: 429, headers: CORS, body: '' }); if (E.lento) await new Promise((ok) => setTimeout(ok, E.lento)); return await tx(E.partidas.map(pgnDe).join('\n\n') + '\n'); } finally { E.bajando--; }
+    }
     if (u.includes('/api/broadcast/-/-/')) { E.pedidas.ronda++; return js(rondaJson(u.includes(RID0) ? RID0 : RID)); }
+    // La lista general (ndjson): el torneo de prueba con sus dos rondas y un hermano de grupo.
+    if (/\/api\/broadcast\?/.test(u)) { E.pedidas.indice = (E.pedidas.indice || 0) + 1; const t = torneoJson();
+      return r.fulfill({ status: 200, contentType: 'application/x-ndjson', headers: CORS, body: [{ tour: Object.assign({}, t.tour, { name: 'Festival de prueba | Abierto A' }), rounds: t.rounds, defaultRoundId: RID, group: 'Festival de prueba' },
+        { tour: { id: 'TORNEO02', name: 'Festival de prueba | Abierto B', info: {} }, rounds: [{ id: 'RONDB001', name: 'Round 1', startsAt: Date.now() - 36e5, ongoing: true }], defaultRoundId: 'RONDB001', group: 'Festival de prueba' },
+        { tour: { id: 'OTRO0001', name: 'Memorial Capablanca', info: {} }, rounds: [{ id: 'RONDC001', name: 'Round 1', startsAt: Date.now() - 36e5, finished: true }], defaultRoundId: 'RONDC001' }].map((x) => JSON.stringify(x)).join('\n') + '\n' }); }
     if (u.includes('/api/broadcast/top')) { E.pedidas.top++; return js(topJson()); }
     if (u.includes('/api/broadcast/search')) return js({ currentPage: 1, currentPageResults: [topJson().active[1], topJson().past.currentPageResults[0]], nextPage: null });
     if (u.includes('/api/broadcast/' + TID)) return js(torneoJson());

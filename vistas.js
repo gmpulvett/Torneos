@@ -86,7 +86,7 @@
   let ultimoTorneo = null, ultimaPartida = null; const nombresDeTorneo = new Map();
   async function cargarTop() {
     if (top && Date.now() - topHora < 30000) return top;
-    top = await A.pedir('/api/broadcast/top', 'json'); topHora = Date.now(); return top;
+    top = await A.pedirReciente('/api/broadcast/top', 'json', 30000); topHora = A.deAntes(top) ? 0 : Date.now(); return top;
   }
   function estadoDeRonda(r) {
     if (!r) return ['', ''];
@@ -96,7 +96,10 @@
     if (r.startsAt && r.startsAt > Date.now()) return ['', n + ', empieza el ' + A.fechaYHora(r.startsAt)];
     return ['', n + ', pendiente de empezar'];
   }
+  const torneosVistos = new Map();
   function tarjetaTorneo(t) {
+    // Cada torneo que sale en una lista se recuerda: si Lichess no da su ficha, con esto se puede abrir (V87).
+    torneosVistos.delete(t.tour.id); torneosVistos.set(t.tour.id, t); if (torneosVistos.size > 400) torneosVistos.delete(torneosVistos.keys().next().value);
     const r = t.round, abrir = r && !r.ongoing && t.roundToLink ? t.roundToLink : r, [insignia, frase] = estadoDeRonda(r);
     const info = t.tour.info || {}, detalle = [info.location, info.tc].filter(Boolean).join(' · ');
     return el('li', null, el('button', {
@@ -214,9 +217,23 @@
         const vivos = items.filter(enVivo).length;
         const frase = !items.length ? (pestana === 'prox' ? 'Lichess no anuncia ahora ningún torneo próximo.' : 'No hay torneos en esta sección.')
           : items.length + (items.length === 1 ? ' torneo' : ' torneos') + (pestana === 'juego' ? ', ' + (vivos ? vivos + ' con partidas en vivo ahora; son los primeros de la lista.' : 'ninguno con partidas en vivo ahora.') : '.');
-        nota.textContent = frase; if (avisar) A.decir(frase);
+        const hora = A.deAntes(t);
+        nota.textContent = (hora ? A.avisoDeAntes(hora) + ' ' : '') + frase; if (avisar) A.decir(nota.textContent);
+        if (hora) ponerAlDia(p);
         if (pestana === 'fin' && paginaSiguiente(t.past)) ponerMas(paginaSiguiente(t.past));
-      } catch (e) { if (vale()) nota.textContent = A.mensajeDeError(e) + (e && e.tipo === 'red' ? ' Sin internet puedes usar tus bases de datos, el tablero de análisis, el motor y el reloj.' : ''); }
+      } catch (e) { if (vale()) { ponerAlDia(p); nota.textContent = A.mensajeDeError(e) + (e && e.tipo === 'red' ? ' Sin internet puedes usar tus bases de datos, el tablero de análisis, el motor y el reloj.' : ''); } }
+    }
+    /** La lista es de antes: se vuelve a pedir hasta que Lichess conteste, y entonces se cambia sin mover al lector del torneo en el que está. */
+    function ponerAlDia(p) {
+      setTimeout(async () => {
+        if (!sigue() || p !== pedido) return;
+        if (document.hidden || A.conVentana()) { ponerAlDia(p); return; }
+        const t = await cargarTop().catch(() => null); if (!sigue() || p !== pedido) return;
+        if (!t || A.deAntes(t)) { ponerAlDia(p); return; }
+        const f = document.activeElement, id = f && lista.contains(f) ? f.dataset.t : null;
+        await mostrar(false);
+        if (id && sigue()) { const x = lista.querySelector('[data-t="' + id + '"]') || lista.querySelector('.tarjeta'); if (x) x.focus({ preventScroll: true }); }
+      }, Math.max(8000, A.faltaEspera()));
     }
     function ponerMas(pagina) {
       mas.replaceChildren(el('button', { type: 'button', text: 'Cargar más torneos finalizados', onclick: async (ev) => {
@@ -253,7 +270,22 @@
           siguiente = paginaSiguiente(t.past) ? { q: '', pagina: paginaSiguiente(t.past) } : null;
         }
         poner(items, p, true);
-      } catch (e) { if (sigue() && p === pedido) { nota.textContent = A.mensajeDeError(e); A.decir(nota.textContent); } }
+      } catch (e) {
+        if (!sigue() || p !== pedido) return;
+        // La búsqueda de Lichess tiene el mismo límite que las fichas (V87): si la cierra, se busca por el nombre entre los torneos de la lista general.
+        if (q && e && e.tipo === 'espera') {
+          try {
+            const m = await cargarIndice().fin; if (!sigue() || p !== pedido) return;
+            const llano = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), palabras = llano(q).split(/\s+/).filter(Boolean);
+            const items = [...m.values()].filter((x) => palabras.every((w) => llano(x.tour.name).includes(w)))
+              .map((x) => { const rs = x.rounds || []; return { tour: x.tour, round: rs.find((r) => r.ongoing) || rs.find((r) => !r.finished) || rs[rs.length - 1], group: x.group }; }).filter((x) => x.round);
+            siguiente = null; poner(items, p, true);
+            nota.textContent += ' Lichess está ocupado ahora mismo: se ha buscado solo entre los torneos en marcha y los más recientes.'; A.decir(nota.textContent);
+            return;
+          } catch (e2) { if (!sigue() || p !== pedido) return; }
+        }
+        nota.textContent = A.mensajeDeError(e); A.decir(nota.textContent);
+      }
     }
     let vistos = [];
     function poner(items, p, nueva) {
@@ -318,21 +350,21 @@
     const pTorneo = A.pedirReciente('/api/broadcast/' + args[0], 'json', 60000), pRonda = args[1] ? A.pedirReciente(rutaRonda(args[1]), 'json', 8000) : null;
     if (pRonda) pRonda.catch(() => {});
     const d = await pTorneo; if (!sigue()) return;
-    const rondas = d.rounds || [], rid = args[1] || d.defaultRoundId || (rondas[0] && rondas[0].id);
+    let rondas = d.rounds || []; const rid = args[1] || d.defaultRoundId || (rondas[0] && rondas[0].id);
     A.titulo(d.tour.name); nombresDeTorneo.set(d.tour.id, d.tour.name);
     if (!rid) { A.poner(el('h2', { text: d.tour.name }), el('p', { class: 'nota', text: 'Este torneo todavía no tiene rondas.' })); return; }
     let rd = await (pRonda || A.pedirReciente(rutaRonda(rid), 'json', 8000)); await A.libre(); if (!sigue()) return;
     const info = d.tour.info || {};
     // Los datos del torneo, en una sola frase: una parada del lector en vez de ocho.
     const resumen = [info.format, info.tc, info.location, d.tour.dates && d.tour.dates.length ? d.tour.dates.map(A.soloFecha).join(' a ') : ''].filter(Boolean).join(' · ');
-    const i = rondas.findIndex((r) => r.id === rid), esta = rondas[i] || rd.round;
+    const pos = () => rondas.findIndex((r) => r.id === rid), esta = rondas[pos()] || rd.round;
     const cabRonda = el('h3', { class: 'cabRonda', text: A.nombreRonda(esta.name) });
-    const estado = el('p', { class: 'nota', role: 'status' }), lista = el('ul', { class: 'lista' });
-    const otros = d.group && d.group.tours ? d.group.tours.filter((t) => t.id !== d.tour.id) : [];
+    const estado = el('p', { class: 'nota', role: 'status' }), lista = el('ul', { class: 'lista' }), parado = el('p', { class: 'nota', hidden: true });
+    let deAntes = A.deAntes(rd); if (deAntes) { parado.textContent = A.avisoDeAntes(deAntes); parado.hidden = false; }
     function pintarLista(primera) {
       const games = rd.games || [];
       // Solo se toca si cambia: si no, el lector lo repetiría en cada actualización.
-      const frase = estadoDeRonda(rd.round)[1] + '. ' + (games.length ? games.length + (games.length === 1 ? ' partida.' : ' partidas.') : 'Todavía no hay partidas.');
+      const frase = estadoDeRonda(rd.round)[1] + '. ' + (rd.parcial ? 'Llegando las partidas…' : games.length ? games.length + (games.length === 1 ? ' partida.' : ' partidas.') : 'Todavía no hay partidas.');
       if (estado.textContent !== frase) estado.textContent = frase;
       // Las mesas, en el mismo orden que en la página de Lichess: la primera arriba.
       // Tableritos solo en una ronda con alguna partida en juego (Daniel, 21/12/2026). Si empieza una mientras se mira, la lista se rehace con ellos;
@@ -352,16 +384,30 @@
       if (r && r !== rid) A.reemplazar('torneo/' + d.tour.id + '/' + r);
     }
     async function exportar() {
-      const que = await A.elegir('Exportar PGN', [{ texto: 'Esta ronda', valor: 'ronda' }, i > 0 ? { texto: 'El torneo hasta esta ronda', valor: 'hasta' } : null,
+      const que = await A.elegir('Exportar PGN', [{ texto: 'Esta ronda', valor: 'ronda' }, pos() > 0 ? { texto: 'El torneo hasta esta ronda', valor: 'hasta' } : null,
         torneoTerminado(rondas) ? { texto: 'El torneo completo', valor: 'todo' } : null]);
       if (que) exportarDeTorneo(d.tour, rondas, rid, que);
     }
+    // Las rondas y los demás grupos pueden llegar después (V87): cuando Lichess no da la ficha del torneo, se abre con lo que se sabe y se completa con la lista general.
+    const cajaOtros = el('div', { class: 'fila fija', hidden: true }), bRondas = el('button', { type: 'button', text: 'Mostrar todas las rondas', hidden: true, onclick: verRondas });
+    function ponerEntero(x) {
+      if (x.rounds && x.rounds.length >= rondas.length) rondas = x.rounds;
+      bRondas.hidden = rondas.length <= 1;
+      const otros = x.group && x.group.tours ? x.group.tours.filter((t) => t.id !== d.tour.id) : [];
+      if (!otros.length && !cajaOtros.hidden) return;
+      const enfocado = cajaOtros.contains(document.activeElement) ? document.activeElement.textContent : null;
+      cajaOtros.replaceChildren(...(otros.length ? [el('span', { class: 'nota', text: 'Otros grupos:' })].concat(otros.map((t) => el('button', { type: 'button', text: t.name, onclick: () => A.ir('torneo/' + t.id) }))) : []));
+      cajaOtros.hidden = !otros.length;
+      if (enfocado) { const b = [...cajaOtros.querySelectorAll('button')].find((y) => y.textContent === enfocado); if (b) b.focus({ preventScroll: true }); }
+    }
+    ponerEntero(d);
+    if (d.incompleta) A.torneoEntero(d.tour.id, (x) => { if (sigue()) ponerEntero(x); }).catch(() => {});
     A.poner(el('h2', { text: d.tour.name }),
       resumen ? el('p', { class: 'nota', text: resumen }) : null,
-      otros.length ? el('div', { class: 'fila fija' }, el('span', { class: 'nota', text: 'Otros grupos:' }), otros.map((t) => el('button', { type: 'button', text: t.name, onclick: () => A.ir('torneo/' + t.id) }))) : null,
-      cabRonda, estado,
+      cajaOtros,
+      cabRonda, parado, estado,
       el('div', { class: 'fila deDos' },
-        rondas.length > 1 ? el('button', { type: 'button', text: 'Mostrar todas las rondas', onclick: verRondas }) : null,
+        bRondas,
         el('button', { type: 'button', text: 'Exportar PGN', onclick: exportar }),
         hayInfo(info) ? el('button', { type: 'button', text: 'Información del torneo', onclick: () => verInfo(d.tour) }) : null,
         // La última de la fila: queda justo encima de la primera partida, a un deslizamiento de donde se coloca el lector al entrar.
@@ -370,12 +416,25 @@
     pintarLista(true);
     // Al volver de una partida, el lector cae sobre esa partida. Al entrar, se dice ya qué hay, sin tener que buscarlo.
     const vuelta = ultimaPartida && lista.querySelector('[data-id="' + ultimaPartida + '"]'); ultimaPartida = null;
-    if (vuelta) A.foco = vuelta; else A.decir(d.tour.name + '. ' + estado.textContent);
-    traerRonda(rid, rd.games);
-    const t = setInterval(async () => {
-      if (document.hidden || A.conVentana() || !(rd.round && (rd.round.ongoing || (!rd.round.finished && rd.round.startsAt && rd.round.startsAt < Date.now() + 600000)))) return;
-      try { const n = await A.pedir(rutaRonda(rid), 'json'); A.anotarReciente(rutaRonda(rid), n); await A.libre(); if (sigue()) { rd = n; pintarLista(false); traerRonda(rid, rd.games); } } catch (e) { /* se reintenta en la próxima vuelta */ }
+    if (vuelta) A.foco = vuelta; else A.decir(d.tour.name + '. ' + (deAntes ? parado.textContent + ' ' : '') + estado.textContent);
+    if (!deAntes) traerRonda(rid, rd.games);
+    let vez = 0, refrescando = false;
+    const refrescar = async () => {
+      if (refrescando) return; refrescando = true;
+      // Por el otro camino se espera a tener la ronda entera, para que la lista no baile.
+      try { const n = await A.pedir(rutaRonda(rid), 'json').catch(async (e) => { let x = e.tipo === 'espera' ? await A.alterna(rutaRonda(rid), true).catch(() => null) : null; if (x && x.entera) x = await x.entera.catch(() => null); if (x) return x; throw e; }); A.anotarReciente(rutaRonda(rid), n); await A.libre(); if (sigue()) { rd = n; deAntes = 0; parado.hidden = true; pintarLista(false); traerRonda(rid, rd.games); } } catch (e) { /* se reintenta en la próxima vuelta */ } finally { refrescando = false; }
+    };
+    const t = setInterval(() => {
+      if (document.hidden || A.conVentana() || !(deAntes || rd.round && (rd.round.ongoing || (!rd.round.finished && rd.round.startsAt && rd.round.startsAt < Date.now() + 600000)))) return;
+      // Por el otro camino se pide la mitad de veces (la cuarta parte en rondas grandes): trae las partidas enteras.
+      if (rd.porPgn && ++vez % ((rd.games || []).length > 80 ? 4 : 2)) return;
+      refrescar();
     }, 15000);
+    // Han salido las primeras partidas mientras llega el resto (V87): al completarse, la lista crece sin mover al lector.
+    if (rd.parcial && rd.entera) rd.alCrecer = () => { if (sigue() && !A.conVentana()) pintarLista(false); };
+    if (rd.parcial && rd.entera) rd.entera.then((n) => { if (!n || !sigue()) return; rd = n; A.anotarReciente(rutaRonda(rid), n); return A.libre().then(() => { if (sigue()) pintarLista(false); }); }, () => {});
+    // La ronda armada por el otro camino puede tener ya un rato: se ha enseñado en el acto y se pone al día ahora mismo, sin mover al lector.
+    if (rd.porPgn && Date.now() - (rd.hora || 0) > 15000 && !(rd.round && rd.round.finished)) refrescar();
     return () => clearInterval(t);
   };
 
@@ -443,7 +502,8 @@
   const partidasDichas = (n) => n + (n === 1 ? ' partida' : ' partidas');
   /** Las rondas empezadas del torneo, con sus partidas: las da Lichess en el momento. */
   async function partidasDe(tid, j, sigue) {
-    const d = await A.pedirReciente('/api/broadcast/' + tid, 'json', 60000), salen = [];
+    let d = await A.pedirReciente('/api/broadcast/' + tid, 'json', 60000); const salen = [];
+    if (d.incompleta) d = (await A.torneoEntero(tid).catch(() => null)) || d;
     const es = (p) => p && (j.fideId ? String(p.fideId) === String(j.fideId) : p.name === j.name);
     // De la primera ronda (arriba) a la última jugada (abajo), aunque Lichess las dé en otro orden (Daniel, 19/12/2026).
     const numRonda = (r) => { const m = /(\d+)/.exec(r.name || ''); return m ? +m[1] : Infinity; };
@@ -451,7 +511,9 @@
       .sort((a, b) => (a.r.startsAt && b.r.startsAt && a.r.startsAt !== b.r.startsAt ? a.r.startsAt - b.r.startsAt : numRonda(a.r) !== numRonda(b.r) ? numRonda(a.r) - numRonda(b.r) : a.k - b.k)).map(({ r }) => r);
     for (const r of rondas) {
       if (!sigue()) return salen;
-      const rd = await A.pedirReciente('/api/broadcast/-/-/' + r.id, 'json', r.finished ? 600000 : 15000);
+      // Con las fichas cerradas, bajar el PGN de cada ronda tardaría demasiado: de las rondas ya jugadas se usa solo lo que se tenga; la que está en juego sí se pide.
+      const ruta = '/api/broadcast/-/-/' + r.id, rd = A.fichasCerradas() && !r.ongoing ? await A.conservado(ruta) : await A.pedirReciente(ruta, 'json', r.finished ? 600000 : 15000).catch(() => null);
+      if (!rd) { salen.faltan = (salen.faltan || 0) + 1; continue; }
       for (const g of rd.games || []) { const i = (g.players || []).findIndex(es); if (i >= 0) salen.push({ r, g, i, rival: g.players[1 - i] || { name: 'rival sin anunciar' } }); }
     }
     return salen;
@@ -492,7 +554,7 @@
       // Las partidas se añaden después, sin avisar ni mover el sitio del lector.
       partidasDe(tid, j, sigue).then(async (ps) => {
         await A.libre(); if (!sigue()) return;
-        nota.textContent = ps.length ? partidasDichas(ps.length) + '.' : 'Todavía no ha jugado ninguna partida.';
+        nota.textContent = (ps.length ? partidasDichas(ps.length) + '.' : ps.faltan ? '' : 'Todavía no ha jugado ninguna partida.') + (ps.faltan ? ' No se han podido traer las partidas de ' + (ps.faltan === 1 ? 'una ronda' : ps.faltan + ' rondas') + '.' : '');
         lista.replaceChildren(...ps.map(({ r, g, i, rival }) => {
           const ronda = A.nombreRonda(r.name), est = estadoPara(g, i), color = i === 0 ? 'con blancas' : 'con negras';
           return el('li', null, el('button', { type: 'button', class: 'tarjeta' + (g.status === '*' ? ' viva' : ''), 'aria-label': ronda + ', ' + color + ' contra ' + A.nombreDicho(rival.name) + (rival.rating ? ', ' + rival.rating : '') + '. ' + mayus1(est) + '.', onclick: () => { despertarSonido(); A.ir('partida/' + r.id + '/' + g.id); } },
@@ -545,11 +607,11 @@
   function traerRonda(rid, games) {
     // Con partidas en juego y una ronda de tamaño normal se renueva más a menudo, para poder abrirlas también al instante.
     const r0 = rondasTraidas.get(rid), gs = games || [], vivas = gs.length <= 80 && gs.some((g) => g.status === '*');
-    if ((r0 && Date.now() - r0.hora < (vivas ? 25000 : 120000)) || !gs.some((g) => RESULTADO[g.status] || g.status === '*') || gs.length > 250) return;
+    if ((r0 && Date.now() - r0.hora < (vivas ? 60000 : 120000)) || !gs.some((g) => RESULTADO[g.status] || g.status === '*') || gs.length > 250) return;
     const r = { hora: Date.now(), partes: r0 ? r0.partes : null };
     rondasTraidas.set(rid, r);
     if (rondasTraidas.size > 6) rondasTraidas.delete(rondasTraidas.keys().next().value);
-    A.pedir('/api/broadcast/round/' + rid + '.pgn', 'pgn').then((texto) => { r.partes = N.partirPGN(texto).map((x) => ({ pgn: x, tags: N.leerEtiquetas(x) })); }, () => { if (!r0) rondasTraidas.delete(rid); else rondasTraidas.set(rid, r0); });
+    A.pedir('/api/broadcast/round/' + rid + '.pgn', 'pgn', { fondo: true }).then((texto) => { r.partes = N.partirPGN(texto).map((x) => ({ pgn: x, tags: N.leerEtiquetas(x) })); }, () => { if (!r0) rondasTraidas.delete(rid); else rondasTraidas.set(rid, r0); });
   }
   /**
    * Una partida EN JUEGO abierta al instante con la copia de la ronda, pero solo si su posición es exactamente la que Lichess acaba de dar en la lista
@@ -567,6 +629,162 @@
       return n && igual(n.fen) ? N.escribirPGN(l.arbol, l.tags, { mios: true, tiempos: true }) : null;
     } catch (e) { return null; }
   }
+  // ---------- La ficha de la ronda y del torneo, por otro camino (V87) ----------
+  // Cuando Lichess no da la ficha de la ronda (espera), se arma con el PGN de la ronda, que va por otra puerta: mismas partidas, jugadores, resultados, posiciones y relojes.
+  const posiciones = new Map();
+  async function posicionDe(id, pgn) {
+    const g = posiciones.get(id); if (g && g.pgn === pgn) return g.x;
+    // desde: cuándo se vio por primera vez esta posición. El PGN no dice cuánto lleva pensando el jugador; es lo más que se puede saber (exacto si la jugada llegó estando delante).
+    let x = { desde: Date.now() };
+    try {
+      const l = N.leerPGN(pgn), fin = N.finalDeLinea(l.arbol.raiz), clk = { w: null, b: null };
+      for (let n = fin; n && n.padre && (clk.w == null || clk.b == null); n = n.padre) if (n.clk != null && clk[n.color] == null) clk[n.color] = n.clk;
+      x = { fen: fin.fen, lastMove: fin.padre ? (fin.from || '') + (fin.to || '') + (fin.promotion || '') : undefined, clk, empezada: !!fin.padre, desde: x.desde };
+    } catch (e) { /* una partida que no se puede leer: sin tablerito */ }
+    posiciones.set(id, { pgn, x }); if (posiciones.size > 400) posiciones.delete(posiciones.keys().next().value);
+    return x;
+  }
+  /** Lo que se sepa del torneo y de la ronda: por la lista de torneos o por lo visto antes. */
+  async function sabidoDeRonda(rid) {
+    const antes = await A.conservado('/api/broadcast/-/-/' + rid); if (antes && antes.tour && antes.round) return { tour: antes.tour, round: antes.round, games: antes.games || [] };
+    const t = await cargarTop().catch(() => null), l = t ? (t.active || []).concat((t.past && t.past.currentPageResults) || []) : [];
+    for (const x of l) for (const r of [x.round, x.roundToLink]) if (r && r.id === rid) return { tour: x.tour, round: r, games: [] };
+    return null;
+  }
+  // La última ronda armada así, por ronda: volver a la lista o abrir una partida no espera a otra descarga (el PGN de una ronda tarda); se enseña esa y se pone al día en seguida.
+  const ultimasPorPgn = new Map();
+  /** Arma la ficha de una ronda con las partidas de su PGN. parcial: todavía no han llegado todas. */
+  async function armarRonda(rid, partes, parcial) {
+    const s = await sabidoDeRonda(rid), dato = (x) => (x && !/^[?-]*$/.test(x) ? x : undefined), games = [];
+    let t0 = performance.now();
+    for (const { pgn, tags: t } of partes) {
+      const id = [t.GameURL, t.ChapterURL, t.Site].map((u) => (/\/(\w{8})$/.exec(u || '') || [])[1]).find(Boolean); if (!id || games.some((g) => g.id === id)) continue;
+      const p = await posicionDe(id, pgn), vieja = s && s.games.find((g) => g.id === id);
+      const jug = (c, i) => Object.assign({}, vieja && vieja.players && vieja.players[i] && vieja.players[i].name === t[c] ? vieja.players[i] : {}, { name: t[c] || '?', title: dato(t[c + 'Title']), rating: +t[c + 'Elo'] || undefined, fideId: +t[c + 'FideId'] || undefined, clock: undefined },
+        dato(t[c + 'Team']) ? { team: t[c + 'Team'] } : {}, p.clk && p.clk[c === 'White' ? 'w' : 'b'] != null ? { clock: Math.round(p.clk[c === 'White' ? 'w' : 'b'] * 100) } : {});
+      games.push({ id, name: (t.White || '?') + ' - ' + (t.Black || '?'), fen: p.fen, lastMove: p.lastMove, visto: p.desde, status: (t.Result || '*').replace('1/2-1/2', '½-½'), players: [jug('White', 0), jug('Black', 1)] });
+      if (performance.now() - t0 > 40) { await new Promise((ok) => setTimeout(ok, 0)); t0 = performance.now(); }
+    }
+    if (!games.length) return null;
+    const vivas = games.some((g) => g.status === '*'), movidas = games.some((g) => g.lastMove), t1 = partes[0].tags;
+    // Sin ficha, el nombre de la ronda es el principio de «Event» («Round 8: Blancas - Negras»).
+    const base = s ? s.round : { id: rid, name: (/^(.{1,40}?):\s/.exec(t1.Event || '') || [])[1] || (t1.Round ? 'Round ' + String(t1.Round).split('.')[0] : 'Ronda') };
+    // Con solo las primeras partidas no se puede decir que la ronda haya terminado: se deja lo que se sabía.
+    return { tour: s ? s.tour : { id: '', name: t1.BroadcastName || t1.Event || 'Torneo' }, round: Object.assign({}, base, parcial && !vivas ? {} : { ongoing: vivas && (movidas || !!base.ongoing), finished: !vivas }),
+      games, porPgn: true, hora: Date.now(), parcial: !!parcial };
+  }
+  const partesDe = (texto) => N.partirPGN(texto).map((x) => ({ pgn: x, tags: N.leerEtiquetas(x) }));
+  /**
+   * La ronda, por su PGN. Lichess lo manda poco a poco (unas diez partidas por segundo, medido el 23/12/2026): la promesa se cumple con las primeras partidas (res.parcial)
+   * en cuanto hay ocho o pasa un segundo, y res.entera se cumple con todas. Entonces el mismo objeto queda completo, para quien ya lo tenga en la pantalla.
+   */
+  function rondaPorPgn(rid) {
+    return new Promise((ok, mal) => {
+      let dado = null, armando = false, t0 = 0, ultimo = 0;
+      const entera = (async () => {
+        const texto = await A.pedirPoco('/api/broadcast/round/' + rid + '.pgn', (t) => {
+          const ahora = performance.now(); if (!t0) t0 = ahora;
+          // Después de las primeras, la lista crece cada segundo y medio (res.alCrecer avisa a la pantalla).
+          if (armando || (dado && ahora - ultimo < 1500)) return;
+          // La última puede estar a medias: no se cuenta.
+          const l = N.partirPGN(t).slice(0, -1);
+          if (dado ? l.length <= dado.games.length : l.length < 8 && !(l.length && ahora - t0 > 1000)) return;
+          armando = true; ultimo = ahora;
+          armarRonda(rid, l.map((x) => ({ pgn: x, tags: N.leerEtiquetas(x) })), true).then((res) => {
+            armando = false; if (!res) return;
+            if (!dado) { dado = res; res.entera = entera; ok(res); }
+            else if (dado.parcial) { const avisar = dado.alCrecer; Object.assign(dado, res, { entera, alCrecer: avisar }); if (avisar) avisar(); }
+          }, () => { armando = false; });
+        });
+        const partes = partesDe(texto); if (!partes.length) return null;
+        rondasTraidas.set(rid, { hora: Date.now(), partes }); if (rondasTraidas.size > 6) rondasTraidas.delete(rondasTraidas.keys().next().value);
+        const res = await armarRonda(rid, partes, false); if (!res) return null;
+        const fin = dado ? Object.assign(dado, res) : res; delete fin.entera; delete fin.alCrecer;
+        ultimasPorPgn.delete(rid); ultimasPorPgn.set(rid, fin); if (ultimasPorPgn.size > 8) ultimasPorPgn.delete(ultimasPorPgn.keys().next().value);
+        return fin;
+      })();
+      entera.then((res) => { if (!dado) { dado = res || {}; ok(res); } }, (e) => { if (!dado) mal(e); });
+    });
+  }
+  // ---------- La lista general de torneos de Lichess (V87) ----------
+  // Solo se usa cuando Lichess no da la ficha de un torneo: trae los torneos en marcha, cada uno con todas sus rondas y el nombre de su grupo (unos 300 KB; llega poco a poco,
+  // de 3 a 8 segundos, medido el 23/12/2026). Se guarda cinco minutos. Cuenta como una descarga.
+  let indice = null;
+  function cargarIndice() {
+    if (indice && Date.now() - indice.hora < 300000) return indice;
+    const ix = { hora: Date.now(), mapa: new Map(), fin: null };
+    ix.fin = A.conTurno(false, async () => {
+      const corte = new AbortController(), tope = setTimeout(() => corte.abort(), 25000);
+      try {
+        const r = await fetch('https://lichess.org/api/broadcast?nb=100', { signal: corte.signal, headers: { Accept: 'application/x-ndjson' } });
+        if (!r.ok) throw new A.ErrorDeDatos(r.status === 429 ? 'espera' : 'servidor');
+        const poner = (l) => { if (!l.trim()) return; try { const d = JSON.parse(l); if (d && d.tour && d.tour.id) ix.mapa.set(d.tour.id, d); } catch (e) { /* una línea a medias */ } };
+        if (r.body && r.body.getReader && window.TextDecoder) {
+          const lector = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+          for (;;) { const { value, done } = await lector.read(); if (done) break; buf += dec.decode(value, { stream: true }); const ls = buf.split('\n'); buf = ls.pop(); ls.forEach(poner); }
+          poner(buf);
+        } else (await r.text()).split('\n').forEach(poner);
+        A.apuntar('lista general de torneos: ' + ix.mapa.size);
+        return ix.mapa;
+      } catch (e) { throw e instanceof A.ErrorDeDatos ? e : new A.ErrorDeDatos('red'); } finally { clearTimeout(tope); }
+    });
+    ix.fin.catch(() => { if (indice === ix) indice = null; });
+    indice = ix; return ix;
+  }
+  function torneoDelIndice(ix, id) {
+    const x = ix.mapa.get(id); if (!x) return null;
+    const g = typeof x.group === 'string' ? x.group : '', hermanos = g ? [...ix.mapa.values()].filter((y) => y.group === g) : [];
+    // En la ficha, Lichess da a cada grupo su nombre corto («Open A»): es el nombre del torneo sin el del conjunto.
+    const corto = (n) => (n.startsWith(g) ? n.slice(g.length).replace(/^[\s|:,·\-–—]+/, '') : '') || n;
+    return { tour: x.tour, rounds: x.rounds || [], defaultRoundId: x.defaultRoundId, group: hermanos.length > 1 ? { name: g, tours: hermanos.map((y) => ({ id: y.tour.id, name: corto(y.tour.name) })) } : undefined };
+  }
+  /**
+   * El torneo entero (todas sus rondas y los demás grupos), sacado de la lista general. aplicar(d) se llama en cuanto llega el torneo y otra vez si después llegan más grupos.
+   * Devuelve una promesa con lo último, o con null si el torneo no está en la lista.
+   */
+  A.torneoEntero = function (id, aplicar) {
+    const ix = cargarIndice(); let dado = '';
+    const mirar = () => { const d = torneoDelIndice(ix, id); if (!d) return null; const firma = d.rounds.length + '|' + (d.group ? d.group.tours.length : 0); if (firma !== dado) { dado = firma; if (aplicar) aplicar(d); } return d; };
+    const t = aplicar ? setInterval(mirar, 500) : 0;
+    return ix.fin.then(() => {}, () => {}).then(() => { clearInterval(t); const d = mirar(); if (d) A.anotarReciente('/api/broadcast/' + id, d); return d; });
+  };
+  /** Las rondas que se tenían, con las que acaban de llegar puestas al día. La primera de las nuevas es la que Lichess da como actual (la primera sin terminar): las anteriores han terminado. */
+  function rondasAlDia(viejas, nuevas) {
+    const l = viejas.map((r) => nuevas.find((n) => n.id === r.id) || r);
+    for (const n of nuevas) if (!l.some((r) => r.id === n.id)) l.push(n);
+    const k = nuevas[0] ? l.findIndex((r) => r.id === nuevas[0].id) : -1;
+    return l.map((r, i) => (i < k && !nuevas.some((n) => n.id === r.id) && (r.ongoing || !r.finished) ? Object.assign({}, r, { ongoing: false, finished: true }) : r));
+  }
+  const enMarcha = new Map();
+  /** nueva: no vale la última ronda armada; se descarga otra vez. */
+  A.alterna = async function (ruta, nueva) {
+    const m = /^\/api\/broadcast\/-\/-\/(\w+)$/.exec(ruta), t = /^\/api\/broadcast\/(\w{8})$/.exec(ruta);
+    if (m && !nueva) { const u = ultimasPorPgn.get(m[1]); if (u && Date.now() - u.hora < 600000) return u; }
+    if (m) {
+      // Una sola descarga por ronda a la vez: quien llegue mientras tanto recibe la misma.
+      if (!enMarcha.has(m[1])) { const p = rondaPorPgn(m[1]), quitar = () => { if (enMarcha.get(m[1]) === p) enMarcha.delete(m[1]); }; enMarcha.set(m[1], p); p.then((res) => (res && res.entera ? res.entera : null)).then(quitar, quitar); }
+      return enMarcha.get(m[1]);
+    }
+    if (!t) return null;
+    // El torneo: lo que se vio de él en una lista (su ronda actual) y, si se abrió antes, sus rondas de entonces. Sale al instante; «incompleta» pide completarlo con la lista general.
+    const id = t[1], top = await cargarTop().catch(() => null), l = top ? (top.active || []).concat((top.past && top.past.currentPageResults) || []) : [];
+    const x = l.find((y) => y.tour.id === id) || torneosVistos.get(id), nuevas = x ? [x.round, x.roundToLink].filter((r, i, s) => r && s.findIndex((k) => k && k.id === r.id) === i) : [];
+    const antes = await A.conservado(ruta);
+    if (antes && (antes.rounds || []).length) return Object.assign({}, antes, x ? { tour: x.tour } : {}, { rounds: rondasAlDia(antes.rounds, nuevas), incompleta: Date.now() - (A.deAntes(antes) || 0) > 600000 });
+    if (x && nuevas.length) return { tour: x.tour, rounds: nuevas.slice().sort((a, b) => (a.startsAt || 0) - (b.startsAt || 0)), defaultRoundId: (x.roundToLink || x.round).id, incompleta: true };
+    return A.torneoPronto(id);
+  };
+  /** El torneo, en cuanto llega su línea de la lista general, sin esperar al resto («incompleta»: pueden faltar grupos). null si no está en la lista. */
+  A.torneoPronto = function (id) {
+    const ix = cargarIndice();
+    return new Promise((ok) => {
+      let dado = false, t = 0;
+      const mirar = (acabada) => { if (dado) return; const d = torneoDelIndice(ix, id); if (d || acabada) { dado = true; clearInterval(t); ok(d ? Object.assign(d, { incompleta: !acabada }) : null); } };
+      t = setInterval(() => mirar(false), 150);
+      ix.fin.then(() => {}, () => {}).then(() => mirar(true));
+      mirar(false);
+    });
+  };
   function partidaTraida(rid, g) {
     if (!g || !RESULTADO[g.status]) return null;
     const p = reconocer(rid, g);
@@ -590,7 +808,7 @@
     A.titulo('Partida'); A.cargando('Cargando partida…');
     // Lo que quedó sin guardar (si el teléfono cerró la aplicación o se fue a Ajustes) se recupera.
     const ruta = 'partida/' + clave, borrador = A.borradores.leer(ruta), vista = A.portapapeles.todas().find((x) => x.ruta === ruta && x.pgn), guardado = borrador || vista;
-    let rd = null, pgn = null, sinRed = false;
+    let rd = null, pgn = null, sinRed = false, deAntes = 0;
     const rutaRonda = '/api/broadcast/-/-/' + rid, rutaPgn = '/api/study/' + rid + '/' + gid + '.pgn';
     ultimaPartida = gid;
     try {
@@ -600,13 +818,34 @@
         const g0 = (rd.games || []).find((x) => x.id === gid);
         pgn = partidaTraida(rid, g0) || partidaVivaTraida(rid, g0) || await A.pedir(rutaPgn, 'pgn');
       } else [rd, pgn] = await Promise.all([A.pedirReciente(rutaRonda, 'json', 20000), A.pedir(rutaPgn, 'pgn')]);
-    } catch (e) { if (!guardado) throw e; sinRed = true; }
+      { const g0 = rd && (rd.games || []).find((x) => x.id === gid); deAntes = g0 && RESULTADO[g0.status] ? 0 : A.deAntes(rd); }
+    } catch (e) {
+      // Lichess no contesta (V87): la partida sale como estaba, con la ronda que se tenía, y se pone al día sola en cuanto vuelva.
+      const pasa = e && ['red', 'espera', 'servidor'].includes(e.tipo), rd1 = pasa ? rd || await A.pedirReciente(rutaRonda, 'json', 20000).catch(() => null) : null;
+      const g1 = rd1 && (rd1.games || []).find((x) => x.id === gid), p1 = g1 && reconocer(rid, g1), copia = (vista && vista.pgn) || (p1 && p1.pgn);
+      if (g1 && copia) {
+        // Si la copia es la partida entera (ya tiene su resultado), no falta nada y no se avisa de nada. Si no, se enseña hasta donde llega, se avisa y se sigue preguntando:
+        // aunque la lista que se tenía la dé por terminada, aquí cuenta como en juego hasta que llegue el final.
+        const entera = /\[Result "(1-0|0-1|1\/2-1\/2)"\]/.test(copia);
+        rd = entera || g1.status === '*' ? rd1 : Object.assign({}, rd1, { games: rd1.games.map((x) => (x === g1 ? Object.assign({}, x, { status: '*' }) : x)) });
+        pgn = copia; deAntes = entera ? 0 : A.deAntes(rd1) || Date.now();
+      }
+      else if (guardado) { sinRed = true; if (e && e.tipo === 'espera') setTimeout(() => { if (sigue() && !vig.sucia() && !A.conVentana()) A.otraVez(); }, A.faltaEspera()); }
+      else throw e;
+    }
     await A.libre(); if (!sigue()) return;
     const arbol = N.nuevoArbol();
     const L = { g: rd ? (rd.games || []).find((x) => x.id === gid) || null : null, llegada: Date.now(), tags: {}, vivo: false };
     // El análisis de Lichess (variantes, comentarios y valoraciones) solo entra si se ha pedido en Ajustes.
     const opSinc = () => (sinRed ? { propio: true } : { lichess: aj.lichess, valoraciones: aj.verEvals });
     let s = N.sincronizarOficial(arbol, sinRed ? guardado.pgn : pgn, opSinc()); L.tags = s.tags;
+    // Por el otro camino (V87) la lista de la ronda puede tener un rato: la posición y los relojes se toman de la propia partida, recién pedida.
+    if (!sinRed && rd && rd.porPgn && L.g && L.g.status === '*') {
+      const ult = N.ultimoOficial(arbol), clkDe = (c) => { for (let n = ult; n.padre; n = n.padre) if (n.color === c && n.clk != null) return n.clk; return null; }, cs = [clkDe('w'), clkDe('b')];
+      const corta = (f) => String(f || '').split(' ').slice(0, 2).join(' '), antes = L.g.players || [];
+      L.g = Object.assign({}, L.g, { fen: ult.fen, lastMove: (ult.from || '') + (ult.to || '') + (ult.promotion || ''), visto: corta(L.g.fen) === corta(ult.fen) ? L.g.visto : Date.now(),
+        players: [0, 1].map((i) => Object.assign({}, antes[i], cs[i] != null ? { clock: Math.round(cs[i] * 100) } : {})) });
+    }
     // Lo último que mandó Lichess, tal cual: si la aplicación no puede leer la partida entera (ajedrez 960, una jugada rara), es lo que se comparte y se guarda, completo.
     let crudo = sinRed ? '' : pgn, avisado = false;
     const avisoLectura = el('p', { class: 'nota', role: 'status', hidden: true });
@@ -631,7 +870,9 @@
       const fen = String(g.fen || '').split(' '), turno = fen[1] === 'w' || fen[1] === 'b' ? fen[1] : N.ultimoOficial(arbol).fen.split(' ')[1];
       const p = g.players[turno === 'w' ? 0 : 1], clave = g.fen + '|' + g.lastMove;
       if (!p || p.clock == null) { L.cae = 0; L.claveCae = clave; return; }
-      const cae = Date.now() + (p.clock / 100 - (g.thinkTime || 0)) * 1000;
+      // Con datos de antes, el reloj sigue corriendo desde la hora de esos datos (Daniel, 23/12/2026); si así ya estaría a cero, se queda quieto: ha tenido que mover.
+      const cae = (deAntes || g.visto || Date.now()) + (p.clock / 100 - (g.thinkTime || 0)) * 1000;
+      if (deAntes && cae <= Date.now()) { L.cae = 0; return; }
       if (clave !== L.claveCae || !L.cae) { L.cae = cae; L.claveCae = clave; } else L.cae = Math.min(L.cae, cae);
     }
     fijarCaida();
@@ -674,14 +915,14 @@
           return { hay: { mios: N.tieneMias(arbol), lichess: N.tieneLichess(arbol), tiempos: N.tieneTiempos(arbol) }, generar: (op) => N.escribirPGN(arbol, L.tags, op) };
         } });
       },
-      exportarMas: sinRed || !rd || !rd.tour ? null : async () => {
+      exportarMas: sinRed || !rd || !rd.tour || !rd.tour.id ? null : async () => {
         if (!rondas) { try { rondas = (await A.pedir('/api/broadcast/' + rd.tour.id, 'json')).rounds || []; } catch (e) { A.decir(A.mensajeDeError(e)); return; } if (!sigue()) return; }
         const i = rondas.findIndex((r) => r.id === rid);
         const que = await A.elegir('Exportar PGN', [{ texto: 'Toda la ronda', valor: 'ronda' },
           i > 0 ? { texto: 'El torneo hasta esta ronda', valor: 'hasta' } : null, torneoTerminado(rondas) ? { texto: 'El torneo completo', valor: 'todo' } : null]);
         if (que) exportarDeTorneo(rd.tour, rondas, rid, que);
       },
-      clasificacion: sinRed || !rd || !rd.tour ? null : () => A.ir('clasificacion/' + rd.tour.id),
+      clasificacion: sinRed || !rd || !rd.tour || !rd.tour.id ? null : () => A.ir('clasificacion/' + rd.tour.id),
       guardar: () => (vig.sucia() ? vig.guardar('bases') : enBases()),
       // Todo lo que Lichess da de la partida, de cada jugador y del torneo. Solo datos reales: lo que no viene, no sale.
       datos() {
@@ -714,13 +955,14 @@
     };
     let rondas = null;
     const v = A.visor(cfg);
+    const parado = el('p', { class: 'nota', hidden: !deAntes, text: deAntes ? A.avisoDeAntes(deAntes) : '' });
     // «Volver» lleva siempre a la lista de partidas de esta ronda, también si el teléfono ha vuelto a cargar la aplicación estando en la partida.
     if (!sinRed && rd && rd.tour && rd.tour.id) { A.arriba = 'torneo/' + rd.tour.id + '/' + rid; nombresDeTorneo.set(rd.tour.id, rd.tour.name); traerRonda(rid, rd.games); }
     A.poner(sinRed ? el('p', { class: 'nota', role: 'status', text: 'Sin conexión: se muestra la partida hasta donde la habías visto.' }) : null,
-      avisoLectura, v.raiz);
+      parado, avisoLectura, v.raiz);
     mirarErrores();
     // Arriba solo cabe algo corto: la mesa. Los nombres enteros van en el marcador, encima del tablero.
-    A.titulo(tituloPartida, mesa() >= 0 ? 'Mesa ' + (mesa() + 1) + ' de ' + mesas().length : 'Partida');
+    A.titulo(tituloPartida, mesa() >= 0 && !(rd && rd.parcial) ? 'Mesa ' + (mesa() + 1) + ' de ' + mesas().length : 'Partida');
     // Al abrir no se leen los jugadores ni el resultado (Daniel, 19/12/2026: ya los ha oído en la lista). Partida terminada: nada, el lector va directo a Siguiente.
     // Tampoco la última jugada (Daniel, 19/12/2026, 22:11): se pide con Resumen, y la flecha amarilla fina la marca en el tablero. Sin conexión, lo dice el aviso de arriba.
 
@@ -736,7 +978,7 @@
       ultimoIntento = ahora;
       if (ahora - caidaDesde >= CORTE && (!avisadoEn || ahora - avisadoEn >= CORTE)) { avisadoEn = ahora; A.decirSeguido('Conexión perdida.'); }
     };
-    const conLinea = () => { if (avisadoEn) A.decirSeguido('Conexión recuperada.'); caidaDesde = 0; avisadoEn = 0; ultimoIntento = Date.now(); };
+    const conLinea = () => { if (deAntes) { deAntes = 0; parado.hidden = true; } if (avisadoEn) A.decirSeguido('Conexión recuperada.'); caidaDesde = 0; avisadoEn = 0; ultimoIntento = Date.now(); };
     const tablero = (fen) => String(fen || '').split(' ').slice(0, 2).join(' ');
 
     /** Pone en la partida el PGN que acaba de llegar (por la conexión abierta o preguntando) y dice lo nuevo. estado: «*», «1-0», «0-1» o «½-½». */
@@ -766,7 +1008,7 @@
         const ult = N.ultimoOficial(arbol), clkDe = (c) => { for (let n = ult; n.padre; n = n.padre) if (n.color === c && n.clk != null) return n.clk; return null; };
         const cs = [clkDe('w'), clkDe('b')], antes = (L.g && L.g.players) || [];
         if (cs[0] != null || cs[1] != null) {
-          L.g = Object.assign({}, L.g, { fen: ult.fen, lastMove: (ult.from || '') + (ult.to || '') + (ult.promotion || ''), thinkTime: 0,
+          L.g = Object.assign({}, L.g, { fen: ult.fen, lastMove: (ult.from || '') + (ult.to || '') + (ult.promotion || ''), thinkTime: 0, visto: 0,
             players: [0, 1].map((i) => Object.assign({}, antes[i], cs[i] != null ? { clock: Math.round(cs[i] * 100) } : {})) });
           L.cae = 0; fijarCaida();
         }
@@ -808,7 +1050,7 @@
         const yaEsta = g2.status === '*' && g2.fen && tablero(N.ultimoOficial(arbol).fen) === tablero(g2.fen);
         if (yaEsta) volviendo = false;
         if (cambio && !yaEsta) { const texto = await A.pedir(rutaPgn, 'pgn'); await A.libre(); if (!sigue()) return; aplicar(texto, g2.status); }
-      } catch (e) { if (sigue() && !document.hidden) sinLinea(); /* se reintenta en la próxima vuelta */ } finally { ocupado = false; }
+      } catch (e) { if (sigue() && !document.hidden && !flujoVivo) sinLinea(); /* se reintenta en la próxima vuelta */ } finally { ocupado = false; }
     };
 
     /**
@@ -873,7 +1115,7 @@
     // Abierta sin conexión: en cuanto vuelve, se pone al día sola, si no se ha añadido nada propio.
     if (sinRed) window.addEventListener('online', () => { if (sigue() && !vig.sucia()) A.otraVez(); }, { once: true });
     /**
-     * Sin conexión abierta: cada segundo se pide SOLO esta partida (unos pocos kilobytes), no la ronda entera, para que el gasto de datos no crezca con el número de tableros.
+     * Sin conexión abierta: cada segundo (cada cuatro si Lichess ha pedido esperar hace poco, V87; Lichess la renueva cada dos y el teléfono no repite la petición antes) se pide SOLO esta partida (unos pocos kilobytes), no la ronda entera, para que el gasto de datos no crezca con el número de tableros.
      * Si ha cambiado, se pone y se dice al momento; la ronda (relojes y estado) se pide justo después de cada jugada y, si no, cada 10 segundos.
      */
     const mirarPgn = async () => {
@@ -885,7 +1127,7 @@
       } catch (e) { if (sigue() && !document.hidden) sinLinea(); }
     };
     let sondeo = 0, vueltas = 0;
-    const vuelta = () => { sondeo = setTimeout(async () => { if (flujoVivo) await mirar(); else { vueltas++; await mirarPgn(); if (vueltas % 10 === 0) await mirar(); } if (!cerrado) vuelta(); }, flujoVivo ? 5000 : 1000); };
+    const vuelta = () => { sondeo = setTimeout(async () => { if (flujoVivo) await mirar(); else { vueltas++; await mirarPgn(); if (vueltas % (A.conCalma() ? 3 : 10) === 0) await mirar(); } if (!cerrado) vuelta(); }, flujoVivo ? 5000 : A.conCalma() ? 4000 : 1000); };
     if (L.vivo) { abrirFlujo(); vuelta(); }
     // En segundo plano el teléfono corta la conexión de todos modos: se cierra y, al volver, se abre otra y se pregunta en el acto.
     const alVolver = () => { if (document.hidden) cerrarFlujo(); else { volviendo = true; volvioEn = performance.now(); abrirFlujo(); mirar(); } }; document.addEventListener('visibilitychange', alVolver);
@@ -926,7 +1168,7 @@
     (async () => {
       for (const rid of rondas) {
         let d; try { d = await A.pedirReciente('/api/broadcast/-/-/' + rid, 'json', 8000); } catch (e) { return; }
-        if (!sigue()) return;
+        if (!sigue() || A.deAntes(d)) return;
         l.forEach((x, i) => { const p = x.ruta.split('/'); if (p[0] !== 'partida' || p[1] !== rid) return; const g = (d.games || []).find((y) => y.id === p[2]); if (g && g.status !== x.estado) { x.estado = g.status; A.portapapeles.cambiar(x.ruta, { estado: g.status }); botones[i].pintar(); } });
       }
     })();
@@ -1235,6 +1477,20 @@
       (k.profesores || []).map((p) => el('article', { class: 'bloque' }, el('h2', { text: p.nombre }), p.texto ? el('p', { text: p.texto }) : null,
         p.enlace && /^https:\/\//.test(p.enlace) ? el('a', { href: p.enlace, target: '_blank', rel: 'noopener', text: p.textoEnlace || 'Más información' }) : null)));
   };
+  // ---------- Privacidad (V87) ----------
+  R.privacidad = async function (args, sigue) {
+    A.titulo('Privacidad'); const c = await cargarContenido(); if (!sigue()) return;
+    const d = c.desarrollador || {}, p = (t) => el('p', { text: t }), b = el('button', { type: 'button', onclick: () => { A.ponerAjuste('contarUso', !aj.contarUso); if (!aj.contarUso) { try { localStorage.removeItem('dc.contado'); } catch (e) { /* nada */ } } pintar(); A.decir(b.textContent + '.', { ya: true }); } });
+    const pintar = () => { b.textContent = 'Contador de uso, ' + (aj.contarUso ? 'activado' : 'desactivado'); }; pintar();
+    A.poner(
+      el('section', { class: 'bloque' }, el('h2', { text: 'En pocas palabras' }), p('No hay que registrarse, no hay anuncios y no se venden ni se ceden datos. Tus partidas, tus bases y tus ajustes se guardan solo en tu teléfono.')),
+      el('section', { class: 'bloque' }, el('h2', { text: 'Cámara y micrófono' }), p('Solo se usan si abres el escáner o el dictado, y con tu permiso. La imagen y la voz se tratan en tu teléfono: no se envían ni se guardan en ningún otro sitio.')),
+      el('section', { class: 'bloque' }, el('h2', { text: 'Contador de uso' }), p('Para saber cuánta gente usa la aplicación y mejorarla, se cuentan las visitas, las secciones que se abren, el país, el tipo de teléfono y el tamaño de la pantalla. Lo hace GoatCounter, sin cookies. Solo se guardan cifras, no quién eres. En tu teléfono queda una marca, 13 meses como mucho, para no contarte dos veces. Puedes apagarlo aquí.'), b),
+      el('section', { class: 'bloque' }, el('h2', { text: 'Otros servicios' }), p('Los torneos se piden a Lichess, y la aplicación y las clasificaciones, a GitHub. Como en cualquier página de internet, esos servicios reciben la dirección de internet de tu teléfono, y cada uno tiene su propia política de privacidad.')),
+      el('section', { class: 'bloque' }, el('h2', { text: 'Informes de fallos' }), p('Solo se envían si tú los envías. Llevan el modelo de navegador y lo que se pulsó en la aplicación; puedes leerlos antes. Se usan para arreglar el fallo y contestarte.')),
+      el('section', { class: 'bloque' }, el('h2', { text: 'Responsable y derechos' }), el('p', null, 'El responsable es ' + (d.nombre || 'el desarrollador') + '. Para preguntar, o para ver o borrar lo que hayas enviado, escribe a ', d.correo ? el('a', { href: 'mailto:' + d.correo, text: d.correo }) : 'su correo', '. También puedes reclamar ante la Agencia Española de Protección de Datos.')));
+  };
+
   async function compartirInforme(t) {
     if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     navigator.clipboard.writeText(t).then(() => A.decir('Informe copiado. Pégalo en un mensaje.'), () => A.decir('No se pudo copiar.'));
@@ -1268,16 +1524,18 @@
       el('section', { class: 'bloque' }, el('h2', { text: 'Ajedrez en vivo' }), el('p', { text: 'Aplicación gratuita para seguir torneos de ajedrez en directo.' }),
         d.nombre ? el('p', { text: 'Desarrollador: ' + d.nombre + '.' }) : null,
         d.correo ? el('p', null, 'Contacto: ', el('a', { href: 'mailto:' + d.correo, text: d.correo })) : null,
-        d.apoyo && /^https:\/\//.test(d.apoyo) ? el('p', null, el('a', { href: d.apoyo, target: '_blank', rel: 'noopener', text: 'Apoyar el proyecto' })) : null,
-        el('p', { class: 'nota', text: 'La aplicación cuenta de forma anónima cuántos dispositivos la usan, en qué países, y qué secciones se abren, sin cookies y sin ningún dato personal, para saber cómo mejorarla.' })),
-      el('button', { type: 'button', text: 'Novedades', onclick: () => A.ir('novedades') }),
+        d.apoyo && /^https:\/\//.test(d.apoyo) ? el('p', null, el('a', { href: d.apoyo, target: '_blank', rel: 'noopener', text: 'Apoyar el proyecto' })) : null),
+      // El lector cae aquí al entrar, como siempre, y no en el enlace del correo que ahora va antes (V87).
+      el('button', { type: 'button', text: 'Novedades', 'data-foco': '', onclick: () => A.ir('novedades') }),
+      el('button', { type: 'button', text: 'Privacidad', onclick: () => A.ir('privacidad') }),
       el('section', { class: 'bloque' }, el('h2', { text: 'Datos y licencias' }),
         el('p', { text: 'Las retransmisiones vienen de Lichess, que publica sus datos de forma abierta.' }),
         el('p', { text: 'Los problemas son de la colección pública de Lichess, de uso libre (licencia CC0). Van guardados en el teléfono y no usan tu cuenta de Lichess.' }),
         el('p', null, 'El motor de análisis es Stockfish 19, software libre con licencia GPL versión 3. Su código fuente está en ', el('a', { href: 'https://github.com/nmrugg/stockfish.js', target: '_blank', rel: 'noopener', text: 'github.com/nmrugg/stockfish.js' }), '.'),
         el('p', null, 'Texto completo de la licencia de Stockfish: ', el('a', { href: 'motor/LICENCIA_STOCKFISH.txt', target: '_blank', rel: 'noopener', text: 'licencia GPL' }), '.'),
         el('p', null, 'El dictado por voz usa Vosk y su modelo en español, de Alpha Cephei, con licencia Apache 2.0. ', el('a', { href: 'voz/LICENCIAS.txt', target: '_blank', rel: 'noopener', text: 'Detalles' }), '.'),
-        el('p', { text: 'Las reglas del juego usan chess.js, de Jeff Hlywa, con licencia BSD. Las piezas son el juego «cburnett», de Colin M. L. Burnett, con licencia libre.' }),
+        el('p', { text: 'Las reglas del juego usan chess.js, de Jeff Hlywa, con licencia BSD. Las piezas son el juego «cburnett», de Colin M. L. Burnett, con licencia BSD.' }),
+        el('p', null, el('a', { href: 'LICENCIAS.txt', target: '_blank', rel: 'noopener', text: 'Todas las licencias' })),
         el('p', null, 'Ajedrez en vivo no pertenece a Lichess. El código de esta aplicación es público: ', el('a', { href: 'https://github.com/gmpulvett/Torneos', target: '_blank', rel: 'noopener', text: 'github.com/gmpulvett/Torneos' }), '.')),
       // Un solo informe para todo (Daniel, 21/12/2026): rapidez y, si se han usado en esta sesión, el dictado de partidas, el de posiciones y el escáner. Al final, para que no estorbe.
       el('section', { class: 'bloque' }, el('h2', { text: 'Si algo falla' }),

@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "titulo": "Si Lichess no contesta, se sigue viendo lo que había",
+      "fecha": "2026-12-23",
+      "texto": "Cuando Lichess pide esperar, la aplicación busca los torneos y las partidas por otro camino y sigue en vivo. Y si se corta la conexión del todo, la pantalla ya no se queda vacía: los torneos, las partidas y los tableros siguen como estaban, con la hora de los datos, y se ponen al día solos. En Información hay un apartado nuevo, Privacidad."
+    },
+    {
       "titulo": "Próximos torneos y correo de contacto",
       "fecha": "2026-12-23",
       "texto": "La sección Próximos enseña ya los torneos que están por empezar, el más cercano primero; antes salía vacía. En juego quedan solo los que ya han empezado. En Información hay un correo de contacto, y «Enviar un informe de fallos» abre un correo con el informe ya puesto. La aplicación tiene icono nuevo."

@@ -6,4 +6,4 @@ Reconocimiento de voz dentro de la aplicación (dictado de partidas). Nada de lo
   Cambios hechos aquí en vosk.worker.js: un aviso de progreso de la descarga del modelo, y seguir adelante si el teléfono no deja guardar o leer el modelo.
 - modelo-es.tar.gz: modelo «vosk-model-small-es-0.42», de Alpha Cephei Inc. (https://alphacephei.com/vosk/models), licencia Apache 2.0. Sin cambios; solo empaquetado de nuevo.
 
-Texto de la licencia Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0
+Texto completo de la licencia Apache 2.0: archivo LICENCIA_APACHE_2.0.txt de esta misma carpeta (también en https://www.apache.org/licenses/LICENSE-2.0).

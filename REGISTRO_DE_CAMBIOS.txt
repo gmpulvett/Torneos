@@ -889,3 +889,24 @@ V86 (23/12/2026). Icono y presentación de Daniel, correo de contacto, vista pre
 - Información: «Desarrollador: Daniel Pulvett», contacto ajedrezenvivoapp@gmail.com. El informe de fallos se abre en un correo ya preparado; si no se abre, se ofrece compartirlo.
 - Próximos salía siempre vacía: Lichess manda «upcoming» vacía (código de lila, RelayJsonView: Json.arr(), por compatibilidad). Los próximos se sacan de «active» por sus fechas y ya no salen en En juego.
 - Finalizados: Lichess solo da 5 páginas; ya no se ofrece la sexta, que daba error.
+
+V87 (23/12/2026). «Lichess pide esperar» (Daniel, 16:02 y 16:09, captura del festival de Groninga): que la aplicación no se quede nunca sin nada que enseñar. Fondo claro para quien llega nuevo. Privacidad y licencias.
+- Medido con Lichess de verdad desde el ordenador de Daniel (navegador de Claude, 16:30): desde su red las fichas contestan bien (14 de 14); el PGN de una ronda de 55 partidas tarda 5,5 s (Lichess lo manda poco a poco);
+  la lista general (/api/broadcast?nb=100) tarda 7,4 s y pesa 290 KB; el PGN de una partida se renueva cada 2 s. Causa exacta de su corte, sin confirmar. Lo que dice el código de Lichess (lila):
+  - Limiters.authOrAsnIp («study.api.get»): fichas de torneo y de ronda y búsqueda. Sin límite en redes normales; en VPN, redes de privacidad y centros de datos, 200 puntos cada 3 minutos para toda la red, a 30 o 45 por petición.
+  - limit.download: PGN de ronda o de torneo y lista general, dos descargas a la vez por red; la tercera, 429.
+  - Sin límite propio: /api/broadcast/top y el PGN de cada partida.
+- Antes, un 429 de cualquier petición lo paraba TODO 61 s, y la pantalla de error no se reintentaba sola: al volver a la aplicación seguía ahí. Ahora:
+  - app.js: la espera se lleva por clases (ficha, ronda, partida, lista). Descargas largas, dos a la vez como mucho (conTurno); las de fondo (traerRonda) solo si no hay otra. La pantalla de error se reintenta sola al cumplirse la espera y al volver a la aplicación.
+  - Camino alternativo (vistas.js, App.alterna): con las fichas cerradas, la ronda se arma con su PGN (rondaPorPgn: partidas, jugadores, resultado, posición y relojes; sin país ni «lleva pensando») y el torneo, con lo visto en las listas
+    (torneosVistos) o lo conservado; después se completa con la lista general (App.torneoEntero: todas las rondas y los demás grupos, sin mover al lector). Buscar, con la búsqueda cerrada, busca en la lista general.
+    Partidas de un jugador: con las fichas cerradas, solo las rondas que ya se tengan, y se dice cuántas faltan.
+  - Lo último que llegó se conserva (app.js conservar/conservado/deAntes; almacén «datos-1», que sw.js no borra; 40 entradas, 3 días): lista de torneos, torneos y rondas. Si Lichess no contesta, se enseña con su hora
+    («Sin conexión con Lichess ahora mismo. Esto es de las 16:05 y se pondrá al día solo») y se reintenta solo. La partida en juego se abre con la copia que haya; su reloj sigue corriendo desde la hora de los datos (Daniel).
+  - Menos peticiones: la copia de la ronda para abrir partidas al instante, cada 60 s (antes 25). Tras un 429 del PGN de la partida, durante 10 minutos se pregunta cada 4 s en vez de cada 1.
+- Fondo (Daniel, 16:24): quien abre la aplicación por primera vez la ve en claro; quien ya la tenía conserva lo suyo (guion de la cabecera de index.html: lo deja apuntado en tv.ajustes; «ya la tenía» = hay datos suyos o un sw.js en marcha).
+  Excepción decidida por Claude y avisada: Android con el teléfono en oscuro empieza en oscuro (Samsung oscurece a la fuerza las páginas claras: sale marrón). DEFECTO.tema = 'claro'.
+  iPhone: apple-mobile-web-app-status-bar-style pasa de black-translucent a black: con el fondo claro, la hora y la batería (letras blancas) no se verían. SIN COMPROBAR en un iPhone real.
+- Legal (Daniel, 16:06): pantalla Privacidad en Información, con interruptor del contador de uso (aj.contarUso) y marca de 13 meses; LICENCIAS.txt (todo lo ajeno, con el aviso BSD de las piezas) y texto completo de Apache 2.0 en voz/.
+- El informe de fallos apunta cada 429 y a qué petición.
+- Pruebas nuevas: pruebas/auditoria/limite.js, otro_camino.js y tema.js. El Lichess de pega cuenta las descargas a la vez (E.lento, E.maxBajando) y tiene la lista general.

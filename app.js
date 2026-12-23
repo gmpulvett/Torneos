@@ -54,8 +54,9 @@
 
   // ---------- Ajustes ----------
   const DEFECTO = {
+    // tema: quien abre la aplicación por primera vez la ve en claro (Daniel, 23/12/2026). A quien ya la tenía, el guion de la cabecera de index.html le deja apuntado lo suyo.
     fonetico: true, leerComentarios: true, cuadroVar: true,
-    tablero: 'madera', tamTab: 'max', coords: true, destinos: true, sonido: true, sonarEnSilencio: true, vibracion: true, soloTablero: false, tema: 'oscuro',
+    tablero: 'madera', tamTab: 'max', coords: true, destinos: true, sonido: true, sonarEnSilencio: true, vibracion: true, soloTablero: false, tema: 'claro',
     lineas: 2, largoLinea: 6, hash: 16, hilos: 1, flechas: false,
     pais: '', velRepro: 3, lichess: false, verEvals: false,
     compLichess: false, compTiempos: false, portaDias: 30, portaMax: 100, alInstante: 'auto',
@@ -67,6 +68,8 @@
     vozReproElegida: false,
     // Problemas: al resolver uno se pasa solo al siguiente.
     probAuto: true,
+    // Contador anónimo de uso: se puede apagar en Información, Privacidad (V87).
+    contarUso: true,
   };
   function leer(clave, defecto) { try { const t = localStorage.getItem(clave); return t ? JSON.parse(t) : defecto; } catch (e) { return defecto; } }
   function guardar(clave, valor) { try { localStorage.setItem(clave, JSON.stringify(valor)); return true; } catch (e) { return false; } }
@@ -350,17 +353,60 @@
 
   // ---------- Lichess ----------
   class ErrorDeDatos extends Error { constructor(tipo) { super(tipo); this.tipo = tipo; } }
-  let esperaHasta = 0;
-  async function pedir(ruta, tipo) {
-    if (Date.now() < esperaHasta) throw new ErrorDeDatos('espera');
+  /*
+   * Lichess limita cada clase de petición por separado (V87, visto en su código, lila: Limiters.authOrAsnIp y limit.download): las fichas de torneo y de ronda y la búsqueda,
+   * muy poco si el teléfono sale por una VPN o una red de privacidad (unas 6 cada 3 minutos entre todos los que usan esa red); las descargas de PGN de ronda, dos a la vez por red.
+   * La lista de torneos y el PGN de cada partida no tienen ese límite. Antes, un solo rechazo lo paraba todo un minuto. Ahora se apunta la espera de cada clase y, si se cierran
+   * las fichas, se sacan por otro camino: la ronda, de su PGN; el torneo, de la lista de torneos y de la lista general (App.alterna y App.torneoEntero, vistas.js).
+   */
+  const clase = (ruta) => (/^\/api\/study\//.test(ruta) ? 'partida' : /\.pgn$/.test(ruta) ? 'ronda' : /\/broadcast\/top/.test(ruta) ? 'lista' : 'ficha');
+  const esperas = {}; let ultimo429 = -1e12;
+  /** Cuánto falta para poder volver a pedir, en milisegundos (con un poco de margen). */
+  const faltaEspera = () => Math.max(0, ...Object.values(esperas).map((h) => h - Date.now())) + 1000;
+  /** Si Lichess ha pedido esperar hace menos de diez minutos, se pregunta con más calma. */
+  const conCalma = () => Date.now() - ultimo429 < 600000;
+  /** Si Lichess tiene cerradas ahora mismo las fichas de torneo y de ronda. */
+  const fichasCerradas = () => Date.now() < (esperas.ficha || 0);
+  // Descargas largas (V87): Lichess manda el PGN de una ronda poco a poco (unos 5 segundos por cada 50 partidas, medido el 23/12/2026) y solo admite dos descargas a la vez
+  // por red; la tercera la rechaza. Aquí, dos como mucho: las demás esperan su turno. Las de fondo (copias para abrir antes las partidas) solo se hacen si no hay otra en marcha.
+  let bajando = 0; const turnos = [];
+  async function conTurno(fondo, f) {
+    if (fondo && bajando >= 1) throw new ErrorDeDatos('ocupado');
+    while (bajando >= 2) await new Promise((ok) => turnos.push(ok));
+    bajando++;
+    try { return await f(); } finally { bajando--; const s = turnos.shift(); if (s) s(); }
+  }
+  /** Lanza el error que toque si Lichess no ha dado lo pedido; con un 429, apunta la espera de esa clase de petición. */
+  function rechazada(r, ruta) {
+    if (r.status === 429) { esperas[clase(ruta)] = Date.now() + 61000; if (clase(ruta) === 'partida') ultimo429 = Date.now(); apuntar('Lichess pide esperar (429): ' + ruta.replace(/\?.*/, '')); throw new ErrorDeDatos('espera'); }
+    if (r.status === 404) throw new ErrorDeDatos('noExiste');
+    if (!r.ok) throw new ErrorDeDatos('servidor');
+  }
+  /** Una descarga larga de PGN que se va entregando según llega: alLlegar(texto hasta ahora). Devuelve el texto entero. */
+  function pedirPoco(ruta, alLlegar) {
+    return conTurno(false, async () => {
+      if (Date.now() < (esperas[clase(ruta)] || 0)) throw new ErrorDeDatos('espera');
+      const corte = new AbortController(), tope = setTimeout(() => corte.abort(), 60000);
+      try {
+        let r; try { r = await fetch('https://lichess.org' + ruta, { signal: corte.signal, headers: { Accept: 'application/x-chess-pgn' } }); } catch (e) { throw new ErrorDeDatos('red'); }
+        rechazada(r, ruta);
+        if (!r.body || !r.body.getReader || !window.TextDecoder) { try { return await r.text(); } catch (e) { throw new ErrorDeDatos('red'); } }
+        const lector = r.body.getReader(), dec = new TextDecoder(); let t = '';
+        try { for (;;) { const { value, done } = await lector.read(); if (done) break; t += dec.decode(value, { stream: true }); try { alLlegar(t); } catch (e) { /* quien mira no corta la descarga */ } } } catch (e) { throw new ErrorDeDatos('red'); }
+        return t + dec.decode();
+      } finally { clearTimeout(tope); }
+    });
+  }
+  /** op.fondo: una descarga que puede esperar; si hay otra en marcha, no se hace. */
+  function pedir(ruta, tipo, op) { return clase(ruta) === 'ronda' ? conTurno(!!(op && op.fondo), () => pedirYa(ruta, tipo)) : pedirYa(ruta, tipo); }
+  async function pedirYa(ruta, tipo) {
+    if (Date.now() < (esperas[clase(ruta)] || 0)) throw new ErrorDeDatos('espera');
     // Con mala cobertura una petición puede quedarse colgada un minuto: se corta antes, para que la aplicación lo diga o lo vuelva a intentar. Los torneos enteros pesan más.
     const corte = new AbortController(), tope = setTimeout(() => corte.abort(), /\/broadcast\/[^-].*\.pgn$/.test(ruta) ? 60000 : 12000);
     let r;
     try { r = await fetch('https://lichess.org' + ruta, { signal: corte.signal, headers: { Accept: tipo === 'json' ? 'application/json' : 'application/x-chess-pgn' } }); }
     catch (e) { clearTimeout(tope); throw new ErrorDeDatos('red'); }
-    if (r.status === 429) { esperaHasta = Date.now() + 61000; throw new ErrorDeDatos('espera'); }
-    if (r.status === 404) throw new ErrorDeDatos('noExiste');
-    if (!r.ok) throw new ErrorDeDatos('servidor');
+    rechazada(r, ruta);
     try { return await (tipo === 'json' ? r.json() : r.text()); } catch (e) { throw new ErrorDeDatos(corte.signal.aborted || e instanceof TypeError ? 'red' : 'servidor'); } finally { clearTimeout(tope); }
   }
   /**
@@ -368,21 +414,58 @@
    * Es lo que hace que volver de una partida a su torneo, o entrar en un torneo recién visto, sea inmediato.
    */
   const recientes = new Map();
+  /*
+   * Lo último que llegó de cada lista, torneo y ronda (V87; Daniel, 23/12/2026: si Lichess corta, que se siga viendo lo que había y luego se ponga al día).
+   * En memoria siempre y en el teléfono como mucho cada 30 segundos. Solo se usa si Lichess no contesta, y la pantalla dice de qué hora es: deAntes(dato).
+   */
+  const DATOS = 'datos-1', DURA = 3 * 864e5, conservados = new Map(), deCuando = new WeakMap(), escrito = new Map();
+  const claveDatos = (ruta) => 'datos/' + encodeURIComponent(ruta);
+  const seConserva = (ruta) => /^\/api\/broadcast\/(top$|-\/-\/\w+$|\w+$)/.test(ruta);
+  function conservar(ruta, dato) {
+    if (!seConserva(ruta) || !dato || typeof dato !== 'object') return;
+    const hora = Date.now(); conservados.delete(ruta); conservados.set(ruta, { hora, dato });
+    if (conservados.size > 30) conservados.delete(conservados.keys().next().value);
+    if (!window.caches || hora - (escrito.get(ruta) || 0) < 30000) return; escrito.set(ruta, hora);
+    setTimeout(async () => {
+      try {
+        const c = await caches.open(DATOS); await c.put(claveDatos(ruta), new Response(JSON.stringify({ hora, dato })));
+        const ks = await c.keys(); for (const k of ks.slice(0, Math.max(0, ks.length - 40))) if (!k.url.endsWith(claveDatos('/api/broadcast/top'))) await c.delete(k);
+      } catch (e) { /* sin sitio: queda en memoria */ }
+    }, 1500);
+  }
+  async function conservado(ruta) {
+    let g = conservados.get(ruta);
+    if (!g && window.caches && seConserva(ruta)) { try { const r = await (await caches.open(DATOS)).match(claveDatos(ruta)); g = r && await r.json(); } catch (e) { g = null; } }
+    if (!g || !g.dato || Date.now() - g.hora > DURA) return null;
+    deCuando.set(g.dato, g.hora); return g.dato;
+  }
+  /** La hora de un dato si es de antes (porque Lichess no contesta), o 0 si es de ahora. */
+  const deAntes = (dato) => (dato && typeof dato === 'object' && deCuando.get(dato)) || 0;
+  const avisoDeAntes = (hora) => 'Sin conexión con Lichess ahora mismo. Esto es de las ' + (Date.now() - hora < 43200000 ? fHora.format(new Date(hora)) : fechaYHora(hora)) + ' y se pondrá al día solo.';
   function pedirReciente(ruta, tipo, ms) {
     const r = recientes.get(ruta);
     if (r && Date.now() - r.hora < ms) return r.promesa;
-    const promesa = pedir(ruta, tipo); recientes.set(ruta, { hora: Date.now(), promesa });
+    const pedida = pedir(ruta, tipo); if (tipo === 'json') pedida.then((d) => conservar(ruta, d), () => {});
+    const promesa = pedida.catch(async (e) => {
+      if (e && e.tipo === 'espera' && App.alterna) { const a = await App.alterna(ruta).catch(() => null); if (a) return a; }
+      const g = tipo === 'json' && e && ['red', 'espera', 'servidor'].includes(e.tipo) ? await conservado(ruta) : null; if (!g) throw e;
+      // Lo de antes no cuenta como recién pedido: la próxima vez se vuelve a intentar.
+      if (recientes.get(ruta) && recientes.get(ruta).promesa === promesa) recientes.delete(ruta);
+      return g;
+    });
+    recientes.set(ruta, { hora: Date.now(), promesa });
     promesa.catch(() => { if (recientes.get(ruta) && recientes.get(ruta).promesa === promesa) recientes.delete(ruta); });
     if (recientes.size > 40) recientes.delete(recientes.keys().next().value);
     return promesa;
   }
   function tieneReciente(ruta, ms) { const r = recientes.get(ruta); return !!r && Date.now() - r.hora < ms; }
   /** Guarda como recién pedido algo que acaba de llegar por otro camino (la actualización periódica). */
-  function anotarReciente(ruta, dato) { recientes.set(ruta, { hora: Date.now(), promesa: Promise.resolve(dato) }); }
+  function anotarReciente(ruta, dato) { conservar(ruta, dato); recientes.set(ruta, { hora: Date.now(), promesa: Promise.resolve(dato) }); }
   function mensajeDeError(e) {
     const t = e && e.tipo;
     if (t === 'red') return 'No hay conexión con Lichess. Revisa tu conexión a internet.';
-    if (t === 'espera') return 'Lichess pide esperar un minuto antes de seguir pidiendo datos.';
+    if (t === 'espera') return 'Lichess está ocupado ahora mismo. Se cargará solo en menos de un minuto.';
+    if (t === 'ocupado') return 'Hay otra descarga en marcha. Prueba dentro de un momento.';
     if (t === 'noExiste') return 'Lichess ya no tiene esta retransmisión.';
     if (t === 'servidor') return 'Lichess no responde bien ahora mismo. Prueba dentro de un momento.';
     return 'Ha ocurrido un fallo inesperado: ' + (e && e.message ? e.message : e);
@@ -466,7 +549,7 @@
   }
   // Secciones del menú que no abren otro tablero (Daniel, 20/12/2026): entrar en ellas no cuenta como salir de la partida; al volver se sigue en ella, en la misma jugada.
   // Las que abren otra partida o tablero (Torneos, Mis bases de datos, Tablero de análisis, Problemas) sí preguntan. Desde el Portapapeles, se pregunta al abrir una partida.
-  const DE_CONSULTA = /^(ajustes|ayuda|acerca|novedades|tiempo|reloj|crono|portapapeles)(\/|$)/;
+  const DE_CONSULTA = /^(ajustes|ayuda|acerca|novedades|privacidad|tiempo|reloj|crono|portapapeles)(\/|$)/;
   let preguntando = false;
   /** Hace algo que saca de la pantalla actual; si hay una partida con cambios, antes se pregunta. Entrar en Ajustes no cuenta como salir: se vuelve a la partida. */
   function conPermiso(destino, hacer) {
@@ -486,6 +569,7 @@
   const contados = {};
   function contar(seccion) {
     try {
+      if (!aj.contarUso) return;
       if (!/github\.io$/.test(location.hostname)) return;
       const ahora = Date.now(); if (contados[seccion] && ahora - contados[seccion] < 60000) return; contados[seccion] = ahora;
       const inst = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 'instalada' : 'navegador';
@@ -500,13 +584,16 @@
    */
   function contarDispositivo() {
     try {
+      if (!aj.contarUso) return;
       if (!/github\.io$/.test(location.hostname)) return;
       const inst = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 'instalada' : 'navegador';
       const ua = navigator.userAgent, so = /Android/.test(ua) ? 'android' : /iPhone|iPod/.test(ua) ? 'iphone' : /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ipad' : 'otro';
       const f = new Date(), dia = f.getFullYear() + '-' + (f.getMonth() + 1) + '-' + f.getDate(), clave = 'dc.contado';
       const marcas = () => { try { return JSON.parse(localStorage.getItem(clave)) || {}; } catch (e) { return {}; } };
+      // La marca caduca a los 13 meses, sin alargarse sola (lo que recomienda la AEPD para medir la audiencia, V87).
+      const m0 = marcas(); if (!m0.desde) m0.desde = Date.now(); else if (Date.now() - m0.desde > 395 * 864e5) { for (const k in m0) delete m0[k]; m0.desde = Date.now(); }
       // Sin sitio donde dejar la marca no se cuenta: se contaría cada vez.
-      localStorage.setItem(clave, JSON.stringify(marcas()));
+      localStorage.setItem(clave, JSON.stringify(m0));
       const mandar = (que, k, v) => {
         if (marcas()[k] === v) return;
         const q = new URLSearchParams({ p: que + '-' + inst + '-' + so + '-' + String(Math.floor(Math.random() * 100)).padStart(2, '0'), t: que, e: 'true', r: '', s: screen.width + ',' + screen.height + ',' + (window.devicePixelRatio || 1), b: '0', rnd: Math.random().toString(36).slice(2) });
@@ -557,6 +644,10 @@
       estrenar(); vista.replaceChildren(el('p', { class: 'error', role: 'alert', text: mensajeDeError(e) }),
         el('button', { type: 'button', text: 'Reintentar', onclick: navegar }));
       // Si fue por falta de conexión, en cuanto vuelve se carga solo.
+      if (e && e.tipo === 'espera') setTimeout(() => { if (sigue() && !conVentana()) navegar(); }, faltaEspera());
+      // Y al volver a la aplicación desde otra, se intenta otra vez sin tener que pulsar nada (V87).
+      const alVolver = () => { if (!sigue()) { document.removeEventListener('visibilitychange', alVolver); return; } if (!document.hidden && !conVentana()) { document.removeEventListener('visibilitychange', alVolver); navegar(); } };
+      document.addEventListener('visibilitychange', alVolver);
       if (e && e.tipo === 'red') window.addEventListener('online', () => { if (sigue()) navegar(); }, { once: true });
     }
     if (!sigue()) return;
@@ -581,8 +672,8 @@
   // Las secciones que se abren desde el menú principal: su botón Volver devuelve al menú.
   const DEL_MENU = ['bases', 'problemas', 'portapapeles', 'tiempo', 'clases', 'ajustes', 'ayuda', 'acerca'];
   // Pantallas que cuelgan de una sección del menú.
-  const CUELGA = { busca: 'bases', reloj: 'tiempo', crono: 'tiempo', novedades: 'acerca', escaner: 'tablero', dictar: 'tablero', problema: 'problemas' };
-  const DE_PASO = ['ajustes', 'ayuda', 'acerca', 'novedades', 'clases', 'portapapeles', 'tiempo', 'reloj', 'crono', 'bases', 'busca', 'base', 'clasificacion', 'problemas'];
+  const CUELGA = { busca: 'bases', reloj: 'tiempo', crono: 'tiempo', novedades: 'acerca', privacidad: 'acerca', escaner: 'tablero', dictar: 'tablero', problema: 'problemas' };
+  const DE_PASO = ['ajustes', 'ayuda', 'acerca', 'novedades', 'privacidad', 'clases', 'portapapeles', 'tiempo', 'reloj', 'crono', 'bases', 'busca', 'base', 'clasificacion', 'problemas'];
   // abiertaDelMenu: la sección que se abrió desde ahí; a la que se llega por otro camino (los ajustes, desde una partida), Volver regresa a donde se estaba.
   let menuTras = null, abiertaDelMenu = null;
   /**
@@ -751,7 +842,7 @@
     N, $, el, icono, aj, DEFECTO, esAndroid, callarTelefono, ponerAjuste, fondoClaro, vigilar, borradores, portapapeles, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, decirSeguido, hablando, vocesEnEspanol, vozElegida, opsVozRepro, OPS_VEL_REPRO, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
     libre, conVentana, otraVez: () => navegar(), apuntar, informe,
     vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },
-    pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPiezas, btnPartida, btnPAnt, btnPSig,
+    conservado, fichasCerradas, conTurno, pedirPoco, deAntes, avisoDeAntes, faltaEspera, conCalma, pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPiezas, btnPartida, btnPAnt, btnPSig,
     fechaYHora, soloFecha, resultadoDicho, reloj, relojDicho,
   };
 })();

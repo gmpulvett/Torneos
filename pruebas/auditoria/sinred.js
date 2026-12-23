@@ -26,7 +26,7 @@ let fallos = 0; const ok = (c, t, extra) => { console.log((c ? 'BIEN  ' : 'MAL  
   f = await foco(); ok(/Reintentar|Torneo/.test(f), 'El lector queda en Reintentar o en el título', f);
   // Portapapeles: la partida vista se abre sin conexión
   await p.goto('http://localhost:8123/#/portapapeles'); await z(1200); await pulsa('Uno, Ana', '.lista'); await z(1500);
-  t = await texto(); ok(/Sin conexión: se muestra la partida hasta donde la habías visto/.test(t), 'Partida ya vista, sin conexión: se abre desde el portapapeles', t);
+  t = await texto(); ok(/Uno/.test(t) && /Siguiente/.test(t) && !/Reintentar/.test(t) && !/Sin conexión/.test(t), 'Partida ya vista y terminada, sin conexión: se abre entera desde el portapapeles, sin avisos (V87)', t.slice(0, 120));
   { const t0 = Date.now(); await p.evaluate(() => { const b = [...document.querySelectorAll('.navPartida button')].find((x) => /Siguiente/.test(x.textContent)); b.focus(); b.click(); });
     await p.waitForFunction(() => window.dichos.some((x) => /1, David cuatro/.test(x)), null, { timeout: 8000, polling: 30 }).catch(() => {});
     d = await dichos(); ok(d.some((x) => /1, David cuatro/.test(x)), 'Y se pueden pasar sus jugadas', d); console.log('     primera jugada dicha a los ' + (Date.now() - t0) + ' ms de pulsar Siguiente (partida abierta desde el portapapeles)'); }

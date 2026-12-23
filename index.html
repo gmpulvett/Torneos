@@ -2,6 +2,24 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>
+// Fondo de la aplicación (V87; Daniel, 23/12/2026): quien la abre por primera vez la ve en claro. Quien ya la tenía conserva lo suyo, y queda apuntado para que ninguna
+// actualización se lo cambie. Excepción: un teléfono Android puesto en oscuro empieza en oscuro, porque algunos navegadores (Samsung) oscurecen a la fuerza las páginas
+// claras y el fondo claro saldría marrón.
+(function () {
+  try {
+    var a = JSON.parse(localStorage.getItem('tv.ajustes') || 'null') || {};
+    if (a.tema !== 'claro' && a.tema !== 'oscuro') {
+      var ya = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+      for (var i = 0; !ya && i < localStorage.length; i++) ya = /^(tv|dc)\./.test(localStorage.key(i));
+      var androidOscuro = /Android/i.test(navigator.userAgent) && !!window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+      a.tema = ya || androidOscuro ? 'oscuro' : 'claro';
+      localStorage.setItem('tv.ajustes', JSON.stringify(a));
+    }
+    if (a.tema === 'claro') document.documentElement.dataset.tema = 'claro';
+  } catch (e) { document.documentElement.dataset.tema = 'claro'; }
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
 // Solo Android (V82). En algunos navegadores (Samsung Internet), al pedir toda la pantalla (viewport-fit=cover) la página se mete debajo de la barra de la hora y de la de abajo
@@ -15,7 +33,8 @@ if (/Android|SamsungBrowser/i.test(navigator.userAgent) || (/Linux/i.test(naviga
 <meta name="theme-color" content="#161512">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- V87: «black» (barra de la hora negra, con la página debajo). Con «black-translucent» la hora y la batería salen en blanco encima de la página, y sobre el fondo claro no se verían. -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ajedrez en vivo">
 <title>Ajedrez en vivo</title>
 <!-- Lo que enseñan WhatsApp y las demás aplicaciones al compartir el enlace (V86). Solo ahí se dice «accesibles» (Daniel, 23/12/2026). -->
@@ -24,19 +43,19 @@ if (/Android|SamsungBrowser/i.test(navigator.userAgent) || (/Linux/i.test(naviga
 <meta property="og:title" content="Ajedrez en vivo">
 <meta property="og:description" content="Torneos de ajedrez en directo, accesibles">
 <meta property="og:url" content="https://gmpulvett.github.io/Torneos/">
-<meta property="og:image" content="https://gmpulvett.github.io/Torneos/iconos/enlace.jpg?v=86">
+<meta property="og:image" content="https://gmpulvett.github.io/Torneos/iconos/enlace.jpg?v=87">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="manifest" href="manifest.webmanifest?v=86">
-<link rel="icon" href="iconos/icono-192.png?v=86">
-<link rel="apple-touch-icon" href="iconos/icono-180.png?v=86">
-<link rel="stylesheet" href="estilos.css?v=86">
+<link rel="manifest" href="manifest.webmanifest?v=87">
+<link rel="icon" href="iconos/icono-192.png?v=87">
+<link rel="apple-touch-icon" href="iconos/icono-180.png?v=87">
+<link rel="stylesheet" href="estilos.css?v=87">
 </head>
 <body>
-<div id="presentacion" aria-hidden="true"><div class="dibujo"><img src="iconos/presentacion-base.webp?v=86" alt=""><img class="onda1" src="iconos/presentacion.webp?v=86" alt=""><img class="onda2" src="iconos/presentacion.webp?v=86" alt=""></div><span>Ajedrez en vivo</span></div>
+<div id="presentacion" aria-hidden="true"><div class="dibujo"><img src="iconos/presentacion-base.webp?v=87" alt=""><img class="onda1" src="iconos/presentacion.webp?v=87" alt=""><img class="onda2" src="iconos/presentacion.webp?v=87" alt=""></div><span>Ajedrez en vivo</span></div>
 <script>
 // Presentación al abrir (V86): va por encima, solo para la vista. Debajo la aplicación carga igual y el lector no la encuentra (aria-hidden, sin toques).
 // Se quita al estar listos los torneos (como pronto a los 0,9 s, para que no sea un destello), a los 2,5 s como tarde o en cuanto se toca algo. Una vez por apertura.
@@ -45,7 +64,6 @@ if (/Android|SamsungBrowser/i.test(navigator.userAgent) || (/Linux/i.test(naviga
   function quitar() { if (fin) return; fin = true; p.classList.add('fuera'); setTimeout(function () { p.remove(); }, 260); }
   window.quitarPresentacion = function () { setTimeout(quitar, Math.max(0, 900 - (Date.now() - t0))); };
   try { if (sessionStorage.getItem('dc.presentada')) { fin = true; p.remove(); return; } sessionStorage.setItem('dc.presentada', '1'); } catch (e) { /* se enseña igual */ }
-  try { if (JSON.parse(localStorage.getItem('tv.ajustes') || '{}').tema === 'claro') document.documentElement.dataset.tema = 'claro'; } catch (e) { /* fondo oscuro */ }
   setTimeout(quitar, 2500);
   ['pointerdown', 'click', 'keydown'].forEach(function (x) { document.addEventListener(x, quitar, { capture: true, once: true, passive: true }); });
 })();
@@ -99,17 +117,17 @@ if (/Android|SamsungBrowser/i.test(navigator.userAgent) || (/Linux/i.test(naviga
   <button type="button" class="fuera" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </dialog>
 <dialog id="dlg" aria-labelledby="dlgTitulo"></dialog>
-<script src="lib/chess.js?v=86"></script>
-<script src="nucleo.js?v=86"></script>
-<script src="aperturas.js?v=86"></script>
-<script src="piezas.js?v=86"></script>
-<script src="lienzo.js?v=86"></script>
-<script src="sonido.js?v=86"></script>
-<script src="motor.js?v=86"></script>
-<script src="app.js?v=86"></script>
-<script src="partida.js?v=86"></script>
-<script src="vistas.js?v=86"></script>
-<script src="zip.js?v=86"></script>
-<script src="bases.js?v=86"></script>
+<script src="lib/chess.js?v=87"></script>
+<script src="nucleo.js?v=87"></script>
+<script src="aperturas.js?v=87"></script>
+<script src="piezas.js?v=87"></script>
+<script src="lienzo.js?v=87"></script>
+<script src="sonido.js?v=87"></script>
+<script src="motor.js?v=87"></script>
+<script src="app.js?v=87"></script>
+<script src="partida.js?v=87"></script>
+<script src="vistas.js?v=87"></script>
+<script src="zip.js?v=87"></script>
+<script src="bases.js?v=87"></script>
 </body>
 </html>

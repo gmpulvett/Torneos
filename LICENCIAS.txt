@@ -1,0 +1,27 @@
+Ajedrez en vivo: programas, datos y dibujos de otras personas, y sus licencias.
+
+1. Stockfish 19 (motor de análisis, carpeta motor)
+Stockfish.js 19, (c) 2026 Chess.com, LLC, basado en Stockfish, (c) T. Romstad, M. Costalba, J. Kiiski, G. Linscott y otros. Red neuronal de Chris Bao.
+Licencia GPL versión 3, texto completo en motor/LICENCIA_STOCKFISH.txt. Se usa sin cambios, como programa aparte.
+Código fuente: https://github.com/nmrugg/stockfish.js y https://github.com/official-stockfish/Stockfish
+
+2. Vosk (dictado, carpeta voz)
+Alpha Cephei Inc. y otros, licencia Apache 2.0. Detalle y cambios en voz/LICENCIAS.txt; texto completo de la licencia en voz/LICENCIA_APACHE_2.0.txt.
+
+3. chess.js (reglas del juego, lib/chess.js)
+(c) 2025 Jeff Hlywa. Licencia BSD de 2 cláusulas; el aviso completo va dentro del propio archivo.
+
+4. Piezas «cburnett» (piezas.js)
+(c) Colin M. L. Burnett. El autor las ofrece con varias licencias; aquí se usan con la BSD de 3 cláusulas:
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+3. Neither the name of the author nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHOR AND CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+5. Problemas de ajedrez (carpeta problemas)
+Colección pública de Lichess, https://database.lichess.org, licencia CC0 (dominio público).
+
+6. Torneos en directo
+Datos de Lichess, https://lichess.org, pedidos a su servicio público. Ajedrez en vivo no pertenece a Lichess ni está respaldada por Lichess.
