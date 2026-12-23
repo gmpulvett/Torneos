@@ -361,6 +361,9 @@
    */
   const clase = (ruta) => (/^\/api\/study\//.test(ruta) ? 'partida' : /\.pgn$/.test(ruta) ? 'ronda' : /\/broadcast\/top/.test(ruta) ? 'lista' : 'ficha');
   const esperas = {}; let ultimo429 = -1e12;
+  // La hora a la que llegó cada dato de Lichess (V88): los relojes en directo cuentan desde ahí lo que Lichess dice que lleva pensando el jugador, también si el dato tiene ya unos segundos.
+  const llegadas = new WeakMap();
+  const horaDe = (dato) => (dato && typeof dato === 'object' && (llegadas.get(dato) || dato.hora)) || 0;
   /** Cuánto falta para poder volver a pedir, en milisegundos (con un poco de margen). */
   const faltaEspera = () => Math.max(0, ...Object.values(esperas).map((h) => h - Date.now())) + 1000;
   /** Si Lichess ha pedido esperar hace menos de diez minutos, se pregunta con más calma. */
@@ -407,7 +410,7 @@
     try { r = await fetch('https://lichess.org' + ruta, { signal: corte.signal, headers: { Accept: tipo === 'json' ? 'application/json' : 'application/x-chess-pgn' } }); }
     catch (e) { clearTimeout(tope); throw new ErrorDeDatos('red'); }
     rechazada(r, ruta);
-    try { return await (tipo === 'json' ? r.json() : r.text()); } catch (e) { throw new ErrorDeDatos(corte.signal.aborted || e instanceof TypeError ? 'red' : 'servidor'); } finally { clearTimeout(tope); }
+    try { const d = await (tipo === 'json' ? r.json() : r.text()); if (d && typeof d === 'object') llegadas.set(d, Date.now()); return d; } catch (e) { throw new ErrorDeDatos(corte.signal.aborted || e instanceof TypeError ? 'red' : 'servidor'); } finally { clearTimeout(tope); }
   }
   /**
    * Lo mismo, pero si se ha pedido hace menos de «ms» se da lo que ya se tenía, sin esperar a la red.
@@ -423,9 +426,9 @@
   const seConserva = (ruta) => /^\/api\/broadcast\/(top$|-\/-\/\w+$|\w+$)/.test(ruta);
   function conservar(ruta, dato) {
     if (!seConserva(ruta) || !dato || typeof dato !== 'object') return;
-    const hora = Date.now(); conservados.delete(ruta); conservados.set(ruta, { hora, dato });
+    const ahora = Date.now(), hora = horaDe(dato) || ahora; conservados.delete(ruta); conservados.set(ruta, { hora, dato });
     if (conservados.size > 30) conservados.delete(conservados.keys().next().value);
-    if (!window.caches || hora - (escrito.get(ruta) || 0) < 30000) return; escrito.set(ruta, hora);
+    if (!window.caches || ahora - (escrito.get(ruta) || 0) < 30000) return; escrito.set(ruta, ahora);
     setTimeout(async () => {
       try {
         const c = await caches.open(DATOS); await c.put(claveDatos(ruta), new Response(JSON.stringify({ hora, dato })));
@@ -437,7 +440,10 @@
     let g = conservados.get(ruta);
     if (!g && window.caches && seConserva(ruta)) { try { const r = await (await caches.open(DATOS)).match(claveDatos(ruta)); g = r && await r.json(); } catch (e) { g = null; } }
     if (!g || !g.dato || Date.now() - g.hora > DURA) return null;
-    deCuando.set(g.dato, g.hora); return g.dato;
+    // Se marca una copia (V88). Antes se marcaba el propio objeto, que podía ser el que una pantalla tenía delante y seguía poniendo al día: quedaba para siempre como «de antes»,
+    // con una hora vieja, y la partida que se abría con él tomaba esa hora para sus relojes (parados, o con el tiempo mal).
+    const copia = Array.isArray(g.dato) ? g.dato.slice() : Object.assign({}, g.dato);
+    deCuando.set(copia, g.hora); llegadas.set(copia, g.hora); return copia;
   }
   /** La hora de un dato si es de antes (porque Lichess no contesta), o 0 si es de ahora. */
   const deAntes = (dato) => (dato && typeof dato === 'object' && deCuando.get(dato)) || 0;
@@ -842,7 +848,7 @@
     N, $, el, icono, aj, DEFECTO, esAndroid, callarTelefono, ponerAjuste, fondoClaro, vigilar, borradores, portapapeles, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, decirSeguido, hablando, vocesEnEspanol, vozElegida, opsVozRepro, OPS_VEL_REPRO, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
     libre, conVentana, otraVez: () => navegar(), apuntar, informe,
     vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },
-    conservado, fichasCerradas, conTurno, pedirPoco, deAntes, avisoDeAntes, faltaEspera, conCalma, pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPiezas, btnPartida, btnPAnt, btnPSig,
+    conservado, fichasCerradas, conTurno, pedirPoco, deAntes, horaDe, avisoDeAntes, faltaEspera, conCalma, pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPiezas, btnPartida, btnPAnt, btnPSig,
     fechaYHora, soloFecha, resultadoDicho, reloj, relojDicho,
   };
 })();

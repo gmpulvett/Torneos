@@ -20,3 +20,6 @@ Servidor en la raíz (python3 -m http.server 8123) y NODE_PATH=/opt/npm-tools/no
 - node pruebas/auditoria/limite.js iphone|android [red]: Lichess pide esperar (429) o se cae: lo visto sigue en pantalla y se pone al día solo (V87).
 - node pruebas/auditoria/otro_camino.js iphone|android: Lichess cierra solo las fichas de torneo y ronda; todo sigue en vivo por el PGN de la ronda (V87).
 - node pruebas/auditoria/tema.js: el fondo al abrir por primera vez y lo que conserva quien ya la tenía (V87).
+- node pruebas/auditoria/relojes.js iphone|android: relojes en directo al segundo (V88). El Lichess de pega lleva aquí relojes de verdad: %clk por jugada (g.tiempos), «lleva pensando» contado como Lichess
+  (g.movidaEn), ficha repetida un segundo (E.cacheFicha), PGN de la partida renovado cada dos (E.cachePgn), ficha atrasada o adelantada (E.fichaDe, E.pgnDe). Con la ronda de Lichess y sin ella, preguntando y con la conexión
+  abierta, lecturas largas en iPhone y en Android, y la partida abierta antes de que llegue en la lista de la ronda. PUERTO=8124 para pasarla contra otra copia servida en ese puerto.

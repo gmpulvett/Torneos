@@ -631,15 +631,29 @@
   }
   // ---------- La ficha de la ronda y del torneo, por otro camino (V87) ----------
   // Cuando Lichess no da la ficha de la ronda (espera), se arma con el PGN de la ronda, que va por otra puerta: mismas partidas, jugadores, resultados, posiciones y relojes.
-  const posiciones = new Map();
-  async function posicionDe(id, pgn) {
+  const posiciones = new Map(), vistas = new Map();
+  /**
+   * Cuándo vio la aplicación por primera vez la posición en la que está una partida (V88). Es lo que hace correr su reloj cuando Lichess no dice cuánto lleva pensando el jugador:
+   * exacto si la jugada llegó estando delante (en la lista de la ronda, en la partida o por la conexión abierta), y lo más que se puede saber si ya estaba hecha.
+   * Va por la posición, no por el texto del PGN: el mismo momento de la partida llega escrito de varias maneras según por dónde venga.
+   */
+  function vistaDesde(id, fen, ultima, cuando) {
+    // De cada partida se guardan sus últimas posiciones, no solo una: una copia de la ronda que va unas jugadas por detrás no borra lo que ya se sabía de la posición de verdad.
+    const k = fen + '|' + (ultima || ''); let m = vistas.get(id);
+    if (!m) { m = new Map(); vistas.set(id, m); if (vistas.size > 600) vistas.delete(vistas.keys().next().value); }
+    if (m.has(k)) return m.get(k);
+    const desde = cuando || Date.now(); m.set(k, desde); if (m.size > 6) m.delete(m.keys().next().value);
+    return desde;
+  }
+  async function posicionDe(id, pgn, cuando) {
     const g = posiciones.get(id); if (g && g.pgn === pgn) return g.x;
     // desde: cuándo se vio por primera vez esta posición. El PGN no dice cuánto lleva pensando el jugador; es lo más que se puede saber (exacto si la jugada llegó estando delante).
-    let x = { desde: Date.now() };
+    const ahora = cuando || Date.now(); let x = { desde: ahora };
     try {
       const l = N.leerPGN(pgn), fin = N.finalDeLinea(l.arbol.raiz), clk = { w: null, b: null };
       for (let n = fin; n && n.padre && (clk.w == null || clk.b == null); n = n.padre) if (n.clk != null && clk[n.color] == null) clk[n.color] = n.clk;
-      x = { fen: fin.fen, lastMove: fin.padre ? (fin.from || '') + (fin.to || '') + (fin.promotion || '') : undefined, clk, empezada: !!fin.padre, desde: x.desde };
+      const ultima = fin.padre ? (fin.from || '') + (fin.to || '') + (fin.promotion || '') : undefined;
+      x = { fen: fin.fen, lastMove: ultima, clk, empezada: !!fin.padre, desde: vistaDesde(id, fin.fen, ultima, ahora) };
     } catch (e) { /* una partida que no se puede leer: sin tablerito */ }
     posiciones.set(id, { pgn, x }); if (posiciones.size > 400) posiciones.delete(posiciones.keys().next().value);
     return x;
@@ -808,7 +822,7 @@
     A.titulo('Partida'); A.cargando('Cargando partida…');
     // Lo que quedó sin guardar (si el teléfono cerró la aplicación o se fue a Ajustes) se recupera.
     const ruta = 'partida/' + clave, borrador = A.borradores.leer(ruta), vista = A.portapapeles.todas().find((x) => x.ruta === ruta && x.pgn), guardado = borrador || vista;
-    let rd = null, pgn = null, sinRed = false, deAntes = 0;
+    let rd = null, pgn = null, sinRed = false, deAntes = 0, deCopia = false;
     const rutaRonda = '/api/broadcast/-/-/' + rid, rutaPgn = '/api/study/' + rid + '/' + gid + '.pgn';
     ultimaPartida = gid;
     try {
@@ -828,7 +842,7 @@
         // aunque la lista que se tenía la dé por terminada, aquí cuenta como en juego hasta que llegue el final.
         const entera = /\[Result "(1-0|0-1|1\/2-1\/2)"\]/.test(copia);
         rd = entera || g1.status === '*' ? rd1 : Object.assign({}, rd1, { games: rd1.games.map((x) => (x === g1 ? Object.assign({}, x, { status: '*' }) : x)) });
-        pgn = copia; deAntes = entera ? 0 : A.deAntes(rd1) || Date.now();
+        pgn = copia; deCopia = true; deAntes = entera ? 0 : A.deAntes(rd1) || Date.now();
       }
       else if (guardado) { sinRed = true; if (e && e.tipo === 'espera') setTimeout(() => { if (sigue() && !vig.sucia() && !A.conVentana()) A.otraVez(); }, A.faltaEspera()); }
       else throw e;
@@ -839,12 +853,13 @@
     // El análisis de Lichess (variantes, comentarios y valoraciones) solo entra si se ha pedido en Ajustes.
     const opSinc = () => (sinRed ? { propio: true } : { lichess: aj.lichess, valoraciones: aj.verEvals });
     let s = N.sincronizarOficial(arbol, sinRed ? guardado.pgn : pgn, opSinc()); L.tags = s.tags;
-    // Por el otro camino (V87) la lista de la ronda puede tener un rato: la posición y los relojes se toman de la propia partida, recién pedida.
-    if (!sinRed && rd && rd.porPgn && L.g && L.g.status === '*') {
-      const ult = N.ultimoOficial(arbol), clkDe = (c) => { for (let n = ult; n.padre; n = n.padre) if (n.color === c && n.clk != null) return n.clk; return null; }, cs = [clkDe('w'), clkDe('b')];
-      const corta = (f) => String(f || '').split(' ').slice(0, 2).join(' '), antes = L.g.players || [];
-      L.g = Object.assign({}, L.g, { fen: ult.fen, lastMove: (ult.from || '') + (ult.to || '') + (ult.promotion || ''), visto: corta(L.g.fen) === corta(ult.fen) ? L.g.visto : Date.now(),
-        players: [0, 1].map((i) => Object.assign({}, antes[i], cs[i] != null ? { clock: Math.round(cs[i] * 100) } : {})) });
+    // La ronda armada con su PGN llega poco a poco (V87) y esta partida puede no haber llegado todavía en la lista: pasa al volver a la aplicación estando en una partida, cuando el
+    // teléfono la carga de nuevo y Lichess no da la ficha. En la V87 se abría entonces como si no estuviera en juego: sin reloj que corriera y sin jugadas nuevas, parada hasta volver a entrar.
+    // Ahora manda la propia partida (V88): si su PGN, recién pedido, dice que sigue en juego, está en juego; la lista completa pone después la mesa y lo demás.
+    const listaEntera = !sinRed && rd && rd.parcial && rd.entera ? rd.entera : null;
+    if (listaEntera && !deCopia && !L.g && (L.tags.Result || '*') === '*') {
+      const dato = (x) => (x && !/^[?-]*$/.test(x) ? x : undefined);
+      L.g = { id: gid, name: (L.tags.White || '?') + ' - ' + (L.tags.Black || '?'), status: '*', players: ['White', 'Black'].map((c) => ({ name: L.tags[c] || '?', title: dato(L.tags[c + 'Title']), rating: +L.tags[c + 'Elo'] || undefined, fideId: +L.tags[c + 'FideId'] || undefined })) };
     }
     // Lo último que mandó Lichess, tal cual: si la aplicación no puede leer la partida entera (ajedrez 960, una jugada rara), es lo que se comparte y se guarda, completo.
     let crudo = sinRed ? '' : pgn, avisado = false;
@@ -861,21 +876,58 @@
     L.vivo = !sinRed && !!L.g && L.g.status === '*';
     const enJuegoSinRed = sinRed && (!L.tags.Result || L.tags.Result === '*');
     /**
-     * Cuándo se le acabaría el tiempo al que piensa. Lichess da su reloj y cuánto lleva pensando; con eso se fija un instante y el reloj corre solo hacia él.
-     * Mientras la posición no cambia, una actualización nueva solo puede adelantar ese instante, nunca atrasarlo: así el reloj no se para ni vuelve atrás
-     * cuando Lichess contesta con un dato de hace unos segundos.
+     * Relojes como en Lichess (V88; Daniel, 23/12/2026: «que el tiempo se mueva en tiempo real, exacto, tal cual como se mueve el Lichess»).
+     * Cada bando tiene el tiempo que le quedaba al hacer su última jugada (el %clk de la partida y, si Lichess da la ronda, el suyo, que trae centésimas),
+     * y el del que piensa baja desde el instante en que movió el otro (T.desde). Ese instante se sabe de tres maneras:
+     *  - la jugada ha llegado estando delante: es el momento en que llegó (lo que hace Lichess en su página);
+     *  - la ronda de Lichess dice cuánto lleva pensando (thinkTime, en segundos enteros): la hora a la que llegó ese dato menos ese tiempo (lo que hace Lichess al abrir su página);
+     *  - sin la ronda (el otro camino), cuándo vio la aplicación esa posición por primera vez: lo más que se puede saber, y exacto desde la jugada siguiente.
+     * Con la misma posición, un dato nuevo solo puede adelantar ese instante; si el que hay es firme (una jugada vista llegar o un dato de la ronda), solo si lo adelanta más de un segundo,
+     * que es lo que puede fallar thinkTime: el reloj ni vuelve atrás ni baila. Un dato de la ronda que no es de la posición del tablero (Lichess contesta a veces con un segundo
+     * de retraso, o con la jugada que la partida todavía no ha traído) no toca los relojes: antes los ponía con los tiempos y el turno de otra jugada.
+     * Antes de la V88 todo esto iba en un solo instante (L.cae) que cada dato pisaba entero, y con datos conservados contaba desde la hora de esos datos: el reloj podía quedarse parado.
      */
-    function fijarCaida() {
-      const g = L.g; if (!g || !g.players) { L.cae = 0; return; }
-      const fen = String(g.fen || '').split(' '), turno = fen[1] === 'w' || fen[1] === 'b' ? fen[1] : N.ultimoOficial(arbol).fen.split(' ')[1];
-      const p = g.players[turno === 'w' ? 0 : 1], clave = g.fen + '|' + g.lastMove;
-      if (!p || p.clock == null) { L.cae = 0; L.claveCae = clave; return; }
-      // Con datos de antes, el reloj sigue corriendo desde la hora de esos datos (Daniel, 23/12/2026); si así ya estaría a cero, se queda quieto: ha tenido que mover.
-      const cae = (deAntes || g.visto || Date.now()) + (p.clock / 100 - (g.thinkTime || 0)) * 1000;
-      if (deAntes && cae <= Date.now()) { L.cae = 0; return; }
-      if (clave !== L.claveCae || !L.cae) { L.cae = cae; L.claveCae = clave; } else L.cae = Math.min(L.cae, cae);
+    // La misma posición: mismas piezas, mismo turno y mismo número de jugada (una posición que se repite, con las mismas piezas, no es el mismo momento de la partida).
+    // Si a alguna de las dos le falta el número de jugada, bastan las piezas y el turno.
+    const posDe = (fen) => { const p = String(fen || '').split(' '); return p[0] + ' ' + (p[1] || '') + ' ' + (p[5] || ''); };
+    const esLaPos = (fen) => { const a = posDe(fen).split(' '), b = T.pos.split(' '); return !!a[0] && a[0] === b[0] && a[1] === b[1] && (!a[2] || !b[2] || a[2] === b[2]); };
+    const uciDe = (n) => (n.padre ? (n.from || '') + (n.to || '') + (n.promotion || '') : '');
+    const T = { pos: '', arbol: { w: null, b: null }, ronda: null, desde: 0, firme: false, fuente: '' };
+    const delArbol = () => { const ult = N.ultimoOficial(arbol), de = (c) => { for (let n = ult; n.padre; n = n.padre) if (n.color === c && n.clk != null) return n.clk; return null; }; return { w: de('w'), b: de('b') }; };
+    const tiempoDe = (c) => (T.ronda && T.ronda[c] != null ? T.ronda[c] : T.arbol[c]);
+    // Queda apuntado en el informe de fallos de dónde sale el reloj en cada momento.
+    const apuntarReloj = () => A.apuntar('reloj: ' + T.fuente + (T.desde ? ', piensa desde hace ' + Math.round((Date.now() - T.desde) / 100) / 10 + ' s' : ', parado') + (T.firme ? '' : ' (sin confirmar)'));
+    function proponer(desde, fuente, firme) {
+      if (!desde || (T.desde && desde >= T.desde - (T.firme ? 1000 : 0))) return;
+      T.desde = desde; T.fuente = fuente; if (firme) T.firme = true; apuntarReloj();
     }
-    fijarCaida();
+    /** Tras cada cambio de la partida: los tiempos salen del árbol y, si la posición es otra, el reloj del que piensa arranca en «desde». Devuelve si la posición es otra. */
+    function relojAlDia(desde, fuente, firme) {
+      const pos = posDe(N.ultimoOficial(arbol).fen), c = delArbol();
+      if (pos !== T.pos) { T.pos = pos; T.arbol = c; T.ronda = null; T.desde = desde || 0; T.firme = !!firme; T.fuente = fuente; apuntarReloj(); return true; }
+      if (c.w !== T.arbol.w || c.b !== T.arbol.b) { T.arbol = c; T.ronda = null; }
+      return false;
+    }
+    /** Lo que dice la ronda de esta partida (la de Lichess, o la armada con su PGN), llegado a la hora «hora». Devuelve si era de la posición del tablero. */
+    function relojDeRonda(g, hora, porPgn, viejo) {
+      if (!g || g.status !== '*' || !esLaPos(g.fen)) return false;
+      const seg = (x) => (x && x.clock != null ? x.clock / 100 : null), ps = g.players || [];
+      // La ronda armada con el PGN no trae nada que no esté ya en la partida, salvo cuándo se vio la posición.
+      if (!porPgn) T.ronda = { w: seg(ps[0]), b: seg(ps[1]) };
+      const desde = porPgn ? g.visto || 0 : g.thinkTime != null ? hora - g.thinkTime * 1000 : 0;
+      // Con datos de antes (Lichess no contesta ahora): si con esa cuenta ya no le quedaría tiempo, es que ha movido. El reloj se queda quieto hasta que llegue la partida.
+      if (viejo && desde) { const q = tiempoDe(T.pos.split(' ')[1]); if (q == null || desde + q * 1000 <= Date.now()) { if (T.desde) { T.desde = 0; T.fuente = 'datos de antes, sin tiempo'; apuntarReloj(); } return true; } }
+      proponer(desde, porPgn ? 'posición vista en la lista' : 'ronda de Lichess, lleva ' + g.thinkTime + ' s', !porPgn);
+      // Con un dato de Lichess para esta posición, lo que haya queda confirmado: los siguientes solo lo mueven si se apartan más de un segundo.
+      if (!porPgn && desde && T.desde) T.firme = true;
+      return true;
+    }
+    if (L.vivo) {
+      const ult = N.ultimoOficial(arbol);
+      // Con la partida recién pedida, el punto de partida es cuándo se vio esta posición (ahora mismo, si es la primera vez); con una copia de antes, nada hasta saber más.
+      relojAlDia(deCopia ? 0 : vistaDesde(gid, ult.fen, uciDe(ult)), deCopia ? 'copia de la partida' : 'posición vista al abrir', false);
+      relojDeRonda(L.g, (rd && A.horaDe(rd)) || deAntes || Date.now(), !!(rd && rd.porPgn), !!deAntes);
+    }
     const tituloPartida = (L.tags.White || 'Blancas') + ' – ' + (L.tags.Black || 'Negras');
     // Al portapapeles va también la partida tal como está, para poder volver a ella sin internet, al menos hasta la jugada que se había visto.
     const pgnOficial = () => N.escribirPGN(arbol, L.tags, { tiempos: true });
@@ -896,11 +948,11 @@
       enVivo: () => L.vivo,
       relojes(nodo) {
         const r = { w: null, b: null, corre: null };
-        if (L.vivo && nodo === N.ultimoOficial(arbol) && L.g && L.g.players) {
+        if (L.vivo && T.pos && nodo === N.ultimoOficial(arbol) && T.pos === posDe(nodo.fen)) {
           const turno = nodo.fen.split(' ')[1];
-          ['w', 'b'].forEach((c, i) => { const k = L.g.players[i].clock; if (k != null) r[c] = k / 100; });
-          // El reloj del que piensa baja segundo a segundo hacia el instante en que se le acabaría el tiempo (L.cae), que no se mueve entre una actualización y otra.
-          if (nodo.padre && r[turno] != null && L.cae) { r[turno] = Math.max(0, (L.cae - Date.now()) / 1000); r.corre = turno; }
+          r.w = tiempoDe('w'); r.b = tiempoDe('b');
+          // El reloj del que piensa baja segundo a segundo desde el instante en que movió el otro (T.desde), que no se mueve entre una actualización y otra.
+          if (nodo.padre && r[turno] != null && T.desde) { r[turno] = Math.max(0, r[turno] - (Date.now() - T.desde) / 1000); r.corre = turno; }
           return r;
         }
         for (let n = nodo; n.padre && (r.w == null || r.b == null); n = n.padre) if (n.clk != null && r[n.color] == null) r[n.color] = n.clk;
@@ -962,7 +1014,8 @@
       parado, avisoLectura, v.raiz);
     mirarErrores();
     // Arriba solo cabe algo corto: la mesa. Los nombres enteros van en el marcador, encima del tablero.
-    A.titulo(tituloPartida, mesa() >= 0 && !(rd && rd.parcial) ? 'Mesa ' + (mesa() + 1) + ' de ' + mesas().length : 'Partida');
+    const ponerTitulo = () => A.titulo(tituloPartida, mesa() >= 0 && !(rd && rd.parcial) ? 'Mesa ' + (mesa() + 1) + ' de ' + mesas().length : 'Partida');
+    ponerTitulo();
     // Al abrir no se leen los jugadores ni el resultado (Daniel, 19/12/2026: ya los ha oído en la lista). Partida terminada: nada, el lector va directo a Siguiente.
     // Tampoco la última jugada (Daniel, 19/12/2026, 22:11): se pide con Resumen, y la flecha amarilla fina la marca en el tablero. Sin conexión, lo dice el aviso de arriba.
 
@@ -988,7 +1041,7 @@
     // Dura hasta ponerse al día y, como poco, tres segundos.
     let volviendo = false, volvioEn = -1e9;
     const enSilencio = () => volviendo || performance.now() - volvioEn < 3000;
-    const aplicar = (texto, estado) => {
+    const aplicar = (texto, estado, alInstante) => {
       const callar = enSilencio(), primera = volviendo; volviendo = false;
       // El mismo texto otra vez no trae nada nuevo, salvo que la ronda diga ya que la partida ha terminado y aquí siga «en juego» (V81).
       if (texto === ultimoTexto && !(estado !== '*' && L.vivo)) return; ultimoTexto = texto; crudo = texto;
@@ -1004,14 +1057,13 @@
       const termina = estado !== '*';
       // Relojes al segundo (Daniel, 19/12/2026): con cada jugada nueva, los dos relojes se ponen en el acto con los tiempos que trae la propia partida (%clk),
       // sin esperar a la ronda; el del que piensa empieza a bajar desde ese momento. En cuanto llega la ronda, manda la de Lichess (trae además cuánto lleva pensando).
-      if (s.nuevas.length && !termina) {
-        const ult = N.ultimoOficial(arbol), clkDe = (c) => { for (let n = ult; n.padre; n = n.padre) if (n.color === c && n.clk != null) return n.clk; return null; };
-        const cs = [clkDe('w'), clkDe('b')], antes = (L.g && L.g.players) || [];
-        if (cs[0] != null || cs[1] != null) {
-          L.g = Object.assign({}, L.g, { fen: ult.fen, lastMove: (ult.from || '') + (ult.to || '') + (ult.promotion || ''), thinkTime: 0, visto: 0,
-            players: [0, 1].map((i) => Object.assign({}, antes[i], cs[i] != null ? { clock: Math.round(cs[i] * 100) } : {})) });
-          L.cae = 0; fijarCaida();
-        }
+      if (!termina) {
+        // La jugada acaba de llegar: el reloj del que piensa arranca en este instante. Si han llegado varias de golpe, o al volver a la aplicación, no se sabe cuándo se hizo la última:
+        // vale mientras la ronda de Lichess no diga cuánto lleva pensando. Si la ronda ya había llegado con esta jugada antes que la partida, se le hace caso ahora.
+        const ult = N.ultimoOficial(arbol), ahora = Date.now();
+        // Firme solo si ha llegado por la conexión abierta, que la trae en el acto: preguntando, llega de uno a tres segundos después de hacerse (medido el 23/12/2026) y la ronda lo afina.
+        if (relojAlDia(vistaDesde(gid, ult.fen, uciDe(ult), ahora), s.nuevas.length ? 'jugada recién llegada' + (alInstante ? ' por la conexión abierta' : '') : 'la partida ha cambiado', !!alInstante && s.nuevas.length === 1 && !callar)
+          && L.pend && ahora - L.pend.hora < 20000 && relojDeRonda(L.pend.g, L.pend.hora)) L.pend = null;
       }
       if (!termina) A.portapapeles.cambiar(ruta, { pgn: pgnOficial() });
       if (termina) { L.vivo = false; L.tags.Result = estado.replace('½-½', '1/2-1/2'); A.portapapeles.cambiar(ruta, { estado, pgn: pgnOficial() }); }
@@ -1040,12 +1092,13 @@
       if (!L.vivo || ocupado || document.hidden || A.conVentana()) return;
       ocupado = true;
       try {
-        const n = await A.pedir(rutaRonda, 'json'); await A.libre(); if (!sigue()) return;
+        const n = await A.pedir(rutaRonda, 'json'), hora = A.horaDe(n) || Date.now(); await A.libre(); if (!sigue()) return;
         conLinea();
         A.anotarReciente(rutaRonda, n); rd.games = n.games || rd.games;
         const g2 = (n.games || []).find((x) => x.id === gid); if (!g2) return;
         const cambio = !L.g || g2.fen !== L.g.fen || g2.lastMove !== L.g.lastMove || g2.status !== L.g.status;
-        L.g = g2; L.llegada = Date.now(); fijarCaida();
+        // Si este dato no es de la posición del tablero, se guarda: puede ser de la jugada que la partida está a punto de traer (aplicar).
+        L.g = g2; L.llegada = hora; L.pend = relojDeRonda(g2, hora) ? null : { g: g2, hora };
         // Si la jugada ya llegó por la conexión abierta, no hace falta pedir la partida otra vez.
         const yaEsta = g2.status === '*' && g2.fen && tablero(N.ultimoOficial(arbol).fen) === tablero(g2.fen);
         if (yaEsta) volviendo = false;
@@ -1058,7 +1111,7 @@
      * Es lo más rápido que hay. Al abrirla manda todas las partidas; después, cada partida que cambia. Solo se mira la nuestra.
      * Si se corta, se vuelve a abrir sola; si no se puede abrir (tres intentos seguidos sin ningún dato), queda solo el respaldo de cada segundo.
      */
-    let flujo = null, flujoVivo = false, espera = 2000, fallosFlujo = 0, pendiente = null, relojFlujo = 0, relojFlujo2 = 0;
+    let flujo = null, flujoVivo = false, espera = 2000, fallosFlujo = 0, pendiente = null, pendienteAlInstante = false, relojFlujo = 0, relojFlujo2 = 0;
     const completa = (p) => /\]\s*\r?\n\r?\n[\s\S]*(?:^|\s)(1-0|0-1|1\/2-1\/2|\*)\s*$/.test(p);
     const esLaNuestra = (p) => {
       if (!p.includes(gid) && !(L.tags.White && p.includes(L.tags.White))) return false;
@@ -1070,20 +1123,36 @@
       if (!pendiente || cerrado || !sigue()) return;
       // Mientras hay una ventana abierta o se está poniendo otra jugada, se espera un momento; se queda la última que haya llegado.
       if (ocupado || A.conVentana() || !L.vivo) { if (L.vivo) setTimeout(atender, 150); return; }
-      const p = pendiente; pendiente = null; ocupado = true;
+      const p = pendiente, alInstante = pendienteAlInstante; pendiente = null; ocupado = true;
       try {
         const r = (N.leerEtiquetas(p).Result || '*').replace('1/2-1/2', '½-½');
-        aplicar(p, r === '1-0' || r === '0-1' || r === '½-½' ? r : '*'); conLinea();
+        aplicar(p, r === '1-0' || r === '0-1' || r === '½-½' ? r : '*', alInstante); conLinea();
       } catch (e) { /* un PGN raro: lo arregla el respaldo */ } finally { ocupado = false; }
       // Los relojes vienen con la ronda: se piden en seguida, sin pedir la partida otra vez.
       clearTimeout(relojFlujo); clearTimeout(relojFlujo2); relojFlujo = setTimeout(mirar, 250); relojFlujo2 = setTimeout(mirar, 1500);
+    };
+    // Sin la ronda de Lichess (el otro camino), la conexión abierta dice al menos cuándo mueve cada partida de la ronda (V88): al pasar a otra mesa, su reloj sale ya exacto.
+    // Poco a poco, para no parar el teléfono cuando llegan todas a la vez.
+    const otras = []; let apuntando = false;
+    const apuntarOtras = async () => {
+      if (apuntando) return; apuntando = true;
+      try {
+        while (otras.length && !cerrado) {
+          const o = otras.shift(), t = N.leerEtiquetas(o.p), id = [t.GameURL, t.ChapterURL, t.Site].map((u) => (/\/(\w{8})$/.exec(u || '') || [])[1]).find(Boolean);
+          if (id) await posicionDe(id, o.p, o.hora);
+          await new Promise((ok) => setTimeout(ok, 30));
+        }
+      } finally { apuntando = false; otras.length = 0; }
     };
     const abrirFlujo = async () => {
       if (flujo || cerrado || !L.vivo || !sigue() || document.hidden || fallosFlujo >= 3 || !window.ReadableStream || !window.TextDecoder) return;
       // Ajustes generales, Partidas en directo (Daniel, 19/12/2026): de fábrica, al instante solo en rondas de hasta 30 tableros; en las grandes gasta demasiados datos.
       if (aj.alInstante === 'nunca' || (aj.alInstante !== 'siempre' && ((rd && rd.games) || []).length > 30)) return;
+      // Con la lista de la ronda a medio llegar todavía no se sabe cuántos tableros tiene: se espera a tenerla entera (V88).
+      if (aj.alInstante !== 'siempre' && rd && rd.parcial) return;
       const corte = new AbortController(); flujo = corte;
-      let vigia = 0, datos = false;
+      // Lo primero que manda la conexión al abrirse son todas las partidas tal como están (en uno o dos segundos): eso no es una jugada recién hecha.
+      let vigia = 0, datos = false, desdeDatos = 0;
       // Lichess manda un espacio cada minuto aunque no pase nada: si en 90 segundos no llega nada, la conexión está muerta y se abre otra.
       const rearmar = () => { clearTimeout(vigia); vigia = setTimeout(() => corte.abort(), 90000); };
       try {
@@ -1095,15 +1164,16 @@
         for (;;) {
           const { value, done } = await lector.read(); if (done) break;
           rearmar();
-          if (!datos) { datos = true; flujoVivo = true; fallosFlujo = 0; espera = 2000; }
+          if (!datos) { datos = true; desdeDatos = Date.now(); flujoVivo = true; fallosFlujo = 0; espera = 2000; }
           buf += dec.decode(value, { stream: true });
           const partes = buf.split(/\r?\n\r?\n(?=\[)/);
           buf = partes.pop();
           if (completa(buf)) { partes.push(buf); buf = ''; }
           // Si el bloque crece sin cerrarse (algo raro), se tira para no llenar la memoria.
           if (buf.length > 2e6) buf = '';
-          for (const p of partes) if (esLaNuestra(p)) pendiente = p;
+          for (const p of partes) { if (esLaNuestra(p)) { pendiente = p; pendienteAlInstante = Date.now() - desdeDatos > 3000; } else if (A.fichasCerradas()) otras.push({ p, hora: Date.now() }); }
           if (pendiente) atender();
+          if (otras.length) apuntarOtras();
         }
       } catch (e) { /* se corta, no hay conexión o Lichess no la da: se reintenta abajo */ }
       finally { clearTimeout(vigia); if (flujo === corte) flujo = null; flujoVivo = false; }
@@ -1123,12 +1193,20 @@
       try {
         const texto = await A.pedir(rutaPgn, 'pgn'); if (!sigue()) return;
         conLinea();
-        if (texto !== ultimoTexto) { pendiente = texto; atender(); }
+        if (texto !== ultimoTexto) { pendiente = texto; pendienteAlInstante = false; atender(); }
       } catch (e) { if (sigue() && !document.hidden) sinLinea(); }
     };
     let sondeo = 0, vueltas = 0;
     const vuelta = () => { sondeo = setTimeout(async () => { if (flujoVivo) await mirar(); else { vueltas++; await mirarPgn(); if (vueltas % (A.conCalma() ? 3 : 10) === 0) await mirar(); } if (!cerrado) vuelta(); }, flujoVivo ? 5000 : A.conCalma() ? 4000 : 1000); };
     if (L.vivo) { abrirFlujo(); vuelta(); }
+    // Cuando termina de llegar la lista de la ronda (es el mismo objeto, ya completo): la mesa en el título, la partida tal como viene en la lista y, si la ronda es de las pequeñas, la conexión abierta.
+    if (listaEntera) listaEntera.then(() => {
+      if (cerrado || !sigue()) return;
+      const g = (rd.games || []).find((x) => x.id === gid); if (g && L.vivo) L.g = g;
+      ponerTitulo(); v.ponerVecinas(); if (L.vivo) abrirFlujo();
+    }, () => {});
+    // Si al abrir no se sabe con certeza cuánto lleva pensando el jugador (la ronda que se tenía iba una jugada por detrás, o no había ronda), se pregunta ya, sin esperar a la vuelta que toque.
+    if (L.vivo && !T.firme) setTimeout(() => { if (!cerrado && sigue() && !T.firme) mirar(); }, 300);
     // En segundo plano el teléfono corta la conexión de todos modos: se cierra y, al volver, se abre otra y se pregunta en el acto.
     const alVolver = () => { if (document.hidden) cerrarFlujo(); else { volviendo = true; volvioEn = performance.now(); abrirFlujo(); mirar(); } }; document.addEventListener('visibilitychange', alVolver);
     return () => { cerrado = true; clearTimeout(sondeo); clearTimeout(relojFlujo); clearTimeout(relojFlujo2); cerrarFlujo(); document.removeEventListener('visibilitychange', alVolver); vig.soltar(); v.destruir(); };

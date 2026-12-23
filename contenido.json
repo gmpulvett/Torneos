@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "titulo": "Los relojes, al segundo",
+      "fecha": "2026-12-23",
+      "texto": "En las partidas en directo, el reloj del que piensa baja de segundo en segundo, como en Lichess. Ya no se queda parado después de pulsar Resumen, Leer posición o un jugador: al llevar el lector al reloj, dice el tiempo de ese instante. Y si se vuelve a la aplicación estando en una partida, sigue en vivo desde el primer momento."
+    },
+    {
       "titulo": "Si Lichess no contesta, se sigue viendo lo que había",
       "fecha": "2026-12-23",
       "texto": "Cuando Lichess pide esperar, la aplicación busca los torneos y las partidas por otro camino y sigue en vivo. Y si se corta la conexión del todo, la pantalla ya no se queda vacía: los torneos, las partidas y los tableros siguen como estaban, con la hora de los datos, y se ponen al día solos. En Información hay un apartado nuevo, Privacidad."

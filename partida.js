@@ -95,7 +95,12 @@
     /**
      * Lecturas largas pedidas con un toque (Leer posición, Resumen, un jugador). Daniel, 20/12/2026, partida en directo con VoiceOver: la posición se cortaba a las cinco piezas,
      * tenía pausas raras entre piezas y al empezar se colaba un trozo del nombre del botón. Dos medidas:
-     *  - Mientras se lee, los relojes no se repintan (cambiaban cada segundo y VoiceOver se trababa); al terminar se ponen al segundo exacto.
+     *  - (V49 a V87) Mientras se leía, los relojes no se repintaban, por si eran ellos los que trababan a VoiceOver. QUITADO en la V88 (Daniel, 23/12/2026: «los tiempos no se mueven,
+     *    se mueven a saltos»): la pausa duraba lo calculado para una voz lenta (hasta 40 segundos) y, al ir al reloj después de pulsar Resumen, se veía y se oía el tiempo de cuando se pulsó.
+     *    Los relojes no eran la causa de aquellos cortes: Daniel contó que antes de la V41 «Leer posición» iba perfecta en directo, con los relojes cambiando cada segundo, y la V50 encontró
+     *    el motivo (el teléfono soltaba el sonido de la aplicación unos segundos después de cada golpe de pieza). Ahora los relojes van siempre al segundo, a la vista y para el lector.
+     *    P.lecturaHasta solo dice hasta cuándo se queda sin nombre el botón pulsado. SIN COMPROBAR con VoiceOver real; si volvieran las pausas raras al leer, lo que hay que recuperar
+     *    es la pausa del nombre de los relojes (aria-label) mientras dura la lectura, no la del tiempo a la vista.
      *  - El botón pulsado se queda sin nombre mientras se lee, como Siguiente: VoiceOver ya no tiene qué volver a decir. Lo recupera al salir de él o al terminar la lectura.
      */
     const MUDO_L = '\u200B';
@@ -184,7 +189,6 @@
     }
 
     // ----- Pasar a otra partida de la ronda o de la base, sin salir -----
-    const V = cfg.vecinas ? cfg.vecinas() : null;
     function otraPartida(d) {
       const v = cfg.vecinas(); if (!v) return;
       if (d < 0 && v.pos <= 0) { A.decir('Es la primera partida ' + v.de + '.'); return; }
@@ -222,9 +226,10 @@
         if (b.hidden === hay) b.hidden = !hay;
         if (!hay) continue;
         // Lo que se dice: «Blancas: 34 minutos 12 segundos». Nada más: ni «reloj de las» ni «corriendo».
-        // El nombre va siempre al segundo, también con el lector parado encima: al volver a pasar por el reloj dice el tiempo de ese instante.
-        const corre = r.corre === c, cara = A.reloj(r[c]), dicho = J[c].rotulo + ': ' + A.relojDicho(r[c]);
-        if (b.firstChild.textContent !== cara) b.firstChild.textContent = cara;
+        // El nombre va siempre al segundo, también con el lector parado encima y también mientras lee algo largo (V88): al pasar por el reloj dice el tiempo de ese instante.
+        const corre = r.corre === c, cara = A.reloj(r[c]), dicho = J[c].rotulo + ': ' + A.relojDicho(r[c]), letra = b.firstChild.firstChild;
+        // El tiempo a la vista se cambia en el mismo trozo de texto, sin quitar ni poner nada en la página (V88): es lo que menos puede molestar a un lector que está hablando.
+        if (letra && letra.nodeType === 3) { if (letra.data !== cara) letra.data = cara; } else if (b.firstChild.textContent !== cara) b.firstChild.textContent = cara;
         if (b.getAttribute('aria-label') !== dicho) b.setAttribute('aria-label', dicho);
         if (b.classList.contains('corre') !== corre) b.classList.toggle('corre', corre);
       }
@@ -954,7 +959,9 @@
     crearCasillas(); reconstruir(); pintar();
     A.btnLeer.hidden = false; A.btnPartida.hidden = false;
     A.btnPiezas.hidden = false; A.btnPiezas.onclick = () => A.verPiezas(P.nodo.fen);
-    if (V && V.total > 1) { A.btnPAnt.hidden = false; A.btnPSig.hidden = false; A.btnPAnt.onclick = () => otraPartida(-1); A.btnPSig.onclick = () => otraPartida(1); }
+    // Los botones de mesa anterior y siguiente. Se puede volver a llamar si la lista de la ronda llega después que la partida (V88).
+    const ponerVecinas = () => { const x = cfg.vecinas ? cfg.vecinas() : null; if (x && x.total > 1) { A.btnPAnt.hidden = false; A.btnPSig.hidden = false; A.btnPAnt.onclick = () => otraPartida(-1); A.btnPSig.onclick = () => otraPartida(1); } };
+    ponerVecinas();
     A.btnLeer.onclick = () => leerLargo(N.describirPosicion(P.nodo.fen, aj.fonetico), A.btnLeer);
     A.btnPartida.onclick = abrirMenu;
     document.documentElement.classList.add('enPartida');
@@ -974,10 +981,10 @@
       });
     }
     // Cuatro miradas por segundo: el reloj cambia en cuanto cambia el segundo, sin saltos ni segundos repetidos.
-    const tic = setInterval(() => { if (vivo() && !document.hidden && !A.conVentana() && !(performance.now() < (P.lecturaHasta || 0))) pintarRelojes(); }, 250);
+    const tic = setInterval(() => { if (vivo() && !document.hidden && !A.conVentana()) pintarRelojes(); }, 250);
 
     return {
-      raiz, P, irA, textoDe, conBando, insertar, reconstruir, anadir, pintar, pintarEstado,
+      raiz, P, irA, textoDe, conBando, insertar, reconstruir, anadir, pintar, pintarEstado, ponerVecinas,
       destruir() { sitios.set(miRuta, caminoDe(P.nodo)); for (const f of P.devolverNombres || []) f(); document.documentElement.classList.remove('enPartida'); document.removeEventListener('focusin', alEnfocarOtro); document.removeEventListener('visibilitychange', alOcultar); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
     };
   };

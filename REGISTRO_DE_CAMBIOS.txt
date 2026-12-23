@@ -910,3 +910,35 @@ V87 (23/12/2026). «Lichess pide esperar» (Daniel, 16:02 y 16:09, captura del f
 - Legal (Daniel, 16:06): pantalla Privacidad en Información, con interruptor del contador de uso (aj.contarUso) y marca de 13 meses; LICENCIAS.txt (todo lo ajeno, con el aviso BSD de las piezas) y texto completo de Apache 2.0 en voz/.
 - El informe de fallos apunta cada 429 y a qué petición.
 - Pruebas nuevas: pruebas/auditoria/limite.js, otro_camino.js y tema.js. El Lichess de pega cuenta las descargas a la vez (E.lento, E.maxBajando) y tiene la lista general.
+
+V88 (23/12/2026). Relojes en directo (Daniel, 19:00, con la V87 en su iPhone: «los tiempos no se mueven, se mueven a saltos; puede marcar 4 minutos 30 segundos y ahí se queda, y al rato está en 3 minutos 7»; «que se mueva en tiempo real, exacto, tal cual como se mueve el Lichess»).
+- Causa en su teléfono, SIN CONFIRMAR (no se ve su iPhone y no mandó informe). En su ordenador, con Lichess de verdad, el reloj corría en todos los casos probados. Lo que sí se ha encontrado, y reproducido con la V87:
+  1. Lecturas largas (partida.js, leerLargo; desde la V49): al pulsar Resumen, Leer posición o un jugador, los relojes dejaban de repintarse el tiempo calculado para una voz lenta (110 ms por letra, hasta 40 s):
+     ni el tiempo a la vista ni el nombre que lee VoiceOver. Quien pulsa Resumen y va al reloj oye el tiempo de cuando pulsó, una y otra vez, y luego un salto. Es lo que más se parece a lo que cuenta Daniel (Resumen es de la V79).
+  2. El otro camino (V87), con la lista de la ronda llegando poco a poco: si la partida no estaba aún entre las primeras, se abría como si no estuviera en juego (L.g nulo): sin reloj que corra y sin jugadas nuevas,
+     hasta volver a entrar. Pasa al volver a la aplicación cuando el iPhone la recarga estando en una partida y Lichess no da la ficha.
+  3. app.js conservado(): marcaba como «de antes» el propio objeto conservado, que podía ser el que una pantalla tenía en uso (sabidoDeRonda lo llama en cada armarRonda). La partida abierta con él tomaba esa hora
+     para sus relojes: con menos tiempo del real o, si la cuenta ya daba cero, parados hasta la jugada siguiente.
+  4. vistas.js mirar: el dato de la ronda pisaba entero el estado de los relojes aunque fuera de otra jugada (Lichess repite la ficha un segundo; medido). Durante ese rato salía el reloj de un bando con el tiempo del otro.
+  5. La ronda «reciente» (hasta 20 s) se usaba como si acabara de llegar: al abrir, el reloj podía ir hasta 20 s alto y corregirse 10 s después con un salto.
+- Medido con Lichess de verdad desde el ordenador de Daniel (TCEC, 19:35 a 19:45): la jugada llega por la conexión abierta y la ficha de la ronda la trae en el mismo segundo, con thinkTime 0 o 1; el PGN de la partida,
+  entre 1,1 y 2,7 s después (max-age=2). La ficha se repite 1 s. thinkTime es la diferencia de dos segundos enteros (puede pasarse o quedarse corto hasta 1 s). El «Last-Modified» del PGN de la partida es la hora
+  de la respuesta, no la de la última jugada: sin la ficha no hay forma de saber cuánto lleva pensando el jugador.
+- Modelo nuevo (vistas.js, R.partida, objeto T), el de la página de Lichess: cada bando, el tiempo que tenía al hacer su última jugada (%clk del árbol; de la ficha, con centésimas, si es de la misma posición);
+  el del que piensa baja desde T.desde = cuándo movió el otro: la llegada de la jugada si se vio llegar; hora de llegada de la ficha (App.horaDe) menos thinkTime; o, sin ficha, cuándo vio la aplicación esa posición
+  por primera vez (vistaDesde: registro por partida y posición, que alimentan la lista de la ronda, la partida y, con las fichas cerradas, la conexión abierta para todas las mesas).
+  Misma posición (piezas, turno y número de jugada): un dato nuevo solo adelanta T.desde; si es firme, solo si lo adelanta más de 1 s. La ficha que no es de la posición del tablero no toca nada; si va por delante,
+  se guarda (L.pend) y se aplica al llegar la jugada. Si al abrir no hay dato firme, se pide la ronda a los 0,3 s. L.cae, fijarCaida y el arreglo de L.g por el otro camino desaparecen.
+- partida.js: fuera la pausa de los relojes durante las lecturas largas (V49). Van siempre al segundo, a la vista y para el lector (aria-label), en iPhone, Android y ordenador. El tiempo a la vista se cambia
+  en el mismo nodo de texto (antes se quitaba y se ponía uno nuevo cada segundo). El botón pulsado sigue quedándose sin nombre mientras se lee. Por qué se quita entera y no a medias: los relojes no eran la causa
+  de los cortes del 20/12 (antes de la V41 «Leer posición» iba perfecta en directo con los relojes cambiando cada segundo; la V50 dio con la causa, el sonido); y dejar la pausa solo para el nombre hasta que
+  el lector llegara al reloj dependía de que VoiceOver leyera el nombre después de mover el foco, que no se puede comprobar desde aquí. SIN COMPROBAR con VoiceOver real: que «Leer posición» siga leyéndose
+  sin pausas raras en una partida en juego. Si volvieran, recuperar solo la pausa del nombre (aria-label), no la del tiempo a la vista. Dicho a Daniel.
+- Partida sin lista: si la lista de la ronda está a medio llegar y la partida no está, manda su PGN (en juego si Result es «*»); al completarse la lista salen la mesa, los botones de mesa anterior y siguiente
+  (visor.ponerVecinas) y, si toca, la conexión abierta (que ya no se abre con la lista a medias: no se sabe cuántos tableros hay).
+- app.js: llegadas/horaDe (hora de llegada de cada JSON), conservado() entrega una copia marcada, conservar() guarda la hora de llegada. El informe de fallos apunta de dónde sale el reloj en cada cambio
+  («reloj: ronda de Lichess, lleva 14 s…», «reloj: jugada recién llegada…») y cuándo se corta una lectura larga.
+- Límite que queda, dicho a Daniel: sin la ficha de Lichess (el otro camino), al abrir una partida no se sabe cuánto lleva pensando el jugador; el reloj cuenta desde que la aplicación vio la posición (puede ir alto)
+  y queda exacto desde la jugada siguiente (hasta 3 s alto en rondas grandes, lo que tarda en llegar el PGN).
+- Prueba nueva: pruebas/auditoria/relojes.js (Lichess de pega con relojes de verdad: g.tiempos, g.movidaEn, E.fichaDe, E.pgnDe, E.cachePgn, E.cacheFicha). Con la V87 falla en la ficha atrasada, la ficha adelantada,
+  la jugada que llega tarde, el tiempo a la vista tras Resumen y la partida que no ha llegado en la lista.
