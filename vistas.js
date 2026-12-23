@@ -732,12 +732,13 @@
 
     /** Pone en la partida el PGN que acaba de llegar (por la conexión abierta o preguntando) y dice lo nuevo. estado: «*», «1-0», «0-1» o «½-½». */
     let ultimoTexto = '';
-    // Al volver de otra aplicación, lo jugado mientras tanto se pone en la partida (y en el tablero, si se estaba en la última) en silencio (Daniel, 23/12/2026): VoiceOver se estaba colocando otra vez en la página
-    // y cortaba el aviso diciendo «web». Para saber por dónde va la partida está Resumen. Dura hasta ponerse al día y, como poco, tres segundos.
+    // Al volver de otra aplicación con jugadas nuevas, el tablero va a la última de la partida, también si se estaba repasando, y se dice solo «Jugada 24» (Daniel, 23/12/2026):
+    // el aviso largo lo cortaba VoiceOver diciendo «web» al colocarse otra vez en la página. Únicamente si se está en una variante propia no se mueve nada ni se dice nada.
+    // Dura hasta ponerse al día y, como poco, tres segundos.
     let volviendo = false, volvioEn = -1e9;
     const enSilencio = () => volviendo || performance.now() - volvioEn < 3000;
     const aplicar = (texto, estado) => {
-      const callar = enSilencio(); volviendo = false;
+      const callar = enSilencio(), primera = volviendo; volviendo = false;
       // El mismo texto otra vez no trae nada nuevo, salvo que la ronda diga ya que la partida ha terminado y aquí siga «en juego» (V81).
       if (texto === ultimoTexto && !(estado !== '*' && L.vivo)) return; ultimoTexto = texto; crudo = texto;
       const linea = () => { const ids = []; for (let x = N.ultimoOficial(arbol); x.padre; x = x.padre) ids.push(x.id); return ids.reverse().join(','); };
@@ -765,17 +766,19 @@
       if (termina) { L.vivo = false; L.tags.Result = estado.replace('½-½', '1/2-1/2'); A.portapapeles.cambiar(ruta, { estado, pgn: pgnOficial() }); }
       // En la última jugada, el tablero sigue la partida y la jugada nueva se dice. Repasando jugadas no se mueve nada: solo se oye cuál ha sido, con su número y su bando
       // («42 blancas, torre Eva cinco»), en un aviso tranquilo que espera a que el lector termine (Daniel, 17/12/2026). «Final» lleva a ella.
-      if (s.nuevas.length && estabaAlFinal) {
+      const enLaPartida = () => { for (let x = s.ultimo; x; x = x.padre) if (x === v.P.nodo) return true; return false; };
+      if (s.nuevas.length && (estabaAlFinal || (primera && enLaPartida()))) {
         // Puede llegar más de una jugada a la vez: se dicen todas. Solo si son muchas (la aplicación ha estado en segundo plano) se dice cuántas y la última.
         const todas = s.nuevas, dicho = todas.length > 10 ? todas.length + ' jugadas nuevas. Última: ' + v.textoDe(s.ultimo) : todas.map((x) => v.textoDe(x)).join(' ');
-        // Recién vuelto a la aplicación: el tablero se pone al día igual, sin golpe de pieza ni voz.
-        v.irA(s.ultimo, callar ? { callado: true } : { adelante: true, directo: dicho });
+        // Recién vuelto a la aplicación: sin golpe de pieza (arrancar el sonido descoloca a VoiceOver) y con un aviso muy corto.
+        if (callar) { v.irA(s.ultimo, { callado: true }); A.decirSeguido('Jugada ' + s.ultimo.num, 80, true); }
+        else v.irA(s.ultimo, { adelante: true, directo: dicho });
       }
       else {
         if (!soloCrece || termina) v.pintar();
         // Corrección que solo quita la última jugada, estando en ella: el tablero ha vuelto atrás y hay que decirlo.
         if (s.quitadas && estabaAlFinal && !s.nuevas.length && s.ultimo.padre) A.decirSeguido('La partida vuelve a la ' + v.conBando(s.ultimo), 80, true);
-        if (callar) { /* recién vuelto a la aplicación: nada */ }
+        if (callar) { /* recién vuelto a la aplicación y en una variante propia: nada */ }
         else if (s.nuevas.length > 4) A.decirSeguido('La partida va por la ' + v.conBando(s.ultimo), 80, true); else for (const x of s.nuevas) A.decirSeguido(v.conBando(x), 80, true);
       }
       if (termina) setTimeout(() => { if (sigue()) A.decirSeguido('Partida terminada: ' + A.resultadoDicho(estado) + '.'); }, 400);

@@ -868,7 +868,8 @@ V83 (22/12/2026). Repaso a fondo de la V82, pedido por Daniel (15:48: ajustar ha
 - Prueba nueva: pruebas/android/muchos_tamanos.js (26 tamaños por 10 pantallas, iPhone y Android; LETRA=20 imita la letra grande). Probado también con el motor WebKit (el de Safari) y el escáner con cámara de pega en horizontal.
 - Conocido: en 320 px de ancho en vertical los botones estrechos miden 28 a 31 px (igual que en la V81). Al salir del dictado a mitad de carga, el reconocedor Vosk deja un error interno sin efecto (ya estaba).
 
-V84 (23/12/2026). Pedido de Daniel (00:42): al volver de otra aplicación a una partida en directo, «La partida va por la 24…» se cortaba con la palabra «web» (VoiceOver colocándose en la página).
-- vistas.js aplicar: lo jugado mientras la aplicación estaba oculta se pone sin decir nada ni sonar; si se estaba en la última jugada, el tablero pasa a la nueva última (enSilencio: hasta ponerse al día y al menos 3 s). Resumen lo dice a demanda.
-- Sin cambios: las jugadas que llegan después se dicen; el resultado también.
-- Prueba nueva: pruebas/auditoria/volver.js. SIN COMPROBAR: VoiceOver real (puede que al volver siga diciendo «web» por su cuenta, pero ya no corta nada).
+V84 (23/12/2026). Pedido de Daniel (00:42 y 01:03): al volver de otra aplicación a una partida en directo, «La partida va por la 24…» se cortaba con la palabra «web» (VoiceOver colocándose en la página).
+- vistas.js aplicar: al volver con jugadas nuevas, el tablero va siempre a la última de la partida (también si se estaba repasando una anterior) y se dice solo «Jugada 24», sin golpe de pieza.
+  Si se está en una variante propia, el tablero no se mueve y no se dice nada. Si no hay jugadas nuevas, todo sigue donde estaba.
+- Sin cambios: las jugadas que llegan después se dicen como siempre; repasando dentro de la aplicación, el tablero no se mueve; el resultado se dice.
+- Prueba nueva: pruebas/auditoria/volver.js. SIN COMPROBAR: VoiceOver real (si «web» llega a cortar también «Jugada 24»).

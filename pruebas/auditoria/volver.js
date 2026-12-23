@@ -16,14 +16,18 @@ let fallos = 0; const ok = (c, t, x) => { console.log((c ? 'BIEN  ' : 'MAL   ') 
   await p.goto('http://localhost:8123/#/'); await z(1500); await pulsa('.lista .tarjeta', 'Torneo de prueba'); await z(900); await pulsa('.lista .tarjeta', 'Carlsen'); await z(1500);
   await pulsa('.navPartida button', 'Anterior'); await dichos(); const antes = await estado();
   await ver(false); G.sans.push('Nf3', 'Nc6', 'Bb5', 'a6', 'Ba4', 'Nf6'); await z(1500); await ver(true); await llega();
-  let d = await dichos(); ok(d.length === 0, 'Volver con seis jugadas nuevas, repasando: no se dice nada', d);
-  ok(/Cf6/.test(await notacion()), 'Las seis jugadas están puestas', await notacion()); ok(await estado() === antes, 'El tablero no se mueve', await estado());
-  await pulsa('.partida button', 'Resumen'); d = await dichos(); ok(d.some((x) => /La partida va por la 4 negras, caballo Félix seis/.test(x)), 'Resumen dice por dónde va', d); await z(12000); // que el lector acabe el Resumen
-  G.sans.push('O-O'); await llega(); d = await dichos(); ok(d.some((x) => /5 blancas, enroque corto/.test(x)), 'La siguiente jugada, ya dentro, sí se dice', d);
-  await ver(false); G.sans.push('Be7', 'Re1'); await z(1500); await ver(true); await llega(); d = await dichos(); ok(d.length === 0, 'Volver con dos jugadas nuevas: tampoco', d);
-  await ver(false); await z(800); await ver(true); await llega(); await dichos(); G.sans.push('b5'); await llega(); d = await dichos(); ok(d.some((x) => /6 negras, Bela cinco/.test(x)), 'Volver sin nada nuevo no deja callada la siguiente', d);
-  await pulsa('.navPartida button', 'Final'); await dichos(); await ver(false); G.sans.push('Bb3', 'd6'); await z(1500); await ver(true); await llega();
-  d = await dichos(); ok(d.length === 0, 'Volver estando en la última: no se dice nada', d); ok(/7\.\.\. d6/.test(await estado()), 'El tablero está en la última jugada', await estado());
-  G.sans.push('c3'); await llega(); d = await dichos(); ok(d.some((x) => /8, César tres/.test(x)) && /8\. c3/.test(await estado()), 'La siguiente se dice y el tablero la sigue', d);
+  const solo = (d, n) => d.length === 1 && new RegExp('Jugada ' + n + '$').test(d[0]);
+  const toca = async (c) => { await p.evaluate((n) => { const b = [...document.querySelectorAll('#tablero button')].find((x) => (x.getAttribute('aria-label') || '').startsWith(n)); b.focus(); b.click(); }, c); await z(600); };
+  let d = await dichos(); ok(solo(d, 4), 'Volver con seis jugadas nuevas, repasando: solo «Jugada 4»', d);
+  ok(/4\.\.\. Cf6/.test(await estado()), 'El tablero está en la última', [antes, await estado()]);
+  G.sans.push('O-O'); await llega(); d = await dichos(); ok(d.some((x) => /5, enroque corto/.test(x)) && /5\. O-O/.test(await estado()), 'La siguiente se dice entera y el tablero la sigue', d);
+  await ver(false); G.sans.push('Be7', 'Re1'); await z(1500); await ver(true); await llega(); d = await dichos(); ok(solo(d, 6) && /6\. Te1/.test(await estado()), 'Volver estando en la última: tablero al día y «Jugada 6»', [d, await estado()]);
+  await pulsa('.navPartida button', 'Anterior'); await dichos(); const rep = await estado(); await ver(false); await z(800); await ver(true); await llega(); d = await dichos();
+  ok(d.length === 0 && await estado() === rep, 'Volver sin nada nuevo: ni se dice ni se mueve', [d, await estado()]);
+  G.sans.push('b5'); await llega(); d = await dichos(); ok(d.some((x) => /6 negras, Bela cinco/.test(x)) && await estado() === rep, 'Repasando dentro: se dice y no se mueve', d);
+  await toca('Héctor dos'); await toca('Héctor tres'); await z(500); await dichos(); const mia = await estado(); ok(/h3/.test(mia), 'Variante propia', mia);
+  await ver(false); G.sans.push('Bb3', 'd6'); await z(1500); await ver(true); await llega(); d = await dichos(); ok(d.length === 0 && await estado() === mia, 'Volver estando en mi variante: no me mueve', [d, await estado()]);
+  await pulsa('.navPartida button', 'Final'); await dichos(); ok(/7\.\.\. d6/.test(await estado()), 'Final lleva a la última', await estado());
+  await ver(false); G.sans.push('c3'); G.res = '1-0'; await z(1500); await ver(true); await llega(6000); d = await dichos(); ok(d.some((x) => /Jugada 8$/.test(x)) && d.some((x) => /Partida terminada: ganan las blancas/.test(x)), 'Volver con la partida terminada: jugada y resultado', d);
   ok(!err.length, 'Sin errores', err); console.log(fallos ? 'FALLOS: ' + fallos : 'TODO BIEN'); await nav.close(); process.exit(fallos ? 1 : 0);
 })();
