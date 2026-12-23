@@ -23,6 +23,7 @@ let fallos = 0; const ok = (c, t, x) => { console.log((c ? 'BIEN  ' : 'MAL   ') 
   await ver(false); G.sans.push('Be7', 'Re1'); await z(1500); await ver(true); await llega(); d = await dichos(); ok(d.length === 0, 'Volver con dos jugadas nuevas: tampoco', d);
   await ver(false); await z(800); await ver(true); await llega(); await dichos(); G.sans.push('b5'); await llega(); d = await dichos(); ok(d.some((x) => /6 negras, Bela cinco/.test(x)), 'Volver sin nada nuevo no deja callada la siguiente', d);
   await pulsa('.navPartida button', 'Final'); await dichos(); await ver(false); G.sans.push('Bb3', 'd6'); await z(1500); await ver(true); await llega();
-  d = await dichos(); ok(d.some((x) => /alfil Bela tres/.test(x) && /David seis/.test(x)), 'Volver estando en la última: se dicen, como antes', d);
+  d = await dichos(); ok(d.length === 0, 'Volver estando en la última: no se dice nada', d); ok(/7\.\.\. d6/.test(await estado()), 'El tablero está en la última jugada', await estado());
+  G.sans.push('c3'); await llega(); d = await dichos(); ok(d.some((x) => /8, César tres/.test(x)) && /8\. c3/.test(await estado()), 'La siguiente se dice y el tablero la sigue', d);
   ok(!err.length, 'Sin errores', err); console.log(fallos ? 'FALLOS: ' + fallos : 'TODO BIEN'); await nav.close(); process.exit(fallos ? 1 : 0);
 })();

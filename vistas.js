@@ -732,7 +732,7 @@
 
     /** Pone en la partida el PGN que acaba de llegar (por la conexión abierta o preguntando) y dice lo nuevo. estado: «*», «1-0», «0-1» o «½-½». */
     let ultimoTexto = '';
-    // Al volver de otra aplicación, lo jugado mientras tanto se pone en silencio si se estaba repasando (Daniel, 23/12/2026): VoiceOver se estaba colocando otra vez en la página
+    // Al volver de otra aplicación, lo jugado mientras tanto se pone en la partida (y en el tablero, si se estaba en la última) en silencio (Daniel, 23/12/2026): VoiceOver se estaba colocando otra vez en la página
     // y cortaba el aviso diciendo «web». Para saber por dónde va la partida está Resumen. Dura hasta ponerse al día y, como poco, tres segundos.
     let volviendo = false, volvioEn = -1e9;
     const enSilencio = () => volviendo || performance.now() - volvioEn < 3000;
@@ -768,7 +768,8 @@
       if (s.nuevas.length && estabaAlFinal) {
         // Puede llegar más de una jugada a la vez: se dicen todas. Solo si son muchas (la aplicación ha estado en segundo plano) se dice cuántas y la última.
         const todas = s.nuevas, dicho = todas.length > 10 ? todas.length + ' jugadas nuevas. Última: ' + v.textoDe(s.ultimo) : todas.map((x) => v.textoDe(x)).join(' ');
-        v.irA(s.ultimo, { adelante: true, directo: dicho });
+        // Recién vuelto a la aplicación: el tablero se pone al día igual, sin golpe de pieza ni voz.
+        v.irA(s.ultimo, callar ? { callado: true } : { adelante: true, directo: dicho });
       }
       else {
         if (!soloCrece || termina) v.pintar();
