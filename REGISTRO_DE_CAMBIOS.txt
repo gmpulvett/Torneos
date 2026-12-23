@@ -873,3 +873,11 @@ V84 (23/12/2026). Pedido de Daniel (00:42 y 01:03): al volver de otra aplicació
   Si se está en una variante propia, el tablero no se mueve y no se dice nada. Si no hay jugadas nuevas, todo sigue donde estaba.
 - Sin cambios: las jugadas que llegan después se dicen como siempre; repasando dentro de la aplicación, el tablero no se mueve; el resultado se dice.
 - Prueba nueva: pruebas/auditoria/volver.js. SIN COMPROBAR: VoiceOver real (si «web» llega a cortar también «Jugada 24»).
+
+V85 (23/12/2026). Pedido de Daniel (01:29, con captura de un problema): no encontraba el botón «Piezas»; tiene que estar siempre, en todos los tableros. Solo estaba en las partidas.
+- partida.js: la ventana pasa a A.verPiezas(fen, alCerrar). El botón de la barra de arriba sale también en problemas, colocar las piezas, dictar posición, dictar partida y escáner (cuando la partida está en marcha).
+- Problemas: con la ventana abierta no se pasa solo al problema siguiente; si contesta el otro bando, se espera a que la jugada esté puesta.
+- Dictados: con la ventana abierta no se escucha (el lector dice «torre, Ana uno», que se tomaría como dictado); al cerrarla, el dictado sigue si estaba en marcha.
+- Prueba nueva: pruebas/auditoria/piezas.js. SIN COMPROBAR: VoiceOver y micrófono reales.
+- Escáner (01:32): la cámara, casi de lado a lado, como un tablero, colocando y jugando (antes 215 px jugando); debajo, el tablero digital pequeño y las jugadas. Se pide 4:3 a la cámara (antes 16:9): en vertical es más ancha;
+  si el teléfono no la da, vale cualquiera. La pantalla del escáner va siempre en claro (app.js fondoClaro), sin tocar el ajuste; al salir vuelve el fondo elegido. SIN COMPROBAR: cámara real.

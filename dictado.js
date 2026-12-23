@@ -828,6 +828,11 @@
         el('button', { type: 'submit', class: 'destacado', text: 'Apuntar' }))], null, 'texto');
       campo.focus();
     }
+    /** Piezas (V85): mientras la ventana está abierta no se escucha, para que lo que lee el lector no se tome como jugadas; al cerrarla, sigue. */
+    function verPiezas() {
+      const siguia = modo && !preparando; if (modo) apagarModo('');
+      A.verPiezas(nodo.fen, () => { if (vivo && siguia) encender(); });
+    }
     async function masOpciones() {
       // Las ventanas necesitan al lector: el dictado se para; después se sigue con el botón Dictar.
       if (modo) apagarModo('');
@@ -868,7 +873,7 @@
         el('option', { value: '0-1', text: 'Ganan las negras' }), el('option', { value: '1/2-1/2', text: 'Tablas' }));
       const fin = new N.Chess(N.finalDeLinea(arbol.raiz).fen);
       if (fin.isCheckmate()) res.value = fin.turn() === 'w' ? '0-1' : '1-0'; else if (fin.isStalemate() || fin.isInsufficientMaterial()) res.value = '1/2-1/2';
-      A.titulo('Datos de la partida');
+      A.titulo('Datos de la partida'); A.btnPiezas.hidden = true;
       zona.replaceChildren(
         el('p', { text: 'Partida de ' + Math.ceil(N.finalDeLinea(arbol.raiz).ply / 2) + ' jugadas. Escribe los datos que quieras; todos se pueden dejar en blanco.' }),
         el('form', { class: 'columna', onsubmit: async (ev) => {
@@ -902,6 +907,7 @@
           el('button', { type: 'button', id: 'dicAyuda', text: 'Cómo funciona', onclick: ayuda })));
     }
     function pantallaDeDictado() {
+      A.btnPiezas.hidden = false; A.btnPiezas.onclick = verPiezas;
       zona.replaceChildren(
         estado,
         el('div', { class: 'escArriba' }, mini.caja), lineaJugadas,

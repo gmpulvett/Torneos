@@ -700,12 +700,13 @@ button.resumen svg { width: 25px; height: 25px; fill: none; stroke: currentColor
 .escaner { --razon: .5625; }
 .escVideo { flex: none; object-fit: contain; aspect-ratio: var(--razon); max-height: none; border-radius: 0; }
 .escArriba.coloca { justify-content: center; }
-.escArriba.coloca .escVideo { width: min(100%, max(200px, calc((100dvh - 262px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))) * var(--razon)))); }
+.escArriba.coloca .escVideo { width: min(100%, max(88%, calc((100dvh - 262px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))) * var(--razon)))); }
 .escArriba.coloca .escLado { display: none; }
-.escArriba.juega .escVideo { width: min(60%, max(150px, calc((100dvh - 458px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))) * var(--razon)))); }
-.escLado { flex: 1 1 0; min-width: 0; align-self: stretch; display: flex; flex-direction: column; gap: 10px; position: relative; }
-.escLado .escTablero { flex: none; width: 100%; max-width: 300px; }
-/* Las jugadas ocupan lo que queda al lado de la cámara y no la estiran: se ven siempre las últimas. */
+.escArriba.juega { flex-direction: column; align-items: center; }
+.escArriba.juega .escVideo { width: min(100%, max(88%, calc((100dvh - 380px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))) * var(--razon)))); }
+.escLado { flex: none; min-width: 0; align-self: stretch; display: flex; flex-direction: row; height: 124px; gap: 10px; position: relative; }
+.escLado .escTablero { flex: none; width: 124px; max-width: none; }
+/* V85: la cámara, de lado a lado como un tablero; debajo, el tablero digital pequeño y las jugadas a su derecha (se ven siempre las últimas). */
 .escLado .escJugadas { flex: 1 1 0; min-height: 0; overflow: hidden; font-size: .95rem; line-height: 1.5; }
 .escaner:not(.dictado) .escEstado { font-size: 1.3rem; line-height: 1.3; }
 .botonesEsc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -758,9 +759,10 @@ canvas.miniTab { height: auto; }
   .dictado .escArriba .escTablero { flex: none; width: var(--ladoDic); max-width: none; }
   .dictado .escJugadas { white-space: normal; max-height: 4.6em; }
   .escArriba.coloca .escVideo { width: auto; height: auto; max-width: min(60vw, 100vw - 300px); max-height: calc(100dvh - 78px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))); }
-  .escArriba.juega { max-width: 64vw; }
-  .escArriba.juega .escVideo { width: auto; height: auto; max-width: 36vw; max-height: calc(100dvh - 78px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))); }
-  .escArriba.juega .escLado { flex: none; width: min(26vw, 300px); }
+  .escArriba.juega { max-width: 68vw; flex-direction: row; align-items: flex-start; }
+  .escArriba.juega .escVideo { width: auto; height: auto; max-width: 48vw; max-height: calc(100dvh - 78px - max(env(safe-area-inset-top, 0px), var(--xt, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))); }
+  .escArriba.juega .escLado { flex: none; width: min(18vw, 260px); height: auto; flex-direction: column; }
+  .escArriba.juega .escLado .escTablero { width: 100%; }
 }
 
 /* Móvil girado. La barra de arriba ya no se va al bajar: Volver, el menú y Cerrar están siempre a la vista. */

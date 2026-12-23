@@ -276,7 +276,7 @@
       else { dicho.textContent = texto; detalle.textContent = ultimaVista; }
     }
     function terminado() {
-      S = null; document.documentElement.classList.remove('enPartida'); A.btnLeer.hidden = true;
+      S = null; document.documentElement.classList.remove('enPartida'); A.btnLeer.hidden = true; A.btnPiezas.hidden = true;
       const mas = [n + 1, n + 2, n + 3, n + 4, n - 1, n - 2, n - 3, n - 4].find((x) => x >= 0 && x <= 4 && cuantos(tema, x) && marca(tema, x)[0] < cuantos(tema, x));
       const m = marca(tema, n);
       const titulo = el('p', { tabindex: '-1', text: 'Has terminado los ' + lista.length + ' problemas de este nivel. A la primera, ' + m[1] + '; con ayuda o con algún fallo, ' + m[2] + '.' });
@@ -338,7 +338,10 @@
         if (aj.sonido && window.Sonido.acierto) window.Sonido.acierto(); A.vibrar();
         if (aj.probAuto) {
           contar('Correcto. ' + frase, 'Correcto. ' + frase, true);
-          await espera(2500); if (!vivo || esta !== vez) return;
+          await espera(2500);
+          // Con la ventana Piezas abierta no se pasa al siguiente: se espera a que se cierre.
+          while (vivo && esta === vez && A.conVentana()) await espera(200);
+          if (!vivo || esta !== vez) return;
           ocupado = false; pasar('', false); return;
         }
         ocupado = false;
@@ -374,6 +377,8 @@
     document.documentElement.classList.add('enPartida');
     A.poner(raiz);
     A.btnLeer.hidden = false; A.btnLeer.onclick = () => { if (S) A.decir(N.describirPosicion(S.ch.fen(), aj.fonetico)); };
+    // Piezas (V85). Si se pulsa mientras contesta el otro bando, se espera a que la jugada esté en el tablero.
+    A.btnPiezas.hidden = false; A.btnPiezas.onclick = async () => { const esta = vez; while (vivo && ocupado && !resuelto) await espera(80); if (S && vivo && esta === vez && !A.conVentana()) A.verPiezas(S.ch.fen()); };
     poner(Math.min(marca(tema, n)[0], lista.length), null);
     // Al abrir, el lector va a la línea del problema, que dice el nivel, quién juega y la última jugada del rival.
     if (S) A.foco = estado;

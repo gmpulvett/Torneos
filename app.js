@@ -113,12 +113,19 @@
     const es = vocesEnEspanol();
     return es.find((v) => v.voiceURI === aj.vozRepro) || es.find((v) => v.default) || es.find((v) => /^es[-_]ES/i.test(v.lang)) || es[0] || null;
   }
+  /** Fondo claro mientras se está en una pantalla (el escáner, V85), sin tocar el ajuste. */
+  let claroAqui = false;
+  function fondoClaro(si) { claroAqui = !!si; ponerFondo(); }
+  function ponerFondo() {
+    const claro = claroAqui || aj.tema === 'claro', r = document.documentElement;
+    if (claro) r.dataset.tema = 'claro'; else delete r.dataset.tema;
+    const m = $('meta[name="theme-color"]'); if (m) m.content = claro ? '#EFEBE3' : '#161512';
+  }
   function aplicarAjustes() {
     const r = document.documentElement;
-    if (aj.tema === 'claro') r.dataset.tema = 'claro'; else delete r.dataset.tema;
+    ponerFondo();
     if (aj.tablero === 'madera') delete r.dataset.tablero; else r.dataset.tablero = aj.tablero;
     r.style.setProperty('--esc', TAMANOS[aj.tamTab]); r.dataset.tam = aj.tamTab;
-    const m = $('meta[name="theme-color"]'); if (m) m.content = aj.tema === 'claro' ? '#EFEBE3' : '#161512';
     window.Motor.ajustar({ multipv: aj.lineas, hash: aj.hash, hilos: aj.hilos });
   }
   function ponerAjuste(k, v) { aj[k] = v; guardar('tv.ajustes', aj); aplicarAjustes(); }
@@ -741,7 +748,7 @@
 
   const App = window.App = {
     foco: null, focoSel: null, arriba: null, tituloDicho, paisDicho, nombreDicho,
-    N, $, el, icono, aj, DEFECTO, esAndroid, callarTelefono, ponerAjuste, vigilar, borradores, portapapeles, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, decirSeguido, hablando, vocesEnEspanol, vozElegida, opsVozRepro, OPS_VEL_REPRO, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
+    N, $, el, icono, aj, DEFECTO, esAndroid, callarTelefono, ponerAjuste, fondoClaro, vigilar, borradores, portapapeles, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, decirSeguido, hablando, vocesEnEspanol, vozElegida, opsVozRepro, OPS_VEL_REPRO, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
     libre, conVentana, otraVez: () => navegar(), apuntar, informe,
     vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },
     pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPiezas, btnPartida, btnPAnt, btnPSig,

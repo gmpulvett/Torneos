@@ -65,6 +65,23 @@
   const sitios = new Map();
   const caminoDe = (n) => { const c = []; for (let x = n; x && x.padre; x = x.padre) c.unshift(x.san); return c; };
   const nodoDe = (arbol, c) => { let x = arbol.raiz; for (const san of c) { x = x.hijos.find((h) => h.san === san); if (!x) return null; } return x; };
+  /**
+   * Botón «Piezas», justo a la derecha de «Leer posición» (Daniel, 20/12/2026): una ventana con una pieza por línea,
+   * para recorrerlas deslizando: blancas primero (rey, dama, torres, alfiles, caballos, peones) y después las negras. Solo para leer: las líneas no se pulsan.
+   * Arriba, quién juega (el lector empieza ahí); después las piezas; abajo del todo, el material (Daniel, 20/12/2026).
+   * V85 (Daniel, 23/12/2026): el botón está en todos los tableros (partidas, problemas, colocar las piezas, dictados y escáner). alCerrar: lo que hace esa pantalla al cerrarse la ventana.
+   */
+  A.verPiezas = function (fen, alCerrar) {
+    const aj = A.aj, todas = N.piezasDe(fen), filas = [];
+    for (const color of ['w', 'b']) for (const tipo of ['k', 'q', 'r', 'b', 'n', 'p'])
+      for (const pz of todas.filter((x) => x.color === color && x.tipo === tipo).sort((x, y) => (x.casilla[0] === y.casilla[0] ? x.casilla[1] - y.casilla[1] : x.casilla[0] < y.casilla[0] ? -1 : 1)))
+        filas.push(el('li', { text: N.nombrePieza(pz).replace(/^./, (c) => c.toUpperCase()) + ', ' + N.casilla(pz.casilla, aj.fonetico) }));
+    const turno = el('p', { class: 'turnoPiezas', tabindex: '-1', text: fen.split(' ')[1] === 'w' ? 'Juegan las blancas.' : 'Juegan las negras.' });
+    // Abajo del todo, una sola línea con el material y los desequilibrios (V54).
+    const balance = el('p', { class: 'resumenPiezas', text: N.balanceDicho(fen, aj.fonetico) });
+    A.ventana('Piezas', [turno, el('ul', { class: 'listaPiezas' }, filas), balance], alCerrar || null, 'datos');
+    turno.focus();
+  };
   A.visor = function (cfg) {
     const miRuta = A.rutaActual(), vuelta = A.volviendo && sitios.has(miRuta) ? nodoDe(cfg.arbol, sitios.get(miRuta)) : null;
     const P = { arbol: cfg.arbol, nodo: vuelta || cfg.nodo || cfg.arbol.raiz, orient: cfg.orient === 'b' ? 'b' : 'w', sel: null, destinos: [], repro: null, lineas: [], motor: false, botones: new Map(), cas: {} };
@@ -82,22 +99,6 @@
      *  - El botón pulsado se queda sin nombre mientras se lee, como Siguiente: VoiceOver ya no tiene qué volver a decir. Lo recupera al salir de él o al terminar la lectura.
      */
     const MUDO_L = '\u200B';
-    /**
-     * Botón «Piezas», justo a la derecha de «Leer posición» (Daniel, 20/12/2026): una ventana con una pieza por línea,
-     * para recorrerlas deslizando: blancas primero (rey, dama, torres, alfiles, caballos, peones) y después las negras. Solo para leer: las líneas no se pulsan.
-     * Arriba, quién juega (el lector empieza ahí); después las piezas; abajo del todo, el material (Daniel, 20/12/2026).
-     */
-    function verPiezas() {
-      const fen = P.nodo.fen, todas = N.piezasDe(fen), filas = [];
-      for (const color of ['w', 'b']) for (const tipo of ['k', 'q', 'r', 'b', 'n', 'p'])
-        for (const pz of todas.filter((x) => x.color === color && x.tipo === tipo).sort((x, y) => (x.casilla[0] === y.casilla[0] ? x.casilla[1] - y.casilla[1] : x.casilla[0] < y.casilla[0] ? -1 : 1)))
-          filas.push(el('li', { text: N.nombrePieza(pz).replace(/^./, (c) => c.toUpperCase()) + ', ' + N.casilla(pz.casilla, aj.fonetico) }));
-      const turno = el('p', { class: 'turnoPiezas', tabindex: '-1', text: fen.split(' ')[1] === 'w' ? 'Juegan las blancas.' : 'Juegan las negras.' });
-      // Abajo del todo, una sola línea con el material y los desequilibrios (V54).
-      const balance = el('p', { class: 'resumenPiezas', text: N.balanceDicho(fen, aj.fonetico) });
-      A.ventana('Piezas', [turno, el('ul', { class: 'listaPiezas' }, filas), balance], null, 'datos');
-      turno.focus();
-    }
     function leerLargo(texto, boton) {
       const dura = Math.min(40000, 1000 + texto.length * 110);
       P.lecturaHasta = performance.now() + 250 + dura;
@@ -952,7 +953,7 @@
     raiz.classList.toggle('solo', aj.soloTablero);
     crearCasillas(); reconstruir(); pintar();
     A.btnLeer.hidden = false; A.btnPartida.hidden = false;
-    A.btnPiezas.hidden = false; A.btnPiezas.onclick = verPiezas;
+    A.btnPiezas.hidden = false; A.btnPiezas.onclick = () => A.verPiezas(P.nodo.fen);
     if (V && V.total > 1) { A.btnPAnt.hidden = false; A.btnPSig.hidden = false; A.btnPAnt.onclick = () => otraPartida(-1); A.btnPSig.onclick = () => otraPartida(1); }
     A.btnLeer.onclick = () => leerLargo(N.describirPosicion(P.nodo.fen, aj.fonetico), A.btnLeer);
     A.btnPartida.onclick = abrirMenu;

@@ -320,6 +320,13 @@
       ], () => { if (!aceptada && vivo) { decir('Sigues en el dictado de la posición.'); if (siguia) encender(true); } });
     }
 
+    // Piezas (V85): mientras la ventana está abierta no se escucha, para que lo que lee el lector no se tome como dictado; al cerrarla, sigue.
+    A.btnPiezas.onclick = () => {
+      if (!Object.keys(E.mapa).length) { decir('El tablero está vacío.'); return; }
+      const siguia = modo && !preparando; if (modo) apagar('');
+      A.verPiezas(ed.fenDe(), () => { if (vivo && siguia) encender(true); });
+    };
+
     // ----- Cómo funciona -----
     function ayuda() {
       const p = (t) => el('p', { text: t }), h = (t) => el('h3', { text: t });

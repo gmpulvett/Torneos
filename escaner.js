@@ -89,7 +89,7 @@
 
     // ----- Primera pantalla: qué es y qué hace falta -----
     function portada(mensaje) {
-      apagar(); montada = false;
+      apagar(); montada = false; A.btnPiezas.hidden = true;
       zona.replaceChildren(...[
         mensaje ? el('p', { class: 'error', role: 'alert', text: mensaje }) : null,
         el('p', { class: 'nota', text: 'Función en fase beta: está en pruebas y puede fallar.' }),
@@ -124,7 +124,8 @@
       video = el('video', { class: 'escVideo', 'aria-hidden': 'true', tabindex: '-1' });
       video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
       try {
-        flujo = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+        // 4:3 (V85): con el móvil en vertical la imagen es más ancha que en 16:9 y llena la pantalla de lado a lado, como un tablero.
+        flujo = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } } });
       } catch (e) {
         if (!vivo) return;
         portada(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'No hay permiso para usar la cámara. Dáselo en los ajustes del navegador y vuelve a intentarlo.'
@@ -156,6 +157,7 @@
     function pantallaDeCamara() {
       if (!montada) { arriba.replaceChildren(video, el('div', { class: 'escLado', 'aria-hidden': 'true' }, mini.caja, lineaJugadas)); zona.replaceChildren(arriba, estado, botones); montada = true; }
       const jugando = seg && seg.fase === 'jugar', buscando = seg && seg.fase !== 'jugar' && seg.guardado;
+      A.btnPiezas.hidden = !jugando; A.btnPiezas.onclick = () => A.verPiezas(nodo.fen);   // V85
       medir(); arriba.className = 'escArriba ' + (jugando ? 'juega' : 'coloca');   // solo cambia el tamaño: el vídeo no se mueve de sitio
       const b = (id, texto, accion, clase, dicho) => el('button', { type: 'button', id, class: clase || null, text: texto, 'aria-label': dicho || null, onclick: accion });
       botones.replaceChildren(...(jugando ? [
@@ -328,7 +330,7 @@
         el('option', { value: '0-1', text: 'Ganan las negras' }), el('option', { value: '1/2-1/2', text: 'Tablas' }));
       const fin = new N.Chess(N.finalDeLinea(arbol.raiz).fen);
       if (fin.isCheckmate()) res.value = fin.turn() === 'w' ? '0-1' : '1-0'; else if (fin.isStalemate() || fin.isInsufficientMaterial()) res.value = '1/2-1/2';
-      A.titulo('Datos de la partida');
+      A.titulo('Datos de la partida'); A.btnPiezas.hidden = true;
       zona.replaceChildren(
         el('p', { text: 'Partida apuntada. Escribe los datos que quieras; todos se pueden dejar en blanco.' }),
         el('form', { class: 'columna', onsubmit: (ev) => { ev.preventDefault(); abrirPartida(); } },
@@ -360,10 +362,12 @@
     }
 
     // ----- Arranque y salida -----
+    // Siempre en claro, tenga la persona el fondo que tenga (Daniel, 23/12/2026). Al salir vuelve el suyo.
+    A.fondoClaro(true);
     A.poner(zona);
     portada();
     return function salir() {
-      vivo = false;
+      vivo = false; A.fondoClaro(false);
       if (!terminada && arbol.raiz.hijos.length && guardarBorrador()) A.decir('La partida escaneada queda en el Portapapeles.', { espera: 900 });
       apagar(); document.removeEventListener('visibilitychange', alVolver);
     };

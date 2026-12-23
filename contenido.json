@@ -1,6 +1,16 @@
 {
   "novedades": [
     {
+      "titulo": "El botón Piezas, en todos los tableros",
+      "fecha": "2026-12-23",
+      "texto": "El botón Piezas, arriba, a la derecha de «Leer posición», está ahora también en los problemas, al colocar las piezas, en los dictados y en el escáner. Abre la lista de las piezas para recorrerla deslizando, una a una. En los dictados, mientras la lista está abierta no se escucha; al cerrarla, el dictado sigue."
+    },
+    {
+      "titulo": "Escáner: cámara más grande y fondo claro",
+      "fecha": "2026-12-23",
+      "texto": "Al escanear una partida, la imagen de la cámara ocupa casi todo el ancho de la pantalla, como un tablero, y esa pantalla sale siempre con el fondo claro. Al salir, vuelve el fondo que tengas elegido."
+    },
+    {
       "titulo": "Mejor en horizontal y en Android",
       "fecha": "2026-12-22",
       "texto": "Con el teléfono o la tableta en horizontal, el tablero es más grande y los botones quedan a mano, en las partidas, los problemas, el dictado y al colocar las piezas. Volver, el menú y Cerrar están siempre a la vista. En Android, las barras del teléfono ya no tapan los botones, y el tablero y las piezas conservan sus colores en todos los navegadores."
@@ -319,7 +329,7 @@
       "titulo": "Saber cómo está la partida",
       "texto": [
         "Leer posición: botón de arriba a la derecha, con forma de altavoz. Dice dónde está cada pieza, primero las blancas y después las negras, y a quién le toca jugar.",
-        "Piezas: botón justo a la derecha de Leer posición. Abre una lista para recorrerla deslizando: arriba a quién le toca, después una pieza por línea y, al final, una línea con el resumen.",
+        "Piezas: botón justo a la derecha de Leer posición. Abre una lista para recorrerla deslizando: arriba a quién le toca, después una pieza por línea y, al final, una línea con el resumen. Está en todos los tableros: partidas, problemas, colocar las piezas, dictados y escáner.",
         "Ese resumen dice el material que tiene de más cada bando («Blancas, un peón de más», «Negras, calidad de ventaja», «Blancas, dama a cambio de dos torres»), la pareja de alfiles, los alfiles de distinto color y los peones pasados. Si no hay nada que destacar, dice «Material igualado».",
         "Encima del tablero están los dos jugadores: las blancas a la izquierda y las negras a la derecha. Se dice el nombre, el título, el Elo y el país. Toca dos veces a un jugador para oír solo las piezas de su color.",
         "Debajo de cada jugador está su reloj, con minutos y segundos. Tócalo para oír el tiempo de ese momento.",

@@ -307,6 +307,7 @@
     const cargar = (mapa) => { Object.assign(E, vacioEd(), { mapa: Object.assign({}, mapa) }); pintar(); };
     A.btnLeer.hidden = false;
     A.btnLeer.onclick = () => A.decir(Object.keys(E.mapa).length ? N.describirPosicion(fenDe(), aj.fonetico) : 'El tablero está vacío.');
+    A.btnPiezas.hidden = false; A.btnPiezas.onclick = () => (Object.keys(E.mapa).length ? A.verPiezas(fenDe()) : A.decir('El tablero está vacío.'));
     crearCasillas(); pintarMano(); pintar();
     if (voz) {
       Object.assign(ed, { E, tab, paleta, pintar, pega, fenDe, cabe, ENROQUES, pasos, pasoPuesto, nombreEd, cargar,
