@@ -414,7 +414,7 @@ dialog button, dialog p { overflow-wrap: anywhere; }
 
 /* Carpetas y bases: dibujo a la izquierda, nombre con todo el ancho y el botón de opciones estrecho. */
 .acciones.tres { grid-template-columns: 1fr 1fr; }
-.acciones.tres > :first-child { grid-column: 1 / -1; }
+.acciones.tres > :first-child, .acciones.tres > .ancha { grid-column: 1 / -1; }
 .tarjeta.nodo { grid-template-columns: 30px minmax(0, 1fr); column-gap: 12px; align-items: center; }
 .tarjeta.nodo svg { grid-row: 1 / span 2; width: 28px; height: 28px; fill: none; stroke: #8CB4F0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-tema="claro"] .tarjeta.nodo svg { stroke: #2C62A8; }

@@ -69,9 +69,14 @@
     else { const s = await alm('partidas', 'readwrite'); for (const k of await pet(s.index('base').getAllKeys(id))) s.delete(k); }
     await pet((await alm('nodos', 'readwrite')).delete(id));
   }
-  function elegirArchivos(tipos) {
+  const TIPOS_PGN = '.pgn,.txt,text/plain,application/x-chess-pgn,application/vnd.chess-pgn', TIPOS_ZIP = '.zip,application/zip,application/x-zip-compressed';
+  const HAY_CARPETAS = 'webkitdirectory' in document.createElement('input');
+  /** Abre los archivos del teléfono. ops: tipos (extensiones), uno (solo un archivo), carpeta (elegir una carpeta entera; iPhone desde iOS 18.4). */
+  function elegirArchivos(ops) {
+    const o = ops || {};
     return new Promise((ok) => {
-      const i = el('input', { type: 'file', accept: tipos || '.pgn,.txt,text/plain,application/x-chess-pgn,application/vnd.chess-pgn', multiple: !tipos, hidden: true });
+      const i = el('input', { type: 'file', accept: o.carpeta ? null : o.tipos || TIPOS_PGN, multiple: !o.uno, hidden: true });
+      if (o.carpeta) i.webkitdirectory = true;
       i.addEventListener('change', () => { ok([...i.files]); i.remove(); });
       i.addEventListener('cancel', () => { ok([]); i.remove(); });
       document.body.append(i); i.click();
@@ -462,24 +467,39 @@
    * Devuelve { id, dicho }, null si no se pudo o undefined si no se eligió nada.
    */
   async function recuperarRespaldo(nota) {
-    const si = await A.elegir('Recuperar un respaldo o añadir un ZIP', [{ texto: 'Elegir el archivo', valor: true, clase: 'destacado' }, { texto: 'Cancelar', valor: false }],
-      'Elige un archivo comprimido ZIP: un respaldo de esta aplicación, o uno de Windows o de otro programa con carpetas y archivos PGN. Sus carpetas y bases se añaden en una carpeta nueva, con el mismo orden. Lo que ya tienes no se toca.');
+    const si = await A.elegir('Recuperar un respaldo', [{ texto: 'Elegir el archivo', valor: true, clase: 'destacado' }, { texto: 'Cancelar', valor: false }],
+      'Elige el archivo del respaldo. Sus carpetas y bases se añaden en una carpeta nueva, con el mismo orden. Lo que ya tienes no se toca.');
     if (!si) return undefined;
-    const f = (await elegirArchivos('.zip,application/zip,application/x-zip-compressed'))[0]; if (!f) return undefined;
+    const f = (await elegirArchivos({ tipos: TIPOS_ZIP, uno: true }))[0]; if (!f) return undefined;
+    return anadirZip(f, 0, nota);
+  }
+  function anadirZip(f, padre, nota) {
     nota.textContent = 'Leyendo el archivo…'; A.decir('Leyendo el archivo.');
+    return anadirArbol(() => window.Zip.abrir(f), f.name, padre, nota, 'En ese archivo');
+  }
+  /** Una carpeta entera del teléfono: cada archivo trae su ruta, que empieza por el nombre de la carpeta elegida. */
+  function anadirCarpeta(fs, padre, nota) {
+    nota.textContent = 'Leyendo la carpeta…'; A.decir('Leyendo la carpeta.');
+    return anadirArbol(async () => fs.map((f) => ({ ruta: f.webkitRelativePath.normalize('NFC'), carpeta: false, nota: '', async leer() {
+      try { return new Uint8Array(await f.arrayBuffer()); }
+      catch (e) { const x = new Error('El teléfono no ha podido leer «' + f.name + '». Si está en iCloud, ábrelo antes en Archivos para que se descargue.'); x.zip = true; throw x; }
+    } })), '', padre, nota, 'En esa carpeta');
+  }
+  /** Lo común a un ZIP y a una carpeta. traer: devuelve [{ ruta, carpeta, nota, leer }]. */
+  async function anadirArbol(traer, archivo, padre, nota, donde) {
     let raiz = null;
-    const crearNodo = async (padre, tipo, nombre, extra) => pet((await alm('nodos', 'readwrite')).add(Object.assign({ padre, tipo, nombre, creado: Date.now() }, extra)));
+    const crearNodo = async (dentroDe, tipo, nombre, extra) => pet((await alm('nodos', 'readwrite')).add(Object.assign({ padre: dentroDe, tipo, nombre, creado: Date.now() }, extra)));
     try {
       const basura = (r) => /(^|\/)(__MACOSX|\.[^/]*)(\/|$)/.test(r) || r.split('/').includes('..');
-      const todo = (await window.Zip.abrir(f)).filter((e) => !basura(e.ruta)), pgns = todo.filter((e) => !e.carpeta && /\.pgn$/i.test(e.ruta));
+      const todo = (await traer()).filter((e) => !basura(e.ruta)), pgns = todo.filter((e) => !e.carpeta && /\.pgn$/i.test(e.ruta));
       const otros = todo.filter((e) => !e.carpeta).length - pgns.length;
-      if (!pgns.length) { nota.textContent = 'En ese archivo no hay ninguna base PGN. No se ha añadido nada.'; return null; }
-      const notas = new Map(todo.filter((e) => e.carpeta && e.nota).map((e) => [e.ruta, e.nota])), propio = /^Respaldo Ajedrez en vivo/.test(f.name);
+      if (!pgns.length) { nota.textContent = donde + ' no hay ningún PGN. No se ha añadido nada.'; return null; }
+      const notas = new Map(todo.filter((e) => e.carpeta && e.nota).map((e) => [e.ruta, e.nota])), propio = /^Respaldo Ajedrez en vivo/.test(archivo);
       // Si todo el ZIP está dentro de una sola carpeta, esa es la carpeta nueva; si no, lleva el nombre del archivo.
       const primeras = new Set(todo.map((e) => e.ruta.split('/')[0])), sola = !propio && primeras.size === 1 && todo.every((e) => e.ruta.includes('/')) ? [...primeras][0] + '/' : '';
-      const ya = new Set((await hijosDe(0)).map((n) => n.nombre)), bueno = sola ? notas.get(sola) || sola.slice(0, -1) : propio ? f.name.replace(/\.zip$/i, '').replace(' Ajedrez en vivo', '') : f.name.replace(/\.zip$/i, '');
+      const ya = new Set((await hijosDe(padre)).map((n) => n.nombre)), bueno = sola ? notas.get(sola) || sola.slice(0, -1) : propio ? archivo.replace(/\.zip$/i, '').replace(' Ajedrez en vivo', '') : archivo.replace(/\.zip$/i, '');
       let nombre = bueno; for (let k = 2; ya.has(nombre); k++) nombre = bueno + ' ' + k;
-      raiz = await crearNodo(0, 'carpeta', nombre);
+      raiz = await crearNodo(padre, 'carpeta', nombre);
       const hechas = new Map([[sola, raiz]]);
       const carpeta = async (ruta) => {
         if (hechas.has(ruta)) return hechas.get(ruta);
@@ -497,7 +517,7 @@
       return { id: raiz, dicho: 'Añadidas ' + plural(bases, 'base', 'bases') + ' con ' + plural(total, 'partida', 'partidas') + ', en la carpeta ' + dichoDe(nombre) + '.' + (otros ? ' ' + plural(otros, 'archivo que no es PGN se ha dejado fuera.', 'archivos que no son PGN se han dejado fuera.') : '') };
     } catch (e) {
       if (raiz) await borrarNodo(raiz).catch(() => {});
-      nota.textContent = (e && e.zip ? e.message : 'No se pudo añadir: no queda sitio en el dispositivo.') + ' No se ha añadido nada.'; return null;
+      nota.textContent = (e && e.zip ? e.message : e && e.name === 'QuotaExceededError' ? 'No se pudo añadir: no queda sitio en el dispositivo.' : 'No se pudo añadir: el teléfono no ha podido leer el archivo o no queda sitio.') + ' No se ha añadido nada.'; return null;
     }
   }
 
@@ -540,14 +560,30 @@
     const lista = el('ul', { class: 'lista' }), nota = el('p', { class: 'nota', role: 'status' });
     const enfocar = (nid) => { const b = lista.querySelector('[data-nodo="' + nid + '"]'); if (b) b.focus(); };
     async function crear(tipo) {
-      const nombre = await A.pedirTexto(tipo === 'carpeta' ? 'Nueva carpeta' : 'Nueva base de datos vacía', 'Nombre', '');
+      const nombre = await A.pedirTexto(tipo === 'carpeta' ? 'Nueva carpeta' : 'Nueva base de datos', 'Nombre', '');
       if (!nombre) return;
       const nuevo = await pet((await alm('nodos', 'readwrite')).add({ padre: id, tipo, nombre, creado: Date.now() }));
       await pintar(); enfocar(nuevo); A.decir((tipo === 'carpeta' ? 'Carpeta creada: ' : 'Base de datos creada: ') + dichoDe(nombre) + '.');
     }
     /** Cada archivo PGN elegido entra como una base de datos, con el nombre del archivo, en la carpeta en la que se está. */
     async function anadirPGN(en) {
-      const fs = await elegirArchivos(); if (!fs.length) return;
+      await meter(await elegirArchivos({ tipos: TIPOS_PGN + ',' + TIPOS_ZIP }), en);
+    }
+    /** Una carpeta entera, con las que tenga dentro. Los teléfonos que no saben elegir carpetas abren la elección normal: entonces son archivos sueltos. */
+    async function anadirUnaCarpeta() {
+      const fs = await elegirArchivos({ carpeta: true }); if (!fs.length) return;
+      if (!fs.every((f) => f.webkitRelativePath)) { await meter(fs); return; }
+      await contarArbol(await anadirCarpeta(fs, id, nota));
+    }
+    /** Tras añadir un ZIP o una carpeta (o no poder): se pinta la lista y se dice. */
+    async function contarArbol(c) {
+      const motivo = nota.textContent; if (!sigue()) return; await pintar();
+      if (c) { enfocar(c.id); A.decir(c.dicho); } else if (c === null) { nota.textContent = motivo; A.decir(motivo); }
+    }
+    async function meter(todos, en) {
+      const esZip = (f) => /\.zip$/i.test(f.name), fs = todos.filter((f) => !esZip(f));
+      for (const f of todos.filter(esZip)) await contarArbol(await anadirZip(f, en != null ? en : id, nota));
+      if (!fs.length) return;
       // Con los archivos ya elegidos se dice dónde van: aquí mismo (lo primero de la lista) o en otra carpeta, recorriéndolas; también se puede crear una por el camino.
       const destino = en != null ? en : await elegirCarpeta(fs.length === 1 ? 'Guardar «' + fs[0].name.replace(/\.(pgn|txt)$/i, '') + '»' : 'Guardar ' + fs.length + ' bases de datos', id, null, 'Guardar aquí', true);
       if (destino == null) { await pintar(); A.decir('No se ha añadido nada.'); return; }
@@ -610,15 +646,15 @@
       const que = await A.elegir('Más opciones', [{ texto: 'Buscar en todas mis bases', valor: 'buscar' }, { texto: 'Respaldo de mis bases', valor: 'respaldo' }]);
       if (que === 'buscar') { A.ir('busca'); return; }
       if (que !== 'respaldo') return;
-      const r = await A.elegir('Respaldo de mis bases', [{ texto: 'Crear un respaldo', valor: 'crear' }, { texto: 'Recuperar un respaldo o añadir un ZIP', valor: 'recuperar' }]);
+      const r = await A.elegir('Respaldo de mis bases', [{ texto: 'Crear un respaldo', valor: 'crear' }, { texto: 'Recuperar un respaldo', valor: 'recuperar' }]);
       if (r === 'crear') await crearRespaldo(nota);
-      else if (r === 'recuperar') { const c = await recuperarRespaldo(nota), motivo = nota.textContent; if (!sigue()) return; await pintar(); if (c) { enfocar(c.id); A.decir(c.dicho); } else if (c === null) { nota.textContent = motivo; A.decir(motivo); } }
+      else if (r === 'recuperar') await contarArbol(await recuperarRespaldo(nota));
     }
     async function pintar() {
       const hs = (await hijosDe(id)).sort(porNombre);
       const dentro = await Promise.all(hs.map((n) => (n.tipo === 'carpeta' ? cuantosHijos(n.id) : cuantasPartidas(n.id))));
       if (!sigue()) return;
-      nota.textContent = hs.length ? '' : 'Aquí no hay nada todavía. Pulsa «Añadir un PGN de tus archivos» para traer una base de datos, o crea una carpeta para ordenarlas.';
+      nota.textContent = hs.length ? '' : 'Aquí no hay nada todavía. Añade tus archivos PGN' + (HAY_CARPETAS ? ' o una carpeta entera de tu teléfono' : '') + ', o crea una base de datos nueva.';
       lista.replaceChildren(...hs.map((n, i) => {
         const esCarpeta = n.tipo === 'carpeta', k = dentro[i];
         const cuenta = esCarpeta ? plural(k, 'elemento', 'elementos') : plural(k, 'partida', 'partidas');
@@ -634,9 +670,10 @@
     }
     await pintar(); if (!sigue()) return;
     A.poner(el('div', { class: 'acciones tres' },
-      el('button', { type: 'button', class: 'destacado', text: 'Añadir un PGN de tus archivos', onclick: () => anadirPGN() }),
+      el('button', { type: 'button', class: 'destacado', text: 'Añadir archivos PGN o ZIP', onclick: () => anadirPGN() }),
+      HAY_CARPETAS ? el('button', { type: 'button', class: 'ancha', text: 'Añadir una carpeta entera', onclick: anadirUnaCarpeta }) : null,
       el('button', { type: 'button', text: 'Nueva carpeta', onclick: () => crear('carpeta') }),
-      el('button', { type: 'button', text: 'Nueva base de datos vacía', onclick: () => crear('base') })),
+      el('button', { type: 'button', text: 'Nueva base de datos', onclick: () => crear('base') })),
     nota, lista, id ? null : el('button', { type: 'button', id: 'masOpciones', text: 'Más opciones', onclick: masOpciones }));
     if (alVolver && ultimoNodo[id]) A.foco = lista.querySelector('[data-nodo="' + ultimoNodo[id] + '"]');
   };

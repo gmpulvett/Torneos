@@ -20,7 +20,7 @@ const partir = (t) => { t = t.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'); co
   // 1. Importar dos archivos a la vez (UTF-8 con BOM y saltos de Windows; Windows-1252)
   await p.goto('http://localhost:8123/#/bases'); await z(1200);
   let t0 = Date.now();
-  { const [fc] = await Promise.all([p.waitForEvent('filechooser'), pulsa('Añadir un PGN de tus archivos')]); await fc.setFiles([path.join(D, 'grande_utf8.pgn'), path.join(D, 'windows 1252.pgn')]); await z(800); await pulsa('Guardar aquí'); await z(2500); }
+  { const [fc] = await Promise.all([p.waitForEvent('filechooser'), pulsa('Añadir archivos PGN o ZIP')]); await fc.setFiles([path.join(D, 'grande_utf8.pgn'), path.join(D, 'windows 1252.pgn')]); await z(800); await pulsa('Guardar aquí'); await z(2500); }
   let d = await dichos(); ok(d.some((x) => /Añadidas 2 bases de datos, con 303 partidas en total/.test(x)), 'Importar dos PGN a la vez: 2 bases, 303 partidas', d);
   let x = await bd(); let g = deBase(x, 'grande_utf8'), w = deBase(x, 'windows 1252');
   ok(g && g.length === 302 && g.every((q, i) => q.pgn === origen[i]), 'La base guarda las 302 partidas tal cual, en su orden (tildes, variantes, flechas, jugadas nulas)');
@@ -101,6 +101,28 @@ const partir = (t) => { t = t.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'); co
     const [fc] = await Promise.all([p.waitForEvent('filechooser'), (async () => { await pulsa('Más opciones'); await pulsa('Respaldo de mis bases'); await pulsa('Recuperar un respaldo'); await pulsa('Elegir el archivo'); })()]); await fc.setFiles(path.join(D, malo)); await z(2500);
     d = await dichos(); const n1 = (await bd()).nodos.length; ok(n1 === n0 && d.some((q) => /No se ha añadido nada/.test(q)), que + ': se dice y no se añade nada', d);
   }
+  // 9b. (V92) ZIP por el botón principal, ZIP vacío, carpeta entera (también dentro de otra carpeta) y carpeta sin PGN
+  await p.goto('http://localhost:8123/#/bases'); await z(1200); await dichos();
+  // El iPhone simulado no acepta carpetas de Playwright: se le dan los mismos archivos ya leídos, con su ruta escrita como la escribe Apple (NFD).
+  const hojas = (c, r) => fs.readdirSync(c, { withFileTypes: true }).flatMap((q) => (q.isDirectory() ? hojas(path.join(c, q.name), r + q.name + '/') : [{ ruta: (r + q.name).normalize('NFD'), b: fs.readFileSync(path.join(c, q.name)).toString('base64') }]));
+  if (modo === 'iphone') await p.evaluate(() => { const de = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (!this.webkitdirectory) return de.call(this); window.entrada = this; }; });
+  const mete = async (boton, que) => {
+    if (modo === 'iphone' && fs.statSync([].concat(que)[0]).isDirectory()) {
+      await pulsa(boton); await p.evaluate((l) => { const fs2 = l.map((q) => { const f = new File([Uint8Array.from(atob(q.b), (c) => c.charCodeAt(0))], q.ruta.split('/').pop()); Object.defineProperty(f, 'webkitRelativePath', { value: q.ruta }); return f; }); Object.defineProperty(window.entrada, 'files', { value: fs2 }); window.entrada.dispatchEvent(new Event('change')); }, hojas(que, path.basename(que) + '/'));
+      await z(3500); return dichos();
+    } const [fc] = await Promise.all([p.waitForEvent('filechooser'), pulsa(boton)]); await fc.setFiles(que); await z(3500); return dichos(); };
+  fs.writeFileSync(path.join(SAL, 'vacio.zip'), ''); const carp = path.join(SAL, 'Biblioteca adaptada'), sub = path.join(carp, 'Española'); fs.mkdirSync(sub, { recursive: true });
+  fs.copyFileSync(path.join(D, 'grande_utf8.pgn'), path.join(sub, 'grande.pgn')); fs.copyFileSync(path.join(D, 'windows 1252.pgn'), path.join(carp, 'uno.pgn')); fs.writeFileSync(path.join(carp, 'nota.docx'), 'x'); fs.writeFileSync(path.join(carp, '.DS_Store'), 'x');
+  d = await mete('Añadir archivos PGN o ZIP', path.join(D, 'de_windows.zip')); ok(d.some((q) => /Añadidas 3 bases con 304 partidas, en la carpeta Mis libros 2/.test(q)), 'ZIP por el botón principal', d);
+  let m0 = (await bd()).nodos.length; d = await mete('Añadir archivos PGN o ZIP', path.join(SAL, 'vacio.zip')); ok((await bd()).nodos.length === m0 && d.some((q) => /está vacío.*No se ha añadido nada/.test(q)), 'ZIP de 0 KB: se dice que está vacío', d);
+  d = await mete('Añadir una carpeta entera', carp); ok(d.some((q) => /Añadidas 2 bases con 303 partidas, en la carpeta Biblioteca adaptada\. 1 archivo que no es PGN/.test(q)), 'Carpeta entera', d);
+  x = await bd(); const bib = x.nodos.find((n) => n.nombre === 'Biblioteca adaptada'), es2 = x.nodos.find((n) => n.nombre === 'Española' && n.tipo === 'carpeta' && n.padre === bib.id), gr = es2 && x.nodos.find((n) => n.padre === es2.id);
+  const pg = gr ? x.partidas.filter((q) => q.base === gr.id).sort((u, v) => u.orden - v.orden) : []; ok(bib.padre === 0 && pg.length === 302 && pg.every((q, i) => q.pgn === origen[i]), 'La carpeta conserva sus carpetas y sus partidas, idénticas');
+  await pulsa('Carpeta, Biblioteca adaptada'); await z(800); d = await mete('Añadir una carpeta entera', sub); x = await bd(); ok(x.nodos.some((n) => n.nombre === 'Española 2' && n.padre === bib.id), 'Dentro de una carpeta, entra en esa carpeta (sin pisar la que ya hay)', d);
+  const sin = path.join(SAL, 'sin'); fs.mkdirSync(sin); fs.writeFileSync(path.join(sin, 'a.docx'), 'x'); m0 = x.nodos.length; d = await mete('Añadir una carpeta entera', sin); ok((await bd()).nodos.length === m0 && d.some((q) => /En esa carpeta no hay ningún PGN/.test(q)), 'Carpeta sin PGN: se dice', d);
+  await p.goto('http://localhost:8123/#/ayuda'); await z(700); await p.evaluate(() => new Promise((r) => { const q = indexedDB.open('torneos-bases'); q.onsuccess = r; }));
+  await p.goto('http://localhost:8123/#/bases'); await z(1000); await p.screenshot({ path: path.join(SAL, 'bases.png') });
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#vista button')].some((b) => b.textContent === 'Nueva base de datos')), 'Botón «Nueva base de datos», sin desbordar');
   // 10. Borrar pide confirmación
   await p.goto('http://localhost:8123/#/bases'); await z(1200); const n0 = (await bd()).partidas.length;
   await pulsa('Opciones de grande utf8'); await pulsa('Borrar la base de datos'); await z(300); await pulsa('Cancelar'); await z(500);

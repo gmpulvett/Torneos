@@ -13,7 +13,7 @@ const { chromium, devices } = require('playwright'); const M = require('./mock.j
   fs.writeFileSync(path.join(D, 'libro_largo.pgn'), '[Event "Libro largo"]\n[White "Capítulo único"]\n[Result "*"]\n\n' + mov.split('[Event "sigue"]')[0].trim() + '\n');
   await p.goto('http://localhost:8123/#/bases'); await z(1200);
   const pulsa = async (t, d) => p.evaluate(([t, d]) => { const caja = d ? document.querySelector(d) : (document.querySelector('dialog[open]#dlg') || document.body); const b = [...caja.querySelectorAll('button, a[href]')].find((x) => x.getClientRects().length && ((x.getAttribute('aria-label') || '') + ' ' + (x.textContent || '')).includes(t)); if (!b) return false; b.focus(); b.click(); return true; }, [t, d || '']);
-  const [fc] = await Promise.all([p.waitForEvent('filechooser'), pulsa('Añadir un PGN de tus archivos')]); await fc.setFiles([path.join(D, 'tres_mil.pgn'), path.join(D, 'libro_largo.pgn')]); await z(900);
+  const [fc] = await Promise.all([p.waitForEvent('filechooser'), pulsa('Añadir archivos PGN o ZIP')]); await fc.setFiles([path.join(D, 'tres_mil.pgn'), path.join(D, 'libro_largo.pgn')]); await z(900);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
   const medir = async (que, hacer, lista) => { const t0 = Date.now(); await hacer(); await p.waitForFunction(lista, null, { timeout: 60000, polling: 20 }); const ms = Date.now() - t0; console.log(String(ms).padStart(6) + ' ms  ' + que); await z(900); return ms; };
   await medir('importar 3020 partidas y un libro (dos archivos)', () => pulsa('Guardar aquí'), () => /Base de datos, tres mil/.test(document.querySelector('#vista').textContent + [...document.querySelectorAll('#vista [aria-label]')].map((x) => x.getAttribute('aria-label')).join(' ')));

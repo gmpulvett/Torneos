@@ -88,7 +88,7 @@ const modo = process.argv[2] || 'iphone';
   await p.click('#bPartidaSig'); await z(1500); await foto('PARTIDA, tras «Partida siguiente»');
   // ---------- Mis bases ----------
   await ir('bases'); await foto('MIS BASES, vacío');
-  const [fc] = await Promise.all([p.waitForEvent('filechooser'), pulsa('Añadir un PGN de tus archivos')]); await fc.setFiles(path.join(__dirname, 'libro.pgn')); await z(900);
+  const [fc] = await Promise.all([p.waitForEvent('filechooser'), pulsa('Añadir archivos PGN o ZIP')]); await fc.setFiles(path.join(__dirname, 'libro.pgn')); await z(900);
   await foto('VENTANA Guardar la base (elegir carpeta)'); await pulsa('Guardar aquí'); await z(1500); await foto('MIS BASES, con una base');
   await pulsa('Nueva carpeta'); await foto('VENTANA Nueva carpeta'); await p.fill('#campoTexto', 'Mis aperturas'); await pulsa('Guardar'); await z(800); await foto('MIS BASES, con carpeta');
   await pulsa('Opciones de libro'); await foto('VENTANA Opciones de la base (nodo)'); await cerrar();

@@ -74,6 +74,7 @@
 
   /** Lee el índice de un ZIP. Devuelve [{ ruta, carpeta, nota, leer() -> Uint8Array }]. */
   async function abrir(archivo) {
+    if (!archivo.size) throw error('Ese archivo está vacío: el teléfono no llegó a comprimirlo.');
     const b = new Uint8Array(await archivo.arrayBuffer()), v = new DataView(b.buffer, b.byteOffset, b.byteLength);
     let f = b.length - 22; while (f >= 0 && f > b.length - 65600 && v.getUint32(f, true) !== 0x06054b50) f--;
     if (f < 0 || b.length < 22 || v.getUint32(f, true) !== 0x06054b50) throw error('Ese archivo no es un ZIP, o está dañado.');

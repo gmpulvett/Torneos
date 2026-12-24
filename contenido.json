@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "titulo": "Añadir una carpeta entera",
+      "fecha": "2026-12-24",
+      "texto": "En Mis bases de datos ya se puede añadir una carpeta entera de tu teléfono, con todo lo que lleva dentro, sin comprimirla. Y el botón de añadir archivos admite también archivos ZIP."
+    },
+    {
       "titulo": "Ajedrez en vivo ya está aquí",
       "fecha": "2026-12-24",
       "texto": "Hoy sale Ajedrez en vivo. Sirve para seguir torneos en directo, repasar las partidas jugada a jugada, guardar las tuyas, resolver problemas y jugar con un reloj de ajedrez, todo con VoiceOver o con TalkBack. Si es la primera vez que la abres, entra en la Ayuda y empieza por «Para empezar». En esta pantalla se irá contando lo nuevo que llegue."
@@ -145,8 +150,9 @@
       "titulo": "Mis bases de datos",
       "texto": [
         "Aquí guardas tus partidas y tus libros en PGN. Funciona como las carpetas del teléfono: carpetas dentro de carpetas, sin límite.",
-        "«Añadir un PGN de tus archivos» abre los archivos del teléfono. Puedes elegir uno o varios. Cada archivo se convierte en una base de datos. Después eliges la carpeta: «Guardar aquí» los deja en la que estás.",
-        "«Nueva carpeta» y «Nueva base de datos vacía» crean una carpeta o una base. Las carpetas salen primero y todo va por orden de nombre.",
+        "«Añadir archivos PGN o ZIP» abre los archivos del teléfono. Puedes elegir uno o varios. Cada PGN se convierte en una base de datos. Después eliges la carpeta: «Guardar aquí» los deja en la que estás. Un ZIP es un archivo comprimido: se añade como una carpeta, con todo lo que lleva dentro.",
+        "«Añadir una carpeta entera» trae de una vez una carpeta de tu teléfono, con las carpetas y los PGN que tenga dentro. No hace falta comprimirla. En iPhone, entra en la carpeta y pulsa «Abrir». Si tu teléfono no deja elegir carpetas, elige los archivos.",
+        "«Nueva carpeta» crea una carpeta para ordenar tus bases. «Nueva base de datos» crea una base sin partidas, para ir guardando las tuyas. Las carpetas salen primero y todo va por orden de nombre.",
         "Cada carpeta y cada base tiene su botón Opciones: cambiar el nombre, moverla a otra carpeta o borrarla.",
         "Al abrir una base sale la lista de sus partidas. Arriba hay un buscador: escribe un jugador, un torneo, una apertura o un código ECO, como B90.",
         "«Opciones de la base» sirve para ordenar de la más reciente a la más antigua, ver la lista por jugadores, torneos, aperturas, años o comentaristas, crear una partida nueva, añadir partidas y compartir la base.",
@@ -158,7 +164,7 @@
       "texto": [
         "Tus bases están solo en este teléfono. Si borras la aplicación o cambias de teléfono, se pierden. Por eso conviene hacer un respaldo, que es una copia de seguridad.",
         "En Mis bases de datos, al final, pulsa «Más opciones», «Respaldo de mis bases» y «Crear un respaldo». Se crea un archivo comprimido con todas tus carpetas y bases. En iPhone, elige después «Guardar en Archivos».",
-        "«Recuperar un respaldo o añadir un ZIP» hace lo contrario: lo añade en una carpeta nueva, sin borrar nada de lo que ya tienes. Sirve también un archivo ZIP con PGN hecho en el ordenador o en otra aplicación."
+        "«Recuperar un respaldo» hace lo contrario: lo añade en una carpeta nueva, sin borrar nada de lo que ya tienes."
       ]
     },
     {

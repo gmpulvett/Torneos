@@ -70,7 +70,7 @@ const EVITAR = /^(Borrar|Eliminar|Activar la cámara|Empezar a dictar|Compartir|
   await pag.evaluate(() => document.querySelector('#menu').close());
   // Una base con una partida guardada, para ver sus menús
   await pag.goto('http://localhost:8123/#/bases'); await z(1200);
-  await pag.locator('#vista button', { hasText: 'Nueva base de datos vacía' }).first().click(); await z(500);
+  await pag.locator('#vista button', { hasText: 'Nueva base de datos' }).first().click(); await z(500);
   await pag.fill('#campoTexto', 'Prueba de menus'); await pag.locator('#dlg button[type=submit]').click(); await z(1200);
   const rutaBase = pag.url().split('#/')[1]; console.log('(base creada: ' + rutaBase + ')');
   for (const r of ['', 'bases', rutaBase, 'tablero', 'editor/0', 'dictar', 'escaner', 'portapapeles', 'tiempo', 'reloj', 'crono', 'ajustes', 'ayuda', 'acerca', 'novedades', 'busca']) await pantalla(r);

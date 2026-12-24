@@ -973,3 +973,10 @@ V91 (24/12/2026, 09:20; Daniel: «no le des a la gente la posibilidad de quitar 
 - Novedades: una sola entrada, la del lanzamiento. Las 50 anteriores (15 a 24/12) contaban cambios de las pruebas, muchos ya deshechos (colores, «Direct Chess», informes); están en el historial de git (commit 0b4e028).
 - Ayuda: el reloj se toca dos veces para oír el tiempo exacto; «Si algo va mal» con cuatro casos más (sin internet, piezas sin sonido, volumen en iPhone, jugadas en Android).
 
+
+V92 (24/12/2026, 20:00; Daniel, con capturas: no pudo añadir ni un ZIP ni su carpeta de iCloud, y «Nueva base de datos vacía» no se entiende).
+- Mis bases de datos: «Añadir archivos PGN o ZIP» (antes solo PGN: el selector dejaba los ZIP en gris) y «Añadir una carpeta entera» (input webkitdirectory; iPhone desde iOS 18.4). Si el teléfono no sabe elegir
+  carpetas y da archivos sueltos (sin webkitRelativePath), siguen el camino normal. ZIP y carpeta comparten anadirArbol y entran en la carpeta en la que se está.
+- «Nueva base de datos», sin «vacía». Respaldo: «Recuperar un respaldo» (el ZIP suelto va ya por el botón principal; sigue valiendo ahí cualquier ZIP).
+- ZIP de 0 bytes (el de Daniel: el iPhone no llegó a comprimir la carpeta de iCloud): se dice. Fallo al leer un archivo: ya no se dice siempre «no queda sitio».
+- SIN COMPROBAR: elegir una carpeta en un iPhone real, y con archivos de iCloud sin descargar.
