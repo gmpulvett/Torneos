@@ -32,6 +32,9 @@ const copia = (g) => JSON.parse(JSON.stringify(g));
   const real = (g, c, t) => { const par = c === 'w' ? 0 : 1; let k = null; for (let i = g.sans.length - 1; i >= 0; i--) if (i % 2 === par && g.tiempos[i] != null) { k = g.tiempos[i]; break; } return k - ((t || Date.now()) - g.movidaEn) / 1000; };
   const cerca = (l, c, g, menos, mas) => { const r = real(g, c, l.t), v = seg(l[c]); return v != null && v >= Math.floor(r - menos) && v <= Math.floor(r + mas); };
   const dif = (l, c, g) => Math.round((seg(l[c]) - real(g, c, l.t)) * 10) / 10;
+  // Cuántos segundos va el nombre del reloj por detrás de lo que se ve (el reloj baja: el nombre, si va atrasado, dice más tiempo).
+  const segDicho = (t) => { let s = 0; for (const [, n, u] of String(t || '').matchAll(/(\d+) (hora|minuto|segundo)/g)) s += +n * (u === 'hora' ? 3600 : u === 'minuto' ? 60 : 1); return s; };
+  const atraso = (l, c) => (l[c] == null ? 0 : segDicho(l[c + 'Dicho']) - seg(l[c]));
   const dichoBien = (l) => ['w', 'b'].every((c) => { if (l[c] == null) return true; const s = seg(l[c]), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, p = []; if (h) p.push(h + (h === 1 ? ' hora' : ' horas')); if (m) p.push(m + (m === 1 ? ' minuto' : ' minutos')); if (x || !p.length) p.push(x + (x === 1 ? ' segundo' : ' segundos')); return l[c + 'Dicho'] === (c === 'w' ? 'Blancas: ' : 'Negras: ') + p.join(' '); });
   const empezar = (hace) => { E.limite = false; E.cortar = false; E.flujo = false; E.fichaDe = null; E.pgnDe = null; E.cachePgn = 2000; E.cacheFicha = 1000; E.guardados = {}; E.fichas = {};
     G.sans = ['e4', 'e5', 'Nf3']; G.tiempos = [300, 290, 280]; G.res = '*'; G.movidaEn = Date.now() - hace; G.centesimas = 0;
@@ -44,7 +47,9 @@ const copia = (g) => JSON.parse(JSON.stringify(g));
   empezar(12000); let p = await pagina(); await abrir(p); await p.z(300);
   let l = await p.leer(); ok(l.corre === 'b' && l.w === '4:40' && cerca(l, 'b', G, 1.2, 1.2), 'Al abrir: corre el reloj del que piensa, con lo que ya lleva pensando', [l.w, l.b, 'diferencia ' + dif(l, 'b', G) + ' s']);
   let v = await p.vigila(4200, 'b'); ok(v.baja >= 3 && v.baja <= 5 && v.maxParado < 1300 && !v.salto && !v.sube, 'Baja de segundo en segundo, sin pararse y sin saltos', { baja: v.baja, maxParado: v.maxParado, salto: v.salto });
-  ok(v.vs.every(dichoBien), 'El lector dice lo mismo que se ve, al segundo');
+  // V89: el nombre del reloj (lo que dice el lector) no cambia cada segundo. Se pone al día cuando llega el lector, mientras está encima y, en calma, cada 3 s como mucho.
+  { const ns = new Set(v.vs.map((x) => x.bDicho)); ok(ns.size >= 1 && ns.size <= 3, 'En calma, el nombre del reloj cambia como mucho cada 3 s (antes, cada segundo)', [...ns]); }
+  ok(v.vs.every((x) => atraso(x, 'b') >= 0 && atraso(x, 'b') <= 4), 'Y nunca va más de 4 s por detrás de lo que se ve', v.vs.map((x) => atraso(x, 'b')));
   jugar(G, 'Nc6', 275); let t = await p.hastaQueCorra('w'); await p.z(1900); l = await p.leer();
   ok(t >= 0 && l.b === '4:35' && cerca(l, 'w', G, 1.2, 1.2), 'Llega una jugada: el que ha movido se queda con su tiempo y corre el otro, al segundo de Lichess', [l.w, l.b, 'llegó en ' + t + ' ms', 'diferencia ' + dif(l, 'w', G) + ' s']);
   v = await p.vigila(3200, 'w'); ok(v.baja >= 2 && v.maxParado < 1300 && v.salto <= 1 && !v.sube && v.otro.join() === '4:35', 'Sigue bajando de segundo en segundo', { baja: v.baja, maxParado: v.maxParado, salto: v.salto, otro: v.otro });
@@ -72,11 +77,20 @@ const copia = (g) => JSON.parse(JSON.stringify(g));
   await p.evaluate(() => { const b = document.querySelector('.resumen'); b.focus(); b.click(); }); await p.z(300);
   v = await p.vigila(3300, 'w'); const nombres = [...new Set(v.vs.map((x) => x.wDicho))];
   ok(v.baja >= 2 && v.maxParado < 1300, 'Tras pulsar Resumen, el tiempo a la vista sigue corriendo', { baja: v.baja, maxParado: v.maxParado });
-  ok(nombres.length >= 3 && v.vs.every(dichoBien), 'Y el reloj dice el tiempo del instante mientras se lee el resumen', nombres);
   const mudo = await p.evaluate(() => document.querySelector('.resumen').getAttribute('aria-label')); ok(mudo !== 'Resumen', 'El botón Resumen sigue sin nombre mientras se lee, como antes', mudo);
+  ok(nombres.length <= 2, 'Mientras se lee el resumen, el nombre del reloj no cambia sin parar (V89)', nombres);
+  await p.evaluate(() => document.querySelector('.jug.blancas .quien').focus()); l = await p.leer(); ok(dichoBien(l), 'Y al ir al jugador o al reloj después de Resumen, dice el tiempo del instante', [l.w, l.wDicho]);
+  await p.evaluate(() => document.querySelector('.resumen').focus());
   await p.evaluate(() => document.querySelector('.jug.blancas .reloj').focus()); v = await p.vigila(2300, 'w');
   ok(v.vs.every(dichoBien) && v.baja >= 1, 'Con el lector encima del reloj, sigue al segundo', [v.ultimo.w, v.ultimo.wDicho]);
   const nombre = await p.evaluate(() => document.querySelector('.resumen').getAttribute('aria-label')); ok(nombre === 'Resumen', 'Y el botón Resumen recupera su nombre al irse el lector', nombre);
+  // Pasando jugadas (un toque por segundo), el nombre de los relojes no se toca ni una vez.
+  { const cuenta = await p.evaluate(async () => { let n = 0; const o = new MutationObserver((ms) => { n += ms.length; }); for (const b of document.querySelectorAll('.reloj')) o.observe(b, { attributes: true, attributeFilter: ['aria-label'] });
+      const pulsa = (t) => { const b = [...document.querySelectorAll('nav button')].find((x) => x.textContent.includes(t) || (x.getAttribute('aria-label') || '').includes(t)); b.focus(); b.click(); };
+      for (const t of ['Anterior', 'Anterior', 'Siguiente', 'Siguiente']) { pulsa(t); await new Promise((r) => setTimeout(r, 900)); } o.disconnect(); return n; });
+    ok(cuenta === 0, 'Pasando jugadas, el nombre de los relojes no cambia (nada que distraiga al lector de la jugada)', cuenta); }
+  await p.evaluate(() => document.querySelector('.jug.negras .quien').focus()); l = await p.leer(); ok(dichoBien(l), 'Al llegar el lector al jugador, los dos relojes ya dicen el tiempo del instante', [l.b, l.bDicho]);
+  await p.evaluate(() => document.querySelector('nav button').focus());
   const diario = await p.evaluate(() => window.App.informe().split('\n').filter((x) => /reloj:|lectura larga/.test(x)).slice(-40)); console.log('     informe: ' + JSON.stringify(diario.slice(0, 6)));
   ok(diario.some((x) => /reloj: ronda de Lichess/.test(x)) && diario.some((x) => /reloj: jugada recién llegada/.test(x)), 'El informe de fallos apunta de dónde sale el reloj');
   // Lo conservado se entrega en una copia: el objeto en uso no queda marcado como «de antes».
@@ -105,7 +119,7 @@ const copia = (g) => JSON.parse(JSON.stringify(g));
   // Sin «lleva pensando», lo más que se puede saber es cuándo se vio la posición: aquí, al abrir el torneo.
   const visto = seg(l.b) - (290 - (l.t - tLista) / 1000);
   ok(l.corre === 'b' && !/Sin conexión/.test(l.nota) && Math.abs(visto) < 2.6, 'Tras 36 s en la lista: sin aviso de «sin conexión», y el reloj cuenta desde que se vio la posición', [l.w, l.b, l.nota, 'diferencia con lo visto ' + Math.round(visto * 10) / 10 + ' s']);
-  v = await p.vigila(3200, 'b'); ok(v.baja >= 2 && v.maxParado < 1300 && !v.salto && !v.sube && v.vs.every(dichoBien), 'Baja de segundo en segundo', { baja: v.baja, maxParado: v.maxParado });
+  v = await p.vigila(3200, 'b'); ok(v.baja >= 2 && v.maxParado < 1300 && !v.salto && !v.sube && v.vs.every((x) => atraso(x, 'b') >= 0 && atraso(x, 'b') <= 4), 'Baja de segundo en segundo', { baja: v.baja, maxParado: v.maxParado });
   jugar(G, 'Nc6', 275); t = await p.hastaQueCorra('w'); await p.z(1200); l = await p.leer();
   ok(t >= 0 && l.b === '4:35' && cerca(l, 'w', G, 0.6, 3.8), 'Jugada nueva sin la ronda: exacto desde que llega (lo que tarda en llegar, como mucho)', [l.w, l.b, 'llegó en ' + t + ' ms', 'diferencia ' + dif(l, 'w', G) + ' s']);
   v = await p.vigila(3200, 'w'); ok(v.baja >= 2 && v.maxParado < 1300 && !v.salto && !v.sube, 'Y sigue de segundo en segundo', { baja: v.baja, maxParado: v.maxParado });

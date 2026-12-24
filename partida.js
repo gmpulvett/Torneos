@@ -219,8 +219,24 @@
     }
     const J = { w: cajaJugador('w'), b: cajaJugador('b') };
     const marcador = el('div', { class: 'marcador', role: 'group', 'aria-label': 'Jugadores' }, J.w.caja, J.b.caja);
-    function pintarRelojes() {
-      const r = cfg.relojes ? cfg.relojes(P.nodo) : null;
+    /**
+     * V89 (Daniel, 24/12/2026: «se mueve una pieza y el lector me la lee cinco segundos después, a veces al momento; se queda como pillada»).
+     * Medido en simulación con el procesador seis veces más lento: la aplicación no se para (ninguna tarea larga). Lo que sí hace desde la V88 es cambiar el nombre de los relojes
+     * (aria-label) cada segundo y en cada jugada que se pasa, y cada cambio de nombre es un aviso al lector de pantalla, que tiene que atenderlo mientras intenta decir la jugada.
+     * Ahora el tiempo A LA VISTA sigue al segundo (ese texto está oculto para el lector: no le avisa de nada), y el NOMBRE del reloj solo se pone al día:
+     *  - cuando el lector llega a cualquier cosa de la pantalla que no sea la barra de jugadas (al deslizar hacia el reloj, ya está al día una parada antes) y al llegar al propio reloj;
+     *  - cada segundo mientras el lector está parado encima de un reloj;
+     *  - con la pantalla en calma (2,5 s sin tocar nada y sin nada que decir), cada 3 segundos como mucho: quien pone el dedo directamente en el reloj oye un tiempo de hace 3 s como mucho.
+     * Mientras se pasan jugadas o se está diciendo algo, el nombre no se toca. Con dos toques en el reloj se dice el tiempo exacto, como siempre.
+     * SIN COMPROBAR con VoiceOver real que esta sea la causa del retraso: es lo único que cambia de nombre sin parar en esa pantalla.
+     */
+    let ultAccion = 0, ultNombre = 0;
+    const accion = () => { ultAccion = performance.now(); };
+    const alLlegarLector = (e) => { accion(); if (e.target && !nav.contains(e.target) && raiz.isConnected) pintarRelojes(true); };
+    function pintarRelojes(conNombre) {
+      const r = cfg.relojes ? cfg.relojes(P.nodo) : null, ahora = performance.now(), a = document.activeElement;
+      const nombrar = conNombre === true || a === J.w.reloj || a === J.b.reloj || (ahora - ultAccion > 2500 && ahora - ultNombre > 3000 && !A.hablando());
+      if (nombrar) ultNombre = ahora;
       for (const c of ['w', 'b']) {
         const b = J[c].reloj, hay = !!(r && r[c] != null);
         if (b.hidden === hay) b.hidden = !hay;
@@ -230,7 +246,7 @@
         const corre = r.corre === c, cara = A.reloj(r[c]), dicho = J[c].rotulo + ': ' + A.relojDicho(r[c]), letra = b.firstChild.firstChild;
         // El tiempo a la vista se cambia en el mismo trozo de texto, sin quitar ni poner nada en la página (V88): es lo que menos puede molestar a un lector que está hablando.
         if (letra && letra.nodeType === 3) { if (letra.data !== cara) letra.data = cara; } else if (b.firstChild.textContent !== cara) b.firstChild.textContent = cara;
-        if (b.getAttribute('aria-label') !== dicho) b.setAttribute('aria-label', dicho);
+        if ((nombrar || !b.hasAttribute('aria-label')) && b.getAttribute('aria-label') !== dicho) b.setAttribute('aria-label', dicho);
         if (b.classList.contains('corre') !== corre) b.classList.toggle('corre', corre);
       }
     }
@@ -796,6 +812,7 @@
     // Con la pantalla apagada o la aplicación en segundo plano el motor descansa, para no gastar batería.
     const alOcultar = () => { if (!P.motor) return; if (document.hidden) window.Motor.descansar(); else window.Motor.analizar(P.nodo.fen); };
     document.addEventListener('visibilitychange', alOcultar);
+    document.addEventListener('focusin', alLlegarLector); document.addEventListener('pointerdown', accion, { capture: true, passive: true }); document.addEventListener('click', accion, true);
     function valorDicho(l) {
       if (l.mate != null) return 'mate en ' + Math.abs(l.mate) + (l.mate > 0 ? ' para las blancas' : ' para las negras');
       return (l.cp >= 0 ? 'más ' : 'menos ') + Math.abs(l.cp / 100).toFixed(2).replace('.', ' coma ');
@@ -985,7 +1002,7 @@
 
     return {
       raiz, P, irA, textoDe, conBando, insertar, reconstruir, anadir, pintar, pintarEstado, ponerVecinas,
-      destruir() { sitios.set(miRuta, caminoDe(P.nodo)); for (const f of P.devolverNombres || []) f(); document.documentElement.classList.remove('enPartida'); document.removeEventListener('focusin', alEnfocarOtro); document.removeEventListener('visibilitychange', alOcultar); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
+      destruir() { sitios.set(miRuta, caminoDe(P.nodo)); for (const f of P.devolverNombres || []) f(); document.documentElement.classList.remove('enPartida'); document.removeEventListener('focusin', alEnfocarOtro); document.removeEventListener('visibilitychange', alOcultar); document.removeEventListener('focusin', alLlegarLector); document.removeEventListener('pointerdown', accion, { capture: true }); document.removeEventListener('click', accion, true); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
     };
   };
 })();

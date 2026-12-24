@@ -1569,62 +1569,73 @@
       el('section', { class: 'bloque' }, el('h2', { text: 'Responsable y derechos' }), el('p', null, 'El responsable es ' + (d.nombre || 'el desarrollador') + '. Para preguntar, o para ver o borrar lo que hayas enviado, escribe a ', d.correo ? el('a', { href: 'mailto:' + d.correo, text: d.correo }) : 'su correo', '. También puedes reclamar ante la Agencia Española de Protección de Datos.')));
   };
 
+  /**
+   * El informe de fallos (V89; Daniel, 24/12/2026: el correo salía lleno de líneas técnicas y no se entendía).
+   * Un botón abre una ventana corta con dos caminos: por correo (con poco texto técnico, lo último que pasó) o por otra aplicación (WhatsApp y demás), como un archivo de texto con el informe entero.
+   * La aplicación no ve ni el correo ni la contraseña de nadie: el correo lo abre la aplicación de correo del teléfono, con la cuenta que cada uno tenga puesta en ella.
+   */
   async function compartirInforme(t) {
+    // Como archivo, si el teléfono lo admite: en un mensaje o un correo llega adjunto y no llena la pantalla de líneas.
+    try {
+      const archivo = new File([t], 'informe-ajedrez-en-vivo.txt', { type: 'text/plain' });
+      if (navigator.canShare && navigator.canShare({ files: [archivo] })) { await navigator.share({ files: [archivo], title: 'Informe de fallos de Ajedrez en vivo' }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
     if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     navigator.clipboard.writeText(t).then(() => A.decir('Informe copiado. Pégalo en un mensaje.'), () => A.decir('No se pudo copiar.'));
   }
-  /**
-   * El informe, en un correo ya preparado (V86). Un enlace de correo no admite textos largos: van el principio (versión, teléfono, arranque) y lo último que pasó, lo que quepa.
-   * Si a los dos segundos y medio no se ha abierto nada (teléfono sin aplicación de correo), se ofrece compartirlo entero.
-   */
-  const TOPE_CORREO = 6000;
+  // Un enlace de correo no admite textos largos, y un correo lleno de líneas técnicas asusta: van la versión, el teléfono y lo último que pasó.
+  const TOPE_CORREO = 3000;
   function enlaceDeCorreo(correo, t) {
-    const cuerpo = 'Qué me pasó:\n\n\nQué teléfono tengo:\n\n\n--- Informe (no hace falta tocarlo) ---\n', l = t.split('\n'), largo = (x) => encodeURIComponent(x).length;
+    const cuerpo = 'Escribe aquí qué te pasó y qué teléfono tienes:\n\n\n\n--- Datos técnicos para el desarrollador. No hace falta leerlos ni tocarlos ---\n', l = t.split('\n'), largo = (x) => encodeURIComponent(x).length;
     const cabeza = l.slice(0, 3).join('\n'), cola = []; let queda = TOPE_CORREO - largo(cuerpo + cabeza) - 30;
     for (let i = l.length - 1; i > 2; i--) { queda -= largo('\n' + l[i]); if (queda < 0) { cola.unshift('(…)'); break; } cola.unshift(l[i]); }
     return 'mailto:' + correo + '?subject=' + encodeURIComponent('Informe de fallos de Ajedrez en vivo') + '&body=' + encodeURIComponent([cuerpo + cabeza].concat(cola).join('\n')).replace(/%0A/g, '%0D%0A');
   }
-  function porCorreo(correo, t) {
-    let abierto = false; const si = () => { abierto = true; };
-    window.addEventListener('blur', si); window.addEventListener('pagehide', si); document.addEventListener('visibilitychange', si);
-    el('a', { href: enlaceDeCorreo(correo, t) }).click();
-    setTimeout(() => {
-      window.removeEventListener('blur', si); window.removeEventListener('pagehide', si); document.removeEventListener('visibilitychange', si);
-      if (abierto || document.hidden || !/^#\/acerca/.test(location.hash) || A.conVentana()) return;
-      A.ventana('No se ha abierto el correo', [el('p', { class: 'nota', text: 'Puedes compartir el informe con otra aplicación y enviarlo a ' + correo + '.' }),
-        el('button', { type: 'button', class: 'destacado', text: 'Compartir el informe', onclick: () => { A.cerrarVentana(); compartirInforme(t); } })]);
-    }, 2500);
+  function textoDelInforme() {
+    let t = A.informe();
+    for (const [k, nombre] of [['dc.dicDiario', 'Dictado de partidas'], ['dc.posDiario', 'Dictado de posiciones'], ['dc.escDiario', 'Escáner']]) {
+      let d = []; try { d = JSON.parse(sessionStorage.getItem(k) || '[]'); } catch (e) { d = []; }
+      if (d.length) t += '\n\n--- ' + nombre + ' ---\n' + d.slice(-300).join('\n');
+    }
+    return t;
   }
+  function enviarInforme(correo) {
+    // El informe se toma ahora, antes de abrir la ventana, para que lo último apuntado sea el fallo y no la propia ventana.
+    const t = textoDelInforme();
+    if (!correo) { compartirInforme(t); return; }
+    A.ventana('Informe de fallos', [
+      el('p', { class: 'nota', text: 'Cuenta en pocas palabras qué te pasó. El informe lleva además unos datos técnicos que ayudan a encontrar el fallo: no llevan tu nombre, ni tus contraseñas, ni tus partidas.' }),
+      el('button', { type: 'button', class: 'destacado', text: 'Enviar por correo', onclick: () => { A.cerrarVentana(); el('a', { href: enlaceDeCorreo(correo, t) }).click(); } }),
+      el('button', { type: 'button', text: 'Enviar por otra aplicación', onclick: () => { A.cerrarVentana(); compartirInforme(t); } }),
+      el('p', { class: 'nota', text: 'Si lo envías por otra aplicación, la dirección es ' + correo + '.' })]);
+  }
+  // ---------- Licencias (V89): fuera de Información, que queda corta ----------
+  R.licencias = async function () {
+    A.titulo('Licencias');
+    A.poner(el('section', { class: 'bloque' },
+      el('p', { text: 'Ajedrez en vivo no pertenece a Lichess. Las retransmisiones vienen de Lichess, que publica sus datos de forma abierta.' }),
+      el('p', { text: 'Los problemas son de la colección pública de Lichess, de uso libre (licencia CC0). Van guardados en el teléfono y no usan tu cuenta de Lichess.' }),
+      el('p', null, 'El motor de análisis es Stockfish 19, software libre con licencia GPL versión 3. Su código fuente está en ', el('a', { href: 'https://github.com/nmrugg/stockfish.js', target: '_blank', rel: 'noopener', text: 'github.com/nmrugg/stockfish.js' }), '.'),
+      el('p', null, 'Texto completo de la licencia de Stockfish: ', el('a', { href: 'motor/LICENCIA_STOCKFISH.txt', target: '_blank', rel: 'noopener', text: 'licencia GPL' }), '.'),
+      el('p', null, 'El dictado por voz usa Vosk y su modelo en español, de Alpha Cephei, con licencia Apache 2.0. ', el('a', { href: 'voz/LICENCIAS.txt', target: '_blank', rel: 'noopener', text: 'Detalles' }), '.'),
+      el('p', { text: 'Las reglas del juego usan chess.js, de Jeff Hlywa, con licencia BSD. Las piezas son el juego «cburnett», de Colin M. L. Burnett, con licencia BSD.' }),
+      el('p', null, el('a', { href: 'LICENCIAS.txt', target: '_blank', rel: 'noopener', text: 'Todas las licencias' })),
+      el('p', null, 'El código de esta aplicación es público: ', el('a', { href: 'https://github.com/gmpulvett/Torneos', target: '_blank', rel: 'noopener', text: 'github.com/gmpulvett/Torneos' }), '.')));
+  };
+  // Información (V89; Daniel, 24/12/2026: «la parte que dice información está terrible»): corta. Qué es, quién la hace y cinco botones; las licencias, en su propia pantalla.
   R.acerca = async function (args, sigue) {
     A.titulo('Información'); const c = await cargarContenido(); if (!sigue()) return;
     const d = c.desarrollador || {};
     A.poner(
-      el('section', { class: 'bloque' }, el('h2', { text: 'Ajedrez en vivo' }), el('p', { text: 'Aplicación gratuita para seguir torneos de ajedrez en directo.' }),
-        d.nombre ? el('p', { text: 'Desarrollador: ' + d.nombre + '.' }) : null,
-        d.correo ? el('p', null, 'Contacto: ', el('a', { href: 'mailto:' + d.correo, text: d.correo })) : null,
-        d.apoyo && /^https:\/\//.test(d.apoyo) ? el('p', null, el('a', { href: d.apoyo, target: '_blank', rel: 'noopener', text: 'Apoyar el proyecto' })) : null),
-      // El lector cae aquí al entrar, como siempre, y no en el enlace del correo que ahora va antes (V87).
+      el('section', { class: 'bloque' }, el('h2', { text: 'Ajedrez en vivo' }),
+        el('p', { text: 'Aplicación gratuita para seguir torneos de ajedrez en directo.' }),
+        d.nombre ? el('p', { text: 'Creada por ' + d.nombre + '.' }) : null),
+      // El lector cae aquí al entrar.
       el('button', { type: 'button', text: 'Novedades', 'data-foco': '', onclick: () => A.ir('novedades') }),
+      el('button', { type: 'button', text: 'Enviar un informe de fallos', onclick: () => enviarInforme(d.correo) }),
+      d.correo ? el('button', { type: 'button', text: 'Escribir a ' + d.correo, onclick: () => el('a', { href: 'mailto:' + d.correo }).click() }) : null,
+      d.apoyo && /^https:\/\//.test(d.apoyo) ? el('p', null, el('a', { href: d.apoyo, target: '_blank', rel: 'noopener', text: 'Apoyar el proyecto' })) : null,
       el('button', { type: 'button', text: 'Privacidad', onclick: () => A.ir('privacidad') }),
-      el('section', { class: 'bloque' }, el('h2', { text: 'Datos y licencias' }),
-        el('p', { text: 'Las retransmisiones vienen de Lichess, que publica sus datos de forma abierta.' }),
-        el('p', { text: 'Los problemas son de la colección pública de Lichess, de uso libre (licencia CC0). Van guardados en el teléfono y no usan tu cuenta de Lichess.' }),
-        el('p', null, 'El motor de análisis es Stockfish 19, software libre con licencia GPL versión 3. Su código fuente está en ', el('a', { href: 'https://github.com/nmrugg/stockfish.js', target: '_blank', rel: 'noopener', text: 'github.com/nmrugg/stockfish.js' }), '.'),
-        el('p', null, 'Texto completo de la licencia de Stockfish: ', el('a', { href: 'motor/LICENCIA_STOCKFISH.txt', target: '_blank', rel: 'noopener', text: 'licencia GPL' }), '.'),
-        el('p', null, 'El dictado por voz usa Vosk y su modelo en español, de Alpha Cephei, con licencia Apache 2.0. ', el('a', { href: 'voz/LICENCIAS.txt', target: '_blank', rel: 'noopener', text: 'Detalles' }), '.'),
-        el('p', { text: 'Las reglas del juego usan chess.js, de Jeff Hlywa, con licencia BSD. Las piezas son el juego «cburnett», de Colin M. L. Burnett, con licencia BSD.' }),
-        el('p', null, el('a', { href: 'LICENCIAS.txt', target: '_blank', rel: 'noopener', text: 'Todas las licencias' })),
-        el('p', null, 'Ajedrez en vivo no pertenece a Lichess. El código de esta aplicación es público: ', el('a', { href: 'https://github.com/gmpulvett/Torneos', target: '_blank', rel: 'noopener', text: 'github.com/gmpulvett/Torneos' }), '.')),
-      // Un solo informe para todo (Daniel, 21/12/2026): rapidez y, si se han usado en esta sesión, el dictado de partidas, el de posiciones y el escáner. Al final, para que no estorbe.
-      el('section', { class: 'bloque' }, el('h2', { text: 'Si algo falla' }),
-        el('p', { class: 'nota', text: 'Si algo falla, pulsa este botón justo después. Se abre un correo con el informe ya puesto: escribe qué te pasó y qué teléfono tienes, y envíalo.' }),
-        el('button', { type: 'button', text: 'Enviar un informe de fallos', onclick: async () => {
-          let t = A.informe();
-          for (const [k, nombre] of [['dc.dicDiario', 'Dictado de partidas'], ['dc.posDiario', 'Dictado de posiciones'], ['dc.escDiario', 'Escáner']]) {
-            let d = []; try { d = JSON.parse(sessionStorage.getItem(k) || '[]'); } catch (e) { d = []; }
-            if (d.length) t += '\n\n--- ' + nombre + ' ---\n' + d.slice(-300).join('\n');
-          }
-          if (d.correo) porCorreo(d.correo, t); else compartirInforme(t);
-        } })));
+      el('button', { type: 'button', text: 'Licencias', onclick: () => A.ir('licencias') }));
   };
 })();

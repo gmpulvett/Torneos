@@ -942,3 +942,21 @@ V88 (23/12/2026). Relojes en directo (Daniel, 19:00, con la V87 en su iPhone: «
   y queda exacto desde la jugada siguiente (hasta 3 s alto en rondas grandes, lo que tarda en llegar el PGN).
 - Prueba nueva: pruebas/auditoria/relojes.js (Lichess de pega con relojes de verdad: g.tiempos, g.movidaEn, E.fichaDe, E.pgnDe, E.cachePgn, E.cacheFicha). Con la V87 falla en la ficha atrasada, la ficha adelantada,
   la jugada que llega tarde, el tiempo a la vista tras Resumen y la partida que no ha llegado en la lista.
+
+V89 (24/12/2026, 01:10; Daniel, con la V88 en su iPhone: «paso una partida, se mueven las piezas y me lee con retraso el VoiceOver; se mueve una pieza y el lector me la lee 5 segundos después, a veces al momento,
+y se queda como pillada, como que va lenta»; «traté de enviarte un informe y sale una cosa loca; sale mi correo, mi clave»; «la parte que dice Información está terrible»). Autorizó publicar al terminar (01:12).
+- Retraso del lector. Causa SIN CONFIRMAR (no llegó su informe: el Mail de su iPhone le pidió la contraseña de su cuenta de Google y no lo envió). Medido en simulación, procesador seis veces más lento,
+  partida en directo, pasando jugadas: ninguna tarea larga; la aplicación no se para. Lo que sí pasaba: 47 cambios de nombre (aria-label) en 20 segundos, casi todos de los relojes, uno por segundo
+  y otro por cada jugada pasada (cada jugada trae su %clk, también en partidas terminadas). Cada cambio de nombre es un aviso al lector. Con la V87 en su iPhone los relojes iban a saltos, así que apenas cambiaban;
+  con la V88 cambian cada segundo sin excepción: es lo único nuevo en esa pantalla y coincide con cuándo empezó.
+- partida.js, pintarRelojes: el tiempo a la vista sigue al segundo (está en un span con aria-hidden). El nombre solo se pone al día: al llegar el lector a algo que no sea la barra de jugadas (focusin fuera de nav)
+  o al propio reloj; cada segundo con el lector encima de un reloj; y en calma (2,5 s sin tocar, nada diciéndose: App.hablando) cada 3 s como mucho. Pasando jugadas o mientras se dice algo: cero cambios.
+  Dos toques en el reloj dicen el tiempo exacto, como antes. Límite: quien pone el dedo directamente sobre el reloj, sin pasar por nada antes, puede oír un tiempo hasta 3 s viejo (más si se está diciendo algo).
+  Si el retraso sigue, la causa es otra: pedir el informe (ahora se puede mandar por WhatsApp) y mirar las líneas «parada de» y «atendido con … de retraso».
+- Informe de fallos (vistas.js): el botón abre una ventana corta: «Enviar por correo» (cuerpo: «Escribe aquí qué te pasó y qué teléfono tienes» y, debajo, los datos técnicos, la mitad que antes: TOPE_CORREO 3000)
+  y «Enviar por otra aplicación» (archivo informe-ajedrez-en-vivo.txt con el informe entero, por el menú de compartir; si el teléfono no admite archivos, como texto). El informe se toma antes de abrir la ventana.
+  Quitada la espera de 2,5 s que ofrecía compartir si no se abría el correo. La cabecera del informe dice «Informe de fallos» (antes «de rapidez»).
+- Información: corta. Qué es, «Creada por Daniel Pulvett» y cinco botones: Novedades (foco), Enviar un informe de fallos, Escribir a (correo), Privacidad, Licencias. «Datos y licencias» pasa a la pantalla nueva
+  Licencias (R.licencias; app.js DE_CONSULTA, CUELGA y DE_PASO). Ayuda y Novedades al día.
+- Pruebas: pruebas/auditoria/relojes.js adaptada (nombre del reloj: como mucho cada 3 s en calma, nunca más de 4 s por detrás, cero cambios pasando jugadas, al día al llegar al jugador y tras Resumen): 35 bien en iPhone y Android.
+- SIN COMPROBAR: VoiceOver y TalkBack reales; compartir un archivo desde la aplicación instalada en un iPhone real.

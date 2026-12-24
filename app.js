@@ -48,7 +48,7 @@
   })();
   function informe() {
     const n = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
-    return ['Informe de rapidez de Ajedrez en vivo, versión ' + ((/v=(\d+)/.exec((document.querySelector('script[src*="app.js"]') || {}).src) || [])[1] || '?'), navigator.userAgent,
+    return ['Informe de fallos de Ajedrez en vivo, versión ' + ((/v=(\d+)/.exec((document.querySelector('script[src*="app.js"]') || {}).src) || [])[1] || '?'), navigator.userAgent,
       'Arranque: ' + (n ? n.type + ', página ' + Math.round(n.responseEnd) + ' ms, cargada ' + Math.round(n.loadEventEnd) + ' ms' : '?') + '. Aislada: ' + (window.crossOriginIsolated === true) + '. Sonido: ' + (navigator.audioSession ? navigator.audioSession.type : 'sin sesión')].concat(diario).join('\n');
   }
 
@@ -555,7 +555,7 @@
   }
   // Secciones del menú que no abren otro tablero (Daniel, 20/12/2026): entrar en ellas no cuenta como salir de la partida; al volver se sigue en ella, en la misma jugada.
   // Las que abren otra partida o tablero (Torneos, Mis bases de datos, Tablero de análisis, Problemas) sí preguntan. Desde el Portapapeles, se pregunta al abrir una partida.
-  const DE_CONSULTA = /^(ajustes|ayuda|acerca|novedades|privacidad|tiempo|reloj|crono|portapapeles)(\/|$)/;
+  const DE_CONSULTA = /^(ajustes|ayuda|acerca|novedades|privacidad|licencias|tiempo|reloj|crono|portapapeles)(\/|$)/;
   let preguntando = false;
   /** Hace algo que saca de la pantalla actual; si hay una partida con cambios, antes se pregunta. Entrar en Ajustes no cuenta como salir: se vuelve a la partida. */
   function conPermiso(destino, hacer) {
@@ -678,8 +678,8 @@
   // Las secciones que se abren desde el menú principal: su botón Volver devuelve al menú.
   const DEL_MENU = ['bases', 'problemas', 'portapapeles', 'tiempo', 'clases', 'ajustes', 'ayuda', 'acerca'];
   // Pantallas que cuelgan de una sección del menú.
-  const CUELGA = { busca: 'bases', reloj: 'tiempo', crono: 'tiempo', novedades: 'acerca', privacidad: 'acerca', escaner: 'tablero', dictar: 'tablero', problema: 'problemas' };
-  const DE_PASO = ['ajustes', 'ayuda', 'acerca', 'novedades', 'privacidad', 'clases', 'portapapeles', 'tiempo', 'reloj', 'crono', 'bases', 'busca', 'base', 'clasificacion', 'problemas'];
+  const CUELGA = { busca: 'bases', reloj: 'tiempo', crono: 'tiempo', novedades: 'acerca', privacidad: 'acerca', licencias: 'acerca', escaner: 'tablero', dictar: 'tablero', problema: 'problemas' };
+  const DE_PASO = ['ajustes', 'ayuda', 'acerca', 'novedades', 'privacidad', 'licencias', 'clases', 'portapapeles', 'tiempo', 'reloj', 'crono', 'bases', 'busca', 'base', 'clasificacion', 'problemas'];
   // abiertaDelMenu: la sección que se abrió desde ahí; a la que se llega por otro camino (los ajustes, desde una partida), Volver regresa a donde se estaba.
   let menuTras = null, abiertaDelMenu = null;
   /**
