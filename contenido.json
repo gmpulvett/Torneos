@@ -3,7 +3,7 @@
     {
       "titulo": "Jugadas sin retraso e Información más corta",
       "fecha": "2026-12-24",
-      "texto": "Al pasar las jugadas de una partida con reloj, el lector de pantalla ya no tiene que atender a los relojes a la vez: dice la jugada y nada más. El reloj sigue al segundo en la pantalla y dice el tiempo del momento cuando llevas el lector hasta él. Información es ahora más corta: Novedades, Enviar un informe de fallos, el correo de contacto, Privacidad y Licencias. El informe se puede enviar por correo o por otra aplicación, y el correo lleva muchas menos líneas técnicas."
+      "texto": "Al pasar las jugadas de una partida con reloj, el lector de pantalla ya no tiene que atender a los relojes a la vez: dice la jugada y nada más. El reloj sigue al segundo en la pantalla y dice el tiempo del momento cuando llevas el lector hasta él. Información es ahora más corta: Novedades, Privacidad y Licencias."
     },
     {
       "titulo": "Los relojes, al segundo",
@@ -514,7 +514,6 @@
     {
       "titulo": "Si algo va mal",
       "texto": [
-        "Si algo falla o va lento, justo después entra en Información y pulsa «Enviar un informe de fallos». Puedes elegir entre enviarlo por correo o por otra aplicación, como WhatsApp. Escribe qué te pasó y qué teléfono tienes, y envíalo. El informe recoge lo que hizo la aplicación, también si estabas dictando o escaneando. No lleva tu nombre, ni tus contraseñas, ni tus partidas. El correo lo abre la aplicación de correo de tu teléfono, con la cuenta que tengas puesta en ella: Ajedrez en vivo no ve tu dirección ni tu contraseña.",
         "Si un ajuste no aparece o algo no se pone al día, cierra la aplicación del todo y ábrela otra vez."
       ]
     },

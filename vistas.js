@@ -1565,8 +1565,7 @@
       el('section', { class: 'bloque' }, el('h2', { text: 'Cámara y micrófono' }), p('Solo se usan si abres el escáner o el dictado, y con tu permiso. La imagen y la voz se tratan en tu teléfono: no se envían ni se guardan en ningún otro sitio.')),
       el('section', { class: 'bloque' }, el('h2', { text: 'Contador de uso' }), p('Para saber cuánta gente usa la aplicación y mejorarla, se cuentan las visitas, las secciones que se abren, el país, el tipo de teléfono y el tamaño de la pantalla. Lo hace GoatCounter, sin cookies. Solo se guardan cifras, no quién eres. En tu teléfono queda una marca, 13 meses como mucho, para no contarte dos veces. Puedes apagarlo aquí.'), b),
       el('section', { class: 'bloque' }, el('h2', { text: 'Otros servicios' }), p('Los torneos se piden a Lichess, y la aplicación y las clasificaciones, a GitHub. Como en cualquier página de internet, esos servicios reciben la dirección de internet de tu teléfono, y cada uno tiene su propia política de privacidad.')),
-      el('section', { class: 'bloque' }, el('h2', { text: 'Informes de fallos' }), p('Solo se envían si tú los envías. Llevan el modelo de navegador y lo que se pulsó en la aplicación; puedes leerlos antes. Se usan para arreglar el fallo y contestarte.')),
-      el('section', { class: 'bloque' }, el('h2', { text: 'Responsable y derechos' }), el('p', null, 'El responsable es ' + (d.nombre || 'el desarrollador') + '. Para preguntar, o para ver o borrar lo que hayas enviado, escribe a ', d.correo ? el('a', { href: 'mailto:' + d.correo, text: d.correo }) : 'su correo', '. También puedes reclamar ante la Agencia Española de Protección de Datos.')));
+      el('section', { class: 'bloque' }, el('h2', { text: 'Responsable y derechos' }), el('p', null, 'El responsable es ' + (d.nombre || 'el desarrollador') + '. Para cualquier pregunta, escribe a ', d.correo || 'su correo', '. También puedes reclamar ante la Agencia Española de Protección de Datos.')));
   };
 
   /**
@@ -1629,11 +1628,11 @@
     A.poner(
       el('section', { class: 'bloque' }, el('h2', { text: 'Ajedrez en vivo' }),
         el('p', { text: 'Aplicación gratuita para seguir torneos de ajedrez en directo.' }),
-        d.nombre ? el('p', { text: 'Creada por ' + d.nombre + '.' }) : null),
+        d.nombre ? el('p', { text: 'Creada por ' + d.nombre + '.' }) : null,
+        // V90 (Daniel, 24/12/2026): el correo va escrito, sin enlace ni botón; quien quiera escribir lo copia a mano. Y sin informe de fallos a la vista (enviarInforme se queda en el código para otro día).
+        d.correo ? el('p', { text: 'Correo: ' + d.correo }) : null),
       // El lector cae aquí al entrar.
       el('button', { type: 'button', text: 'Novedades', 'data-foco': '', onclick: () => A.ir('novedades') }),
-      el('button', { type: 'button', text: 'Enviar un informe de fallos', onclick: () => enviarInforme(d.correo) }),
-      d.correo ? el('button', { type: 'button', text: 'Escribir a ' + d.correo, onclick: () => el('a', { href: 'mailto:' + d.correo }).click() }) : null,
       d.apoyo && /^https:\/\//.test(d.apoyo) ? el('p', null, el('a', { href: d.apoyo, target: '_blank', rel: 'noopener', text: 'Apoyar el proyecto' })) : null,
       el('button', { type: 'button', text: 'Privacidad', onclick: () => A.ir('privacidad') }),
       el('button', { type: 'button', text: 'Licencias', onclick: () => A.ir('licencias') }));

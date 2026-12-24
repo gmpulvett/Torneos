@@ -960,3 +960,10 @@ y se queda como pillada, como que va lenta»; «traté de enviarte un informe y 
   Licencias (R.licencias; app.js DE_CONSULTA, CUELGA y DE_PASO). Ayuda y Novedades al día.
 - Pruebas: pruebas/auditoria/relojes.js adaptada (nombre del reloj: como mucho cada 3 s en calma, nunca más de 4 s por detrás, cero cambios pasando jugadas, al día al llegar al jugador y tras Resumen): 35 bien en iPhone y Android.
 - SIN COMPROBAR: VoiceOver y TalkBack reales; compartir un archivo desde la aplicación instalada en un iPhone real.
+
+V90 (24/12/2026, 01:50; Daniel, tras la V89: «quita eso; a mí no me tiene que estar escribiendo nadie, ni por WhatsApp, ni enviando informe; yo no voy a ver nada de eso. Eso lo colocas otro día.
+Y no le des la opción de escribir directamente por correo: que la gente busque el correo y lo escriba a mano»).
+- Información: fuera «Enviar un informe de fallos» y el botón «Escribir a…». Queda: qué es, «Creada por Daniel Pulvett», «Correo: …» como texto sin enlace, y Novedades, Privacidad y Licencias.
+- Privacidad: fuera el apartado «Informes de fallos»; el correo del responsable, sin enlace. Ayuda, «Si algo va mal»: fuera el párrafo del informe.
+- enviarInforme, compartirInforme y enlaceDeCorreo se quedan en vistas.js sin usar, para cuando Daniel lo pida. App.informe() sigue apuntando (lo usan las pruebas).
+
