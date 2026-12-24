@@ -1558,12 +1558,11 @@
   // ---------- Privacidad (V87) ----------
   R.privacidad = async function (args, sigue) {
     A.titulo('Privacidad'); const c = await cargarContenido(); if (!sigue()) return;
-    const d = c.desarrollador || {}, p = (t) => el('p', { text: t }), b = el('button', { type: 'button', onclick: () => { A.ponerAjuste('contarUso', !aj.contarUso); if (!aj.contarUso) { try { localStorage.removeItem('dc.contado'); } catch (e) { /* nada */ } } pintar(); A.decir(b.textContent + '.', { ya: true }); } });
-    const pintar = () => { b.textContent = 'Contador de uso, ' + (aj.contarUso ? 'activado' : 'desactivado'); }; pintar();
+    // V91 (Daniel, 24/12/2026): sin interruptor ni mención del contador de uso. Lo quiere así hasta la versión de la Play Store.
+    const d = c.desarrollador || {}, p = (t) => el('p', { text: t });
     A.poner(
       el('section', { class: 'bloque' }, el('h2', { text: 'En pocas palabras' }), p('No hay que registrarse, no hay anuncios y no se venden ni se ceden datos. Tus partidas, tus bases y tus ajustes se guardan solo en tu teléfono.')),
       el('section', { class: 'bloque' }, el('h2', { text: 'Cámara y micrófono' }), p('Solo se usan si abres el escáner o el dictado, y con tu permiso. La imagen y la voz se tratan en tu teléfono: no se envían ni se guardan en ningún otro sitio.')),
-      el('section', { class: 'bloque' }, el('h2', { text: 'Contador de uso' }), p('Para saber cuánta gente usa la aplicación y mejorarla, se cuentan las visitas, las secciones que se abren, el país, el tipo de teléfono y el tamaño de la pantalla. Lo hace GoatCounter, sin cookies. Solo se guardan cifras, no quién eres. En tu teléfono queda una marca, 13 meses como mucho, para no contarte dos veces. Puedes apagarlo aquí.'), b),
       el('section', { class: 'bloque' }, el('h2', { text: 'Otros servicios' }), p('Los torneos se piden a Lichess, y la aplicación y las clasificaciones, a GitHub. Como en cualquier página de internet, esos servicios reciben la dirección de internet de tu teléfono, y cada uno tiene su propia política de privacidad.')),
       el('section', { class: 'bloque' }, el('h2', { text: 'Responsable y derechos' }), el('p', null, 'El responsable es ' + (d.nombre || 'el desarrollador') + '. Para cualquier pregunta, escribe a ', d.correo || 'su correo', '. También puedes reclamar ante la Agencia Española de Protección de Datos.')));
   };

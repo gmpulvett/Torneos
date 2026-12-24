@@ -68,7 +68,7 @@
     vozReproElegida: false,
     // Problemas: al resolver uno se pasa solo al siguiente.
     probAuto: true,
-    // Contador anónimo de uso: se puede apagar en Información, Privacidad (V87).
+    // Contador anónimo de uso. Desde la V91 no hay interruptor (Daniel, 24/12/2026); quien lo apagó antes sigue sin contarse.
     contarUso: true,
   };
   function leer(clave, defecto) { try { const t = localStorage.getItem(clave); return t ? JSON.parse(t) : defecto; } catch (e) { return defecto; } }

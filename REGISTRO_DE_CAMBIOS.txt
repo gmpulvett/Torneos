@@ -967,3 +967,9 @@ Y no le des la opción de escribir directamente por correo: que la gente busque 
 - Privacidad: fuera el apartado «Informes de fallos»; el correo del responsable, sin enlace. Ayuda, «Si algo va mal»: fuera el párrafo del informe.
 - enviarInforme, compartirInforme y enlaceDeCorreo se quedan en vistas.js sin usar, para cuando Daniel lo pida. App.informe() sigue apuntando (lo usan las pruebas).
 
+V91 (24/12/2026, 09:20; Daniel: «no le des a la gente la posibilidad de quitar el contador… que no lo mencione en ninguna parte»; y revisión general de Información, Ayuda y Novedades, con permiso para publicar).
+- Privacidad: fuera el apartado «Contador de uso» y su interruptor. El contador sigue igual (aj.contarUso se respeta si alguien lo apagó antes). Dicho a Daniel: sin mencionarlo, la página de privacidad
+  no cumple lo que piden las normas europeas de protección de datos; lo quiere así hasta la Play Store, donde habrá que volver a ponerlo.
+- Novedades: una sola entrada, la del lanzamiento. Las 50 anteriores (15 a 24/12) contaban cambios de las pruebas, muchos ya deshechos (colores, «Direct Chess», informes); están en el historial de git (commit 0b4e028).
+- Ayuda: el reloj se toca dos veces para oír el tiempo exacto; «Si algo va mal» con cuatro casos más (sin internet, piezas sin sonido, volumen en iPhone, jugadas en Android).
+

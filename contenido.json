@@ -1,254 +1,9 @@
 {
   "novedades": [
     {
-      "titulo": "Jugadas sin retraso e Información más corta",
+      "titulo": "Ajedrez en vivo ya está aquí",
       "fecha": "2026-12-24",
-      "texto": "Al pasar las jugadas de una partida con reloj, el lector de pantalla ya no tiene que atender a los relojes a la vez: dice la jugada y nada más. El reloj sigue al segundo en la pantalla y dice el tiempo del momento cuando llevas el lector hasta él. Información es ahora más corta: Novedades, Privacidad y Licencias."
-    },
-    {
-      "titulo": "Los relojes, al segundo",
-      "fecha": "2026-12-23",
-      "texto": "En las partidas en directo, el reloj del que piensa baja de segundo en segundo, como en Lichess. Ya no se queda parado después de pulsar Resumen, Leer posición o un jugador: al llevar el lector al reloj, dice el tiempo de ese instante. Y si se vuelve a la aplicación estando en una partida, sigue en vivo desde el primer momento."
-    },
-    {
-      "titulo": "Si Lichess no contesta, se sigue viendo lo que había",
-      "fecha": "2026-12-23",
-      "texto": "Cuando Lichess pide esperar, la aplicación busca los torneos y las partidas por otro camino y sigue en vivo. Y si se corta la conexión del todo, la pantalla ya no se queda vacía: los torneos, las partidas y los tableros siguen como estaban, con la hora de los datos, y se ponen al día solos. En Información hay un apartado nuevo, Privacidad."
-    },
-    {
-      "titulo": "Próximos torneos y correo de contacto",
-      "fecha": "2026-12-23",
-      "texto": "La sección Próximos enseña ya los torneos que están por empezar, el más cercano primero; antes salía vacía. En juego quedan solo los que ya han empezado. En Información hay un correo de contacto, y «Enviar un informe de fallos» abre un correo con el informe ya puesto. La aplicación tiene icono nuevo."
-    },
-    {
-      "titulo": "El botón Piezas, en todos los tableros",
-      "fecha": "2026-12-23",
-      "texto": "El botón Piezas, arriba, a la derecha de «Leer posición», está ahora también en los problemas, al colocar las piezas, en los dictados y en el escáner. Abre la lista de las piezas para recorrerla deslizando, una a una. En los dictados, mientras la lista está abierta no se escucha; al cerrarla, el dictado sigue."
-    },
-    {
-      "titulo": "Escáner: cámara más grande y fondo claro",
-      "fecha": "2026-12-23",
-      "texto": "Al escanear una partida, la imagen de la cámara ocupa casi todo el ancho de la pantalla, como un tablero, y esa pantalla sale siempre con el fondo claro. Al salir, vuelve el fondo que tengas elegido."
-    },
-    {
-      "titulo": "Mejor en horizontal y en Android",
-      "fecha": "2026-12-22",
-      "texto": "Con el teléfono o la tableta en horizontal, el tablero es más grande y los botones quedan a mano, en las partidas, los problemas, el dictado y al colocar las piezas. Volver, el menú y Cerrar están siempre a la vista. En Android, las barras del teléfono ya no tapan los botones, y el tablero y las piezas conservan sus colores en todos los navegadores."
-    },
-    {
-      "titulo": "Revisión general antes del lanzamiento",
-      "fecha": "2026-12-22",
-      "texto": "Al guardar un cambio en una partida de tus bases ya no se pierden las flechas, las casillas de colores ni las valoraciones que traía. La jugada nula de los libros se dice «jugada nula». En directo, si la retransmisión corrige una jugada, ya no queda una variante de más. Y las partidas de ajedrez 960 avisan de que solo se pueden seguir hasta el enroque."
-    },
-    {
-      "fecha": "2026-12-21",
-      "titulo": "Tema claro más suave y listas más compactas",
-      "texto": "El fondo claro ya no es blanco puro: es un tono papel que cansa menos la vista, con letras gris casi negro y detalles en bronce. Además, las tarjetas de las listas ocupan menos alto, en los dos temas, y caben más en la pantalla. Con lector de pantalla todo se oye igual. Para cambiar al tema claro: Menú, Ajustes generales, Preferencias, Fondo de la aplicación."
-    },
-    {
-      "fecha": "2026-12-21",
-      "titulo": "Tablero más grande con el motor",
-      "texto": "Con el motor encendido, el tablero ya no se encoge tanto: el recuadro del motor es más compacto y cada línea va separada con una raya. Con lector de pantalla todo se oye igual."
-    },
-    {
-      "fecha": "2026-12-21",
-      "titulo": "Reloj con sonido y acierto más suave",
-      "texto": "El reloj de ajedrez suena y vibra al pulsarlo, como un reloj de verdad. Y en los problemas, el sonido de acierto es ahora más suave."
-    },
-    {
-      "fecha": "2026-12-21",
-      "titulo": "Más colores de tablero",
-      "texto": "En Ajustes generales, Tablero, «Tipo de tablero» tiene ahora ocho opciones: Madera, Marrón clásico, Verde clásico, Azul claro, Verde suave, Morado, Gris y Azul de medianoche. Los clásicos son los colores de las páginas de ajedrez más conocidas."
-    },
-    {
-      "fecha": "2026-12-21",
-      "titulo": "Color más suave e icono nuevo",
-      "texto": "El color dorado es ahora más suave, tipo arena, para que no canse la vista. El icono también cambia: caballo arena sobre fondo gris. Si tienes la aplicación en la pantalla de inicio del iPhone, el icono nuevo solo aparece si la quitas y la vuelves a añadir; no hace falta, todo funciona igual."
-    },
-    {
-      "fecha": "2026-12-21",
-      "titulo": "Diseño más tranquilo",
-      "texto": "La aplicación tiene colores nuevos: fondo gris grafito, un solo color dorado para lo importante y tarjetas planas, sin brillos. Es más descansada para la vista. Nada ha cambiado de sitio, y con lector de pantalla todo se oye igual."
-    },
-    {
-      "fecha": "2026-12-21",
-      "titulo": "Tableros en la lista de partidas",
-      "texto": "En la lista de partidas de una ronda que se está jugando, cada partida lleva ahora a la izquierda un tablero pequeño con su posición y la última jugada marcada, que se mueve solo. En las rondas ya terminadas no sale. Cada jugador va en su línea, con un círculo de su color y su Elo. Con lector de pantalla la lista se oye igual que antes."
-    },
-    {
-      "fecha": "2026-12-21",
-      "titulo": "Ayuda más clara y un solo informe",
-      "texto": "La Ayuda tiene apartados nuevos: «Buscar un torneo» y, al final, «Palabras que pueden sonar raras», con lo que significan Elo, PGN, FEN, variante y otras. Si algo falla, ahora hay un solo informe para todo: en Información, al final, «Enviar un informe de fallos»."
-    },
-    {
-      "fecha": "2026-12-21",
-      "titulo": "Buscar torneos: mientras escribes y con filtros",
-      "texto": "En Torneos, sección Buscar: a partir de tres letras se busca solo, con los torneos en juego primero. Además, el botón Filtros deja elegir estado, tipo (individual o por equipos) y ritmo, incluso sin escribir nombre. Gracias a José Luis por la idea."
-    },
-    {
-      "fecha": "2026-12-21",
-      "titulo": "Problemas: aviso de acierto",
-      "texto": "Al resolver un problema suena un aviso de acierto y el teléfono vibra. Primero se dice «Correcto» y, unos segundos después, se pasa al problema siguiente, para que con el lector de pantalla se note bien. Gracias a José Luis por la idea."
-    },
-    {
-      "fecha": "2026-12-21",
-      "titulo": "Dictar una posición (en pruebas)",
-      "texto": "En Tablero de análisis hay una opción nueva: Dictar una posición por voz. Dices dónde está cada pieza, «rey Eva uno», «peones Ana dos, Bela dos», cambias de color con «negras» y terminas con «listo». La posición queda en el tablero con el bando que juega abajo. Además, al parar el dictado ya no se cierra el micrófono: al seguir, el teléfono no vuelve a pedir permiso."
-    },
-    {
-      "fecha": "2026-12-21",
-      "titulo": "Dictado: terminar y guardar",
-      "texto": "Al pulsar «Partida completada» ya no sale una pregunta: pasas directo a los datos de la partida, y desde ahí la guardas en tus bases de datos con un botón, la repasas sin guardar o sigues dictando. Si dictas una jugada que no se puede hacer, se dice que no es legal y a quién le toca."
-    },
-    {
-      "fecha": "2026-12-20",
-      "titulo": "Menú y guardar",
-      "texto": "Con el menú abierto, al tocar la pantalla solo encuentras sus opciones: el tablero de detrás ya no se lee. Desde una partida puedes mirar Ajustes, Ayuda, Información, el reloj o el Portapapeles y volver a ella en la misma jugada, sin que te pregunte nada. Al crear una base de datos para guardar una partida, el nombre viene vacío y debajo tienes «Usar el nombre del torneo» y «Usar el nombre de la partida»."
-    },
-    {
-      "fecha": "2026-12-20",
-      "titulo": "Resumen de piezas y ayuda nueva",
-      "texto": "En la ventana Piezas, la línea del final ahora lo dice todo junto y con palabras de ajedrez: «Blancas, un peón de más», «Negras, calidad de ventaja», «Blancas, dama a cambio de dos torres», la pareja de alfiles, los alfiles de distinto color y los peones pasados. La Ayuda está escrita de nuevo, más clara y con todas las funciones."
-    },
-    {
-      "fecha": "2026-12-20",
-      "titulo": "Nombres con iniciales",
-      "texto": "Los nombres con iniciales pegadas, como «Sethuraman, S.P.», ya se leen inicial por inicial. Antes el lector podía confundirlos con una abreviatura y decir, por ejemplo, «servicio público»."
-    },
-    {
-      "fecha": "2026-12-20",
-      "titulo": "Botón Piezas",
-      "texto": "Arriba, justo a la derecha de «Leer posición», hay un botón nuevo: Piezas. Abre una lista con quién juega, una pieza por línea (primero las blancas: rey, dama, torres, alfiles, caballos y peones; después las negras) y, abajo del todo, el material: «Material igualado», «Blancas, un peón de más» y así. Si hay pareja de alfiles, alfiles de distinto color o peones pasados, una línea más abajo lo dice. Se recorre deslizando, pieza a pieza."
-    },
-    {
-      "fecha": "2026-12-19",
-      "titulo": "Reproducción con comentarios",
-      "texto": "Durante la reproducción automática, las jugadas y los comentarios los dice la voz del teléfono: cada comentario se oye entero, a cualquier velocidad, y medio segundo después llega la jugada siguiente. Las jugadas sin comentario siguen al ritmo elegido. La primera vez que reproduces una partida con comentarios se te pide elegir la voz y su velocidad; después se cambian en Ajustes generales, Lectura. Ya no se dice «dos continuaciones»: al pulsar Siguiente sale directamente el cuadro."
-    },
-    {
-      "fecha": "2026-12-19",
-      "titulo": "Cuadro de variantes más corto",
-      "texto": "El cuadro para elegir variante dice al abrirse cuántas líneas hay. La primera es la principal y las demás dicen solo su jugada. Abajo del todo está «Ignorar variantes»: desde ahí, Siguiente va solo por la línea principal hasta que salgas de la partida. Al entrar en una partida de un torneo ya no se dice nada: el lector va directo a Inicio o a Siguiente; la última jugada la dice Resumen."
-    },
-    {
-      "fecha": "2026-12-19",
-      "titulo": "Botón Atrás",
-      "texto": "En la barra de abajo, junto a Siguiente, hay un botón nuevo: Atrás. Si estás dentro de una variante, te lleva a la jugada donde empieza, donde están la línea principal y las variantes. Si esa variante estaba dentro de otra, otro toque te lleva a la de fuera, y así hasta la línea principal. En tus bases de datos está siempre; en las partidas de los torneos aparece en cuanto metes tu primera jugada. Además, al abrir una partida ya no se leen sus datos: el lector va directo a Siguiente."
-    },
-    {
-      "fecha": "2026-12-19",
-      "titulo": "Problemas",
-      "texto": "Nueva sección en el menú principal: Problemas. Son problemas de la colección de Lichess. Eliges un tema (ataque doble, clavada, mates, finales y muchos más) y un nivel, del más fácil al más difícil. Haces la jugada en el tablero: si es la buena, el rival responde y sigues; si no, te lo dice y pruebas otra. Al resolverlo sale el siguiente. La aplicación recuerda por dónde vas en cada tema y nivel. Los problemas se guardan en el teléfono la primera vez que entras y después funcionan sin internet. No hace falta cuenta de Lichess."
-    },
-    {
-      "fecha": "2026-12-18",
-      "titulo": "Dictado por voz rehecho: ya no depende del dictado del teléfono",
-      "texto": "El dictado de partidas (Tablero de análisis, «Dictar una partida por voz») lleva ahora su propio reconocedor de voz, hecho solo para jugadas de ajedrez. Pulsas Dictar una vez y queda escuchando hasta que lo pares, sin cortes. Las columnas se dicen con su nombre: «Eva cuatro», «caballo Félix tres». Si hablas de otra cosa, no apunta nada. La primera vez descarga el reconocedor, unos 40 megas; después funciona también sin internet, y nada de lo que dices sale del teléfono. Se recomienda usar auriculares con micrófono."
-    },
-    {
-      "fecha": "2026-12-18",
-      "titulo": "Dictar una partida por voz (en fase beta)",
-      "texto": "En Tablero de análisis hay una opción nueva: «Dictar una partida por voz». Debajo del tablero hay un botón grande, Dictar: lo pulsas una vez y el dictado queda en marcha hasta que lo vuelvas a pulsar. Dices las jugadas, en lenguaje fonético («caballo Félix tres») o normal («caballo efe tres»), y la aplicación repite cada una al apuntarla. Con el dictado en marcha puedes volver una jugada atrás o borrar la última. Al terminar, pulsas «Partida completada», pones los nombres y la guardas en tus bases. Las recomendaciones están en el botón «Cómo funciona». Además: al pasar la primera jugada de una partida ya no se salta a la segunda, y al activar el motor el lector se coloca en el nombre del motor, con las líneas a un gesto."
-    },
-    {
-      "fecha": "2026-12-17",
-      "titulo": "Clasificación de los torneos, menús más cortos y botón Cerrar",
-      "texto": "Dentro de cada torneo hay un botón Clasificación, justo encima de la primera partida. Salen los jugadores con su puesto, sus puntos y el Elo que van ganando o perdiendo; al tocar a uno se abre su ficha, con sus desempates, su rendimiento y todas sus partidas. Si el torneo es por equipos, también están los equipos. Cuando repasas una partida en directo y llega una jugada, se dice cuál ha sido, por ejemplo «42 blancas, torre Eva cinco», sin mover el tablero. El menú de la partida es más corto, con dos apartados. Y todos los menús y ventanas tienen arriba a la derecha una X, Cerrar, que sale de golpe de todo."
-    },
-    {
-      "fecha": "2026-12-17",
-      "titulo": "Escanear una partida con la cámara (en fase beta)",
-      "texto": "En Tablero de análisis hay una opción nueva: «Escanear una partida con la cámara». Pones el tablero en una mesa y el móvil quieto, en un soporte o apoyado en algo, con las piezas en la posición inicial. La aplicación te guía con la voz hasta ver el tablero entero y después va apuntando las jugadas. Está en pruebas y puede fallar: si falla, en esa misma pantalla puedes compartir un informe de la prueba."
-    },
-    {
-      "fecha": "2026-12-17",
-      "titulo": "El lector cae donde toca, menú de arriba abajo y ajuste del sonido en iPhone",
-      "texto": "Al abrir una pantalla, un menú o una ventana, el lector se coloca ya en la primera opción: el primer torneo, la primera partida, la primera opción del menú. El menú principal ocupa toda la mitad izquierda de la pantalla, de arriba abajo: tocando en cualquier punto de ese lado caes en una opción. En Ajustes, Tablero, hay un ajuste nuevo para iPhone, «Sonar aunque el iPhone esté en silencio»: si notas que el volumen cambia solo al usar la aplicación, desactívalo y vuelve a abrirla."
-    },
-    {
-      "fecha": "2026-12-17",
-      "titulo": "Partidas de torneo sin internet y foco al abrir una partida",
-      "texto": "Si pierdes la conexión, desde el Portapapeles puedes abrir las partidas de torneo que habías visto, hasta la última jugada que te llegó. Al abrir una partida, el lector se coloca en Siguiente si está al principio, o en Inicio si la partida está en juego."
-    },
-    {
-      "fecha": "2026-12-17",
-      "titulo": "El motor también funciona sin internet",
-      "texto": "La aplicación se abre y se usa sin conexión: bases de datos, tablero de análisis, motor, portapapeles, reloj y cronómetro. Solo los torneos necesitan internet."
-    },
-    {
-      "fecha": "2026-12-17",
-      "titulo": "Respaldo de tus bases y búsqueda en todas a la vez",
-      "texto": "Al final de Mis bases de datos hay un botón, «Más opciones». «Buscar en todas mis bases» encuentra una partida sin entrar base por base. «Respaldo de mis bases» guarda todas tus carpetas y bases en un archivo comprimido y las recupera, también desde un ZIP de Windows o de otro programa. Además, en la partida, al pulsar Inicio el lector se coloca en Siguiente."
-    },
-    {
-      "fecha": "2026-12-17",
-      "titulo": "Portapapeles, Resumen y menú más corto",
-      "texto": "En el menú principal está el Portapapeles: las últimas partidas que has abierto, de torneos, de tus bases o del tablero de análisis, con la más reciente arriba. En la partida, el botón Resumen dice la última jugada, a quién le toca, los relojes y, con el motor activado, su valoración. Al tocar a un jugador se oyen las piezas de su bando. El menú tiene menos opciones: el reloj y el cronómetro van juntos, Novedades está en Información y Mis análisis desaparece: tus análisis se guardan en tus bases de datos, y los que tenías han pasado a una base."
-    },
-    {
-      "fecha": "2026-12-17",
-      "titulo": "Revisión de velocidad y aviso si se corta la conexión",
-      "texto": "Al mover piezas en una partida o un libro largos, la jugada se añade en el acto. En una partida en directo, si se pierde la conexión con Lichess, la aplicación lo dice, y también cuando vuelve. Con mala cobertura ya no se queda esperando sin decir nada."
-    },
-    {
-      "fecha": "2026-12-17",
-      "titulo": "En directo se leen todas las jugadas",
-      "texto": "Si en una partida en directo se hacen varias jugadas muy seguidas, el lector las dice todas, una detrás de otra, aunque la voz se retrase un poco respecto al tablero. Además, las partidas se abren antes."
-    },
-    {
-      "fecha": "2026-12-17",
-      "titulo": "Arranque más ligero",
-      "texto": "El sonido se pone en marcha solo al entrar en una partida o en el reloj, no en el primer toque de la aplicación, y el menú principal se abre de una forma más ligera. En Información hay un informe de rapidez para compartir si algo va lento."
-    },
-    {
-      "fecha": "2026-12-17",
-      "titulo": "Menús más claros, que se cierran tocando fuera",
-      "texto": "Los menús ocupan solo una parte de la pantalla, tienen un color distinto del fondo y se cierran tocando en cualquier sitio fuera de ellos, también con el lector de pantalla. Además, con un menú abierto ya no cambia nada detrás, para que el lector no pierda el sitio."
-    },
-    {
-      "fecha": "2026-12-17",
-      "titulo": "Al abrir un torneo sale siempre la lista de partidas",
-      "texto": "A veces, al abrir un torneo, se abría directamente la primera mesa. Corregido: sale siempre la lista, de la mesa uno en adelante, y la partida se abre solo cuando la eliges."
-    },
-    {
-      "fecha": "2026-12-17",
-      "titulo": "Colocar una posición es mucho más rápido",
-      "texto": "Todas las piezas están debajo del tablero. Eliges una y cada toque en una casilla la pone, hasta que elijas otra. Los enroques y la captura al paso vienen activados cuando la posición los permite, y puedes quitarlos."
-    },
-    {
-      "fecha": "2026-12-17",
-      "titulo": "Nombre nuevo: Ajedrez en vivo",
-      "texto": "La aplicación, que se llamaba Direct Chess, se llama ahora Ajedrez en vivo. Todo lo demás sigue igual, y lo que tengas guardado no cambia."
-    },
-    {
-      "fecha": "2026-12-17",
-      "titulo": "Más rápida, y tú decides qué se guarda",
-      "texto": "Los menús y las pantallas salen en el acto, sin animaciones. Al salir de una partida con cambios se te pregunta si quieres guardarla, dónde, o salir sin guardar; nada entra ya solo en tus bases. El Tablero de análisis abre directamente una partida nueva, una posición en FEN o una posición para montar. En la barra de la partida hay un botón para girar el tablero, y Anterior y Siguiente destacan en ámbar. Las opciones de cada base permiten compartirla, copiarla, añadirle partidas y llevar sus partidas a otra base."
-    },
-    {
-      "fecha": "2026-12-17",
-      "titulo": "Aspecto renovado y motor sin la palabra «Motor»",
-      "texto": "El recuadro del motor dice ahora solo el nombre y la profundidad, por ejemplo «Stockfish 19, profundidad 28», sin la palabra «Motor» delante. La aplicación mantiene sus colores, azul noche y ámbar, con un acabado más de aplicación: barras de cristal, listas con relieve, botones que responden al toque y ventanas que entran desde su lado."
-    },
-    {
-      "fecha": "2026-12-16",
-      "titulo": "Mis bases de datos, como un explorador de archivos",
-      "texto": "Mis bases de datos se ordena ahora por carpetas, con todas las carpetas que quieras unas dentro de otras. «Añadir un PGN de tus archivos» trae uno o varios archivos a la vez: cada archivo es una base de datos, y eliges la carpeta en la que se guardan. Cada carpeta dice cuántos elementos tiene y cada base, cuántas partidas. Al abrir una base sale directamente la lista de partidas, con sus primeras jugadas, y arriba un buscador por jugador, torneo, apertura o código ECO. En «Opciones de la base» puedes listar las partidas por jugadores, torneos, aperturas, años o comentaristas. En las opciones de cada carpeta o base puedes moverla a otra carpeta."
-    },
-    {
-      "fecha": "2026-12-16",
-      "titulo": "Motor con varios hilos, colocar una posición y final de la partida",
-      "texto": "El motor puede usar varios núcleos del procesador: en Ajustes generales, Motor, eliges los hilos y hasta 256 megas de memoria. En el Tablero de análisis y en tus bases de datos hay «Posición nueva colocando las piezas», para montar una posición desde cero. Y al llegar a la última jugada de una partida terminada se dice cómo acabó: última jugada, ganan blancas, ganan negras o tablas. En las partidas de torneos, si has añadido variantes, al pulsar Siguiente sale el cuadro para elegir la línea, igual que en tus bases."
-    },
-    {
-      "fecha": "2026-12-16",
-      "titulo": "Compartir la posición y motor más fácil de encontrar",
-      "texto": "En el menú de la partida puedes compartir o copiar la posición en FEN y compartirla como imagen. En el menú principal hay un Tablero de análisis: ahí pegas un FEN que te hayan enviado y lo conviertes en una posición para analizar, guardar y compartir. Las jugadas del motor están siempre en el mismo sitio, justo debajo del tablero."
-    },
-    {
-      "fecha": "2026-12-15",
-      "titulo": "Nace Ajedrez en vivo",
-      "texto": "Torneos de ajedrez en directo, con los datos de Lichess. Tablero que se oye y se toca con VoiceOver y TalkBack, motor de análisis, tus propias bases de datos en PGN, reloj de ajedrez y cronómetro de posiciones. Aquí se irá contando lo nuevo que llegue."
+      "texto": "Hoy sale Ajedrez en vivo. Sirve para seguir torneos en directo, repasar las partidas jugada a jugada, guardar las tuyas, resolver problemas y jugar con un reloj de ajedrez, todo con VoiceOver o con TalkBack. Si es la primera vez que la abres, entra en la Ayuda y empieza por «Para empezar». En esta pantalla se irá contando lo nuevo que llegue."
     }
   ],
   "ayuda": [
@@ -352,7 +107,7 @@
         "Piezas: botón justo a la derecha de Leer posición. Abre una lista para recorrerla deslizando: arriba a quién le toca, después una pieza por línea y, al final, una línea con el resumen. Está en todos los tableros: partidas, problemas, colocar las piezas, dictados y escáner.",
         "Ese resumen dice el material que tiene de más cada bando («Blancas, un peón de más», «Negras, calidad de ventaja», «Blancas, dama a cambio de dos torres»), la pareja de alfiles, los alfiles de distinto color y los peones pasados. Si no hay nada que destacar, dice «Material igualado».",
         "Encima del tablero están los dos jugadores: las blancas a la izquierda y las negras a la derecha. Se dice el nombre, el título, el Elo y el país. Toca dos veces a un jugador para oír solo las piezas de su color.",
-        "Debajo de cada jugador está su reloj, con minutos y segundos. Tócalo para oír el tiempo de ese momento.",
+        "Debajo de cada jugador está su reloj, con minutos y segundos. Tócalo dos veces para oír el tiempo exacto de ese momento.",
         "Resumen: botón debajo del tablero, a la derecha de la jugada. Dice la última jugada, a quién le toca, los dos relojes y, si el motor está encendido, lo que piensa el motor.",
         "En el menú de la partida, «Datos de la partida» reúne todo sobre los jugadores, la partida y el torneo, como el nombre de la apertura."
       ]
@@ -514,7 +269,11 @@
     {
       "titulo": "Si algo va mal",
       "texto": [
-        "Si un ajuste no aparece o algo no se pone al día, cierra la aplicación del todo y ábrela otra vez."
+        "Si un ajuste no aparece o algo no se pone al día, cierra la aplicación del todo y ábrela otra vez.",
+        "Si los torneos no cargan, comprueba que tienes internet. Lo que ya habías abierto se sigue viendo.",
+        "Si las piezas no suenan al moverse, entra en Ajustes generales, Tablero, y mira que «Sonido de la pieza al caer» esté activado.",
+        "Si en iPhone el volumen cambia solo mientras usas la aplicación, desactiva «Sonar aunque el iPhone esté en silencio», en Ajustes generales, Tablero, y vuelve a abrirla.",
+        "Si en Android el lector no dice las jugadas, mira el apartado «Si usas Android»."
       ]
     },
     {
