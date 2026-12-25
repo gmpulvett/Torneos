@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "titulo": "Las variantes, más rápidas",
+      "fecha": "2026-12-25",
+      "texto": "Al terminar una variante, el botón Atrás abre directamente el cuadro con las líneas de esa jugada, colocado en la siguiente que no has visto. Las que ya has recorrido dicen «vista». Si hay otro nivel por detrás, «Atrás un nivel» te lleva a él."
+    },
+    {
       "titulo": "Añadir una carpeta entera",
       "fecha": "2026-12-24",
       "texto": "En Mis bases de datos ya se puede añadir una carpeta entera de tu teléfono, con todo lo que lleva dentro, sin comprimirla. Y el botón de añadir archivos admite también archivos ZIP."
@@ -89,9 +94,12 @@
       "titulo": "Las variantes",
       "texto": [
         "Una variante es otra forma de seguir la partida, distinta de lo que se jugó.",
-        "Cuando una jugada tiene variantes, al pulsar Siguiente sale un cuadro. Primero dice cuántas líneas hay, por ejemplo «tres líneas». La primera es «Principal», con su jugada; las demás dicen solo su jugada. Elige una para seguir por ella.",
+        "Cuando una jugada tiene variantes, al pulsar Siguiente sale un cuadro. Primero dice cuántas líneas hay, por ejemplo «tres líneas». «Principal» es la línea principal de la partida; las demás dicen solo su jugada. Elige una para seguir por ella.",
         "Abajo del todo del cuadro está «Ignorar variantes». Con esa opción, Siguiente va solo por la línea principal, sin preguntar, hasta que salgas de la partida.",
-        "El botón Atrás te saca de una variante: vuelve a la jugada donde empezaba. Si estabas en una variante dentro de otra, cada toque sube un nivel, hasta llegar a la línea principal.",
+        "El botón Atrás te saca de una variante: vuelve a la jugada donde empezaba y abre el cuadro, ya colocado en la siguiente línea que no has visto. La línea principal se deja para el final.",
+        "Las líneas por las que ya has pasado dicen «vista». Puedes volver a entrar en ellas. Al salir de la partida se borran esas marcas.",
+        "En una variante que está dentro de otra, el cuadro tiene además «Atrás un nivel», que te lleva a las líneas de la jugada anterior. Cuando ya has visto todas, el lector se coloca ahí.",
+        "«Quedarme aquí» cierra el cuadro y te deja en esa jugada.",
         "Cuando llegas al final de una variante se dice «Fin de la variante» y el lector se coloca en Atrás.",
         "Si no quieres el cuadro, desactívalo en Ajustes generales, Lectura, «Cuadro para elegir la variante»."
       ]

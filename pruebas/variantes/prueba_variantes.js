@@ -38,7 +38,7 @@ const ok = (cond, texto) => { console.log((cond ? 'BIEN  ' : 'MAL   ') + texto);
   // ----- Un PGN con variantes y subvariantes en una base -----
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'var-')), archivo = path.join(dir, 'variantes.pgn'); fs.writeFileSync(archivo, PGN);
   await p.goto('http://localhost:8123/#/bases'); await z(1500);
-  const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.evaluate(() => [...document.querySelectorAll('#vista button')].find((b) => /Añadir un PGN/.test(b.textContent)).click())]);
+  const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.evaluate(() => [...document.querySelectorAll('#vista button')].find((b) => /Añadir archivos PGN/.test(b.textContent)).click())]);
   await fc.setFiles(archivo); await z(1500);
   await p.evaluate(() => [...document.querySelectorAll('dialog[open] button')].find((b) => /Guardar aquí/.test(b.textContent)).click()); await z(1500);
   await p.evaluate(() => [...document.querySelectorAll('#vista button')].find((b) => /variantes/i.test(b.textContent)).click()); await z(1200);
@@ -65,14 +65,10 @@ const ok = (cond, texto) => { console.log((cond ? 'BIEN  ' : 'MAL   ') + texto);
   await pulsar('Siguiente'); await elegir(1); // 2.Cf3
   await pulsar('Siguiente'); // 2...g6
   ok(/Gustavo seis/.test(await ultimo()), 'dentro de la sub-subvariante: 2... Gustavo seis');
-  await limpiar(); await pulsar('Atrás');
-  ok(/caballo Félix seis/.test(await ultimo()), 'primer toque: al punto de 2.c4 / 2.Cf3 (después de 1... caballo Félix seis) — ' + await ultimo());
-  ok(!/continuaciones/.test(await ultimo()), 'no dice cuántas continuaciones hay');
-  ok(/Atrás/.test(await foco()), 'el lector se queda en el botón');
-  await pulsar('Atrás');
-  ok(/David cuatro/.test(await ultimo()), 'segundo toque: al punto de 1... David cinco / 1... caballo Félix seis (después de 1. David cuatro) — ' + await ultimo());
-  await pulsar('Atrás');
-  ok(/Posición inicial/.test(await ultimo()), 'tercer toque: a la posición inicial, donde están 1. Eva cuatro y 1. David cuatro — ' + await ultimo());
+  // Atrás abre el cuadro (V93; el detalle, en prueba_atras.js). Aquí, nivel a nivel hasta la principal.
+  const opcion = async (t) => { await p.evaluate((x) => [...document.querySelectorAll('dialog[open] .columna button')].find((b) => b.textContent === x).click(), t); await z(1200); };
+  await limpiar(); await pulsar('Atrás'); await opcion('Atrás un nivel'); await opcion('Atrás un nivel'); await opcion('Quedarme aquí');
+  ok(/Posición inicial/.test(await ultimo()), 'nivel a nivel, a la posición inicial — ' + await ultimo());
   await pulsar('Atrás');
   ok(/^Línea principal\./.test(await ultimo()), 'cuarto toque: ya en la línea principal');
   // En la línea principal, más adelante
@@ -93,7 +89,7 @@ const ok = (cond, texto) => { console.log((cond ? 'BIEN  ' : 'MAL   ') + texto);
   ok(await p.evaluate(() => !!document.querySelector('dialog[open]') && /Dos líneas/.test(document.querySelector('dialog[open]').textContent)), 'Siguiente en el punto de las variantes abre el cuadro');
   const cuadro = await p.evaluate(() => [...document.querySelectorAll('#dlg .columna button')].map((b) => b.getAttribute('aria-label') || b.textContent).join(' | '));
   console.log('  cuadro: ' + cuadro + ' | foco: ' + await foco());
-  ok(/^Dos líneas\. Principal, Eva cuatro \| David cuatro \| Ignorar variantes$/.test(cuadro), 'cuadro: «Dos líneas», «Principal», jugada sin número e «Ignorar variantes» abajo');
+  ok(/^Dos líneas\. Principal, Eva cuatro, vista \| David cuatro, vista \| Ignorar variantes$/.test(cuadro), 'cuadro: «Dos líneas», «Principal», jugada sin número e «Ignorar variantes» abajo');
   // Ignorar variantes: Siguiente va solo por la principal, sin cuadro y sin decir continuaciones.
   await p.evaluate(() => [...document.querySelectorAll('#dlg .columna button')].pop().click()); await z(1200);
   ok(/^1, Eva cuatro\.$/.test(await ultimo()), 'Ignorar variantes: hace la jugada principal — ' + await ultimo());
@@ -115,7 +111,7 @@ const ok = (cond, texto) => { console.log((cond ? 'BIEN  ' : 'MAL   ') + texto);
   await p.evaluate(() => { window.dichos = []; }); await pulsar('Siguiente', 1200);
   console.log('  fin de variante: ' + JSON.stringify(await dichos()) + ' | foco: ' + await foco());
   ok(/^Atrás$/.test(await foco()) && (await dichos()).includes('Fin de la variante.'), 'al final de una variante, «Fin de la variante» y el lector en Atrás');
-  await pulsar('Atrás');
+  await pulsar('Atrás'); await opcion('Atrás un nivel'); await opcion('Quedarme aquí');
   ok(/Posición inicial/.test(await ultimo()), 'Atrás desde ahí: al punto donde empieza la variante 1. David cuatro (la posición inicial) — ' + await ultimo());
   await pulsar('Inicio', 600);
 

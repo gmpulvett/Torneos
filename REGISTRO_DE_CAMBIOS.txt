@@ -980,3 +980,12 @@ V92 (24/12/2026, 20:00; Daniel, con capturas: no pudo añadir ni un ZIP ni su ca
 - «Nueva base de datos», sin «vacía». Respaldo: «Recuperar un respaldo» (el ZIP suelto va ya por el botón principal; sigue valiendo ahí cualquier ZIP).
 - ZIP de 0 bytes (el de Daniel: el iPhone no llegó a comprimir la carpeta de iCloud): se dice. Fallo al leer un archivo: ya no se dice siempre «no queda sitio».
 - SIN COMPROBAR: elegir una carpeta en un iPhone real, y con archivos de iCloud sin descargar.
+
+V93 (25/12/2026; Daniel: al volver de una variante con Atrás había que pulsar además Siguiente y buscar la línea; de cinco a seis gestos).
+- Atrás, desde dentro de una variante, abre directamente el cuadro de las líneas de esa jugada. El lector cae en la siguiente línea sin ver (las de debajo primero; luego, desde arriba, las saltadas).
+  La principal de la PARTIDA va siempre la última. En los cuadros de dentro de una variante, la primera línea se trata como una más y ya no dice «Principal».
+- Las líneas en las que se ha entrado dicen «vista» (P.vistas; se borran al salir de la partida; la reproducción automática no marca).
+- «Atrás un nivel», en el cuadro, solo si hay otro nivel por detrás; vistas todas, el lector cae ahí. «Quedarme aquí», solo en el cuadro abierto con Atrás. «Ignorar variantes», igual y abajo del todo.
+- Con Siguiente, el cuadro cae en la primera línea, como siempre. Al elegir cualquier línea, el lector va a Siguiente.
+- Sin cuadro (una sola línea, ajuste apagado o tras «Ignorar variantes»), Atrás hace lo de antes.
+- Pruebas: pruebas/variantes/prueba_atras.js. SIN COMPROBAR: VoiceOver y TalkBack reales.

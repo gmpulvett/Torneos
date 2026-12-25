@@ -97,7 +97,7 @@ const modo = process.argv[2] || 'iphone';
   await pulsa('Opciones de la base'); await foto('VENTANA Opciones de la base'); await pulsa('Listar por jugadores'); await foto('VENTANA Jugadores'); await cerrar();
   await pulsa('1. '); await z(1400); await foto('PARTIDA DE UNA BASE (libro con variantes)');
   await pulsa('Siguiente', '.navPartida'); await pulsa('Siguiente', '.navPartida'); await pulsa('Siguiente', '.navPartida'); await z(500); await pulsa('Siguiente', '.navPartida'); await z(700); await foto('VENTANA Cuadro de variantes');
-  await pulsa('caballo Félix seis'); await z(800); await foto('PARTIDA, dentro de la variante'); await pulsa('Atrás', '.navPartida'); await z(700); await foto('PARTIDA, tras Atrás');
+  await pulsa('caballo Félix seis'); await z(800); await foto('PARTIDA, dentro de la variante'); await pulsa('Atrás', '.navPartida'); await z(700); await foto('PARTIDA, tras Atrás'); await pulsa('Quedarme aquí'); await z(900);
   await p.click('#btnPartida'); await z(600); await foto('MENÚ DE LA PARTIDA (base)'); await cerrar();
   await p.click('#btnAtras'); await z(1200); await foto('BASE, al volver de la partida');
   await pulsa('3. '); await z(1400); await foto('PARTIDA CON JUGADA ILEGAL EN EL ARCHIVO');

@@ -55,6 +55,11 @@ let fallos = 0; const ok = (c, t, extra) => { console.log((c ? 'BIEN  ' : 'MAL  
   d = await dichos(); ok(d.some((x) => /4 negras, Bela cinco\./.test(x)), 'Corrección de la retransmisión: se dice la jugada buena', d);
   let n = await notacion(); ok(!/Cf6/.test(n), 'Corrección: la jugada retirada no queda como variante fantasma', n);
   ok(/Ac4/.test(n), 'Corrección: mi variante sigue en su sitio', n);
+  // V93: Atrás abre el cuadro también en una retransmisión, en la línea de la partida (la mía ya está vista).
+  await pulsa('.navPartida button', 'Atrás'); await z(500);
+  const cuad = await p.evaluate(() => [[...document.querySelectorAll('#dlg[open] .columna button')].map((b) => b.getAttribute('aria-label') || b.textContent).join(' | '), document.activeElement.getAttribute('aria-label')]);
+  ok(/^Dos líneas\. Principal, .* \| .*alfil César cuatro, vista \| Quedarme aquí \| Ignorar variantes$/.test(cuad[0]) && /Principal/.test(cuad[1]), 'Atrás en una retransmisión: cuadro y foco en Principal', cuad);
+  await p.evaluate(() => [...document.querySelectorAll('#dlg[open] .columna button')].find((b) => b.textContent === 'Quedarme aquí').click()); await z(900);
   // Final: voy al final y termina
   await pulsa('.navPartida button', 'Final'); await dichos();
   ok(/4\.\.\. b5/.test(await estado()), 'Final lleva a la posición real', await estado());

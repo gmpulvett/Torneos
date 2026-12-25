@@ -84,7 +84,7 @@
   };
   A.visor = function (cfg) {
     const miRuta = A.rutaActual(), vuelta = A.volviendo && sitios.has(miRuta) ? nodoDe(cfg.arbol, sitios.get(miRuta)) : null;
-    const P = { arbol: cfg.arbol, nodo: vuelta || cfg.nodo || cfg.arbol.raiz, orient: cfg.orient === 'b' ? 'b' : 'w', sel: null, destinos: [], repro: null, lineas: [], motor: false, botones: new Map(), cas: {} };
+    const P = { arbol: cfg.arbol, nodo: vuelta || cfg.nodo || cfg.arbol.raiz, orient: cfg.orient === 'b' ? 'b' : 'w', sel: null, destinos: [], repro: null, lineas: [], motor: false, botones: new Map(), cas: {}, vistas: new Set() };
     const vivo = () => !!(cfg.enVivo && cfg.enVivo());
     /**
      * Leer posición, Resumen y tocar a un jugador (Daniel, 20/12/2026: tardaba, empezaba, y el nombre del botón se volvía a leer y la cortaba).
@@ -168,8 +168,8 @@
     });
     /**
      * Botón «Atrás»: volver a las variantes (pedido de Daniel, 19/12/2026; nombre elegido por él), como en su programa del ordenador: desde dentro de una variante, un toque lleva a la jugada
-     * en la que empieza, donde están la línea principal y las variantes (Siguiente abre ahí el cuadro para elegir). Si esa variante estaba dentro de otra,
-     * el toque siguiente lleva al punto de la de fuera, y así hasta la línea principal.
+     * en la que empieza, donde están la línea principal y las variantes, y abre ahí el cuadro para elegir (V93, 25/12/2026: ver volverAVariantes). Si esa variante estaba dentro de otra,
+     * «Atrás un nivel», en el cuadro, lleva al punto de la de fuera, y así hasta la línea principal.
      * En las bases propias está siempre en la barra. En una partida de torneo aparece en cuanto el usuario mete su primera jugada (sin quitarle el sitio al lector).
      */
     const bVariantes = boton('variantes', 'Atrás', 'Atrás', volverAVariantes);
@@ -544,6 +544,7 @@
       P.nodo = nodo; P.sel = null; P.destinos = [];
       if (!P.arbol.porId.has(nodo.id)) P.nodo = P.arbol.raiz;
       P.lineas = [];
+      if (!op.repro && P.nodo.padre && P.nodo.padre.hijos.length > 1) P.vistas.add(P.nodo.id);
       let espera = 80;
       if (!op.callado && P.nodo.padre) {
         if (aj.sonido) { const t0 = performance.now(); if (!op.directo) window.Sonido.despertar(); if (performance.now() - t0 > 5) A.apuntar('sonido en marcha: ' + Math.round(performance.now() - t0) + ' ms'); const tipo = P.nodo.san.startsWith('O-O') ? 'enroque' : P.nodo.captured ? 'captura' : 'jugada'; window.Sonido.pieza(tipo); espera = tipo === 'enroque' ? 400 : 250; }
@@ -601,24 +602,7 @@
         if (enVariante(P.nodo) && !bVariantes.hidden) { bVariantes.focus({ preventScroll: true }); A.decir('Fin de la variante.', { espera: 700 }); return; }
         A.decir(ultimaDicha()); return;
       }
-      // Al llegar a una jugada con variantes sale un cuadro para elegir la línea (Daniel, 19/12/2026): al abrirse dice cuántas líneas hay («Tres líneas»);
-      // la primera es «Principal» y su jugada; las demás, solo su jugada, sin número. Abajo del todo, «Ignorar variantes»: desde ahí Siguiente va solo
-      // por la principal, sin cuadro y sin avisar de continuaciones, hasta salir de esta partida. Igual en iPhone y Android, en bases propias y en torneos.
-      if (aj.cuadroVar && !P.soloPrincipal && P.nodo.hijos.length > 1) {
-        detenerRepro();
-        const orden = [principal].concat(P.nodo.hijos.filter((h) => h !== principal)), k = orden.length;
-        const titulo = (CUANTAS[k] || k) + ' líneas';
-        const ops = orden.map((x, i) => ({ texto: (i === 0 ? 'Principal:  ' : '') + arranque(x), dicho: (i === 0 ? 'Principal, ' : '') + N.decirJugada(x, aj.fonetico), valor: x }));
-        ops.push({ texto: 'Ignorar variantes', valor: 'ignorar' });
-        const espera = A.elegir(titulo, ops);
-        // El lector cae en «Principal»: la primera vez dice antes cuántas líneas hay. Al salir de ella y volver, ya solo «Principal» y la jugada.
-        const b1 = document.querySelector('#dlg .columna button');
-        if (b1) { const solo = b1.getAttribute('aria-label'); b1.setAttribute('aria-label', titulo + '. ' + solo); b1.addEventListener('blur', () => b1.setAttribute('aria-label', solo), { once: true }); }
-        let h = await espera;
-        if (h === 'ignorar') { P.soloPrincipal = true; h = principal; pintarEstado(); }
-        if (h && h.padre === P.nodo) { bSig.focus({ preventScroll: true }); irA(h, { adelante: true }); }
-        return;
-      }
+      if (conCuadro(P.nodo)) { cuadroDeLineas(P.nodo, null); return; }
       irA(principal, { adelante: true });
     }
     /**
@@ -631,14 +615,72 @@
       return !cfg.propia && !x.oficial && enLineaOficial(x.padre);
     }
     function enVariante(n) { for (let x = n; x.padre; x = x.padre) if (empiezaVariante(x)) return true; return false; }
+    /** ¿Sale aquí el cuadro para elegir línea? No, con una sola línea, con el ajuste apagado o después de «Ignorar variantes». */
+    const conCuadro = (n) => aj.cuadroVar && !P.soloPrincipal && n.hijos.length > 1;
+    /**
+     * El punto de las variantes que queda justo por detrás de una jugada: { punto, linea }, la jugada de la que salen las líneas y la línea por la que se iba. Nada, en la línea principal.
+     * Con el cuadro, dentro de una variante cuenta también el punto en el que se siguió por la primera línea (Daniel, 25/12/2026: esa primera línea es una variante más).
+     */
+    function puntoAnterior(n) {
+      if (!enVariante(n)) return null;
+      let x = n;
+      while (!empiezaVariante(x) && !(conCuadro(x.padre) && enVariante(x.padre))) x = x.padre;
+      return { punto: x.padre, linea: x };
+    }
+    /**
+     * Cuadro para elegir la línea (Daniel, 19/12/2026). Al abrirse dice cuántas líneas hay («Tres líneas»). «Principal» es solo la línea principal de la partida; las demás, solo su jugada, sin número.
+     * Las líneas en las que ya se ha entrado dicen «vista» hasta salir de la partida. Abajo del todo, «Ignorar variantes»: desde ahí Siguiente va solo por la primera línea, sin cuadro, hasta salir.
+     * «Atrás un nivel» sale solo si hay otro nivel por detrás.
+     * desde: la línea de la que se vuelve con Atrás (Daniel, 25/12/2026). El lector cae en la siguiente línea sin ver y, si no quedan por debajo, en la primera sin ver desde arriba.
+     *   La principal de la partida va siempre la última. Vistas todas, en «Atrás un nivel». Con Siguiente (sin desde), en la primera línea, como siempre.
+     */
+    async function cuadroDeLineas(punto, desde) {
+      detenerRepro();
+      const primera = N.siguiente(punto), orden = [primera].concat(punto.hijos.filter((h) => h !== primera)), k = orden.length;
+      const titulo = (CUANTAS[k] || k) + ' líneas', esPrincipal = (h) => !enVariante(h);
+      const ops = orden.map((x) => {
+        const pr = esPrincipal(x), vista = P.vistas.has(x.id);
+        return { texto: (pr ? 'Principal:  ' : '') + arranque(x) + (vista ? '  (vista)' : ''), dicho: (pr ? 'Principal, ' : '') + N.decirJugada(x, aj.fonetico) + (vista ? ', vista' : ''), valor: x };
+      });
+      if (enVariante(punto)) ops.push({ texto: 'Atrás un nivel', valor: 'subir' });
+      if (desde) ops.push({ texto: 'Quedarme aquí', valor: 'quedar' });
+      ops.push({ texto: 'Ignorar variantes', valor: 'ignorar' });
+      let cae = 0;
+      if (desde) {
+        const d = orden.indexOf(desde), giro = orden.slice(d + 1).concat(orden.slice(0, d + 1));
+        const h = giro.find((x) => !esPrincipal(x) && !P.vistas.has(x.id)) || orden.find(esPrincipal);
+        cae = h ? orden.indexOf(h) : k;
+        // El lector espera ya en Siguiente: al cerrarse el cuadro vuelve ahí, sin pasar antes por Atrás.
+        bSig.focus({ preventScroll: true });
+      }
+      const espera = A.elegir(titulo, ops);
+      // La primera vez se dice antes cuántas líneas hay. Al salir de esa opción y volver, ya solo la opción.
+      const b1 = document.querySelectorAll('#dlg .columna button')[cae];
+      if (b1) {
+        const solo = b1.getAttribute('aria-label') || b1.textContent; b1.setAttribute('aria-label', titulo + '. ' + solo);
+        if (document.activeElement !== b1) b1.focus();
+        b1.addEventListener('blur', () => b1.setAttribute('aria-label', solo), { once: true });
+      }
+      let h = await espera;
+      if (!nav.isConnected) return;
+      if (h === 'subir') { volverAVariantes(); return; }
+      if (h === 'ignorar') { P.soloPrincipal = true; h = primera; pintarEstado(); }
+      if (h && h.padre && P.arbol.porId.has(h.id)) { bSig.focus({ preventScroll: true }); irA(h, { adelante: true }); return; }
+      // «Quedarme aquí» (o la X): en la jugada de la que salen las líneas. Se dice cuál es, cuando el lector ya ha vuelto a Siguiente.
+      if (desde && P.nodo === punto) A.decir(jugadaDe(punto), { espera: 700 });
+    }
+    /**
+     * Atrás (Daniel, 25/12/2026): desde dentro de una variante se abre directamente el cuadro de las líneas de esa jugada, sin tener que pulsar Siguiente.
+     * Sin cuadro (una sola línea, ajuste apagado o «Ignorar variantes»), como antes: a la jugada de la que sale la variante, y el lector se queda en Atrás.
+     */
     function volverAVariantes() {
       detenerRepro();
-      let x = P.nodo;
-      while (x.padre && !empiezaVariante(x)) x = x.padre;
-      if (!x.padre) { A.decir('Línea principal.'); return; }
-      // Al punto de la variante: la jugada desde la que salen la principal y las variantes. Se dice solo esa jugada (nombres y frases cortas: Daniel, 19/12/2026).
-      // El lector se queda en este botón, para poder seguir subiendo.
-      irA(x.padre);
+      const v = puntoAnterior(P.nodo);
+      if (!v) { A.decir('Línea principal.'); return; }
+      P.vistas.add(v.linea.id);
+      if (!conCuadro(v.punto)) { bVariantes.focus({ preventScroll: true }); irA(v.punto); return; }
+      irA(v.punto, { callado: true });
+      cuadroDeLineas(v.punto, v.linea);
     }
 
     // ----- Reproducción automática -----
