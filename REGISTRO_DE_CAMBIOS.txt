@@ -989,3 +989,11 @@ V93 (25/12/2026; Daniel: al volver de una variante con Atrás había que pulsar 
 - Con Siguiente, el cuadro cae en la primera línea, como siempre. Al elegir cualquier línea, el lector va a Siguiente.
 - Sin cuadro (una sola línea, ajuste apagado o tras «Ignorar variantes»), Atrás hace lo de antes.
 - Pruebas: pruebas/variantes/prueba_atras.js. SIN COMPROBAR: VoiceOver y TalkBack reales.
+
+V94 (25/12/2026, 16:00; Daniel, con capturas: al compartir un libro por WhatsApp el nombre salía dos veces; y buscar un libro por su nombre dentro de las carpetas. Publicar con su permiso ya dado, tras revisarlo todo).
+- Compartir (A.exportar): solo el archivo, sin «title», que WhatsApp ponía como mensaje.
+- Mis bases de datos: barra de búsqueda por nombre (libros y carpetas), en la carpeta abierta y en todo lo que tenga dentro. Sale con más de ocho elementos contando lo de dentro. Filtra con cada letra por el principio
+  de cualquier palabra, sin tildes ni mayúsculas; carpetas primero y, en cada grupo, antes los que empiezan así. Cada resultado dice su carpeta si no es la abierta (el camino entero, si hay dos iguales).
+  El lector dice «N resultados» 0,9 s después de la última letra. Intro lleva al primero. Doble toque abre el libro o la carpeta; Volver regresa a los resultados, sobre él.
+- Opciones de un resultado de otra carpeta: la copia se crea en su carpeta, y Mover y Copiar en otra base empiezan en ella. Sin búsqueda es lo mismo de antes.
+- Pruebas: pruebas/auditoria/buscar_nombre.js. SIN COMPROBAR: VoiceOver y TalkBack reales, y WhatsApp.

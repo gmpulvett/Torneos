@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "titulo": "Buscar un libro por su nombre",
+      "fecha": "2026-12-25",
+      "texto": "En Mis bases de datos hay una barra de búsqueda cuando tienes muchos libros. Escribe las primeras letras y van quedando solo los que coinciden, también los que están en las carpetas de dentro. Y al compartir un PGN por WhatsApp llega solo el archivo, sin el nombre repetido."
+    },
+    {
       "titulo": "Las variantes, más rápidas",
       "fecha": "2026-12-25",
       "texto": "Al terminar una variante, el botón Atrás abre directamente el cuadro con las líneas de esa jugada, colocado en la siguiente que no has visto. Las que ya has recorrido dicen «vista». Si hay otro nivel por detrás, «Atrás un nivel» te lleva a él."
@@ -161,6 +166,7 @@
         "«Añadir archivos PGN o ZIP» abre los archivos del teléfono. Puedes elegir uno o varios. Cada PGN se convierte en una base de datos. Después eliges la carpeta: «Guardar aquí» los deja en la que estás. Un ZIP es un archivo comprimido: se añade como una carpeta, con todo lo que lleva dentro.",
         "«Añadir una carpeta entera» trae de una vez una carpeta de tu teléfono, con las carpetas y los PGN que tenga dentro. No hace falta comprimirla. En iPhone, entra en la carpeta y pulsa «Abrir». Si tu teléfono no deja elegir carpetas, elige los archivos.",
         "«Nueva carpeta» crea una carpeta para ordenar tus bases. «Nueva base de datos» crea una base sin partidas, para ir guardando las tuyas. Las carpetas salen primero y todo va por orden de nombre.",
+        "Cuando hay muchos libros, encima de la lista sale una barra para buscar por el nombre. Con cada letra que escribes van quedando menos. Busca en la carpeta en la que estás y en todas las que tenga dentro. Toca dos veces un resultado para abrirlo; al volver, la búsqueda sigue ahí.",
         "Cada carpeta y cada base tiene su botón Opciones: cambiar el nombre, moverla a otra carpeta o borrarla.",
         "Al abrir una base sale la lista de sus partidas. Arriba hay un buscador: escribe un jugador, un torneo, una apertura o un código ECO, como B90.",
         "«Opciones de la base» sirve para ordenar de la más reciente a la más antigua, ver la lista por jugadores, torneos, aperturas, años o comentaristas, crear una partida nueva, añadir partidas y compartir la base.",

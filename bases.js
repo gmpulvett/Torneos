@@ -550,6 +550,22 @@
 
   // Lo último que se abrió en cada carpeta, para caer sobre ello al volver.
   const ultimoNodo = {};
+  /**
+   * Barra de búsqueda de Mis bases de datos (Daniel, 25/12/2026): por el nombre de libros y carpetas, en la carpeta en la que se está y en todo lo que tenga dentro, nunca fuera de ella.
+   * Lo escrito en cada carpeta se conserva al volver a ella desde un resultado; al entrar de nuevo, empieza vacío.
+   */
+  const filtro = {}, MINIMO_BUSCA = 8;
+  const palabras = (t) => llano(t).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  /** ¿Responde un nombre a lo escrito? Cada palabra escrita tiene que ser el principio de alguna palabra del nombre. */
+  const nombreCasa = (nombre, q) => { const ps = palabras(nombre); return q.every((x) => ps.some((y) => y.startsWith(x))); };
+  /** Todo lo que hay dentro de una carpeta, a cualquier profundidad. Cada uno con las carpetas por las que se llega (ruta), sin contar la de partida. */
+  async function todoDentro(id) {
+    const hijos = new Map(), salida = [];
+    for (const n of await pet((await alm('nodos')).getAll())) { if (!hijos.has(n.padre)) hijos.set(n.padre, []); hijos.get(n.padre).push(n); }
+    const vistos = new Set([id]);
+    (function entrar(de, ruta) { for (const n of hijos.get(de) || []) { if (vistos.has(n.id)) continue; vistos.add(n.id); salida.push({ n, ruta }); if (n.tipo === 'carpeta') entrar(n.id, ruta.concat(n.nombre)); } })(id, []);
+    return salida;
+  }
   R.bases = async function (args, sigue) {
     const alVolver = A.volviendo;
     const id = args[0] ? +args[0] : 0, aqui = id ? await nodo(id) : null;
@@ -558,7 +574,24 @@
     A.titulo(aqui ? aqui.nombre : 'Mis bases de datos');
     if (!id) await migrado; if (!sigue()) return;
     const lista = el('ul', { class: 'lista' }), nota = el('p', { class: 'nota', role: 'status' });
-    const enfocar = (nid) => { const b = lista.querySelector('[data-nodo="' + nid + '"]'); if (b) b.focus(); };
+    if (!alVolver) filtro[id] = '';
+    async function enfocar(nid) {
+      const buscarlo = () => lista.querySelector('[data-nodo="' + nid + '"]'); let b = buscarlo();
+      // Lo recién creado o añadido puede no responder a lo que hay escrito en la búsqueda: se quita la búsqueda para enseñarlo.
+      if (!b && filtro[id]) { filtro[id] = campo.value = ''; await pintar(); b = buscarlo(); }
+      if (b) b.focus();
+    }
+    // La búsqueda filtra con cada letra. El lector solo dice cuántos quedan al dejar de escribir: el recuento a la vista no es un aviso, para no cortar las letras.
+    const cuantos = el('p', { class: 'nota', hidden: true }); let relojCuenta = null, turnoPintar = 0;
+    const campo = el('input', { type: 'search', id: 'buscaNombre', placeholder: 'Buscar por nombre', 'aria-label': id ? 'Buscar en esta carpeta' : 'Buscar en mis bases de datos', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search', value: filtro[id] });
+    campo.addEventListener('input', async () => {
+      clearTimeout(relojCuenta); filtro[id] = campo.value.trim(); await pintar(true); if (!sigue()) return;
+      clearTimeout(relojCuenta); relojCuenta = setTimeout(() => { if (sigue() && document.activeElement === campo && cuantos.textContent) A.decir(cuantos.textContent); }, 900);
+    });
+    const formBusca = el('form', { role: 'search', class: 'buscador', hidden: true, onsubmit: async (e) => {
+      e.preventDefault(); clearTimeout(relojCuenta); filtro[id] = campo.value.trim(); await pintar(true); if (!sigue() || !filtro[id]) return;
+      const b = lista.querySelector('.tarjeta'); campo.blur(); if (b) b.focus(); else A.decir(cuantos.textContent);
+    } }, campo);
     async function crear(tipo) {
       const nombre = await A.pedirTexto(tipo === 'carpeta' ? 'Nueva carpeta' : 'Nueva base de datos', 'Nombre', '');
       if (!nombre) return;
@@ -624,16 +657,16 @@
         catch (e) { await pintar(); nota.textContent = 'No se pudo guardar: ' + (e && e.message ? e.message : e); A.decir(nota.textContent); }
       } else if (que === 'copia' || que === 'unir') {
         let destino = null;
-        if (que === 'unir') { destino = await elegirBase('Copiar las partidas de «' + n.nombre + '»', id, n.id); if (!destino) return; }
+        if (que === 'unir') { destino = await elegirBase('Copiar las partidas de «' + n.nombre + '»', n.padre, n.id); if (!destino) return; }
         const ps = (await partidasDe(n.id)).sort((x, y) => x.orden - y.orden);
-        if (!destino) destino = await nodo(await pet((await alm('nodos', 'readwrite')).add({ padre: id, tipo: 'base', nombre: n.nombre + ' copia', creado: Date.now() })));
+        if (!destino) destino = await nodo(await pet((await alm('nodos', 'readwrite')).add({ padre: n.padre, tipo: 'base', nombre: n.nombre + ' copia', creado: Date.now() })));
         try { await copiarPartidas(ps, destino); await pintar(); enfocar(destino.id); A.decir((que === 'copia' ? 'Copia creada: ' : 'Copiadas en ') + dichoDe(destino.nombre) + ', ' + plural(ps.length, 'partida', 'partidas') + '.'); }
         catch (e) { if (que === 'copia') await borrarNodo(destino.id).catch(() => {}); await pintar(); A.decir('No se pudo copiar: no queda sitio en el dispositivo.'); }
       } else if (que === 'nombre') {
         const t = await A.pedirTexto('Cambiar el nombre', 'Nombre', n.nombre); if (!t) return;
         n.nombre = t; await pet((await alm('nodos', 'readwrite')).put(n)); await pintar(); enfocar(n.id); A.decir('Nombre cambiado.');
       } else if (que === 'mover') {
-        const a = await elegirCarpeta('Mover «' + n.nombre + '»', id, n.id, 'Mover aquí'); if (a == null || a === id) return;
+        const a = await elegirCarpeta('Mover «' + n.nombre + '»', n.padre, n.id, 'Mover aquí'); if (a == null || a === n.padre) return;
         const destino = a ? await nodo(a) : null;
         n.padre = a; await pet((await alm('nodos', 'readwrite')).put(n)); await pintar(); A.decir('Movido a ' + (destino ? dichoDe(destino.nombre) : 'Mis bases de datos') + '.');
       } else if (que === 'borrar') {
@@ -650,21 +683,39 @@
       if (r === 'crear') await crearRespaldo(nota);
       else if (r === 'recuperar') await contarArbol(await recuperarRespaldo(nota));
     }
-    async function pintar() {
-      const hs = (await hijosDe(id)).sort(porNombre);
-      const dentro = await Promise.all(hs.map((n) => (n.tipo === 'carpeta' ? cuantosHijos(n.id) : cuantasPartidas(n.id))));
-      if (!sigue()) return;
-      nota.textContent = hs.length ? '' : 'Aquí no hay nada todavía. Añade tus archivos PGN' + (HAY_CARPETAS ? ' o una carpeta entera de tu teléfono' : '') + ', o crea una base de datos nueva.';
+    // Lo leído del almacén se aprovecha mientras se escribe en la búsqueda (tecleando); cualquier otra vez se lee de nuevo.
+    let arbol = null, cuentas = new Map();
+    async function pintar(tecleando) {
+      const yo = ++turnoPintar;
+      if (!tecleando || !arbol) { arbol = await todoDentro(id); cuentas = new Map(); }
+      const q = palabras(filtro[id]), rutas = new Map(), buscando = q.length > 0;
+      let hs;
+      if (buscando) {
+        const hallados = arbol.filter((x) => nombreCasa(x.n.nombre, q)), empieza = (n) => (palabras(n.nombre).join(' ').startsWith(q.join(' ')) ? 0 : 1);
+        hs = hallados.map((x) => x.n).sort((x, y) => (x.tipo !== y.tipo ? porNombre(x, y) : empieza(x) - empieza(y) || porNombre(x, y)));
+        // La carpeta en la que está cada uno; si hay dos iguales en carpetas que se llaman igual, el camino entero.
+        const clave = (x) => llano(x.n.nombre) + '/' + llano(x.ruta[x.ruta.length - 1]), veces = new Map();
+        for (const x of hallados) veces.set(clave(x), (veces.get(clave(x)) || 0) + 1);
+        for (const x of hallados) rutas.set(x.n.id, veces.get(clave(x)) > 1 ? x.ruta : x.ruta.slice(-1));
+      } else hs = arbol.filter((x) => !x.ruta.length).map((x) => x.n).sort(porNombre);
+      const memo = cuentas;
+      const dentro = await Promise.all(hs.map((n) => { if (!memo.has(n.id)) memo.set(n.id, n.tipo === 'carpeta' ? cuantosHijos(n.id) : cuantasPartidas(n.id)); return memo.get(n.id); }));
+      if (!sigue() || yo !== turnoPintar) return;
+      formBusca.hidden = arbol.length <= MINIMO_BUSCA && !filtro[id];
+      cuantos.hidden = !buscando; cuantos.textContent = !buscando ? '' : hs.length ? plural(hs.length, 'resultado', 'resultados') + '.' : 'Ningún resultado.';
+      if (buscando && hs.length) cuantos.setAttribute('aria-hidden', 'true'); else cuantos.removeAttribute('aria-hidden');
+      nota.textContent = hs.length || buscando ? '' : 'Aquí no hay nada todavía. Añade tus archivos PGN' + (HAY_CARPETAS ? ' o una carpeta entera de tu teléfono' : '') + ', o crea una base de datos nueva.';
       lista.replaceChildren(...hs.map((n, i) => {
         const esCarpeta = n.tipo === 'carpeta', k = dentro[i];
-        const cuenta = esCarpeta ? plural(k, 'elemento', 'elementos') : plural(k, 'partida', 'partidas');
+        const cuenta = esCarpeta ? plural(k, 'elemento', 'elementos') : plural(k, 'partida', 'partidas'), en = rutas.get(n.id) || [];
         return el('li', { class: 'conAcciones' },
           el('button', { type: 'button', class: 'tarjeta nodo' + (esCarpeta ? ' carpeta' : ''), 'data-nodo': n.id, onclick: () => { ultimoNodo[id] = n.id; A.ir((esCarpeta ? 'bases/' : 'base/') + n.id); },
-            'aria-label': (esCarpeta ? 'Carpeta, ' : 'Base de datos, ') + dichoDe(n.nombre) + ', ' + cuenta },
+            'aria-label': (esCarpeta ? 'Carpeta, ' : 'Base de datos, ') + dichoDe(n.nombre) + (en.length ? ', en ' + en.map(dichoDe).join(', ') : '') + ', ' + cuenta },
           A.icono(esCarpeta ? 'carpeta' : 'base'),
           // Un nombre largo de archivo se parte por los guiones bajos, no por la mitad de una palabra.
           el('strong', { text: (esCarpeta ? n.nombre + ' (' + k + ')' : n.nombre).replace(/_/g, '_\u200b') }),
-          el('span', { class: 'sub', text: [esCarpeta ? '' : cuenta, fechaCorta(n.creado), esCarpeta ? '' : tamano(n.bytes)].filter(Boolean).join(' · ') })),
+          el('span', { class: 'sub', text: [esCarpeta ? '' : cuenta, fechaCorta(n.creado), esCarpeta ? '' : tamano(n.bytes)].filter(Boolean).join(' · ') }),
+          en.length ? el('span', { class: 'sub', text: 'En ' + en.join(' › ').replace(/_/g, '_\u200b') }) : null),
           el('button', { type: 'button', class: 'mas', 'aria-label': 'Opciones de ' + dichoDe(n.nombre), onclick: () => opciones(n) }, A.icono('puntos')));
       }));
     }
@@ -674,7 +725,7 @@
       HAY_CARPETAS ? el('button', { type: 'button', class: 'ancha', text: 'Añadir una carpeta entera', onclick: anadirUnaCarpeta }) : null,
       el('button', { type: 'button', text: 'Nueva carpeta', onclick: () => crear('carpeta') }),
       el('button', { type: 'button', text: 'Nueva base de datos', onclick: () => crear('base') })),
-    nota, lista, id ? null : el('button', { type: 'button', id: 'masOpciones', text: 'Más opciones', onclick: masOpciones }));
+    formBusca, nota, cuantos, lista, id ? null : el('button', { type: 'button', id: 'masOpciones', text: 'Más opciones', onclick: masOpciones }));
     if (alVolver && ultimoNodo[id]) A.foco = lista.querySelector('[data-nodo="' + ultimoNodo[id] + '"]');
   };
 

@@ -338,11 +338,12 @@
     try { texto = f.generar(op); } catch (e) { ventana(cfg.titulo, [el('p', { class: 'error', role: 'alert', text: mensajeDeError(e) })]); return; }
     const archivo = archivoCompartible(cfg.nombre, texto);
     if (archivo) {
+      // Solo el archivo, sin «title»: WhatsApp lo ponía como mensaje y el nombre se leía dos veces (Daniel, 25/12/2026).
       // Directo al menú de compartir del teléfono. Si el teléfono exige un toque más (pasa cuando hubo que esperar a Lichess), queda un solo botón.
-      try { await navigator.share({ files: [archivo], title: cfg.nombre }); return; }
+      try { await navigator.share({ files: [archivo] }); return; }
       catch (e) { if (e && e.name === 'AbortError') return; }
       const cerrar = ventana(cfg.titulo, [el('p', { class: 'nota', text: 'Archivo listo: ' + cfg.nombre }),
-        el('div', { class: 'columna' }, el('button', { type: 'button', class: 'destacado', text: 'Compartir', onclick: () => { navigator.share({ files: [archivo], title: cfg.nombre }).then(cerrar, () => {}); } }))]);
+        el('div', { class: 'columna' }, el('button', { type: 'button', class: 'destacado', text: 'Compartir', onclick: () => { navigator.share({ files: [archivo] }).then(cerrar, () => {}); } }))]);
       return;
     }
     // Sin menú de compartir (un ordenador): el archivo se descarga o se copia.
