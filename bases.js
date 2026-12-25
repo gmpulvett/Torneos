@@ -148,7 +148,7 @@
     if (x.ruta.startsWith('nueva/') && !A.borradores.leer(x.ruta)) A.borradores.poner(x.ruta, { titulo: x.titulo, base: 0, sucia: true, pgn: x.pgn });
     return x.ruta;
   }
-  A.Bases = { guardar: guardarEnBases, comprobar, reabrir };
+  A.Bases = { guardar: guardarEnBases, comprobar, reabrir, buscarPosicion, menuDeTablero };
 
   // ---------- Posición desde un FEN ----------
   /** Devuelve el FEN completo y comprobado, o null. Admite un FEN al que le falten los últimos datos (solo las piezas, o las piezas y el turno). */
@@ -313,6 +313,7 @@
     A.btnLeer.hidden = false;
     A.btnLeer.onclick = () => A.decir(Object.keys(E.mapa).length ? N.describirPosicion(fenDe(), aj.fonetico) : 'El tablero está vacío.');
     A.btnPiezas.hidden = false; A.btnPiezas.onclick = () => (Object.keys(E.mapa).length ? A.verPiezas(fenDe()) : A.decir('El tablero está vacío.'));
+    menuDeTablero(() => { const mal = Object.keys(E.mapa).length ? pega() : 'El tablero está vacío.'; if (mal) { A.decir(mal); return null; } return { fen: fenDe({ paso: pasoPuesto() }) }; });
     crearCasillas(); pintarMano(); pintar();
     if (voz) {
       Object.assign(ed, { E, tab, paleta, pintar, pega, fenDe, cabe, ENROQUES, pasos, pasoPuesto, nombreEd, cargar,
@@ -404,13 +405,13 @@
     destino.bytes = (destino.bytes || 0) + ps.reduce((t, p) => t + p.pgn.length + 2, 0); await pet((await alm('nodos', 'readwrite')).put(destino));
   }
   /** Recorre las carpetas para elegir una base de datos. Devuelve la base o null. sinEsta: la que no se enseña. */
-  async function elegirBase(titulo, desde, sinEsta) {
+  async function elegirBase(titulo, desde, sinEsta, nota) {
     let id = desde || 0;
     for (;;) {
       const aqui = id ? await nodo(id) : null, hs = (await hijosDe(id)).filter((n) => n.id !== sinEsta).sort(porNombre);
       const que = await A.elegir(titulo, [...hs.map((n) => ({ texto: (n.tipo === 'carpeta' ? 'Carpeta: ' : 'Base de datos: ') + n.nombre, dicho: (n.tipo === 'carpeta' ? 'Carpeta: ' : 'Base de datos: ') + dichoDe(n.nombre), valor: n })),
         aqui ? { texto: 'Volver a la carpeta anterior', valor: 'subir' } : null, { texto: 'Cancelar', valor: 'cancelar' }],
-      'Estás en: ' + (aqui ? dichoDe(aqui.nombre) : 'Mis bases de datos') + '. ' + (hs.length ? 'Elige la base de datos en la que se añaden.' : 'Aquí no hay otra base de datos.'));
+      'Estás en: ' + (aqui ? dichoDe(aqui.nombre) : 'Mis bases de datos') + '. ' + (hs.length ? nota || 'Elige la base de datos en la que se añaden.' : nota ? 'Aquí no hay ninguna base de datos.' : 'Aquí no hay otra base de datos.'));
       if (que == null || que === 'cancelar') return null;
       if (que === 'subir') id = aqui.padre || 0; else if (que.tipo === 'carpeta') id = que.id; else return que;
     }
@@ -756,6 +757,17 @@
     ano: { titulo: 'Años', uno: 'año', de: (p) => { const a = (p.fecha || '').slice(0, 4); return /^\d{4}$/.test(a) ? [a] : []; }, alReves: true },
     comentarista: { titulo: 'Comentaristas', uno: 'comentarista', de: (p) => { if (p.anot == null) p.anot = etiqueta(p, 'Annotator'); return p.anot ? [p.anot] : []; } },
   };
+  /** Una partida en la lista de su base. alAbrir: lo que apunta esa pantalla antes de ir a ella. conPos: lleva la marca de que tiene la posición buscada (V95). */
+  function tarjetaDePartida(p, pos, alAbrir, conPos) {
+    const fecha = sinDato((p.fecha || '').replace(/\.\?\?/g, '')) ? '' : p.fecha.replace(/\.\?\?/g, '');
+    return el('li', null, el('button', { type: 'button', class: 'tarjeta' + (conPos ? ' conPos' : ''), 'data-j': p.id, onclick: () => { alAbrir(); if (A.despertarSonido) A.despertarSonido(); A.ir('juego/' + p.id); },
+      // Sin resultado suele ser el capítulo de un libro («Línea 2, 5.c4 – 6.Cc3»): ni «contra» ni «sin resultado».
+      'aria-label': [pos + '. ' + A.nombreDicho(tituloDe(p, p.resultado === '*' ? ', ' : ' contra ')), conPos ? 'con la posición' : '', p.resultado === '*' ? '' : A.resultadoDicho(p.resultado), fecha, eventoAparte(p), ecoDe(p).split('').join(' ')].filter(Boolean).join('. ') },
+    el('strong', { text: pos + '. ' + tituloDe(p) }),
+    conPos ? el('span', { class: 'marcaPos', text: 'Con la posición' }) : null,
+    el('span', { class: 'sub', text: [p.resultado === '*' ? '' : p.resultado, ecoDe(p), eventoAparte(p), fecha].filter(Boolean).join(' · ') }),
+    arranque(p) ? el('span', { class: 'sub arranque', text: arranque(p) }) : null));
+  }
   // ultimaJugada: la partida que se abrió, para caer sobre ella al volver a la lista.
   let porFecha = {}, ultimaJugada = null;
   R.base = async function (args, sigue) {
@@ -770,15 +782,7 @@
     const bQuitar = el('button', { type: 'button', text: 'Ver todas', hidden: true, onclick: () => { campo.value = ''; texto = ''; grupo = null; pintar().then(() => A.decir(nota.textContent)); } });
     const form = el('form', { role: 'search', class: 'buscador', onsubmit: (e) => { e.preventDefault(); campo.blur(); texto = campo.value.trim(); grupo = null; pintar().then(() => A.decir(nota.textContent)); } },
       campo, el('button', { type: 'submit', text: 'Buscar' }), bQuitar);
-    function tarjeta(p, pos) {
-      const fecha = sinDato((p.fecha || '').replace(/\.\?\?/g, '')) ? '' : p.fecha.replace(/\.\?\?/g, ''), evento = sinDato(p.evento) ? '' : p.evento;
-      return el('li', null, el('button', { type: 'button', class: 'tarjeta', 'data-j': p.id, onclick: () => { ultimaJugada = p.id; if (A.despertarSonido) A.despertarSonido(); A.ir('juego/' + p.id); },
-        // Sin resultado suele ser el capítulo de un libro («Línea 2, 5.c4 – 6.Cc3»): ni «contra» ni «sin resultado».
-        'aria-label': [pos + '. ' + A.nombreDicho(tituloDe(p, p.resultado === '*' ? ', ' : ' contra ')), p.resultado === '*' ? '' : A.resultadoDicho(p.resultado), fecha, eventoAparte(p), ecoDe(p).split('').join(' ')].filter(Boolean).join('. ') },
-      el('strong', { text: pos + '. ' + tituloDe(p) }),
-      el('span', { class: 'sub', text: [p.resultado === '*' ? '' : p.resultado, ecoDe(p), eventoAparte(p), fecha].filter(Boolean).join(' · ') }),
-      arranque(p) ? el('span', { class: 'sub arranque', text: arranque(p) }) : null));
-    }
+    const tarjeta = (p, pos) => tarjetaDePartida(p, pos, () => { ultimaJugada = p.id; });
     const casa = (p) => (grupo ? MODOS[grupo.modo].de(p).includes(grupo.valor) : !texto || coincide(p, llano(texto)));
     async function pintar() {
       todas = (await partidasDe(id)).sort((x, y) => x.orden - y.orden); if (!sigue()) return;
@@ -840,6 +844,193 @@
     A.poner(form, el('button', { type: 'button', text: 'Opciones de la base', onclick: opciones }), nota, lista, mas);
     if (alVolver && ultimaJugada) { A.foco = lista.querySelector('[data-j="' + ultimaJugada + '"]'); ultimaJugada = null; }
   };
+
+  // ---------- Buscar una posición en mis bases (V95; Daniel, 25/12/2026) ----------
+  // Desde el menú de cualquier tablero. «En todas»: las bases que la tienen, de la que tiene más partidas con ella a la que menos. Al abrir una base, o al elegirla a mano: solo las partidas
+  // que la tienen, en su orden; «Mostrar base completa» enseña todas, con las halladas marcadas. Las bases solo se leen. La búsqueda corre aparte (busca.js), sin parar la pantalla.
+  // La posición va en la ruta («posicion/PIEZAS.TURNO» y «posicion/PIEZAS.TURNO/BASE»): así cada pantalla del historial es de su posición, y aguanta que el teléfono recargue la aplicación.
+  const claveDe = (fen) => { const p = fen.split(' '); return p[0].replace(/\//g, '-') + '.' + p[1]; };
+  const fenDeClave = (k) => { const m = /^([1-8pnbrqkPNBRQK]+(?:-[1-8pnbrqkPNBRQK]+){7})\.([wbx])$/.exec(k || ''); return m ? m[1].replace(/-/g, '/') + ' ' + m[2] + ' - - 0 1' : null; };
+  /** Por dónde se llegó a cada posición buscada (para su código ECO), y desde qué pantalla se fue a cada una (para Volver, si el teléfono ha recargado la aplicación). */
+  const caminos = new Map(), origenes = () => { try { return JSON.parse(sessionStorage.getItem('dc.buscadas')) || {}; } catch (e) { return {}; } };
+  function irABusqueda(ruta) {
+    try { const o = origenes(), ks = Object.keys(o); if (ks.length > 30) delete o[ks[0]]; delete o[ruta]; o[ruta] = A.rutaActual(); sessionStorage.setItem('dc.buscadas', JSON.stringify(o)); } catch (e) { /* sin sitio */ }
+    A.ir(ruta);
+  }
+  /**
+   * o: { fen, fens (las posiciones por las que se llegó, si se saben), volver (vuelve al menú del que se viene), alIr (se va a buscar: apuntar lo que haga falta para volver), dejado (se cierra sin buscar) }.
+   */
+  function buscarPosicion(o) {
+    const clave = claveDe(o.fen); let dado = false;
+    const ir = (base) => { if (o.fens) { caminos.delete(clave); caminos.set(clave, o.fens); if (caminos.size > 30) caminos.delete(caminos.keys().next().value); } if (o.alIr) o.alIr(); irABusqueda('posicion/' + clave + (base ? '/' + base : '')); };
+    const opcion = (texto, hacer) => el('button', { type: 'button', text: texto, onclick: () => { dado = true; A.cerrarVentana(); hacer(); } });
+    A.ventana('Buscar en mis bases', el('div', { class: 'columna' }, opcion('En todas', () => ir(0)),
+      opcion('Elegir una base', async () => { const b = await elegirBase('Elegir una base', 0, null, 'Elige la base de datos en la que se busca.'); if (b) ir(b.id); else if (o.dejado) o.dejado(); })),
+    (todo) => { if (dado) return; if (!todo && o.volver) setTimeout(() => { if (!A.conVentana()) o.volver(); }, 0); else if (o.dejado) o.dejado(); }, 'hoja', o.volver ? 'Volver al menú' : null);
+  }
+  /**
+   * El menú de los tableros que no tenían (colocar las piezas, dictar una posición, escáner, problemas): los tres puntos de arriba a la derecha, como en las partidas.
+   * dame(): lo de buscarPosicion, o null si ahora no se puede (y ya se ha dicho por qué). parar(): si hay algo que no debe seguir con una ventana abierta (el micrófono); devuelve cómo seguir.
+   */
+  function menuDeTablero(dame, parar) {
+    A.btnPartida.hidden = false; A.btnPartida.setAttribute('aria-label', 'Más opciones'); A.btnPartida.closest('.barra').classList.add('llena');
+    const abrir = async () => {
+      const seguir = parar ? parar() : null, o = (await A.elegir('Más opciones', [{ texto: 'Buscar en mis bases', valor: true }])) ? await dame() : null;
+      if (o) buscarPosicion(Object.assign({}, o, seguir ? { dejado: seguir } : { volver: abrir })); else if (seguir) seguir();
+    };
+    A.btnPartida.onclick = abrir;
+  }
+
+  // ----- El trabajador que busca -----
+  let obrero = null, sinObrero = false, numPet = 0, relojObrero = null; const pedidos = new Map();
+  const version = ((document.querySelector('script[src*="app.js"]') || {}).src || '').split('v=')[1] || '';
+  /** Manda algo al trabajador. alPaso(hechas, total): por dónde va; si devuelve false, se deja de buscar y contesta null. */
+  function encargar(m, alPaso) {
+    return new Promise((ok, mal) => {
+      const n = ++numPet; clearTimeout(relojObrero); relojObrero = null;
+      if (!obrero) {
+        try { obrero = new Worker('busca.js' + (version ? '?v=' + version : '')); } catch (e) { sinObrero = true; mal(Object.assign(new Error('trabajador'), { sinObrero: true })); return; }
+        obrero.onmessage = (e) => {
+          const r = e.data, p = pedidos.get(r.n); if (!p) return;
+          if (r.total != null) { if (p.alPaso && p.alPaso(r.hechas, r.total) === false) { obrero.postMessage({ deja: r.n }); pedidos.delete(r.n); p.ok(null); } return; }
+          pedidos.delete(r.n);
+          // Un minuto sin buscar nada y se suelta, para no ocupar memoria del teléfono.
+          if (!pedidos.size) relojObrero = setTimeout(() => { if (obrero && !pedidos.size) { obrero.terminate(); obrero = null; } }, 60000);
+          if (r.error) p.mal(new Error(r.error)); else p.ok(r.res);
+        };
+        // No ha podido ni arrancar (sin conexión y sin guardar, o un teléfono que no lo admite).
+        obrero.onerror = (e) => { if (e.preventDefault) e.preventDefault(); sinObrero = true; const ps = [...pedidos.values()]; pedidos.clear(); obrero.terminate(); obrero = null; for (const p of ps) p.mal(Object.assign(new Error('trabajador'), { sinObrero: true })); };
+      }
+      pedidos.set(n, { ok, mal, alPaso }); obrero.postMessage(Object.assign({ n }, m));
+    });
+  }
+  async function conObrero(m, alPaso) {
+    if (!sinObrero && window.Worker) { try { return await encargar(m, alPaso); } catch (e) { if (!e.sinObrero) throw e; } }
+    // Reserva: lo mismo en la propia pantalla, a trocitos.
+    await A.guion('eco.js'); await A.guion('busca.js');
+    if (m.eco) return window.BuscaPos.eco(m.fen, m.fens, m.pgn);
+    let vale = true; return window.BuscaPos.buscar(m, (h, t) => { if (alPaso && alPaso(h, t) === false) vale = false; }, () => vale);
+  }
+  // Lo ya buscado no se busca otra vez mientras no cambie ninguna partida de las bases: volver a los resultados, o abrir una de las bases, es al momento.
+  const buscadas = new Map();
+  /** Las partidas con la posición: Map(base → números de partida, en orden). Con base, solo esa. null si se ha salido de la pantalla. */
+  async function hallar(clave, base, alPaso) {
+    let g = buscadas.get(clave); if (!g || g.e !== escrituras) { g = { e: escrituras, todas: null, sueltas: new Map() }; buscadas.delete(clave); buscadas.set(clave, g); if (buscadas.size > 12) buscadas.delete(buscadas.keys().next().value); }
+    if (g.todas) return g.todas; if (base && g.sueltas.has(base)) return g.sueltas;
+    const res = await conObrero({ fen: fenDeClave(clave), base: base || 0 }, alPaso); if (!res) return null;
+    const m = new Map(res.map(([b, ks]) => [b, ks.sort((x, y) => x - y)]));
+    if (base) { g.sueltas.set(base, m.get(base) || []); return g.sueltas; }
+    g.todas = m; return m;
+  }
+  /** Mientras se busca: a la vista, cuánto lleva; el lector lo dice solo si va para largo, cada diez segundos. */
+  function avisador(sigue) {
+    let dicho = performance.now();
+    return (hechas, total) => {
+      if (!sigue()) return false;
+      const pc = Math.min(99, Math.floor(100 * hechas / Math.max(1, total))); A.cargando('Buscando: ' + pc + ' %');
+      if (performance.now() - dicho > 10000) { dicho = performance.now(); A.decir(pc + ' por ciento.'); }
+      return true;
+    };
+  }
+  /** Lo que se dejó en cada pantalla de resultados, para volver a ella igual: el elemento que se abrió y si se veía la base completa. */
+  const dejadas = new Map();
+  const cabeceraPos = (fen, nota) => el('div', { class: 'cabPos' }, A.miniTablero ? el('div', { class: 'cabPosTab', 'aria-hidden': 'true' }, A.miniTablero(fen)) : null, nota);
+  /** «8, 15 y 25 a 27». Con muchos tramos sueltos, los doce primeros y cuántas partidas más. */
+  function cuales(nums) {
+    const l = []; for (const k of nums) { const u = l[l.length - 1]; if (u && k === u[1] + 1) u[1] = k; else l.push([k, k]); }
+    // Dos seguidas se dicen sueltas: «25 y 26», no «25 a 26».
+    const t = []; for (const [a, b] of l) if (b === a + 1) t.push([a, a], [b, b]); else t.push([a, b]);
+    const ver = t.length > 13 ? t.slice(0, 12) : t, xs = ver.map(([a, b]) => (a === b ? String(a) : a + ' a ' + b)), resto = nums.length - ver.reduce((s, [a, b]) => s + b - a + 1, 0);
+    if (resto) xs.push(resto + ' más');
+    return xs.length > 1 ? xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1] : xs[0];
+  }
+  R.posicion = async function (args, sigue) {
+    const clave = args[0], fen = fenDeClave(clave), id = +args[1] || 0, ruta = 'posicion/' + clave + (id ? '/' + id : ''), alVolver = A.volviendo;
+    if (!fen) { A.reemplazar('tablero'); return; }
+    const origen = origenes()[ruta]; A.arriba = origen != null ? origen : 'bases';
+    if (!alVolver) dejadas.delete(ruta);
+    A.titulo('Buscando la posición', 'Buscando'); A.cargando('Buscando…');
+    if (id) await unaBase(clave, fen, id, ruta, sigue); else await todasLasBases(clave, fen, ruta, sigue);
+  };
+  async function todasLasBases(clave, fen, ruta, sigue) {
+    const m = await hallar(clave, 0, avisador(sigue)); if (!m || !sigue()) return;
+    const donde = new Map((await todoDentro(0)).filter((x) => x.n.tipo === 'base').map((x) => [x.n.id, x])); if (!sigue()) return;
+    const hs = [...m].filter(([b]) => donde.has(b)).map(([b, ks]) => ({ k: ks.length, n: donde.get(b).n, ruta: donde.get(b).ruta })).sort((x, y) => y.k - x.k || porNombre(x.n, y.n));
+    A.titulo('Bases con la posición', 'Resultados');
+    const nota = el('p', { class: 'nota', tabindex: '-1', text: hs.length ? 'La posición está en ' + plural(hs.length, 'base', 'bases') + '.' : donde.size ? 'Ninguna de tus bases tiene esta posición.' : 'Todavía no tienes ninguna base de datos.' });
+    // Dos libros con el mismo nombre (la biblioteca adaptada y la normal) se distinguen por su carpeta.
+    const veces = new Map(); for (const h of hs) veces.set(llano(h.n.nombre), (veces.get(llano(h.n.nombre)) || 0) + 1);
+    const tarjeta = (h) => {
+      const en = h.ruta.length ? h.ruta : ['Mis bases de datos'];
+      return el('li', null, el('button', { type: 'button', class: 'tarjeta nodo', 'data-nodo': h.n.id, onclick: () => { dejadas.set(ruta, { ultima: h.n.id }); irABusqueda('posicion/' + clave + '/' + h.n.id); },
+        'aria-label': dichoDe(h.n.nombre) + (veces.get(llano(h.n.nombre)) > 1 ? ', en ' + en.map(dichoDe).join(', ') : '') + ', ' + plural(h.k, 'partida', 'partidas') },
+      A.icono('base'), el('strong', { text: h.n.nombre.replace(/_/g, '_\u200b') }), el('span', { class: 'sub', text: plural(h.k, 'partida', 'partidas') + ' con la posición' }),
+      h.ruta.length ? el('span', { class: 'sub', text: 'En ' + h.ruta.join(' › ').replace(/_/g, '_\u200b') }) : null));
+    };
+    const lista = el('ul', { class: 'lista halladas' }, hs.map(tarjeta)), d = dejadas.get(ruta);
+    A.poner(cabeceraPos(fen, nota), lista);
+    A.foco = (d && lista.querySelector('[data-nodo="' + d.ultima + '"]')) || lista.querySelector('.tarjeta') || nota;
+    if (d) aLaVista(A.foco);
+  }
+  /** Deja un elemento arriba en la pantalla, debajo de la barra, para quien ve. Al lector lo lleva el foco. */
+  function aLaVista(e) { if (e) setTimeout(() => { if (e.isConnected) e.scrollIntoView({ block: 'start' }); }, 0); }
+  async function unaBase(clave, fen, id, ruta, sigue) {
+    const b = await nodo(id); if (!sigue()) return;
+    if (!b || b.tipo !== 'base') { A.reemplazar('posicion/' + clave); return; }
+    const m = await hallar(clave, id, avisador(sigue)); if (!m || !sigue()) return;
+    const todas = await numerosDe(id); if (!sigue()) return;
+    const suyas = m.get(id) || [], tiene = new Set(suyas), k = suyas.length, lugar = new Map(); todas.forEach((x, i) => { if (tiene.has(x)) lugar.set(x, i); });
+    const estado = dejadas.get(ruta) || { ultima: 0, completa: false }; dejadas.set(ruta, estado);
+    const ecoP = k ? fichas(suyas.slice(0, 1)).then((ps) => conObrero({ eco: true, fen, fens: caminos.get(clave) || null, pgn: ps[0] ? ps[0].pgn : '' })).catch(() => '') : null;
+    A.titulo(b.nombre);
+    const nota = el('p', { class: 'nota', tabindex: '-1', text: !todas.length ? 'La base está vacía.' : !k ? 'Ninguna partida de esta base tiene la posición.' : 'La posición está en ' + plural(k, 'partida', 'partidas') + ': ' + cuales(suyas.map((x) => lugar.get(x) + 1)) + '.' });
+    const lista = el('ul', { class: 'lista halladas' }), antes = el('div', { class: 'masPartidas' }), despues = el('div', { class: 'masPartidas' });
+    const bVista = el('button', { type: 'button', onclick: async () => { estado.completa = !estado.completa; estado.ultima = 0; const f = await pintar(); if (!f || !sigue()) return; f.focus({ preventScroll: true }); if (estado.completa) aLaVista(f); else window.scrollTo(0, 0); } });
+    const bCompartir = k ? el('button', { type: 'button', text: k === 1 ? 'Compartir esta partida' : 'Compartir estas ' + k, onclick: compartir }) : null;
+    let vez = 0;
+    /** Pinta la vista que toque y devuelve dónde va el foco. De una base grande se pintan las de alrededor; las demás, con un botón a cada lado. */
+    async function pintar() {
+      const yo = ++vez, vista = estado.completa ? todas : suyas, pos = (x) => (estado.completa ? lugar.get(x) : suyas.indexOf(x));
+      const busca = estado.ultima ? (estado.completa ? todas.indexOf(estado.ultima) : pos(estado.ultima)) : -1, centro = busca >= 0 ? busca : estado.completa && k ? pos(suyas[0]) : 0;
+      let desde = centro < 200 ? 0 : centro - 50, hasta = desde;
+      const numero = (i) => (estado.completa ? i : lugar.get(suyas[i])) + 1;
+      const trozo = async (a, z) => { const ps = await fichas(vista.slice(a, z)); return ps.map((p, i) => (p ? tarjetaDePartida(p, numero(a + i), () => { estado.ultima = p.id; }, estado.completa && tiene.has(p.id)) : null)).filter(Boolean); };
+      const primeras = await trozo(desde, hasta = Math.min(vista.length, Math.max(desde + 50, centro + 20))); if (yo !== vez || !sigue()) return null;
+      bVista.textContent = estado.completa ? 'Solo con la posición' : 'Mostrar base completa'; if (bCompartir) bCompartir.hidden = estado.completa;
+      lista.replaceChildren(...primeras);
+      const botones = () => {
+        despues.replaceChildren(...(hasta < vista.length ? [el('button', { type: 'button', text: 'Mostrar más partidas (' + (vista.length - hasta) + ' restantes)', onclick: async () => { const xs = await trozo(hasta, hasta + 200); if (yo !== vez || !sigue()) return; hasta = Math.min(vista.length, hasta + 200); lista.append(...xs); botones(); if (xs[0]) xs[0].firstChild.focus(); } })] : []));
+        antes.replaceChildren(...(desde > 0 ? [el('button', { type: 'button', text: 'Mostrar partidas anteriores (' + desde + ')', onclick: async () => { const a = Math.max(0, desde - 200), xs = await trozo(a, desde); if (yo !== vez || !sigue()) return; desde = a; lista.prepend(...xs); botones(); const u = xs[xs.length - 1]; if (u) { u.firstChild.focus({ preventScroll: true }); aLaVista(u.firstChild); } } })] : []));
+      };
+      botones();
+      // El resto de la tanda, un instante después: la pantalla responde ya al dedo.
+      if (hasta - desde < 200 && hasta < vista.length) setTimeout(async () => { if (yo !== vez || !sigue()) return; const a = hasta, z = Math.min(vista.length, desde + 200), xs = await trozo(a, z); if (yo !== vez || !sigue() || hasta !== a) return; hasta = z; lista.append(...xs); botones(); }, 60);
+      const quien = busca >= 0 ? estado.ultima : estado.completa ? suyas[0] : vista[0];
+      return (quien && lista.querySelector('[data-j="' + quien + '"]')) || lista.querySelector('.tarjeta') || nota;
+    }
+    /** Un solo PGN con las partidas que tienen la posición, enteras y tal como están en la base. */
+    async function compartir() {
+      const textos = fichas(suyas).then((ps) => ps.filter(Boolean).map((p) => p.pgn.trim()).join('\n\n') + '\n'); textos.catch(() => {});
+      const eco = await ecoP; if (!sigue()) return;
+      const fijo = N.nombreDeArchivo(b.nombre).slice(0, -4).slice(0, 72).trim() + (eco ? ' ' + eco : '');
+      const visto = el('p', { tabindex: '-1', text: 'Nombre: ' + fijo }), campo = el('input', { id: 'campoTexto', type: 'text', autocomplete: 'off', enterkeyhint: 'done' });
+      const cajon = el('div', { class: 'columna', hidden: true }, el('label', { for: 'campoTexto', text: 'Nombre del archivo' }), campo);
+      const bYa = el('button', { type: 'submit', class: 'destacado', text: 'Compartir' });
+      const editar = () => { visto.hidden = true; cajon.hidden = false; campo.value = ''; campo.focus(); };
+      // Intro en el teclado solo da el nombre por escrito y lleva a Compartir: el menú de compartir del teléfono sale siempre con un toque en su botón.
+      campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); campo.blur(); bYa.focus(); } });
+      A.ventana(bCompartir.textContent, [el('form', { class: 'columna', onsubmit: (e) => {
+        e.preventDefault(); const t = campo.value.trim().replace(/\.pgn$/i, ''); A.cerrarVentana();
+        A.exportar({ titulo: bCompartir.textContent, nombre: t ? N.nombreDeArchivo(t) : fijo + '.pgn', preparar: async () => { const texto = await textos; return { hay: {}, generar: () => texto }; } });
+      } }, visto, cajon, bYa, el('button', { type: 'button', text: 'Editar nombre', onclick: editar }), el('button', { type: 'button', text: 'Cancelar', onclick: () => A.cerrarVentana() }))], null, 'texto');
+      visto.focus();
+    }
+    const f = await pintar(); if (!sigue()) return;
+    A.poner(cabeceraPos(fen, nota), el('div', { class: 'acciones' }, todas.length ? bVista : null, bCompartir), antes, lista, despues);
+    A.foco = f; if (estado.completa || estado.ultima) aLaVista(f);
+  }
+  /** Las partidas con esos números, en ese orden. */
+  async function fichas(ks) { const s = await alm('partidas'); return Promise.all(ks.map((x) => pet(s.get(x)))); }
 
   // ---------- Una partida de una base, o una nueva todavía sin guardar ----------
   const limpio = (x) => (x && !/^\?+$/.test(x) ? x : '');

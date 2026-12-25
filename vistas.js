@@ -115,7 +115,7 @@
   function estadoDePartida(g) { return g.status === '*' ? 'en juego' : RESULTADO[g.status] || 'sin empezar'; }
   /** V77: el sonido arranca al tocar una partida de la lista, mientras se abre, y no con el primer Siguiente (en el iPhone ese arranque despista a VoiceOver). */
   function despertarSonido() { if (aj.sonido && window.Sonido) { const t0 = performance.now(); window.Sonido.despertar(); A.apuntar('sonido despertado al abrir la partida: ' + Math.round(performance.now() - t0) + ' ms'); } }
-  A.despertarSonido = despertarSonido;
+  A.despertarSonido = despertarSonido; A.miniTablero = (fen) => miniTablero(fen);
   // ---------- Tablerito de cada partida en la lista de la ronda (Daniel, 21/12/2026) ----------
   // Solo para la vista: el lector no lo ve (aria-hidden) y la lista se oye igual que antes. Las piezas se dibujan una vez (symbol) y cada tablero las reutiliza (use),
   // para que una ronda de cien tableros no pese.
@@ -824,14 +824,14 @@
     const ruta = 'partida/' + clave, borrador = A.borradores.leer(ruta), vista = A.portapapeles.todas().find((x) => x.ruta === ruta && x.pgn), guardado = borrador || vista;
     let rd = null, pgn = null, sinRed = false, deAntes = 0, deCopia = false;
     const rutaRonda = '/api/broadcast/-/-/' + rid, rutaPgn = '/api/study/' + rid + '/' + gid + '.pgn';
-    ultimaPartida = gid;
+    ultimaPartida = gid; const deBuscar = A.vuelveDeBuscar();
     try {
       // Si la lista de la ronda se acaba de ver y la partida ya terminó y está traída, no se pide nada: se abre al instante.
-      if (A.tieneReciente(rutaRonda, 20000)) {
+      if (!deBuscar && A.tieneReciente(rutaRonda, 20000)) {
         rd = await A.pedirReciente(rutaRonda, 'json', 20000);
         const g0 = (rd.games || []).find((x) => x.id === gid);
         pgn = partidaTraida(rid, g0) || partidaVivaTraida(rid, g0) || await A.pedir(rutaPgn, 'pgn');
-      } else [rd, pgn] = await Promise.all([A.pedirReciente(rutaRonda, 'json', 20000), A.pedir(rutaPgn, 'pgn')]);
+      } else [rd, pgn] = await Promise.all([A.pedirReciente(rutaRonda, 'json', deBuscar ? 0 : 20000), A.pedir(rutaPgn, 'pgn')]);
       { const g0 = rd && (rd.games || []).find((x) => x.id === gid); deAntes = g0 && RESULTADO[g0.status] ? 0 : A.deAntes(rd); }
     } catch (e) {
       // Lichess no contesta (V87): la partida sale como estaba, con la ronda que se tenía, y se pone al día sola en cuanto vuelva.

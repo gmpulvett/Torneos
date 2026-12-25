@@ -62,7 +62,11 @@
    * Dónde se estaba en cada partida al dejar su pantalla (las jugadas desde el principio). Al volver a ella (Volver, la X) se sigue en esa misma jugada,
    * por ejemplo tras mirar Ajustes, Ayuda o Información desde el menú (Daniel, 20/12/2026). Solo en memoria, mientras la aplicación está abierta.
    */
+  // Se apunta también a qué profundidad del historial estaba (V95): al buscar una posición se puede abrir, entre las halladas, la misma partida de la que se viene.
   const sitios = new Map();
+  // Partidas que se dejaron para buscar su posición. Al volver a una en directo se pide otra vez a Lichess en lugar de usar la copia reciente (vistas.js): si se abriera con la copia, las jugadas
+  // hechas mientras tanto llegarían después, como nuevas, y el tablero se iría con ellas de la posición en la que se estaba.
+  const porBuscar = new Set(); A.vuelveDeBuscar = () => A.volviendo && porBuscar.delete(A.rutaActual() + '|' + A.hondo);
   const caminoDe = (n) => { const c = []; for (let x = n; x && x.padre; x = x.padre) c.unshift(x.san); return c; };
   const nodoDe = (arbol, c) => { let x = arbol.raiz; for (const san of c) { x = x.hijos.find((h) => h.san === san); if (!x) return null; } return x; };
   /**
@@ -83,7 +87,7 @@
     turno.focus();
   };
   A.visor = function (cfg) {
-    const miRuta = A.rutaActual(), vuelta = A.volviendo && sitios.has(miRuta) ? nodoDe(cfg.arbol, sitios.get(miRuta)) : null;
+    const miRuta = A.rutaActual(), miSitio = miRuta + '|' + A.hondo, sitio = sitios.get(miSitio) || sitios.get(miRuta), vuelta = A.volviendo && sitio ? nodoDe(cfg.arbol, sitio) : null;
     const P = { arbol: cfg.arbol, nodo: vuelta || cfg.nodo || cfg.arbol.raiz, orient: cfg.orient === 'b' ? 'b' : 'w', sel: null, destinos: [], repro: null, lineas: [], motor: false, botones: new Map(), cas: {}, vistas: new Set() };
     const vivo = () => !!(cfg.enVivo && cfg.enVivo());
     /**
@@ -964,6 +968,13 @@
       setTimeout(() => URL.revokeObjectURL(url), 20000); A.decir('Imagen descargada.');
     }
 
+    // ----- Buscar en mis bases la posición que se está viendo (V95) -----
+    /** Es la posición del momento en que se pulsa: si la partida está en directo y llegan jugadas, ni la búsqueda ni el sitio al que se vuelve cambian. */
+    function buscarEnBases() {
+      const n = P.nodo;
+      A.Bases.buscarPosicion({ fen: n.fen, fens: [P.arbol.raiz.fen].concat(N.camino(n).map((x) => x.fen)), alIr: () => { P.buscado = n; }, volver: () => { if (raiz.isConnected) abrirMenu('Buscar en mis bases'); } });
+    }
+
     // ----- Menú de la partida (arriba a la derecha) -----
     /** Lo que hace una ventana abierta desde el menú de la partida al cerrarse con Volver: regresar a ese menú, sobre la misma opción. Con la X se cierra todo. */
     const volverAlMenu = (opcion) => (todo) => { if (!todo) setTimeout(() => { if (raiz.isConnected && !document.querySelector('#dlg[open]')) abrirMenu(opcion); }, 0); };
@@ -1000,6 +1011,7 @@
         orden('Datos de la partida', verDatos),
         cfg.clasificacion ? orden('Clasificación del torneo', cfg.clasificacion) : null,
         orden('Anotar esta jugada', anotar),
+        orden('Buscar en mis bases', buscarEnBases),
         guardar,
         apartado('Compartir y exportar', () => columna(orden('Compartir el PGN de esta partida', () => cfg.exportar && cfg.exportar()), cfg.exportarMas ? orden('Exportar la ronda o el torneo', cfg.exportarMas) : null,
           orden('Compartir esta posición como imagen', compartirImagen), orden('Compartir esta posición en FEN', compartirFen), orden('Copiar esta posición en FEN', copiarFen))),
@@ -1044,7 +1056,7 @@
 
     return {
       raiz, P, irA, textoDe, conBando, insertar, reconstruir, anadir, pintar, pintarEstado, ponerVecinas,
-      destruir() { sitios.set(miRuta, caminoDe(P.nodo)); for (const f of P.devolverNombres || []) f(); document.documentElement.classList.remove('enPartida'); document.removeEventListener('focusin', alEnfocarOtro); document.removeEventListener('visibilitychange', alOcultar); document.removeEventListener('focusin', alLlegarLector); document.removeEventListener('pointerdown', accion, { capture: true }); document.removeEventListener('click', accion, true); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
+      destruir() { const c = caminoDe(P.buscado || P.nodo); sitios.set(miRuta, c); sitios.set(miSitio, c); if (P.buscado) porBuscar.add(miSitio); for (const f of P.devolverNombres || []) f(); document.documentElement.classList.remove('enPartida'); document.removeEventListener('focusin', alEnfocarOtro); document.removeEventListener('visibilitychange', alOcultar); document.removeEventListener('focusin', alLlegarLector); document.removeEventListener('pointerdown', accion, { capture: true }); document.removeEventListener('click', accion, true); clearInterval(tic); detenerRepro(); clearTimeout(pinturaPendiente); window.Motor.apagar(); },
     };
   };
 })();

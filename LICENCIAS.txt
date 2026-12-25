@@ -25,3 +25,6 @@ Colección pública de Lichess, https://database.lichess.org, licencia CC0 (domi
 
 6. Torneos en directo
 Datos de Lichess, https://lichess.org, pedidos a su servicio público. Ajedrez en vivo no pertenece a Lichess ni está respaldada por Lichess.
+
+7. Códigos ECO de las aperturas (archivo eco.js)
+Hecho con la tabla de aperturas de Lichess, https://github.com/lichess-org/chess-openings, licencia CC0 (dominio público).

@@ -557,10 +557,18 @@
   // Secciones del menú que no abren otro tablero (Daniel, 20/12/2026): entrar en ellas no cuenta como salir de la partida; al volver se sigue en ella, en la misma jugada.
   // Las que abren otra partida o tablero (Torneos, Mis bases de datos, Tablero de análisis, Problemas) sí preguntan. Desde el Portapapeles, se pregunta al abrir una partida.
   const DE_CONSULTA = /^(ajustes|ayuda|acerca|novedades|privacidad|licencias|tiempo|reloj|crono|portapapeles)(\/|$)/;
+  /**
+   * Buscar la posición en las bases (V95) tampoco es salir de la partida: ni ir a los resultados, ni abrir desde ellos una partida hallada, ni volver de una lista a la anterior.
+   * Lo que se llevaba hecho queda en su borrador y al volver está igual. Volver a los resultados desde una partida hallada en la que se han hecho cambios sí es salir de ella.
+   */
+  function deBusqueda(destino, atras) {
+    if (/^posicion\//.test(destino)) return !atras || hashVisto !== guardia.ruta;
+    return /^juego\//.test(destino) && /^posicion\//.test(hashVisto || '');
+  }
   let preguntando = false;
   /** Hace algo que saca de la pantalla actual; si hay una partida con cambios, antes se pregunta. Entrar en Ajustes no cuenta como salir: se vuelve a la partida. */
-  function conPermiso(destino, hacer) {
-    if (!guardia || destino === guardia.ruta || DE_CONSULTA.test(destino)) { hacer(); return; }
+  function conPermiso(destino, hacer, atras) {
+    if (!guardia || destino === guardia.ruta || DE_CONSULTA.test(destino) || deBusqueda(destino, atras)) { hacer(); return; }
     if (!guardia.sucia()) { guardia = null; hacer(); return; }
     if (preguntando) return;
     preguntando = true;
@@ -624,12 +632,12 @@
     else if (sen === -1) { if (pila.length > 1) pila.pop(); pila[pila.length - 1] = hash; }
     else if (pila.length > 1 && pila[pila.length - 2] === hash) pila.pop();
     else if (pila[pila.length - 1] !== hash) pila.push(hash);
-    cola = []; App.arriba = null; App.volviendo = volviendo;
+    cola = []; App.arriba = null; App.volviendo = volviendo; App.hondo = pila.length;
     const partes = hash.split('/').map(decodeURIComponent), nombre = partes[0] || 'inicio';
     const ruta = rutas[nombre] || rutas.inicio, t = ++turno, sigue = () => t === turno;
     if (salir) { try { salir(); } catch (e) { /* nada */ } salir = null; }
     if (menu.open) menu.close(); cerrarVentana();
-    btnLeer.hidden = true; btnLeer.onclick = null; btnPiezas.hidden = true; btnPiezas.onclick = null; btnPartida.hidden = true; btnPartida.onclick = null; btnAtras.hidden = nombre === 'inicio';
+    btnLeer.hidden = true; btnLeer.onclick = null; btnPiezas.hidden = true; btnPiezas.onclick = null; btnPartida.hidden = true; btnPartida.onclick = null; btnPartida.setAttribute('aria-label', 'Menú de la partida'); btnPartida.closest('.barra').classList.remove('llena'); btnAtras.hidden = nombre === 'inicio';
     btnCerrar.hidden = !DE_PASO.includes(nombre);
     btnPAnt.hidden = true; btnPAnt.onclick = null; btnPSig.hidden = true; btnPSig.onclick = null;
     for (const a of menu.querySelectorAll('nav a')) a.classList.toggle('aqui', a.getAttribute('href') === '#/' + (nombre === 'inicio' ? '' : CUELGA[nombre] || nombre));
@@ -642,7 +650,7 @@
       if (!vieja) return;
       estrenar(); if (textoCarga) cargando(textoCarga);
       if (!menuTras && !document.querySelector('dialog[open]')) h1.focus({ preventScroll: true });
-    }, esPartida ? 1500 : 100);
+    }, esPartida ? 1500 : nombre === 'posicion' ? 700 : 100);
     try {
       const s = await ruta(partes.slice(1), sigue);
       if (sigue()) salir = typeof s === 'function' ? s : null; else if (typeof s === 'function') s();
@@ -679,8 +687,8 @@
   // Las secciones que se abren desde el menú principal: su botón Volver devuelve al menú.
   const DEL_MENU = ['bases', 'problemas', 'portapapeles', 'tiempo', 'clases', 'ajustes', 'ayuda', 'acerca'];
   // Pantallas que cuelgan de una sección del menú.
-  const CUELGA = { busca: 'bases', reloj: 'tiempo', crono: 'tiempo', novedades: 'acerca', privacidad: 'acerca', licencias: 'acerca', escaner: 'tablero', dictar: 'tablero', problema: 'problemas' };
-  const DE_PASO = ['ajustes', 'ayuda', 'acerca', 'novedades', 'privacidad', 'licencias', 'clases', 'portapapeles', 'tiempo', 'reloj', 'crono', 'bases', 'busca', 'base', 'clasificacion', 'problemas'];
+  const CUELGA = { busca: 'bases', posicion: 'bases', reloj: 'tiempo', crono: 'tiempo', novedades: 'acerca', privacidad: 'acerca', licencias: 'acerca', escaner: 'tablero', dictar: 'tablero', problema: 'problemas' };
+  const DE_PASO = ['ajustes', 'ayuda', 'acerca', 'novedades', 'privacidad', 'licencias', 'clases', 'portapapeles', 'tiempo', 'reloj', 'crono', 'bases', 'busca', 'base', 'posicion', 'clasificacion', 'problemas'];
   // abiertaDelMenu: la sección que se abrió desde ahí; a la que se llega por otro camino (los ajustes, desde una partida), Volver regresa a donde se estaba.
   let menuTras = null, abiertaDelMenu = null;
   /**
@@ -715,11 +723,11 @@
     abiertaDelMenu = null;
     if (i < 0) { reemplazar(''); return; }
     const pasos = pila.length - 1 - i;
-    conPermiso(pila[i], () => { pila.length = i + 2; fijarSentido(-1); history.go(-pasos); });
+    conPermiso(pila[i], () => { pila.length = i + 2; fijarSentido(-1); history.go(-pasos); }, true);
   });
   btnAtras.addEventListener('click', () => {
     const aqui = rutaActual();
-    if (pila.length > 1) conPermiso(pila[pila.length - 2], () => { if (DEL_MENU.includes(aqui) && abiertaDelMenu === aqui) menuTras = aqui; fijarSentido(-1); history.back(); });
+    if (pila.length > 1) conPermiso(pila[pila.length - 2], () => { if (DEL_MENU.includes(aqui) && abiertaDelMenu === aqui) menuTras = aqui; fijarSentido(-1); history.back(); }, true);
     else reemplazar(pantallaDeArriba(aqui));
   });
   // ---------- Nada se mueve detrás de un menú ----------
@@ -751,9 +759,9 @@
   /** El gesto de atrás del teléfono. No se puede impedir: si hay una partida sin guardar, se vuelve a poner la pantalla en el historial y se pregunta. */
   function alMoverse() {
     const destino = rutaActual(); if (destino === hashVisto) return;
-    if (sentido == null && guardia && guardia.sucia() && destino !== guardia.ruta && !DE_CONSULTA.test(destino)) {
+    if (sentido == null && guardia && guardia.sucia() && destino !== guardia.ruta && !DE_CONSULTA.test(destino) && !deBusqueda(destino, true)) {
       history.pushState(null, '', '#/' + hashVisto);
-      conPermiso(destino, () => { fijarSentido(-1); history.back(); });
+      conPermiso(destino, () => { fijarSentido(-1); history.back(); }, true);
       return;
     }
     navegar();

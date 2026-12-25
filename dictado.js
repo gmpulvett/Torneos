@@ -515,19 +515,21 @@
     };
   }
 
+  // El dictado tal como se dejó al ir a buscar su posición en las bases (V95): al volver sigue con las mismas jugadas y en la misma.
+  let aparte = null;
   Dictado.abrir = async function () {
     A.titulo('Dictar partida (beta)', 'Dictar partida');
-    const idioma = 'es';
-    let arbol = N.nuevoArbol(), nodo = arbol.raiz, vivo = true, terminada = false, vela = null;
+    const idioma = 'es', seguir = A.volviendo ? aparte : null; aparte = null; let aBuscar = false;
+    let arbol = seguir ? seguir.arbol : N.nuevoArbol(), nodo = seguir ? seguir.nodo : arbol.raiz, vivo = true, terminada = false, vela = null;
     let relojCampo = null;
-    const rutaBorrador = 'nueva/dic' + Date.now().toString(36);
+    const rutaBorrador = seguir ? seguir.rutaBorrador : 'nueva/dic' + Date.now().toString(36);
 
     const estado = el('p', { class: 'escEstado', id: 'dicEstado', tabindex: '-1', text: '' });
     const mini = tableroPequeno();
     const lineaJugadas = el('p', { class: 'escJugadas nota', 'aria-hidden': 'true' });
     const oido = el('p', { class: 'nota dicOido', 'aria-hidden': 'true' });
     const bMicro = el('button', { type: 'button', class: 'destacado', id: 'dicMicro', text: 'Empezar a dictar', onclick: alternar });
-    let dictadoAlgo = false;
+    let dictadoAlgo = !!seguir;
     const campo = el('input', { id: 'dicCampo', type: 'text', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done' });
     const bAtras = el('button', { type: 'button', id: 'dicAtras', text: 'Volver una jugada atrás', onclick: () => conPausa(() => atras()) });
     const bBorrar = el('button', { type: 'button', id: 'dicBorrar', text: 'Borrar la última jugada', onclick: () => conPausa(() => borrar()) });
@@ -833,15 +835,20 @@
       const siguia = modo && !preparando; if (modo) apagarModo('');
       A.verPiezas(nodo.fen, () => { if (vivo && siguia) encender(); });
     }
+    function buscarEnBases() {
+      const n = nodo;
+      A.Bases.buscarPosicion({ fen: n.fen, fens: [arbol.raiz.fen].concat(N.camino(n).map((x) => x.fen)), volver: () => { if (vivo) masOpciones(); }, alIr: () => { aparte = { arbol, nodo: n, rutaBorrador }; aBuscar = true; } });
+    }
     async function masOpciones() {
       // Las ventanas necesitan al lector: el dictado se para; después se sigue con el botón Dictar.
       if (modo) apagarModo('');
       const que = await A.elegir('Más opciones', [
         { texto: 'Añadir una jugada a mano', valor: 'lista' },
         { texto: 'Escribir las jugadas con el teclado', valor: 'escribir' },
+        { texto: 'Buscar en mis bases', valor: 'buscar' },
         { texto: 'Cómo funciona', valor: 'ayuda' }]);
       // El informe se envía desde Información, «Enviar un informe de fallos» (un solo informe para toda la aplicación).
-      if (que === 'lista') anadir(); else if (que === 'escribir') escribir(); else if (que === 'ayuda') ayuda();
+      if (que === 'lista') anadir(); else if (que === 'escribir') escribir(); else if (que === 'buscar') buscarEnBases(); else if (que === 'ayuda') ayuda();
     }
 
     // ----- Terminar: datos de la partida -----
@@ -917,13 +924,14 @@
           el('button', { type: 'button', id: 'dicMas', text: 'Más opciones', onclick: masOpciones })));
       pintar(); pintarMicro();
     }
-    portada(); A.poner(zona); apunta('--- pantalla de dictado abierta (versión 36); reconocedor propio: ' + (root.Voz && root.Voz.disponible() ? 'sí' : 'no') + '; ' + (root.matchMedia && root.matchMedia('(display-mode: standalone)').matches ? 'icono' : 'navegador'));
+    if (seguir) { pantallaDeDictado(); estado.textContent = 'Dictado parado. Pulsa Dictar para seguir.'; A.foco = bMicro; } else portada();
+    A.poner(zona); apunta('--- pantalla de dictado abierta (versión 36); reconocedor propio: ' + (root.Voz && root.Voz.disponible() ? 'sí' : 'no') + '; ' + (root.matchMedia && root.matchMedia('(display-mode: standalone)').matches ? 'icono' : 'navegador'));
     return function salir() {
       vivo = false; parar(); clearTimeout(relojCampo);
       document.removeEventListener('visibilitychange', alVolver);
       // Al salir se suelta el reconocedor: ocupa bastante memoria y fuera de aquí no hace falta.
       if (root.Voz) root.Voz.soltar();
-      if (!terminada && arbol.raiz.hijos.length && guardarBorrador()) A.decir('La partida dictada queda en el Portapapeles.', { espera: 900 });
+      if (!terminada && arbol.raiz.hijos.length && guardarBorrador() && !aBuscar) A.decir('La partida dictada queda en el Portapapeles.', { espera: 900 });
     };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -46,7 +46,10 @@
   }
 
   // ---------- La pantalla ----------
+  // La partida tal como se dejó al ir a buscar su posición en las bases (V95): al volver se enciende otra vez la cámara y se sigue con ella.
+  let aparte = null;
   async function abrir(args, sigue) {
+    const seguir = A.volviendo ? aparte : null; aparte = null; let aBuscar = false;
     A.titulo('Escanear partida (beta)', 'Escanear partida');
     let flujo = null, video = null, reloj = null, vela = null, vivo = true, trabajando = false;
     let arbol = N.nuevoArbol(), nodo = arbol.raiz, deshecha = null, seg = null;
@@ -89,7 +92,7 @@
 
     // ----- Primera pantalla: qué es y qué hace falta -----
     function portada(mensaje) {
-      apagar(); montada = false; A.btnPiezas.hidden = true;
+      apagar(); montada = false; A.btnPiezas.hidden = true; A.btnPartida.hidden = true;
       zona.replaceChildren(...[
         mensaje ? el('p', { class: 'error', role: 'alert', text: mensaje }) : null,
         el('p', { class: 'nota', text: 'Función en fase beta: está en pruebas y puede fallar.' }),
@@ -117,7 +120,8 @@
     }
 
     // ----- Cámara -----
-    async function activar() {
+    async function activar(antes) {
+      antes = antes && antes.seg ? antes : null;
       if (window.Sonido) window.Sonido.despertar();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { portada('Este navegador no deja usar la cámara desde aquí.'); return; }
       estado.textContent = 'Activando la cámara…';
@@ -138,10 +142,14 @@
       video.srcObject = flujo;
       try { await video.play(); } catch (e) { /* en algunos navegadores arranca solo */ }
       pedirVela();
-      seg = V.Seguidor({});
+      seg = antes ? antes.seg : V.Seguidor({});
       diario.length = 0; t0 = performance.now(); apunta('cámara ' + video.videoWidth + 'x' + video.videoHeight);
       window.Escaner.seguidor = seg;   // a la vista, para las pruebas y para averiguar qué ha pasado cuando algo falla
       seg.candidatas = (hondo) => V.candidatas(N.Chess, nodo.fen, seg.fisico, nodo.padre ? nodo.padre.fen : null, hondo);
+      if (antes) {
+        arbol = antes.arbol; nodo = antes.nodo; deshecha = antes.deshecha; malInicio = 0; ultimaGuia = ''; rutaBorrador = antes.rutaBorrador;
+        recolocar(); const r = A.$('#escRepetir'); if (r) r.focus({ preventScroll: true }); reloj = setTimeout(paso, 600); return;
+      }
       arbol = N.nuevoArbol(); nodo = arbol.raiz; deshecha = null; malInicio = 0; ultimaGuia = ''; rutaBorrador = 'nueva/esc' + Date.now().toString(36);
       pantallaDeCamara();
       decir('Cámara activada. Apunta al tablero.', true);
@@ -158,6 +166,8 @@
       if (!montada) { arriba.replaceChildren(video, el('div', { class: 'escLado', 'aria-hidden': 'true' }, mini.caja, lineaJugadas)); zona.replaceChildren(arriba, estado, botones); montada = true; }
       const jugando = seg && seg.fase === 'jugar', buscando = seg && seg.fase !== 'jugar' && seg.guardado;
       A.btnPiezas.hidden = !jugando; A.btnPiezas.onclick = () => A.verPiezas(nodo.fen);   // V85
+      A.Bases.menuDeTablero(() => { const n = nodo; return { fen: n.fen, fens: [arbol.raiz.fen].concat(N.camino(n).map((x) => x.fen)), alIr: () => { aparte = { arbol, nodo: n, deshecha, seg, rutaBorrador }; aBuscar = true; } }; });
+      A.btnPartida.hidden = !jugando;
       medir(); arriba.className = 'escArriba ' + (jugando ? 'juega' : 'coloca');   // solo cambia el tamaño: el vídeo no se mueve de sitio
       const b = (id, texto, accion, clase, dicho) => el('button', { type: 'button', id, class: clase || null, text: texto, 'aria-label': dicho || null, onclick: accion });
       botones.replaceChildren(...(jugando ? [
@@ -330,7 +340,7 @@
         el('option', { value: '0-1', text: 'Ganan las negras' }), el('option', { value: '1/2-1/2', text: 'Tablas' }));
       const fin = new N.Chess(N.finalDeLinea(arbol.raiz).fen);
       if (fin.isCheckmate()) res.value = fin.turn() === 'w' ? '0-1' : '1-0'; else if (fin.isStalemate() || fin.isInsufficientMaterial()) res.value = '1/2-1/2';
-      A.titulo('Datos de la partida'); A.btnPiezas.hidden = true;
+      A.titulo('Datos de la partida'); A.btnPiezas.hidden = true; A.btnPartida.hidden = true;
       zona.replaceChildren(
         el('p', { text: 'Partida apuntada. Escribe los datos que quieras; todos se pueden dejar en blanco.' }),
         el('form', { class: 'columna', onsubmit: (ev) => { ev.preventDefault(); abrirPartida(); } },
@@ -365,10 +375,10 @@
     // Siempre en claro, tenga la persona el fondo que tenga (Daniel, 23/12/2026). Al salir vuelve el suyo.
     A.fondoClaro(true);
     A.poner(zona);
-    portada();
+    portada(); if (seguir) activar(seguir);
     return function salir() {
       vivo = false; A.fondoClaro(false);
-      if (!terminada && arbol.raiz.hijos.length && guardarBorrador()) A.decir('La partida escaneada queda en el Portapapeles.', { espera: 900 });
+      if (!terminada && arbol.raiz.hijos.length && guardarBorrador() && !aBuscar) A.decir('La partida escaneada queda en el Portapapeles.', { espera: 900 });
       apagar(); document.removeEventListener('visibilitychange', alVolver);
     };
   }

@@ -997,3 +997,15 @@ V94 (25/12/2026, 16:00; Daniel, con capturas: al compartir un libro por WhatsApp
   El lector dice «N resultados» 0,9 s después de la última letra. Intro lleva al primero. Doble toque abre el libro o la carpeta; Volver regresa a los resultados, sobre él.
 - Opciones de un resultado de otra carpeta: la copia se crea en su carpeta, y Mover y Copiar en otra base empiezan en ella. Sin búsqueda es lo mismo de antes.
 - Pruebas: pruebas/auditoria/buscar_nombre.js. SIN COMPROBAR: VoiceOver y TalkBack reales, y WhatsApp.
+
+V95 (25/12/2026; Daniel: buscar en sus bases la posición del tablero. SIN PUBLICAR hasta su sí).
+- «Buscar en mis bases» en todos los tableros: menú de la partida (propias, análisis y retransmisiones), «Más opciones» del dictado de partidas, y un menú nuevo de tres puntos (A.Bases.menuDeTablero) en Colocar las piezas,
+  Dictar posición (sin preguntar quién juega: vale con cualquiera de los dos, salvo que un rey esté en jaque), Escáner y Problemas. Dentro: «En todas» y «Elegir una base».
+- busca.js (nuevo): trabajador que solo lee el almacén, por tandas de unos 3 megas. Tablero mínimo propio; lo que no entiende a la primera lo lee nucleo.js. Misma posición = mismas piezas y mismo bando que juega
+  (enroques y al paso no cuentan). Variantes incluidas. Si no hay trabajador, corre en la propia pantalla a trozos de 12 ms.
+- eco.js (nuevo): 3864 posiciones de la tabla de Lichess (CC0). ECO = la última de ellas por la que se ha pasado; en una posición colocada, por el camino de la primera partida hallada. Sin código (posición inicial): solo el nombre de la base.
+- Rutas posicion/PIEZAS.TURNO y posicion/PIEZAS.TURNO/BASE (bases.js, R.posicion). Resultados en memoria mientras no se escriba en las bases (escrituras).
+- Vista completa: en bases grandes salen las de alrededor de la primera hallada, con botones para las anteriores y las siguientes. Arriba, hasta doce tramos de números y «N más».
+- No se pregunta por guardar al ir a buscar ni al abrir una hallada (app.js deBusqueda): queda el borrador. Al volver, misma posición (partida.js sitios, ahora también por profundidad del historial). En directo,
+  al volver se pide otra vez la partida a Lichess (A.vuelveDeBuscar), para que las jugadas hechas mientras tanto no muevan el tablero.
+- Pruebas: pruebas/buscar/ (motor, pantallas, grande, actualizar). SIN COMPROBAR: VoiceOver, TalkBack y WhatsApp reales; tiempos en un teléfono de verdad.

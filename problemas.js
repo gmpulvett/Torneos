@@ -172,7 +172,10 @@
     } catch (e) { return null; }
   }
 
+  // El problema tal como se dejó al ir a buscar su posición en las bases (V95): al volver sigue en la misma jugada.
+  let aparte = null;
   async function problema(args, sigue) {
+    const seguir = A.volviendo && aparte && aparte.ruta === A.rutaActual() ? aparte : null; aparte = null;
     const tema = args[0], n = +args[1];
     if (!nombreTema(tema) || !(n >= 0 && n <= 4)) { A.reemplazar('problemas'); return; }
     A.arriba = 'problemas/' + tema;
@@ -276,7 +279,7 @@
       else { dicho.textContent = texto; detalle.textContent = ultimaVista; }
     }
     function terminado() {
-      S = null; document.documentElement.classList.remove('enPartida'); A.btnLeer.hidden = true; A.btnPiezas.hidden = true;
+      S = null; document.documentElement.classList.remove('enPartida'); A.btnLeer.hidden = true; A.btnPiezas.hidden = true; A.btnPartida.hidden = true;
       const mas = [n + 1, n + 2, n + 3, n + 4, n - 1, n - 2, n - 3, n - 4].find((x) => x >= 0 && x <= 4 && cuantos(tema, x) && marca(tema, x)[0] < cuantos(tema, x));
       const m = marca(tema, n);
       const titulo = el('p', { tabindex: '-1', text: 'Has terminado los ' + lista.length + ' problemas de este nivel. A la primera, ' + m[1] + '; con ayuda o con algún fallo, ' + m[2] + '.' });
@@ -379,7 +382,16 @@
     A.btnLeer.hidden = false; A.btnLeer.onclick = () => { if (S) A.decir(N.describirPosicion(S.ch.fen(), aj.fonetico)); };
     // Piezas (V85). Si se pulsa mientras contesta el otro bando, se espera a que la jugada esté en el tablero.
     A.btnPiezas.hidden = false; A.btnPiezas.onclick = async () => { const esta = vez; while (vivo && ocupado && !resuelto) await espera(80); if (S && vivo && esta === vez && !A.conVentana()) A.verPiezas(S.ch.fen()); };
-    poner(Math.min(marca(tema, n)[0], lista.length), null);
+    A.Bases.menuDeTablero(async () => {
+      const esta = vez; while (vivo && ocupado && !resuelto) await espera(80);
+      if (!S || !vivo || esta !== vez || A.conVentana()) return null;
+      const foto = { ruta: A.rutaActual(), S, conAyuda, resuelto, ultima, detalle: detalle.textContent, visto: visto.textContent, dicho: dicho.textContent };
+      return { fen: S.ch.fen(), alIr: () => { aparte = foto; } };
+    });
+    if (seguir) {
+      S = seguir.S; conAyuda = seguir.conAyuda; resuelto = seguir.resuelto; ultima = seguir.ultima; vez++; orient = S.bando; crearCasillas(); J.w.poner(S.bando === 'w'); J.b.poner(S.bando === 'b');
+      visto.textContent = seguir.visto; detalle.textContent = seguir.detalle; dicho.textContent = seguir.dicho; bSig.classList.toggle('activo', resuelto); pintar();
+    } else poner(Math.min(marca(tema, n)[0], lista.length), null);
     // Al abrir, el lector va a la línea del problema, que dice el nivel, quién juega y la última jugada del rival.
     if (S) A.foco = estado;
     return () => { vivo = false; document.documentElement.classList.remove('enPartida'); };

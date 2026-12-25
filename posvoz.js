@@ -327,6 +327,15 @@
       A.verPiezas(ed.fenDe(), () => { if (vivo && siguia) encender(true); });
     };
 
+    // Buscar en mis bases (V95): lo mismo, mientras hay una ventana abierta no se escucha. No se pregunta quién juega (Daniel, 25/12/2026): si uno de los reyes está en jaque, ya se sabe;
+    // si no, se busca la posición juegue quien juegue.
+    A.Bases.menuDeTablero(() => {
+      if (!Object.keys(E.mapa).length) { decir('El tablero está vacío.'); return null; }
+      const era = E.turno, mal = ['w', 'b'].map((c) => { E.turno = c; return ed.pega(); }); E.turno = era;
+      if (mal[0] && mal[1]) { decir(mal[0]); return null; }
+      const p = ed.fenDe().split(' '); p[1] = mal[0] ? 'b' : mal[1] ? 'w' : 'x'; return { fen: p.join(' ') };
+    }, () => { const siguia = modo && !preparando; if (modo) apagar(''); return () => { if (vivo && siguia) encender(true); }; });
+
     // ----- Cómo funciona -----
     function ayuda() {
       const p = (t) => el('p', { text: t }), h = (t) => el('h3', { text: t });

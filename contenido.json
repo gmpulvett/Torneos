@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "titulo": "Buscar una posición en mis bases",
+      "fecha": "2026-12-25",
+      "texto": "Ahora puedes saber cuáles de tus libros y bases tienen la posición que estás viendo. Está en el menú de todos los tableros, con el nombre «Buscar en mis bases». Busca en todas o en la que elijas, también dentro de las variantes. Y las partidas que la tienen se pueden compartir juntas, en un solo archivo."
+    },
+    {
       "titulo": "Buscar un libro por su nombre",
       "fecha": "2026-12-25",
       "texto": "En Mis bases de datos hay una barra de búsqueda cuando tienes muchos libros. Escribe las primeras letras y van quedando solo los que coinciden, también los que están en las carpetas de dentro. Y al compartir un PGN por WhatsApp llega solo el archivo, sin el nombre repetido."
@@ -171,6 +176,18 @@
         "Al abrir una base sale la lista de sus partidas. Arriba hay un buscador: escribe un jugador, un torneo, una apertura o un código ECO, como B90.",
         "«Opciones de la base» sirve para ordenar de la más reciente a la más antigua, ver la lista por jugadores, torneos, aperturas, años o comentaristas, crear una partida nueva, añadir partidas y compartir la base.",
         "Al final de la primera pantalla, «Más opciones» tiene «Buscar en todas mis bases» y el respaldo."
+      ]
+    },
+    {
+      "titulo": "Buscar una posición en mis bases",
+      "texto": [
+        "Sirve para saber qué bases y qué partidas tuyas tienen la posición que estás viendo. Está en todos los tableros: abre el menú de arriba a la derecha y pulsa «Buscar en mis bases». Mientras dictas una partida, está en el botón «Más opciones».",
+        "Elige «En todas» o «Elegir una base». Encuentra la posición aunque se llegue a ella con las jugadas en otro orden, y también dentro de las variantes. Tiene que jugar el mismo bando.",
+        "Si buscas en todas, salen las bases que tienen la posición. La primera es la que tiene más partidas con ella.",
+        "Al abrir una base salen solo las partidas que tienen la posición, y el lector queda en la primera. Encima dice cuántas son y qué número tienen en la base.",
+        "«Mostrar base completa» enseña todas las partidas. Las que tienen la posición dicen «con la posición». El mismo botón pasa a llamarse «Solo con la posición», y te devuelve a la lista de antes.",
+        "«Compartir estas» envía esas partidas enteras, con sus variantes y comentarios, en un solo archivo PGN. El nombre ya viene puesto: el de la base y el código ECO de la posición. Si quieres otro, pulsa «Editar nombre» y escríbelo.",
+        "Volver te lleva al paso anterior, hasta el tablero del que venías, en la misma posición. Tus bases no cambian."
       ]
     },
     {

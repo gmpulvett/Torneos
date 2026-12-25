@@ -852,3 +852,18 @@ canvas.miniTab { height: auto; }
 @keyframes onda { from { opacity: 0; } to { opacity: 1; } }
 @keyframes late { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { #presentacion, #presentacion .onda1, #presentacion .onda2 { animation: none; transition: none; } }
+
+/* Buscar una posición en mis bases (V95): la posición buscada, en pequeño, junto a cuántas la tienen; y la marca de las partidas que la tienen en la base completa. */
+.cabPos { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; align-items: center; }
+.cabPos .nota { margin: 0; overflow-wrap: anywhere; }
+/* Con el menú de los tres puntos, la barra de colocar las piezas y la de dictar una posición se aprietan como la de una partida, para que quepa el título. */
+.barra.llena { gap: 0; }
+.barra.llena button.conTexto { width: 40px; padding: 0; border-radius: 50%; display: grid; }
+.barra.llena button.conTexto span { display: none; }
+.barra.llena button.icono { width: 40px; }
+.cabPos ~ .acciones button { text-wrap: balance; }
+.masPartidas:empty { display: none; }
+.masPartidas button { width: 100%; }
+.tarjeta.conPos { border-color: var(--acento); box-shadow: inset 4px 0 0 var(--acento); }
+.marcaPos { justify-self: start; color: var(--acento); font-size: .84rem; font-weight: 700; }
+.halladas .tarjeta { scroll-margin-top: calc(var(--altoBarra, 57px) + 10px); }
