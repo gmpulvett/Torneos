@@ -998,7 +998,7 @@ V94 (25/12/2026, 16:00; Daniel, con capturas: al compartir un libro por WhatsApp
 - Opciones de un resultado de otra carpeta: la copia se crea en su carpeta, y Mover y Copiar en otra base empiezan en ella. Sin búsqueda es lo mismo de antes.
 - Pruebas: pruebas/auditoria/buscar_nombre.js. SIN COMPROBAR: VoiceOver y TalkBack reales, y WhatsApp.
 
-V95 (25/12/2026; Daniel: buscar en sus bases la posición del tablero. SIN PUBLICAR hasta su sí).
+V95 (25/12/2026; Daniel: buscar en sus bases la posición del tablero. Publicada).
 - «Buscar en mis bases» en todos los tableros: menú de la partida (propias, análisis y retransmisiones), «Más opciones» del dictado de partidas, y un menú nuevo de tres puntos (A.Bases.menuDeTablero) en Colocar las piezas,
   Dictar posición (sin preguntar quién juega: vale con cualquiera de los dos, salvo que un rey esté en jaque), Escáner y Problemas. Dentro: «En todas» y «Elegir una base».
 - busca.js (nuevo): trabajador que solo lee el almacén, por tandas de unos 3 megas. Tablero mínimo propio; lo que no entiende a la primera lo lee nucleo.js. Misma posición = mismas piezas y mismo bando que juega
@@ -1009,3 +1009,9 @@ V95 (25/12/2026; Daniel: buscar en sus bases la posición del tablero. SIN PUBLI
 - No se pregunta por guardar al ir a buscar ni al abrir una hallada (app.js deBusqueda): queda el borrador. Al volver, misma posición (partida.js sitios, ahora también por profundidad del historial). En directo,
   al volver se pide otra vez la partida a Lichess (A.vuelveDeBuscar), para que las jugadas hechas mientras tanto no muevan el tablero.
 - Pruebas: pruebas/buscar/ (motor, pantallas, grande, actualizar). SIN COMPROBAR: VoiceOver, TalkBack y WhatsApp reales; tiempos en un teléfono de verdad.
+
+V96 (26/12/2026; Daniel: desde los resultados de una búsqueda, «Partida siguiente» saltaba a la siguiente del libro, que no tenía la posición. Publicar con su sí ya dado).
+- bases.js, series: los botones de partida anterior y siguiente recorren la lista filtrada de la que se abrió la partida (posición buscada; o buscador, jugador, torneo, ECO, año, comentarista en una base), y el título
+  dice «Partida 2 de 11». Desde la base completa, o por otro camino, el orden de la base. Aguanta ir a Ajustes y volver, y que el teléfono recargue la aplicación.
+- Volver cae sobre la última partida vista de esa lista, y en una base el filtro sigue puesto (antes se perdía al volver de una partida).
+- Pruebas: pruebas/buscar/siguiente.js, con el PGN real de Daniel (no está en el repositorio).

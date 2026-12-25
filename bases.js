@@ -730,6 +730,25 @@
     if (alVolver && ultimoNodo[id]) A.foco = lista.querySelector('[data-nodo="' + ultimoNodo[id] + '"]');
   };
 
+  // ---------- Partida anterior y siguiente dentro de una lista filtrada (V96; Daniel, 26/12/2026) ----------
+  // Si la partida se abre desde una lista en la que solo salen algunas (las que tienen la posición buscada, las de un jugador, un torneo, un código ECO…), los botones de partida anterior y
+  // siguiente recorren esa lista. Desde la base completa, o por cualquier otro camino, el orden de la base, como siempre.
+  // porAbrir: la lista de la partida que se va a abrir. series: la de cada partida abierta, por su sitio en el historial, para que siga al volver de Ajustes o de otra búsqueda.
+  let porAbrir = null, recienCargada = true; const series = new Map();
+  /** ids: los números de la lista, en su orden (null: el de la base). alVer(id): qué partida se está viendo, para que Volver caiga sobre ella. */
+  const abrirDeLista = (id, ids, alVer) => { porAbrir = { id, ids, alVer }; };
+  function serieDe(id) {
+    const p = porAbrir, primera = recienCargada; porAbrir = null; recienCargada = false; let s = null;
+    if (p && p.id === id) s = p;
+    else if (A.volviendo) { const g = series.get(A.hondo); if (g && (!g.ids || g.ids.includes(id))) s = g; }
+    // El teléfono ha vuelto a cargar la aplicación con la partida abierta.
+    else if (primera) { try { const g = JSON.parse(sessionStorage.getItem('dc.serie')); if (g && g.id === id) s = { ids: g.ids }; } catch (e) { /* nada */ } }
+    if (s) series.set(A.hondo, s); else series.delete(A.hondo);
+    if (s && s.alVer) s.alVer(id);
+    try { if (s && s.ids && s.ids.length <= 20000) sessionStorage.setItem('dc.serie', JSON.stringify({ id, ids: s.ids })); else sessionStorage.removeItem('dc.serie'); } catch (e) { /* sin sitio */ }
+    return s;
+  }
+
   // ---------- Una base ----------
   // Al abrirla sale ya la lista de partidas: arriba, el buscador; lo demás (ordenar, listar por jugadores, añadir, exportar…) está en «Opciones de la base».
   const LETRA = { K: 'R', Q: 'D', R: 'T', B: 'A', N: 'C' };
@@ -770,6 +789,8 @@
   }
   // ultimaJugada: la partida que se abrió, para caer sobre ella al volver a la lista.
   let porFecha = {}, ultimaJugada = null;
+  // El filtro que había en cada base al abrir una partida: al volver de ella, sigue puesto.
+  const filtrosBase = new Map();
   R.base = async function (args, sigue) {
     const alVolver = A.volviendo;
     const id = +args[0], b = await nodo(id);
@@ -777,12 +798,14 @@
     A.arriba = b.padre ? 'bases/' + b.padre : 'bases';
     A.titulo(b.nombre);
     const lista = el('ul', { class: 'lista' }), nota = el('p', { class: 'nota', role: 'status' }), mas = el('div');
-    let todas = [], texto = '', grupo = null, resto = null;
+    const puesto = alVolver && filtrosBase.get(id) || { texto: '', grupo: null };
+    let todas = [], texto = puesto.texto, grupo = puesto.grupo, resto = null, listaIds = null;
     const campo = el('input', { type: 'search', id: 'buscaBase', placeholder: 'Jugador, torneo, apertura o ECO', 'aria-label': 'Buscar en la base por jugador, torneo, apertura o código ECO', autocomplete: 'off', enterkeyhint: 'search' });
+    campo.value = texto;
     const bQuitar = el('button', { type: 'button', text: 'Ver todas', hidden: true, onclick: () => { campo.value = ''; texto = ''; grupo = null; pintar().then(() => A.decir(nota.textContent)); } });
     const form = el('form', { role: 'search', class: 'buscador', onsubmit: (e) => { e.preventDefault(); campo.blur(); texto = campo.value.trim(); grupo = null; pintar().then(() => A.decir(nota.textContent)); } },
       campo, el('button', { type: 'submit', text: 'Buscar' }), bQuitar);
-    const tarjeta = (p, pos) => tarjetaDePartida(p, pos, () => { ultimaJugada = p.id; });
+    const tarjeta = (p, pos) => tarjetaDePartida(p, pos, () => { ultimaJugada = p.id; if (listaIds) abrirDeLista(p.id, listaIds, (x) => { ultimaJugada = x; }); });
     const casa = (p) => (grupo ? MODOS[grupo.modo].de(p).includes(grupo.valor) : !texto || coincide(p, llano(texto)));
     async function pintar() {
       todas = (await partidasDe(id)).sort((x, y) => x.orden - y.orden); if (!sigue()) return;
@@ -791,6 +814,7 @@
       const filtrando = !!(grupo || texto); bQuitar.hidden = !filtrando;
       const elegidas = filtrando ? todas.filter(casa) : todas;
       const vista = porFecha[id] ? elegidas.map((p, i) => [p, i]).sort((x, y) => (fechaClave(y[0].fecha) < fechaClave(x[0].fecha) ? -1 : fechaClave(y[0].fecha) > fechaClave(x[0].fecha) ? 1 : x[1] - y[1])).map((x) => x[0]) : elegidas;
+      listaIds = filtrando ? vista.map((p) => p.id) : null; filtrosBase.set(id, { texto, grupo });
       const que = grupo ? MODOS[grupo.modo].uno + ' ' + grupo.valor : '«' + texto + '»';
       nota.textContent = !todas.length ? 'La base está vacía. En «Opciones de la base» puedes añadir partidas de un PGN o crear una partida nueva.'
         : filtrando ? (elegidas.length ? plural(elegidas.length, 'partida', 'partidas') + ' de ' + todas.length + ': ' + que + '.' : 'Ninguna partida: ' + que + '.')
@@ -994,7 +1018,7 @@
       const busca = estado.ultima ? (estado.completa ? todas.indexOf(estado.ultima) : pos(estado.ultima)) : -1, centro = busca >= 0 ? busca : estado.completa && k ? pos(suyas[0]) : 0;
       let desde = centro < 200 ? 0 : centro - 50, hasta = desde;
       const numero = (i) => (estado.completa ? i : lugar.get(suyas[i])) + 1;
-      const trozo = async (a, z) => { const ps = await fichas(vista.slice(a, z)); return ps.map((p, i) => (p ? tarjetaDePartida(p, numero(a + i), () => { estado.ultima = p.id; }, estado.completa && tiene.has(p.id)) : null)).filter(Boolean); };
+      const trozo = async (a, z) => { const ps = await fichas(vista.slice(a, z)); return ps.map((p, i) => (p ? tarjetaDePartida(p, numero(a + i), () => { estado.ultima = p.id; abrirDeLista(p.id, estado.completa ? null : suyas, (x) => { estado.ultima = x; }); }, estado.completa && tiene.has(p.id)) : null)).filter(Boolean); };
       const primeras = await trozo(desde, hasta = Math.min(vista.length, Math.max(desde + 50, centro + 20))); if (yo !== vez || !sigue()) return null;
       bVista.textContent = estado.completa ? 'Solo con la posición' : 'Mostrar base completa'; if (bCompartir) bCompartir.hidden = estado.completa;
       lista.replaceChildren(...primeras);
@@ -1074,8 +1098,10 @@
   R.juego = async function (args, sigue) {
     const id = +args[0], ruta = 'juego/' + id, p = await pet((await alm('partidas')).get(id));
     if (!p) { A.borradores.quitar(ruta); A.reemplazar('bases'); return; }
-    const b = await nodo(p.base), vecinas = await numerosDe(p.base), pos = vecinas.indexOf(id), borrador = A.borradores.leer(ruta);
+    const b = await nodo(p.base), deBase = await numerosDe(p.base), borrador = A.borradores.leer(ruta);
     if (!sigue()) return;
+    // Las de alrededor: las de la lista filtrada de la que se viene (sin las que ya no estén en la base) o las de la base.
+    const serie = serieDe(id), hay = serie && serie.ids ? new Set(deBase) : null, vecinas = hay ? serie.ids.filter((x) => hay.has(x)) : deBase, pos = vecinas.indexOf(id);
     A.arriba = 'base/' + p.base;
     const tituloPartida = tituloDe(p), nombreBase = b ? dichoDe(b.nombre) : 'su base';
     // Una partida con jugadas que no se han podido leer se enseña solo hasta ahí. Guardar encima borraría el resto del original: sus cambios van a una partida nueva (V81).
@@ -1092,7 +1118,7 @@
         A.decir('Cambios guardados en ' + nombreBase + '.', { espera: 700 }); return true;
       },
       alGuardar: (vig) => [vig.sucia() ? { texto: 'Guardar los cambios', accion: () => vig.guardar('aqui') } : null, { texto: 'Guardar como partida nueva en otro sitio', accion: () => vig.guardar('otra') }].filter(Boolean),
-      vecinas() { return { pos, total: vecinas.length, de: 'de la base', ir: (d) => A.reemplazar('juego/' + vecinas[pos + d]) }; },
+      vecinas() { return { pos, total: vecinas.length, de: hay ? 'de la lista' : 'de la base', ir: (d) => { const x = vecinas[pos + d]; if (serie) abrirDeLista(x, serie.ids, serie.alVer); A.reemplazar('juego/' + x); } }; },
       menu: (vig) => [{ texto: 'Borrar la partida', clase: 'peligro', accion: async () => {
         if (!(await A.confirmar('Borrar la partida', 'Se borra «' + tituloPartida + '» de la base. No se puede deshacer.', 'Borrar'))) return;
         vig.limpia(); await pet((await alm('partidas', 'readwrite')).delete(id)); A.sinGuardia(); A.reemplazar('base/' + p.base); A.decir('Partida borrada.', { espera: 700 });

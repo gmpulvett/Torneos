@@ -173,7 +173,7 @@
         "«Nueva carpeta» crea una carpeta para ordenar tus bases. «Nueva base de datos» crea una base sin partidas, para ir guardando las tuyas. Las carpetas salen primero y todo va por orden de nombre.",
         "Cuando hay muchos libros, encima de la lista sale una barra para buscar por el nombre. Con cada letra que escribes van quedando menos. Busca en la carpeta en la que estás y en todas las que tenga dentro. Toca dos veces un resultado para abrirlo; al volver, la búsqueda sigue ahí.",
         "Cada carpeta y cada base tiene su botón Opciones: cambiar el nombre, moverla a otra carpeta o borrarla.",
-        "Al abrir una base sale la lista de sus partidas. Arriba hay un buscador: escribe un jugador, un torneo, una apertura o un código ECO, como B90.",
+        "Al abrir una base sale la lista de sus partidas. Arriba hay un buscador: escribe un jugador, un torneo, una apertura o un código ECO, como B90. Con una partida de esa lista abierta, los botones de partida anterior y siguiente pasan solo por las que han salido.",
         "«Opciones de la base» sirve para ordenar de la más reciente a la más antigua, ver la lista por jugadores, torneos, aperturas, años o comentaristas, crear una partida nueva, añadir partidas y compartir la base.",
         "Al final de la primera pantalla, «Más opciones» tiene «Buscar en todas mis bases» y el respaldo."
       ]
@@ -184,7 +184,7 @@
         "Sirve para saber qué bases y qué partidas tuyas tienen la posición que estás viendo. Está en todos los tableros: abre el menú de arriba a la derecha y pulsa «Buscar en mis bases». Mientras dictas una partida, está en el botón «Más opciones».",
         "Elige «En todas» o «Elegir una base». Encuentra la posición aunque se llegue a ella con las jugadas en otro orden, y también dentro de las variantes. Tiene que jugar el mismo bando.",
         "Si buscas en todas, salen las bases que tienen la posición. La primera es la que tiene más partidas con ella.",
-        "Al abrir una base salen solo las partidas que tienen la posición, y el lector queda en la primera. Encima dice cuántas son y qué número tienen en la base.",
+        "Al abrir una base salen solo las partidas que tienen la posición, y el lector queda en la primera. Encima dice cuántas son y qué número tienen en la base. Con una de ellas abierta, los botones de partida anterior y siguiente pasan solo por las de esa lista.",
         "«Mostrar base completa» enseña todas las partidas. Las que tienen la posición dicen «con la posición». El mismo botón pasa a llamarse «Solo con la posición», y te devuelve a la lista de antes.",
         "«Compartir estas» envía esas partidas enteras, con sus variantes y comentarios, en un solo archivo PGN. El nombre ya viene puesto: el de la base y el código ECO de la posición. Si quieres otro, pulsa «Editar nombre» y escríbelo.",
         "Volver te lleva al paso anterior, hasta el tablero del que venías, en la misma posición. Tus bases no cambian."
