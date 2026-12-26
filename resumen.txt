@@ -1,0 +1,25 @@
+Copiado (hora de Madrid): 2026-12-26 22:40
+
+DISPOSITIVOS QUE LA HAN ABIERTO ALGUNA VEZ (desde la V80, 22/12/2026). No sumar icono y navegador: un mismo iPhone puede salir en los dos.
+- Con el icono instalado: 23. Sistema: iphone 17, ipad 2, android 4, otro 0
+  Países: Spain 21, Brazil 1, El Salvador 1
+- En el navegador: 100. Sistema: iphone 51, ipad 2, android 25, otro 22
+  Países: Spain 73, Colombia 5, United States 5, Argentina 3, Brazil 2, Nicaragua 2, Venezuela 2, Albania 1, Costa Rica 1, France 1, Honduras 1, Italy 1, Mexico 1, Panama 1, El Salvador 1
+
+PROMEDIOS (sin contar hoy). «visitas» = secciones abiertas; «activos» = dispositivos distintos que la abrieron ese día.
+- Visitas, media diaria, últimos 5 días: 173.6
+- Visitas, media semanal: aún no hay ninguno completo
+- Visitas, media mensual: aún no hay ninguno completo
+- Activos con icono, media diaria, últimos 4 días: 9.2
+- Activos en navegador, media diaria, últimos 4 días: 27.2
+- Nuevos con icono, media diaria, últimos 4 días: 5.2
+- Nuevos con icono, media semanal: aún no hay ninguno completo
+- Nuevos con icono, media mensual: aún no hay ninguno completo
+
+DÍA A DÍA (el último, hoy, sin terminar): dia | visitas | activos_icono | activos_navegador | nuevos_icono | nuevos_navegador
+2026-12-21 | 252 | 0 | 0 | 0 | 0
+2026-12-22 | 93 | 5 | 6 | 5 | 6
+2026-12-23 | 86 | 6 | 8 | 2 | 7
+2026-12-24 | 185 | 9 | 36 | 4 | 35
+2026-12-25 | 252 | 17 | 59 | 10 | 42
+2026-12-26 | 145 | 11 | 18 | 2 | 10

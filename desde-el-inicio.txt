@@ -1,0 +1,249 @@
+Copiado (UTC): 2026-12-26 21:40
+Periodo: 2026-12-21 a 2026-12-26
+https://ajedrezenvivo.goatcounter.com/?period-start=2026-12-21&period-end=2026-12-26
+
+ajedrezenvivo – GoatCounter
+GoatCounter requires JavaScript enabled to function well; please allow JavaScript to run from static.zgo.at.
+Analytics for Gmpulvett.github.io .
+The public view is updated once an hour; all times are in CEST, CET (UTC +1:00).
+Sign in
+GoatCounter report for 2026-12-21 to 2026-12-26
+–
+Last
+day ·
+week ·
+month ·
+quarter ·
+half year ·
+year
+Filter the list of paths; matched case-insensitive on path and title. More help
+Recognizes the following keywords:
+at:start , at:end : match only at the start or end of path or title. Use both for exact match.
+in:path , in:title match only path or title.
+is:event , is:pageview show only events or pageviews.
+:not negate the match (that is: only show paths that don't match the filter).
+View by:
+hour
+←︎ back
+day ·
+week ·
+month ·
+year
+5 days ago–Today
+day ·
+week ·
+month ·
+year
+forward →︎
+1311
+1311
+f1e52f688e954271-9606923989ef49ff
+Pages
+880 out of 1 311 visits shown
+⚙️
+312
+(new)
+/torneos
+Ajedrez en vivo (instalada)
+Go to Gmpulvett.github.io/torneos
+/torneos
+| Ajedrez en vivo (instalada)
+Go to Gmpulvett.github.io/torneos
+↕︎
+21
+192
+(new)
+/torneo
+Ajedrez en vivo (instalada)
+Go to Gmpulvett.github.io/torneo
+/torneo
+| Ajedrez en vivo (instalada)
+Go to Gmpulvett.github.io/torneo
+↕︎
+135
+(new)
+/partida
+Ajedrez en vivo (instalada)
+Go to Gmpulvett.github.io/partida
+/partida
+| Ajedrez en vivo (instalada)
+Go to Gmpulvett.github.io/partida
+↕︎
+44
+(new)
+/tablero
+Ajedrez en vivo (instalada)
+Go to Gmpulvett.github.io/tablero
+/tablero
+| Ajedrez en vivo (instalada)
+Go to Gmpulvett.github.io/tablero
+↕︎
+42
+(new)
+/ajustes
+Ajedrez en vivo (navegador)
+Go to Gmpulvett.github.io/ajustes
+/ajustes
+| Ajedrez en vivo (navegador)
+Go to Gmpulvett.github.io/ajustes
+↕︎
+41
+(new)
+/bases
+Ajedrez en vivo (instalada)
+Go to Gmpulvett.github.io/bases
+/bases
+| Ajedrez en vivo (instalada)
+Go to Gmpulvett.github.io/bases
+↕︎
+33
+(new)
+/problemas
+Ajedrez en vivo (navegador)
+Go to Gmpulvett.github.io/problemas
+/problemas
+| Ajedrez en vivo (navegador)
+Go to Gmpulvett.github.io/problemas
+↕︎
+33
+(new)
+/nueva
+Ajedrez en vivo (instalada)
+Go to Gmpulvett.github.io/nueva
+/nueva
+| Ajedrez en vivo (instalada)
+Go to Gmpulvett.github.io/nueva
+↕︎
+32
+(new)
+/problema
+Ajedrez en vivo (navegador)
+Go to Gmpulvett.github.io/problema
+/problema
+| Ajedrez en vivo (navegador)
+Go to Gmpulvett.github.io/problema
+↕︎
+16
+(new)
+/acerca
+Ajedrez en vivo (instalada)
+Go to Gmpulvett.github.io/acerca
+/acerca
+| Ajedrez en vivo (instalada)
+Go to Gmpulvett.github.io/acerca
+↕︎
+Show more
+(show less)
+Totals
+1 311 visits
+⚙️
+Loading…
+Top referrers
+⚙️
+Loading…
+Campaigns
+⚙️
+Loading…
+Browsers
+⚙️
+Loading…
+Systems
+⚙️
+Loading…
+Locations
+⚙️
+Loading…
+Languages
+⚙️
+Collecting this information is currently disabled in settings .
+Loading…
+Sizes
+⚙️
+Loading…
+Home |
+Contact |
+Documentation |
+Contribute
+Source code |
+NLnet NGI0 |
+GitHub sponsors |
+Product Hunt |
+AlternativeTo
+{"twenty_four_hours":true,"sunday_starts_week":false,"language":"en-GB","date_format":"2 Jan ’06","number_format":8239,"timezone":"ES.Europe/Madrid","widgets":[{"n":"pages","s":{"limit_pages":10,"limit_refs":10,"style":"line"}},{"n":"totalpages","s":{"align":false,"no-events":false,"style":"line"}},{"n":"toprefs","s":{"key":null,"limit":6}},{"n":"campaigns","s":{"key":null,"limit":6}},{"n":"browsers","s":{"key":null,"limit":6}},{"n":"systems","s":{"key":null,"limit":6}},{"n":"locations","s":{"key":"","limit":6}},{"n":"languages","s":{"limit":6}},{"n":"sizes","s":{"key":null,"sort-count":false}}],"views":[{"name":"default","filter":"","group":0,"period":"week"}],"email_reports":0,"fewer_numbers":false,"fewer_numbers_lock_until":"0001-01-01T00:00:00Z","theme":"","datepicker":true}
+{"dashboard/tooltip-event":"%(unique) clicks; %(clicks) total clicks","dashboard/totals/num-visits":"%(num-visits) visits","datepicker/keyboard":"Use the arrow keys to pick a date","datepicker/month-next":"Next month","datepicker/month-prev":"Previous month","error/date-future":"That would be in the future","error/date-mismatch":"end date is before start date","error/date-past":"That would be before the site’s creation","error/load-url":"Could not load %(url): %(error)","nav-dash/filter-more-help":"More help","nav-fash/filter-less-help":"Less help","notify/saved":"Saved!"}
+
+--- Recuadros ---
+Totals
+1 311 visits
+⚙️
+91
+
+Browsers
+⚙️
+77%
+Safari
+1 013
+22%
+Chrome
+284
+1%
+Firefox
+14
+
+Systems
+⚙️
+76%
+iOS
+994
+15%
+Android
+200
+7%
+Windows
+92
+1%
+macOS
+19
+.5%
+Linux
+6
+
+Locations
+⚙️
+89%
+Spain
+1 168
+2%
+United States
+22
+2%
+Brazil
+21
+2%
+Nicaragua
+21
+1%
+Colombia
+16
+1%
+Argentina
+15
+Show more (show less)
+
+Sizes
+⚙️
+93%
+Phones
+1 213
+1%
+Tablets and large phones
+11
+7%
+Computer monitors
+86
+0%
+Computer monitors larger than HD
+0
+.1%
+(unknown)
+1
