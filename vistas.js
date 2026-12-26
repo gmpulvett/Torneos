@@ -163,7 +163,12 @@
   function nombreCorto(j) { return (j.title ? j.title + ' ' : '') + A.nombreDicho(j.name) + (j.rating ? ' (' + j.rating + ')' : ''); }
   const RESULTADO = { '1-0': 'ganan blancas', '0-1': 'ganan negras', '½-½': 'tablas', '1/2-1/2': 'tablas' };
   /** Estado de una partida de la lista: «en juego» o el resultado, directamente. */
-  function estadoDePartida(g) { return g.status === '*' ? 'en juego' : RESULTADO[g.status] || 'sin empezar'; }
+  /** Una partida en la que todavía no ha movido nadie, aunque la ronda (o su reloj) ya esté en marcha (V98; Daniel, 26/12/2026). Si no se puede saber, no se dice. */
+  function sinMover(g) {
+    if (g.status !== '*' || g.lastMove || g.sinLeer) return false;
+    const f = String(g.fen || '').split(' '); return !f[0] || f[0] === N.FEN_INICIAL.split(' ')[0] || (f[1] === 'w' && f[5] === '1');
+  }
+  function estadoDePartida(g) { return sinMover(g) ? 'sin empezar' : g.status === '*' ? 'en juego' : RESULTADO[g.status] || 'sin empezar'; }
   /** V77: el sonido arranca al tocar una partida de la lista, mientras se abre, y no con el primer Siguiente (en el iPhone ese arranque despista a VoiceOver). */
   function despertarSonido() { if (aj.sonido && window.Sonido) { const t0 = performance.now(); window.Sonido.despertar(); A.apuntar('sonido despertado al abrir la partida: ' + Math.round(performance.now() - t0) + ' ms'); } }
   A.despertarSonido = despertarSonido; A.miniTablero = (fen) => miniTablero(fen);
@@ -200,7 +205,7 @@
       boton.dataset.pos = clave; const viejo = boton.querySelector('.miniTab'), nuevo = miniTablero(g.fen, g.lastMove);
       if (viejo) viejo.replaceWith(nuevo); else boton.prepend(nuevo);
     }
-    const vivo = g.status === '*', estado = estadoDePartida(g);
+    const vivo = g.status === '*' && !sinMover(g), estado = estadoDePartida(g);
     const dicho = A.nombreDicho(w.name) + (w.rating ? ', ' + w.rating : '') + ', contra ' + A.nombreDicho(n.name) + (n.rating ? ', ' + n.rating : '') + '. ' + estado[0].toUpperCase() + estado.slice(1) + '.';
     if (boton.getAttribute('aria-label') === dicho) return;
     boton.setAttribute('aria-label', dicho); boton.classList.toggle('viva', vivo);
@@ -639,7 +644,7 @@
     }
     return salen;
   }
-  function estadoPara(g, i) { if (g.status === '*') return 'en juego'; const r = RESULTADO[g.status]; return !r ? 'sin empezar' : r === 'tablas' ? r : (g.status === '1-0') === (i === 0) ? 'ganada' : 'perdida'; }
+  function estadoPara(g, i) { if (g.status === '*') return estadoDePartida(g); const r = RESULTADO[g.status]; return !r ? 'sin empezar' : r === 'tablas' ? r : (g.status === '1-0') === (i === 0) ? 'ganada' : 'perdida'; }
 
   R.clasificacion = async function (args, sigue) {
     const tid = args[0], uno = args[1], nombre = nombresDeTorneo.get(tid);
@@ -797,7 +802,7 @@
       const p = await posicionDe(id, pgn), vieja = s && s.games.find((g) => g.id === id);
       const jug = (c, i) => Object.assign({}, vieja && vieja.players && vieja.players[i] && vieja.players[i].name === t[c] ? vieja.players[i] : {}, { name: t[c] || '?', title: dato(t[c + 'Title']), rating: +t[c + 'Elo'] || undefined, fideId: +t[c + 'FideId'] || undefined, clock: undefined },
         dato(t[c + 'Team']) ? { team: t[c + 'Team'] } : {}, p.clk && p.clk[c === 'White' ? 'w' : 'b'] != null ? { clock: Math.round(p.clk[c === 'White' ? 'w' : 'b'] * 100) } : {});
-      games.push({ id, name: (t.White || '?') + ' - ' + (t.Black || '?'), fen: p.fen, lastMove: p.lastMove, visto: p.desde, status: (t.Result || '*').replace('1/2-1/2', '½-½'), players: [jug('White', 0), jug('Black', 1)] });
+      games.push({ id, name: (t.White || '?') + ' - ' + (t.Black || '?'), fen: p.fen, lastMove: p.lastMove, sinLeer: !p.fen, visto: p.desde, status: (t.Result || '*').replace('1/2-1/2', '½-½'), players: [jug('White', 0), jug('Black', 1)] });
       if (performance.now() - t0 > 40) { await new Promise((ok) => setTimeout(ok, 0)); t0 = performance.now(); }
     }
     if (!games.length) return null;
@@ -1111,7 +1116,7 @@
         const ultima = N.ultimoOficial(arbol), eco = limpio(t.ECO), apertura = window.Aperturas.nombre(eco, limpio(t.Opening));
         const enlace = (url, texto) => (limpio(url) && /^https?:\/\//.test(url) ? el('a', { href: url, target: '_blank', rel: 'noopener', text: texto }) : '');
         return [jugador(0, 'White', 'Blancas'), jugador(1, 'Black', 'Negras'),
-          { titulo: 'Partida', filas: [['Resultado', L.vivo ? 'en juego' : A.resultadoDicho(t.Result)], ['Cómo terminó', limpio(t.Termination)],
+          { titulo: 'Partida', filas: [['Resultado', L.vivo ? (N.ultimoOficial(arbol).padre || (s.errores && s.errores.length) ? 'en juego' : 'sin empezar') : A.resultadoDicho(t.Result)], ['Cómo terminó', limpio(t.Termination)],
             ['Mesa', k >= 0 ? (k + 1) + ' de ' + gs.length : limpio(t.Board)], ['Jugadas hechas', ultima.padre ? String(ultima.num) : ''],
             ['Apertura', [eco, apertura].filter(Boolean).join(' · ')], ['Fecha', limpio((t.Date || '').replace(/\.\?\?/g, '')).split('.').reverse().join('/')]] },
           { titulo: 'Torneo', filas: [['Nombre', (rd && rd.tour && nombreTorneo(rd.tour.name)) || limpio(t.Event)], ['Lugar', limpio(info.location) || limpio(t.Site)], ['Ritmo de juego', limpio(info.tc) || limpio(t.TimeControl)],

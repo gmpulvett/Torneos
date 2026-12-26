@@ -1026,3 +1026,8 @@ V97 (26/12/2026; Daniel: la pantalla de un torneo, durante el Mundial de rápida
   (sin aria-pressed, por la norma de la V2). nombreTorneo cambia Boards por Mesas donde se ve o se dice; dentro de los PGN no se toca nada.
 - Orden: nombre, grupos, ronda con sus botones, partidas, datos e Información del torneo, y Exportar PGN en una barra fija abajo a la derecha, con su sitio reservado.
 - Pruebas: pruebas/torneo/mundial.js (iphone|android) y tamanos.js. SIN COMPROBAR: VoiceOver y TalkBack reales; el Mundial con los datos reales de Lichess (los nombres de los grupos sí son los reales).
+
+V98 (26/12/2026; Daniel: hay partidas que dicen «En juego» y no han empezado; que digan «Sin empezar», respetando los relojes).
+- vistas.js sinMover: sin resultado y sin ninguna jugada, la partida dice «Sin empezar» en la lista de la ronda, en la ficha del jugador y en Datos de la partida. Con la primera jugada pasa a «En juego».
+  Solo cambia el texto: se sigue tratando como viva (tableros, actualización, relojes). Si su PGN no se puede leer, sigue diciendo «En juego».
+- Prueba: pruebas/torneo/sin_empezar.js.
