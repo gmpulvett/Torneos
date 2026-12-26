@@ -867,3 +867,35 @@ canvas.miniTab { height: auto; }
 .tarjeta.conPos { border-color: var(--acento); box-shadow: inset 4px 0 0 var(--acento); }
 .marcaPos { justify-self: start; color: var(--acento); font-size: .84rem; font-weight: 700; }
 .halladas .tarjeta { scroll-margin-top: calc(var(--altoBarra, 57px) + 10px); }
+
+/* La pantalla de un torneo (V97; Daniel, 26/12/2026): grupos, ronda, partidas, datos al final y Exportar en su barra de abajo. */
+.grupos { display: grid; gap: 10px; }
+.filaGrupos { display: grid; gap: 6px; }
+.tituloGrupos { margin: 0; font-size: .9rem; font-weight: 650; color: var(--suave); }
+.losGrupos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.losGrupos.de1 { grid-template-columns: 1fr; }
+/* Tres en una fila; con la letra muy grande, el que no cabe pasa a la siguiente en vez de partir la palabra. */
+.losGrupos.de3 { display: flex; flex-wrap: wrap; }
+.losGrupos.de3 button { flex: 1 1 calc(33.3% - 8px); min-width: min-content; }
+.losGrupos button { min-height: 52px; padding: 6px 8px; line-height: 1.2; font-size: .95rem; text-wrap: balance; overflow-wrap: break-word; }
+.otraModalidad { width: 100%; min-height: 46px; padding: 8px 14px; display: grid; gap: 1px; place-content: center; justify-items: center; line-height: 1.25; }
+.otraModalidad:not(.activo) { background: transparent; border: 1px solid var(--linea); color: var(--suave); }
+.otraModalidad .suGrupo { font-size: .86rem; font-weight: 500; }
+.botonesRonda { align-items: stretch; }
+.botonesRonda > button { flex: 1 1 auto; padding-inline: 8px; font-size: .95rem; }
+.botonesRonda > button.entero { flex: 1 0 100%; }
+.botonesRonda > [hidden] { display: none; }
+.pieTorneo { display: grid; gap: 10px; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--linea); }
+.pieTorneo p { margin: 0; }
+/* La barra reserva su sitio al final de la página (huecoExportar), así que la última partida y la información se ven enteras. */
+:root { --altoExportar: 58px; }
+.huecoExportar { height: calc(var(--altoExportar) - 14px); }
+.barraExportar {
+  position: fixed; z-index: 18; left: 0; right: 0; bottom: 0; display: flex; justify-content: flex-end;
+  padding: 6px max(12px, env(safe-area-inset-right, 0px)) calc(6px + max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))) max(12px, env(safe-area-inset-left, 0px));
+  background: var(--capa); border-top: 1px solid var(--linea);
+}
+.barraExportar button { min-height: 45px; padding-inline: 20px; }
+.lista.conBarra .tarjeta, .pieTorneo button { scroll-margin-bottom: calc(var(--altoExportar) + 10px + max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))); scroll-margin-top: calc(var(--altoBarra, 57px) + 10px); }
+@media (min-width: 700px) { .losGrupos:not(.de1):not(.de2):not(.de3) { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } }
+@media (max-height: 500px) { :root { --altoExportar: 49px; } .barraExportar { padding-top: 2px; padding-bottom: calc(2px + max(env(safe-area-inset-bottom, 0px), var(--xb, 0px))); } .barraExportar button { min-height: 44px; } }

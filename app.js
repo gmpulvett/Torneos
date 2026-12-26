@@ -509,6 +509,9 @@
   /** Cambia de pantalla sin dejar la anterior en el historial (para cambiar de ronda o de partida). */
   function reemplazar(ruta) { if (rutaActual() !== ruta) conPermiso(ruta, () => { fijarSentido(0); history.replaceState(null, '', '#/' + ruta); navegar(); }); }
 
+  /** Completa la dirección de la pantalla en la que se está (la ronda que se ha abierto), sin cambiar de pantalla. */
+  function fijarRuta(ruta) { history.replaceState(null, '', '#/' + ruta); hashVisto = ruta; if (pila.length) pila[pila.length - 1] = ruta; }
+
   // ---------- Partidas sin guardar ----------
   // Nada se guarda en las bases sin que el usuario lo diga. Lo que se lleva hecho se apunta aparte, como borrador, por si el teléfono cierra la aplicación por su cuenta.
   const borradores = {
@@ -857,7 +860,7 @@
     N, $, el, icono, aj, DEFECTO, esAndroid, callarTelefono, ponerAjuste, fondoClaro, vigilar, borradores, portapapeles, rutaActual, sinGuardia() { guardia = null; }, conMarca, conEstado, leer, guardar, decir, decirSeguido, hablando, vocesEnEspanol, vozElegida, opsVozRepro, OPS_VEL_REPRO, ventana, cerrarVentana, elegir, pedirTexto, confirmar, exportar, descargar,
     libre, conVentana, otraVez: () => navegar(), apuntar, informe,
     vibrar() { if (aj.vibracion) window.Sonido.vibrar(); },
-    conservado, fichasCerradas, conTurno, pedirPoco, deAntes, horaDe, avisoDeAntes, faltaEspera, conCalma, pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, arrancar, vista, btnLeer, btnPiezas, btnPartida, btnPAnt, btnPSig,
+    conservado, fichasCerradas, conTurno, pedirPoco, deAntes, horaDe, avisoDeAntes, faltaEspera, conCalma, pedir, pedirReciente, tieneReciente, anotarReciente, mensajeDeError, ErrorDeDatos, rutas, titulo, poner, nombreRonda, cargando, ir, reemplazar, fijarRuta, arrancar, vista, btnLeer, btnPiezas, btnPartida, btnPAnt, btnPSig,
     fechaYHora, soloFecha, resultadoDicho, reloj, relojDicho,
   };
 })();

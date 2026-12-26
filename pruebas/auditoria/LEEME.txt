@@ -23,3 +23,4 @@ Servidor en la raíz (python3 -m http.server 8123) y NODE_PATH=/opt/npm-tools/no
 - node pruebas/auditoria/relojes.js iphone|android: relojes en directo al segundo (V88). El Lichess de pega lleva aquí relojes de verdad: %clk por jugada (g.tiempos), «lleva pensando» contado como Lichess
   (g.movidaEn), ficha repetida un segundo (E.cacheFicha), PGN de la partida renovado cada dos (E.cachePgn), ficha atrasada o adelantada (E.fichaDe, E.pgnDe). Con la ronda de Lichess y sin ella, preguntando y con la conexión
   abierta, lecturas largas en iPhone y en Android, y la partida abierta antes de que llegue en la lista de la ronda. PUERTO=8124 para pasarla contra otra copia servida en ese puerto.
+- node pruebas/torneo/mundial.js iphone|android [capturas] y node pruebas/torneo/tamanos.js [capturas]: la pantalla de un torneo con grupos y modalidades, ronda que se abre y barra de exportar (V97).

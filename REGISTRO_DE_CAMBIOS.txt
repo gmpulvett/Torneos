@@ -1015,3 +1015,14 @@ V96 (26/12/2026; Daniel: desde los resultados de una búsqueda, «Partida siguie
   dice «Partida 2 de 11». Desde la base completa, o por otro camino, el orden de la base. Aguanta ir a Ajustes y volver, y que el teléfono recargue la aplicación.
 - Volver cae sobre la última partida vista de esa lista, y en una base el filtro sigue puesto (antes se perdía al volver de una partida).
 - Pruebas: pruebas/buscar/siguiente.js, con el PGN real de Daniel (no está en el repositorio).
+
+V97 (26/12/2026; Daniel: la pantalla de un torneo, durante el Mundial de rápidas y blitz: ronda que se abre, grupos y distribución).
+- Ronda: al entrar (ruta torneo/ID, sin ronda) se abre la que está en juego (rondasConJuego en vistas.js); entre rondas, la última con partidas con nombres. Antes se seguía a Lichess, que enlaza la siguiente una hora antes de empezar.
+  La dirección se completa con la ronda (App.fijarRuta), así que al volver de una partida se cae en la misma lista. «Volver al directo» si hay una en juego y no es la que se ve; si empieza otra mientras se mira una
+  terminada, sale solo (la ficha del torneo se mira cada 45 s, solo si lo que se ve no está en juego).
+- Partidas sin los nombres de los jugadores: no salen, no se cuentan y no se pasa por ellas con partida anterior y siguiente.
+- Grupos: repartirGrupos los separa por modalidad según su nombre («Rapid | Open | Boards 1-30», «Blitz | Stage 1 | Women»). Arriba, la que se juega; las demás, un botón cada una («Blitz, aún sin empezar», «Rápidas, finalizado»).
+  Lichess solo da de los demás grupos active y live: si una modalidad ha empezado ya, se mira una vez en la ficha de su primer grupo. Sin modalidades en los nombres, todos arriba. El abierto dice «, seleccionado» en su nombre
+  (sin aria-pressed, por la norma de la V2). nombreTorneo cambia Boards por Mesas donde se ve o se dice; dentro de los PGN no se toca nada.
+- Orden: nombre, grupos, ronda con sus botones, partidas, datos e Información del torneo, y Exportar PGN en una barra fija abajo a la derecha, con su sitio reservado.
+- Pruebas: pruebas/torneo/mundial.js (iphone|android) y tamanos.js. SIN COMPROBAR: VoiceOver y TalkBack reales; el Mundial con los datos reales de Lichess (los nombres de los grupos sí son los reales).

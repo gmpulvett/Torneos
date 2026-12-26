@@ -54,7 +54,10 @@
         "En «En juego», los torneos con partidas en vivo en ese momento salen siempre los primeros.",
         "Para buscar un torneo por su nombre o por su tipo, mira el apartado «Buscar un torneo».",
         "Toca un torneo para ver las partidas de la ronda, mesa por mesa. De cada partida se dicen los jugadores y si está en juego o cómo terminó.",
-        "«Mostrar todas las rondas» sirve para pasar a otra ronda.",
+        "Al entrar se abre la ronda en juego. Si en ese momento no se juega ninguna, se abre la última con partidas.",
+        "Si el torneo tiene varios grupos, están arriba del todo, y el que tienes abierto dice «seleccionado». Cuando hay rápidas y blitz, arriba está lo que se juega ahora, y lo demás, en un botón debajo.",
+        "«Mostrar todas las rondas» sirve para pasar a otra ronda. Si estás en una anterior, «Volver al directo» te lleva a la que se está jugando.",
+        "El botón «Exportar PGN» está siempre abajo a la derecha. «Información del torneo» está al final de la lista de partidas.",
         "Toca una partida para abrirla. Si está en juego, se abre en la posición de ese momento y se va poniendo al día sola. Si ya terminó, se abre en la posición inicial.",
         "Al abrir una partida no se lee nada: el lector va directo al botón Inicio si está en juego, o a Siguiente si ya terminó.",
         "Arriba, las flechas Partida anterior y Partida siguiente te pasan a otra mesa de la ronda sin salir de la partida."

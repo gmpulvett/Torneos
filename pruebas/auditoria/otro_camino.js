@@ -8,8 +8,8 @@ let mal = 0; const ok = (t, v, x) => { if (!v) mal++; console.log((v ? 'bien  ' 
   const lista = () => p.evaluate(() => ({ notas: [...document.querySelectorAll('#vista .nota')].filter((x) => !x.hidden).map((x) => x.textContent), t: [...document.querySelectorAll('#vista .tarjeta')].map((x) => x.getAttribute('aria-label')), minis: document.querySelectorAll('.miniTab').length, err: !!document.querySelector('.error') }));
   await p.goto('http://localhost:8123/'); await z(1500); await p.click('text=Torneo de prueba'); await z(1800);
   let v = await lista(); ok('el torneo se abre la primera vez, sin nada guardado', !v.err && v.t.length === 3 && v.minis === 3 && !/Sin conexión/.test(v.notas.join()), v);
-  const cab = () => p.evaluate(() => ({ rondas: !document.querySelector('.fila.deDos button').hidden && document.querySelector('.fila.deDos button').textContent, otros: [...document.querySelectorAll('.fila.fija:not([hidden]) button')].map((b) => b.textContent) }));
-  await z(1200); let c = await cab(); ok('las demás rondas y los demás grupos llegan después, por la lista general', c.rondas === 'Mostrar todas las rondas' && c.otros.join() === 'Abierto B', c);
+  const cab = () => p.evaluate(() => { const b = [...document.querySelectorAll('.botonesRonda button')].find((x) => /rondas/.test(x.textContent)); return { rondas: !!b && !b.hidden && b.textContent, otros: [...document.querySelectorAll('.losGrupos button')].map((x) => x.getAttribute('aria-label')) }; });
+  await z(1200); let c = await cab(); ok('las demás rondas y los demás grupos llegan después, por la lista general', c.rondas === 'Mostrar todas las rondas' && c.otros.join('|') === 'Abierto A, seleccionado|Abierto B', c);
   await p.click('text=Mostrar todas las rondas'); await z(500); const rs = await p.evaluate(() => [...document.querySelectorAll('#dlg button')].map((b) => b.getAttribute('aria-label') || b.textContent).filter((t) => /Ronda/.test(t))); ok('la ventana Rondas trae las dos', rs.length === 2, rs);
   await p.evaluate(() => document.querySelector('#dlg').close()); await z(300);
   E.partidas[1].res = '1-0'; await p.click('#vista .tarjeta >> nth=0'); await z(1800);

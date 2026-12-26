@@ -83,7 +83,7 @@
   // ---------- Torneos ----------
   let top = null, topHora = 0, pestana = 'juego';
   // Lo último que se abrió, para caer encima de ello al volver atrás, y los nombres ya vistos, para decirlos sin esperar a la red.
-  let ultimoTorneo = null, ultimaPartida = null; const nombresDeTorneo = new Map();
+  let ultimoTorneo = null, ultimaPartida = null, ultimoConjunto = ''; const nombresDeTorneo = new Map();
   async function cargarTop() {
     if (top && Date.now() - topHora < 30000) return top;
     top = await A.pedirReciente('/api/broadcast/top', 'json', 30000); topHora = A.deAntes(top) ? 0 : Date.now(); return top;
@@ -97,16 +97,67 @@
     return ['', n + ', pendiente de empezar'];
   }
   const torneosVistos = new Map();
+  // ---------- Grupos y ronda que se abre (V97; Daniel, 26/12/2026) ----------
+  /** «Mesas» en lugar de «Boards» en los nombres que manda Lichess. */
+  function nombreTorneo(n) {
+    return String(n || '').replace(/\bBoards?\s+(\d+)\s*[-–—]\s*(\d+)/gi, 'Mesas $1 a $2').replace(/\bBoards?\s+(\d+)\s*\+/gi, 'Mesas $1 en adelante').replace(/\bBoards\b/gi, 'Mesas').replace(/\bBoard(?=\s+\d)/gi, 'Mesa');
+  }
+  const MODALIDADES = [['Rápidas', 'rapid|r[aá]pidas?'], ['Blitz', 'blitz'], ['Clásicas', 'classical|standard|cl[aá]sicas?']];
+  /** El nombre de un grupo por partes. En el Mundial son «Rapid | Open | Boards 1-30», «Blitz | Stage 1 | Women»… Lo que no se reconoce queda como lo manda Lichess. */
+  function partesDeGrupo(nombre) {
+    // «Rapid & Blitz» junto no es una modalidad: son las dos.
+    let n = nombreTorneo(nombre); const solo = n.replace(/rapid\s*(&|and|y|\+|\/)\s*blitz/gi, ''), hay = MODALIDADES.filter(([, r]) => new RegExp('(^|[^\\p{L}])(' + r + ')(?![\\p{L}])', 'iu').test(solo));
+    const sola = MODALIDADES.find(([, r]) => n.split('|').some((x) => new RegExp('^\\s*(' + r + ')\\s*$', 'i').test(x)));
+    const m = sola || (hay.length === 1 && solo === n ? hay[0] : null); let fase = '';
+    if (sola) n = n.split('|').filter((x) => !new RegExp('^\\s*(' + sola[1] + ')\\s*$', 'i').test(x)).join('|');
+    else if (m) n = n.replace(new RegExp('(^|[^\\p{L}])(' + m[1] + ')(?![\\p{L}])', 'iu'), '$1');
+    let ps = n.split('|').map((x) => x.replace(/^[\s:,·–—-]+|[\s:,·–—-]+$/g, '')).filter(Boolean);
+    ps = ps.filter((x) => { const f = /^(?:stage|phase)\s+(\d+)$/i.exec(x); if (f) fase = 'Fase ' + f[1]; return !f; }).map((x) => (/^women$/i.test(x) ? 'Femenino' : x));
+    // «Open | Mesas 1 a 30»: con las mesas basta.
+    if (ps.some((x) => /^Mesas/.test(x))) ps = ps.filter((x) => !/^open$/i.test(x));
+    return { mod: m ? m[0] : '', fase, etiqueta: ps.join(' · ') || fase || (m ? m[0] : nombreTorneo(nombre)) };
+  }
+  /** Una partida sin los nombres de los jugadores (la ronda está anunciada, pero sin emparejar) no se enseña. */
+  const conNombre = (j) => !!(j && j.name && !/^[\s?.–-]*$/.test(j.name));
+  function conNombres(g) { const p = g.players || [], a = conNombre(p[0]), b = conNombre(p[1]); return a && b ? true : (a || b) && !!g.lastMove; }
+  /** Por orden: las rondas en juego (la última primero) y después las terminadas (la última primero). Las que no han empezado no están. */
+  const rondasConJuego = (rs) => rs.filter((r) => r.ongoing).reverse().concat(rs.filter((r) => r.finished && !r.ongoing).reverse());
+  const rondaViva = (rs) => rs.filter((r) => r.ongoing).pop() || null;
+  /** La ronda que casi seguro se va a abrir, por lo que dice la lista de torneos: se pide a la vez que el torneo, para no esperar dos veces. */
+  function pistaDeRonda(id) { const t = torneosVistos.get(id), l = t ? [t.round, t.roundToLink].filter(Boolean) : [], r = l.find((x) => x.ongoing) || l.find((x) => x.finished); return r ? r.id : null; }
+  // Los grupos de los que ya se sabe que han empezado: eso no cambia, y se recuerda mientras la aplicación está abierta.
+  const empezados = new Set();
+  const apuntarEmpezado = (id, rs) => { if ((rs || []).some((r) => r.ongoing || r.finished)) empezados.add(id); };
+  /**
+   * Los grupos de un torneo repartidos por modalidades: arriba, la que se juega; las demás, cada una en un botón con su estado.
+   * Se juega la que tiene partidas en vivo; entre rondas, la última que ha empezado (así el Blitz no sube hasta que empieza de verdad). Sin modalidades en los nombres, todos arriba.
+   */
+  function repartirGrupos(tours, id, rondas) {
+    const gs = tours.map((t) => Object.assign({ t }, partesDeGrupo(t.name))), mods = [];
+    for (const g of gs) if (g.mod) { let m = mods.find((x) => x.mod === g.mod); if (!m) mods.push(m = { mod: g.mod, gs: [] }); m.gs.push(g); }
+    if (mods.length < 2) return { arriba: gs, otras: [], mods: mods.length };
+    const viva = (g) => (g.t.id === id ? rondas.some((r) => r.ongoing) : !!g.t.live), queda = (g) => (g.t.id === id && rondas.length ? rondas.some((r) => !r.finished) || !!g.t.active : g.t.active !== false);
+    const mia = mods.findIndex((m) => m.gs.some((g) => g.t.id === id));
+    mods.forEach((m, i) => {
+      m.viva = m.gs.some(viva); m.queda = m.gs.some(queda); m.empezada = m.viva || m.gs.some((g) => empezados.has(g.t.id));
+      // Mientras no se sabe seguro: si no le queda nada y va antes de la que se está mirando, es que ya se jugó.
+      if (!m.empezada && !m.queda && i < mia) m.empezada = true;
+    });
+    const vivas = mods.filter((m) => m.viva), suya = mods.filter((m) => m.empezada && m.queda).pop() || mods.filter((m) => m.empezada).pop() || mods[0];
+    const ahora = vivas.length ? vivas : [suya];
+    return { arriba: gs.filter((g) => !g.mod || ahora.some((m) => m.mod === g.mod)), mods: ahora.length + (gs.some((g) => !g.mod) ? 1 : 0),
+      otras: mods.filter((m) => !ahora.includes(m)).map((m) => ({ mod: m.mod, gs: m.gs, estado: !m.empezada ? 'aún sin empezar' : m.queda ? 'en curso' : 'finalizado' })), dudosas: mods.filter((m) => !m.viva && !m.gs.some((g) => empezados.has(g.t.id))) };
+  }
   function tarjetaTorneo(t) {
     // Cada torneo que sale en una lista se recuerda: si Lichess no da su ficha, con esto se puede abrir (V87).
     torneosVistos.delete(t.tour.id); torneosVistos.set(t.tour.id, t); if (torneosVistos.size > 400) torneosVistos.delete(torneosVistos.keys().next().value);
-    const r = t.round, abrir = r && !r.ongoing && t.roundToLink ? t.roundToLink : r, [insignia, frase] = estadoDeRonda(r);
+    const [insignia, frase] = estadoDeRonda(t.round), nombre = nombreTorneo(t.tour.name);
     const info = t.tour.info || {}, detalle = [info.location, info.tc].filter(Boolean).join(' · ');
     return el('li', null, el('button', {
       type: 'button', class: 'tarjeta' + (insignia ? ' viva' : ''), 'data-t': t.tour.id,
-      onclick: () => { ultimoTorneo = t.tour.id; nombresDeTorneo.set(t.tour.id, t.tour.name); A.ir('torneo/' + t.tour.id + (abrir ? '/' + abrir.id : '')); },
-      'aria-label': t.tour.name + '. ' + frase + (detalle ? '. ' + detalle : ''),
-    }, insignia ? el('span', { class: 'insignia', text: insignia }) : null, el('strong', { text: t.tour.name }),
+      onclick: () => { ultimoTorneo = t.tour.id; nombresDeTorneo.set(t.tour.id, nombre); A.ir('torneo/' + t.tour.id); },
+      'aria-label': nombre + '. ' + frase + (detalle ? '. ' + detalle : ''),
+    }, insignia ? el('span', { class: 'insignia', text: insignia }) : null, el('strong', { text: nombre }),
     el('span', { class: 'sub', text: frase }), detalle ? el('span', { class: 'sub', text: detalle }) : null));
   }
   function nombreCorto(j) { return (j.title ? j.title + ' ' : '') + A.nombreDicho(j.name) + (j.rating ? ' (' + j.rating + ')' : ''); }
@@ -326,7 +377,7 @@
     const i = rondas.findIndex((r) => r.id === rid), ronda = rondas[i] || { name: 'ronda' };
     A.exportar({
       titulo: 'Exportar PGN', varias: true,
-      nombre: N.nombreDeArchivo(tour.name + (que === 'ronda' ? ' ' + A.nombreRonda(ronda.name) : que === 'hasta' ? ' hasta ' + A.nombreRonda(ronda.name) : '')),
+      nombre: N.nombreDeArchivo(nombreTorneo(tour.name) + (que === 'ronda' ? ' ' + A.nombreRonda(ronda.name) : que === 'hasta' ? ' hasta ' + A.nombreRonda(ronda.name) : '')),
       preparar: async () => {
         let texto;
         if (que === 'ronda') texto = await A.pedir('/api/broadcast/round/' + rid + '.pgn', 'pgn');
@@ -346,25 +397,42 @@
   R.torneo = async function (args, sigue) {
     A.titulo(nombresDeTorneo.get(args[0]) || 'Torneo'); A.cargando('Cargando torneo…');
     // El torneo y su ronda se piden a la vez, no uno detrás de otro; y si se acaban de ver, no se vuelven a pedir.
-    const rutaRonda = (id) => '/api/broadcast/-/-/' + id;
-    const pTorneo = A.pedirReciente('/api/broadcast/' + args[0], 'json', 60000), pRonda = args[1] ? A.pedirReciente(rutaRonda(args[1]), 'json', 8000) : null;
+    const rutaRonda = (id) => '/api/broadcast/-/-/' + id, pista = args[1] || pistaDeRonda(args[0]);
+    const pTorneo = A.pedirReciente('/api/broadcast/' + args[0], 'json', args[1] ? 60000 : 20000), pRonda = pista ? A.pedirReciente(rutaRonda(pista), 'json', 8000) : null;
     if (pRonda) pRonda.catch(() => {});
     const d = await pTorneo; if (!sigue()) return;
-    let rondas = d.rounds || []; const rid = args[1] || d.defaultRoundId || (rondas[0] && rondas[0].id);
-    A.titulo(d.tour.name); nombresDeTorneo.set(d.tour.id, d.tour.name);
-    if (!rid) { A.poner(el('h2', { text: d.tour.name }), el('p', { class: 'nota', text: 'Este torneo todavía no tiene rondas.' })); return; }
-    let rd = await (pRonda || A.pedirReciente(rutaRonda(rid), 'json', 8000)); await A.libre(); if (!sigue()) return;
+    let rondas = d.rounds || [], rid = args[1] || null, rd = null, vacia = null;
+    A.titulo(nombreTorneo(d.tour.name)); nombresDeTorneo.set(d.tour.id, nombreTorneo(d.tour.name));
+    const traer1 = (id) => (id === pista && pRonda ? pRonda : A.pedirReciente(rutaRonda(id), 'json', 8000));
+    if (!rid) {
+      // Al entrar (V97): la ronda en juego; entre rondas, la última con partidas. La siguiente, solo cuando empieza, aunque Lichess ya la dé como la actual una hora antes.
+      let cs = rondasConJuego(rondas);
+      // Por el otro camino puede saberse solo de la ronda que viene: se espera a tenerlas todas.
+      if (!cs.length && d.incompleta) { const x = await A.torneoPronto(args[0]).catch(() => null); if (!sigue()) return; if (x && x.rounds.length) { rondas = x.rounds; cs = rondasConJuego(rondas); } }
+      let primera = null;
+      for (const c of cs.slice(0, 3)) {
+        const r = await traer1(c.id); if (!sigue()) return;
+        if (r.parcial || (r.games || []).some(conNombres)) { rid = c.id; rd = r; break; }
+        if (!primera) primera = [c.id, r]; if (c.ongoing && !vacia) vacia = c.id;
+      }
+      if (!rid && primera) { [rid, rd] = primera; vacia = null; }
+      if (!rid) { const r = rondas.find((x) => !x.finished) || rondas[0]; rid = r ? r.id : d.defaultRoundId || null; }
+      // La dirección se queda con la ronda abierta: al volver de una partida se cae en la misma lista, aunque mientras tanto haya empezado otra.
+      if (rid) A.fijarRuta('torneo/' + args[0] + '/' + rid);
+    }
+    if (rid && !rd) rd = await traer1(rid);
+    await A.libre(); if (!sigue()) return;
     const info = d.tour.info || {};
     // Los datos del torneo, en una sola frase: una parada del lector en vez de ocho.
     const resumen = [info.format, info.tc, info.location, d.tour.dates && d.tour.dates.length ? d.tour.dates.map(A.soloFecha).join(' a ') : ''].filter(Boolean).join(' · ');
-    const pos = () => rondas.findIndex((r) => r.id === rid), esta = rondas[pos()] || rd.round;
+    const pos = () => rondas.findIndex((r) => r.id === rid), esta = rondas[pos()] || (rd && rd.round) || { name: '' };
     const cabRonda = el('h3', { class: 'cabRonda', text: A.nombreRonda(esta.name) });
-    const estado = el('p', { class: 'nota', role: 'status' }), lista = el('ul', { class: 'lista' }), parado = el('p', { class: 'nota', hidden: true });
-    let deAntes = A.deAntes(rd); if (deAntes) { parado.textContent = A.avisoDeAntes(deAntes); parado.hidden = false; }
+    const estado = el('p', { class: 'nota', role: 'status' }), lista = el('ul', { class: 'lista conBarra' }), parado = el('p', { class: 'nota', hidden: true });
+    let deAntes = rd ? A.deAntes(rd) : 0; if (deAntes) { parado.textContent = A.avisoDeAntes(deAntes); parado.hidden = false; }
     function pintarLista(primera) {
-      const games = rd.games || [];
+      const games = (rd.games || []).filter(conNombres), sinPartidas = !games.length && !rd.parcial;
       // Solo se toca si cambia: si no, el lector lo repetiría en cada actualización.
-      const frase = estadoDeRonda(rd.round)[1] + '. ' + (rd.parcial ? 'Llegando las partidas…' : games.length ? games.length + (games.length === 1 ? ' partida.' : ' partidas.') : 'Todavía no hay partidas.');
+      const frase = (sinPartidas && rd.round.ongoing ? A.nombreRonda(rd.round.name) : estadoDeRonda(rd.round)[1]) + '. ' + (rd.parcial ? 'Llegando las partidas…' : games.length ? games.length + (games.length === 1 ? ' partida.' : ' partidas.') : 'Todavía no hay partidas.');
       if (estado.textContent !== frase) estado.textContent = frase;
       // Las mesas, en el mismo orden que en la página de Lichess: la primera arriba.
       // Tableritos solo en una ronda con alguna partida en juego (Daniel, 21/12/2026). Si empieza una mientras se mira, la lista se rehace con ellos;
@@ -377,7 +445,8 @@
         return;
       }
       const tabs = !!lista.querySelector('.conMini');
-      for (const g of games) { const b = lista.querySelector('[data-id="' + g.id + '"]'); if (b) pintarTarjetaPartida(b, g, g.players[0] || { name: 'Blancas' }, g.players[1] || { name: 'Negras' }); else lista.append(tarjetaPartida(g, rid, tabs)); }
+      // Las que aparecen después (a una mesa le ponen los nombres más tarde) entran en su sitio, sin mover las demás.
+      games.forEach((g, i) => { const b = lista.querySelector('[data-id="' + g.id + '"]'); if (b) pintarTarjetaPartida(b, g, g.players[0] || { name: 'Blancas' }, g.players[1] || { name: 'Negras' }); else lista.insertBefore(tarjetaPartida(g, rid, tabs), lista.children[i] || null); });
     }
     async function verRondas() {
       const r = await A.elegir('Rondas', rondas.map((x) => ({ texto: A.nombreRonda(x.name) + ' · ' + fechaDeRonda(x), dicho: A.nombreRonda(x.name) + ', ' + fechaDeRonda(x), valor: x.id, marcada: x.id === rid })));
@@ -389,42 +458,94 @@
       if (que) exportarDeTorneo(d.tour, rondas, rid, que);
     }
     // Las rondas y los demás grupos pueden llegar después (V87): cuando Lichess no da la ficha del torneo, se abre con lo que se sabe y se completa con la lista general.
-    const cajaOtros = el('div', { class: 'fila fija', hidden: true }), bRondas = el('button', { type: 'button', text: 'Mostrar todas las rondas', hidden: true, onclick: verRondas });
+    const bRondas = el('button', { type: 'button', text: 'Mostrar todas las rondas', hidden: true, onclick: verRondas });
+    const bDirecto = el('button', { type: 'button', class: 'destacado entero', text: 'Volver al directo', hidden: true, onclick: () => { const v = rondaViva(rondas); if (v) A.reemplazar('torneo/' + d.tour.id + '/' + v.id); } });
+    const cajaGrupos = el('div', { class: 'grupos', hidden: true }); let grupos = null, firmaGrupos = '';
+    /** Los botones de la ronda: «Volver al directo» solo está si hay una ronda en juego y no es la que se ve. */
+    function pintarRondas() {
+      if (rd && rd.round && !rd.parcial) rondas = rondas.map((r) => (r.id === rid ? Object.assign({}, r, { ongoing: !!rd.round.ongoing, finished: !!rd.round.finished }) : r));
+      const v = rondaViva(rondas), directo = !!v && v.id !== rid && v.id !== vacia;
+      bRondas.hidden = rondas.length <= 1;
+      if (!directo && document.activeElement === bDirecto) (bRondas.hidden ? bClasif : bRondas).focus({ preventScroll: true });
+      bDirecto.hidden = !directo;
+    }
+    const partida1 = (g, fase) => (fase && g.fase && g.etiqueta !== g.fase ? g.fase + ' · ' : '') + g.etiqueta;
+    /** Los grupos: los de la modalidad que se juega, a la vista, con el abierto marcado; cada una de las demás modalidades, en un botón que los enseña. */
+    function pintarGrupos() {
+      if (!grupos || grupos.length < 2) return;
+      const { arriba, otras, mods, dudosas } = repartirGrupos(grupos, d.tour.id, rondas), filas = [];
+      for (const g of arriba) { const titulo = [g.mod && (mods > 1 || otras.length || g.fase) ? g.mod : '', g.fase && g.etiqueta !== g.fase ? g.fase.toLowerCase() : ''].filter(Boolean).join(', '); let f = filas.find((x) => x.titulo === titulo); if (!f) filas.push(f = { titulo, gs: [] }); f.gs.push(g); }
+      const firma = JSON.stringify([filas.map((f) => [f.titulo, f.gs.map((g) => g.t.id + g.etiqueta)]), otras.map((o) => [o.mod, o.estado])]);
+      if (firma !== firmaGrupos) {
+        firmaGrupos = firma;
+        const enfocado = cajaGrupos.contains(document.activeElement) ? document.activeElement.dataset.g : null, varias = filas.length > 1;
+        cajaGrupos.replaceChildren(...filas.map((f) => {
+          // Dos etiquetas iguales no dirían nada: en ese caso, el nombre entero.
+          const nombre = (g) => (f.gs.some((x) => x !== g && x.etiqueta === g.etiqueta) ? nombreTorneo(g.t.name) : g.etiqueta), largo = Math.max(...f.gs.map((g) => nombre(g).length));
+          return el('div', { class: 'filaGrupos', role: 'group', 'aria-label': f.titulo || 'Grupos' }, f.titulo ? el('p', { class: 'tituloGrupos', 'aria-hidden': 'true', text: f.titulo }) : null,
+            el('div', { class: 'losGrupos' + (f.gs.length <= 3 && largo <= 24 ? ' de' + f.gs.length : '') }, f.gs.map((g) => {
+              const si = g.t.id === d.tour.id, dicho = (varias && f.titulo ? f.titulo + ', ' : '') + nombre(g).replace(/ · /g, ', ');
+              return el('button', { type: 'button', class: si ? 'activo' : '', 'data-g': g.t.id, text: nombre(g), 'aria-label': dicho + (si ? ', seleccionado' : ''), onclick: () => { if (!si) A.ir('torneo/' + g.t.id); } });
+            })));
+        }), ...otras.map((o) => {
+          const texto = o.mod + ', ' + o.estado, mio = o.gs.find((g) => g.t.id === d.tour.id), suyo = mio ? partida1(mio, true) : '';
+          return el('button', { type: 'button', class: 'otraModalidad' + (mio ? ' activo' : ''), 'data-g': 'otra-' + o.mod, 'aria-label': texto + (mio ? '. ' + suyo.replace(/ · /g, ', ') + ', seleccionado' : ''), onclick: async () => {
+            const r = await A.elegir(texto, o.gs.map((g) => { const si = g.t.id === d.tour.id, n = partida1(g, true); return { texto: n, dicho: n.replace(/ · /g, ', ') + (si ? ', seleccionado' : ''), clase: si ? 'activo' : '', valor: g.t.id }; }));
+            if (r && r !== d.tour.id) A.ir('torneo/' + r);
+          } }, el('span', { text: texto }), mio ? el('span', { class: 'suGrupo', text: suyo }) : null);
+        }));
+        cajaGrupos.hidden = false;
+        if (enfocado) { const b = [...cajaGrupos.querySelectorAll('button')].find((y) => y.dataset.g === enfocado) || cajaGrupos.querySelector('button.activo'); if (b) b.focus({ preventScroll: true }); }
+      }
+      // De la modalidad que no se está mirando, Lichess solo dice si tiene partidas en vivo o pendientes: si ha empezado o no, se mira una vez en su ficha.
+      for (const m of dudosas || []) { const g = m.gs[0]; if (g.t.id === d.tour.id || mirados.has(g.t.id) || A.fichasCerradas()) continue; mirados.add(g.t.id);
+        A.pedirReciente('/api/broadcast/' + g.t.id, 'json', 300000).then((x) => { apuntarEmpezado(g.t.id, x.rounds); return A.libre(); }).then(() => { if (sigue()) pintarGrupos(); }, () => {}); }
+    }
+    const mirados = new Set();
+    /** Lo último que se sabe del torneo: sus rondas y sus grupos. */
     function ponerEntero(x) {
       if (x.rounds && x.rounds.length >= rondas.length) rondas = x.rounds;
-      bRondas.hidden = rondas.length <= 1;
-      const otros = x.group && x.group.tours ? x.group.tours.filter((t) => t.id !== d.tour.id) : [];
-      if (!otros.length && !cajaOtros.hidden) return;
-      const enfocado = cajaOtros.contains(document.activeElement) ? document.activeElement.textContent : null;
-      cajaOtros.replaceChildren(...(otros.length ? [el('span', { class: 'nota', text: 'Otros grupos:' })].concat(otros.map((t) => el('button', { type: 'button', text: t.name, onclick: () => A.ir('torneo/' + t.id) }))) : []));
-      cajaOtros.hidden = !otros.length;
-      if (enfocado) { const b = [...cajaOtros.querySelectorAll('button')].find((y) => y.textContent === enfocado); if (b) b.focus({ preventScroll: true }); }
+      const ts = x.group && x.group.tours; if (ts && ts.length > 1 && (!grupos || ts.length >= grupos.length)) { grupos = ts; for (const t of ts) if (t.empezado) empezados.add(t.id); }
+      apuntarEmpezado(d.tour.id, rondas); pintarRondas(); pintarGrupos();
     }
+    // La última de la fila: queda justo encima de la primera partida, a un deslizamiento de donde se coloca el lector al entrar.
+    const bClasif = el('button', { type: 'button', class: 'ambar', text: 'Clasificación', onclick: () => { ultimaPosicion = null; A.ir('clasificacion/' + d.tour.id); } });
     ponerEntero(d);
     if (d.incompleta) A.torneoEntero(d.tour.id, (x) => { if (sigue()) ponerEntero(x); }).catch(() => {});
-    A.poner(el('h2', { text: d.tour.name }),
-      resumen ? el('p', { class: 'nota', text: resumen }) : null,
-      cajaOtros,
-      cabRonda, parado, estado,
-      el('div', { class: 'fila deDos' },
-        bRondas,
-        el('button', { type: 'button', text: 'Exportar PGN', onclick: exportar }),
-        hayInfo(info) ? el('button', { type: 'button', text: 'Información del torneo', onclick: () => verInfo(d.tour) }) : null,
-        // La última de la fila: queda justo encima de la primera partida, a un deslizamiento de donde se coloca el lector al entrar.
-        el('button', { type: 'button', class: 'ambar', text: 'Clasificación', onclick: () => { ultimaPosicion = null; A.ir('clasificacion/' + d.tour.id); } })),
-      lista);
+    const conjunto = grupos && d.group && d.group.name ? nombreTorneo(d.group.name) : '', cabeza = el('h2', { text: conjunto || nombreTorneo(d.tour.name) });
+    if (!rid) { A.poner(cabeza, cajaGrupos, el('p', { class: 'nota', text: 'Este torneo todavía no tiene rondas.' })); return; }
+    // Orden (Daniel, 26/12/2026): grupos, ronda con sus botones, partidas y, al final, los datos del torneo. Exportar, en una barra propia abajo: las partidas nunca quedan debajo del botón.
+    A.poner(cabeza, cajaGrupos, cabRonda, parado, estado,
+      el('div', { class: 'fila botonesRonda' }, bDirecto, bRondas, bClasif),
+      lista,
+      resumen || hayInfo(info) ? el('div', { class: 'pieTorneo' }, resumen ? el('p', { class: 'nota', text: resumen }) : null,
+        hayInfo(info) ? el('button', { type: 'button', text: 'Información del torneo', onclick: () => verInfo(d.tour) }) : null) : null,
+      el('div', { class: 'huecoExportar' }, el('div', { class: 'barraExportar' }, el('button', { type: 'button', text: 'Exportar PGN', onclick: exportar }))));
     pintarLista(true);
     // Al volver de una partida, el lector cae sobre esa partida. Al entrar, se dice ya qué hay, sin tener que buscarlo.
     const vuelta = ultimaPartida && lista.querySelector('[data-id="' + ultimaPartida + '"]'); ultimaPartida = null;
-    if (vuelta) A.foco = vuelta; else A.decir(d.tour.name + '. ' + (deAntes ? parado.textContent + ' ' : '') + estado.textContent);
+    if (vuelta) A.foco = vuelta; else A.decir((conjunto && conjunto === ultimoConjunto ? partida1(partesDeGrupo(grupos.find((g) => g.id === d.tour.id).name), true).replace(/ · /g, ', ') : nombreTorneo(d.tour.name)) + '. ' + (deAntes ? parado.textContent + ' ' : '') + estado.textContent);
+    ultimoConjunto = conjunto;
     if (!deAntes) traerRonda(rid, rd.games);
     let vez = 0, refrescando = false;
     const refrescar = async () => {
       if (refrescando) return; refrescando = true;
       // Por el otro camino se espera a tener la ronda entera, para que la lista no baile.
-      try { const n = await A.pedir(rutaRonda(rid), 'json').catch(async (e) => { let x = e.tipo === 'espera' ? await A.alterna(rutaRonda(rid), true).catch(() => null) : null; if (x && x.entera) x = await x.entera.catch(() => null); if (x) return x; throw e; }); A.anotarReciente(rutaRonda(rid), n); await A.libre(); if (sigue()) { rd = n; deAntes = 0; parado.hidden = true; pintarLista(false); traerRonda(rid, rd.games); } } catch (e) { /* se reintenta en la próxima vuelta */ } finally { refrescando = false; }
+      try { const n = await A.pedir(rutaRonda(rid), 'json').catch(async (e) => { let x = e.tipo === 'espera' ? await A.alterna(rutaRonda(rid), true).catch(() => null) : null; if (x && x.entera) x = await x.entera.catch(() => null); if (x) return x; throw e; }); A.anotarReciente(rutaRonda(rid), n); await A.libre(); if (sigue()) { rd = n; deAntes = 0; parado.hidden = true; pintarLista(false); pintarRondas(); pintarGrupos(); traerRonda(rid, rd.games); } } catch (e) { /* se reintenta en la próxima vuelta */ } finally { refrescando = false; }
     };
+    // Si lo que se ve no es la ronda en juego, se mira de vez en cuando si ha empezado otra (o la otra modalidad): sale «Volver al directo» y nada más se mueve.
+    let vezTorneo = 0, mirando = false;
+    async function mirarTorneo() {
+      if (mirando || (rd.round && rd.round.ongoing && !vacia) || (rondas.length && rondas.every((r) => r.finished) && !(grupos || []).some((g) => g.active || g.live)) || ++vezTorneo % 3) return;
+      mirando = true;
+      try {
+        const ruta = '/api/broadcast/' + d.tour.id, n = await A.pedir(ruta, 'json').then((x) => { A.anotarReciente(ruta, x); return x; }, (e) => { if (e.tipo !== 'espera') throw e; return A.torneoEntero(d.tour.id); });
+        if (vacia && n) { const x = await A.pedirReciente(rutaRonda(vacia), 'json', 8000).catch(() => null); if (x && (x.games || []).some(conNombres)) vacia = null; }
+        await A.libre(); if (n && sigue()) ponerEntero(n);
+      } catch (e) { /* se vuelve a mirar después */ } finally { mirando = false; }
+    }
     const t = setInterval(() => {
+      if (!document.hidden && !A.conVentana()) mirarTorneo();
       if (document.hidden || A.conVentana() || !(deAntes || rd.round && (rd.round.ongoing || (!rd.round.finished && rd.round.startsAt && rd.round.startsAt < Date.now() + 600000)))) return;
       // Por el otro camino se pide la mitad de veces (la cuarta parte en rondas grandes): trae las partidas enteras.
       if (rd.porPgn && ++vez % ((rd.games || []).length > 80 ? 4 : 2)) return;
@@ -432,7 +553,7 @@
     }, 15000);
     // Han salido las primeras partidas mientras llega el resto (V87): al completarse, la lista crece sin mover al lector.
     if (rd.parcial && rd.entera) rd.alCrecer = () => { if (sigue() && !A.conVentana()) pintarLista(false); };
-    if (rd.parcial && rd.entera) rd.entera.then((n) => { if (!n || !sigue()) return; rd = n; A.anotarReciente(rutaRonda(rid), n); return A.libre().then(() => { if (sigue()) pintarLista(false); }); }, () => {});
+    if (rd.parcial && rd.entera) rd.entera.then((n) => { if (!n || !sigue()) return; rd = n; A.anotarReciente(rutaRonda(rid), n); return A.libre().then(() => { if (sigue()) { pintarLista(false); pintarRondas(); pintarGrupos(); } }); }, () => {});
     // La ronda armada por el otro camino puede tener ya un rato: se ha enseñado en el acto y se pone al día ahora mismo, sin mover al lector.
     if (rd.porPgn && Date.now() - (rd.hora || 0) > 15000 && !(rd.round && rd.round.finished)) refrescar();
     return () => clearInterval(t);
@@ -750,7 +871,7 @@
     const g = typeof x.group === 'string' ? x.group : '', hermanos = g ? [...ix.mapa.values()].filter((y) => y.group === g) : [];
     // En la ficha, Lichess da a cada grupo su nombre corto («Open A»): es el nombre del torneo sin el del conjunto.
     const corto = (n) => (n.startsWith(g) ? n.slice(g.length).replace(/^[\s|:,·\-–—]+/, '') : '') || n;
-    return { tour: x.tour, rounds: x.rounds || [], defaultRoundId: x.defaultRoundId, group: hermanos.length > 1 ? { name: g, tours: hermanos.map((y) => ({ id: y.tour.id, name: corto(y.tour.name) })) } : undefined };
+    return { tour: x.tour, rounds: x.rounds || [], defaultRoundId: x.defaultRoundId, group: hermanos.length > 1 ? { name: g, tours: hermanos.map((y) => { const rs = y.rounds || []; return { id: y.tour.id, name: corto(y.tour.name), active: rs.some((r) => !r.finished), live: rs.some((r) => r.ongoing), empezado: rs.some((r) => r.ongoing || r.finished) }; }) } : undefined };
   }
   /**
    * El torneo entero (todas sus rondas y los demás grupos), sacado de la lista general. aplicar(d) se llama en cuanto llega el torneo y otra vez si después llegan más grupos.
@@ -932,12 +1053,12 @@
     // Al portapapeles va también la partida tal como está, para poder volver a ella sin internet, al menos hasta la jugada que se había visto.
     const pgnOficial = () => N.escribirPGN(arbol, L.tags, { tiempos: true });
     if (sinRed) A.portapapeles.abrir({ ruta, titulo: tituloPartida });
-    else A.portapapeles.abrir({ ruta, titulo: tituloPartida, origen: [(rd && rd.tour && rd.tour.name) || 'Torneo', rd && rd.round ? A.nombreRonda(rd.round.name) : ''].filter(Boolean).join(', '), estado: L.g ? L.g.status : L.tags.Result || '', pgn: pgnOficial() });
-    const mesas = () => (!sinRed && rd && rd.games) || [], mesa = () => mesas().findIndex((x) => x.id === gid);
+    else A.portapapeles.abrir({ ruta, titulo: tituloPartida, origen: [(rd && rd.tour && nombreTorneo(rd.tour.name)) || 'Torneo', rd && rd.round ? A.nombreRonda(rd.round.name) : ''].filter(Boolean).join(', '), estado: L.g ? L.g.status : L.tags.Result || '', pgn: pgnOficial() });
+    const mesas = () => ((!sinRed && rd && rd.games) || []).filter((x) => x.id === gid || conNombres(x)), mesa = () => mesas().findIndex((x) => x.id === gid);
     const jug = (i, c) => { const p = L.g && L.g.players && L.g.players[i]; return p ? { nombre: p.name, titulo: p.title, elo: p.rating, fed: p.fed } : { nombre: L.tags[c], titulo: L.tags[c + 'Title'], elo: L.tags[c + 'Elo'] }; };
-    const fichaAnalisis = () => ({ titulo: tituloPartida, torneo: (rd && rd.tour && rd.tour.name) || (guardado && guardado.torneo) || '', fecha: Date.now(), pgn: N.escribirPGN(arbol, L.tags, { mios: true, tiempos: true }) });
+    const fichaAnalisis = () => ({ titulo: tituloPartida, torneo: (rd && rd.tour && nombreTorneo(rd.tour.name)) || (guardado && guardado.torneo) || '', fecha: Date.now(), pgn: N.escribirPGN(arbol, L.tags, { mios: true, tiempos: true }) });
     const entera = () => !(s.errores && s.errores.length && crudo && !N.tieneMias(arbol));
-    const enBases = () => A.Bases.guardar(entera() ? N.escribirPGN(arbol, L.tags, { mios: true, lichess: true, tiempos: true }) : crudo.trim(), tituloPartida, (rd && rd.tour && rd.tour.name) || '');
+    const enBases = () => A.Bases.guardar(entera() ? N.escribirPGN(arbol, L.tags, { mios: true, lichess: true, tiempos: true }) : crudo.trim(), tituloPartida, (rd && rd.tour && nombreTorneo(rd.tour.name)) || '');
     const vig = A.vigilar({
       ruta, sucia: !!borrador, dato: fichaAnalisis, titulo: () => 'Has añadido jugadas o comentarios a ' + tituloPartida + '.',
       opciones: () => [{ texto: 'Guardar en mis bases de datos', valor: 'bases' }],
@@ -993,7 +1114,7 @@
           { titulo: 'Partida', filas: [['Resultado', L.vivo ? 'en juego' : A.resultadoDicho(t.Result)], ['Cómo terminó', limpio(t.Termination)],
             ['Mesa', k >= 0 ? (k + 1) + ' de ' + gs.length : limpio(t.Board)], ['Jugadas hechas', ultima.padre ? String(ultima.num) : ''],
             ['Apertura', [eco, apertura].filter(Boolean).join(' · ')], ['Fecha', limpio((t.Date || '').replace(/\.\?\?/g, '')).split('.').reverse().join('/')]] },
-          { titulo: 'Torneo', filas: [['Nombre', (rd && rd.tour && rd.tour.name) || limpio(t.Event)], ['Lugar', limpio(info.location) || limpio(t.Site)], ['Ritmo de juego', limpio(info.tc) || limpio(t.TimeControl)],
+          { titulo: 'Torneo', filas: [['Nombre', (rd && rd.tour && nombreTorneo(rd.tour.name)) || limpio(t.Event)], ['Lugar', limpio(info.location) || limpio(t.Site)], ['Ritmo de juego', limpio(info.tc) || limpio(t.TimeControl)],
             ['Formato', limpio(info.format)], ['Jugadores destacados', limpio(info.players)],
             ['Fechas', rd && rd.tour && rd.tour.dates && rd.tour.dates.length ? rd.tour.dates.map(A.soloFecha).join(' a ') : ''],
             ['Ronda', rd && rd.round ? A.nombreRonda(rd.round.name) : limpio(t.Round)], ['Comienzo de la ronda', rd && rd.round && rd.round.startsAt ? A.fechaYHora(rd.round.startsAt) + ' (tu hora)' : ''],
@@ -1009,7 +1130,7 @@
     const v = A.visor(cfg);
     const parado = el('p', { class: 'nota', hidden: !deAntes, text: deAntes ? A.avisoDeAntes(deAntes) : '' });
     // «Volver» lleva siempre a la lista de partidas de esta ronda, también si el teléfono ha vuelto a cargar la aplicación estando en la partida.
-    if (!sinRed && rd && rd.tour && rd.tour.id) { A.arriba = 'torneo/' + rd.tour.id + '/' + rid; nombresDeTorneo.set(rd.tour.id, rd.tour.name); traerRonda(rid, rd.games); }
+    if (!sinRed && rd && rd.tour && rd.tour.id) { A.arriba = 'torneo/' + rd.tour.id + '/' + rid; nombresDeTorneo.set(rd.tour.id, nombreTorneo(rd.tour.name)); traerRonda(rid, rd.games); }
     A.poner(sinRed ? el('p', { class: 'nota', role: 'status', text: 'Sin conexión: se muestra la partida hasta donde la habías visto.' }) : null,
       parado, avisoLectura, v.raiz);
     mirarErrores();
