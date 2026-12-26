@@ -1563,7 +1563,7 @@
     ['compartir', 'Exportar y compartir', [
       { k: 'compTiempos', t: 'Ofrecer los tiempos del reloj al exportar' },
       { k: 'compLichess', t: 'Ofrecer el análisis de Lichess al exportar' }],
-    'Con los dos desactivados, al compartir una partida se abre directamente el menú de compartir del teléfono, con la partida sola. Si activas alguno, al exportar se te pregunta si lo quieres incluir. Y si has añadido algo tuyo a la partida (jugadas, variantes o comentarios), se te pregunta siempre si la quieres con tus análisis o solo la partida original.'],
+    'Con los dos desactivados, al compartir una partida se abre directamente el menú de compartir del teléfono, con la partida sola. Si activas alguno, al exportar se te pregunta si lo quieres incluir. Y si has añadido algo tuyo a la partida (jugadas, variantes o comentarios), se te pregunta siempre si la quieres con tus análisis o solo la partida original. Las partidas de tus bases de datos salen enteras, igual que están guardadas, sin preguntar nada.'],
   ];
   const nombreDeOpcion = (a) => { const o = a.ops.find((x) => x[0] === aj[a.k]); return o ? o[1] : ''; };
   let ultimoAjuste = '';

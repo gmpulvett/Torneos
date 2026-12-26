@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "titulo": "Compartir una partida, sin preguntas",
+      "fecha": "2026-12-26",
+      "texto": "Al compartir una partida de tus bases de datos ya no se te pregunta nada: sale entera, tal como la tienes, con sus comentarios y variantes si los tiene."
+    },
+    {
       "titulo": "Libros con jugadas repetidas",
       "fecha": "2026-12-26",
       "texto": "Algunos libros escriben varias veces la misma jugada, cada vez con un comentario o una variante distinta. Ahora esa jugada sale una sola vez, con todas sus variantes y con todos sus comentarios, en el orden del libro y cada uno en su párrafo. No tienes que volver a añadir tus libros."

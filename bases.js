@@ -1074,7 +1074,8 @@
       jugadores: { w: { nombre: tags.White === 'Análisis' && (!tags.Black || tags.Black === '?') ? '?' : tags.White, titulo: tags.WhiteTitle, elo: tags.WhiteElo }, b: { nombre: tags.Black, titulo: tags.BlackTitle, elo: tags.BlackElo } },
       relojes(n) { const r = { w: null, b: null, corre: null }; for (let x = n; x.padre && (r.w == null || r.b == null); x = x.padre) if (x.clk != null && r[x.color] == null) r[x.color] = x.clk; return r.w == null && r.b == null ? null : r; },
       alEditar: vig.tocar,
-      exportar() { A.exportar({ titulo: 'Compartir la partida', nombre: N.nombreDeArchivo(o.titulo), preparar: async () => ({ hay: { mios: N.tieneMias(arbol), tiempos: N.tieneTiempos(arbol) }, generar: (op) => N.escribirPGN(arbol, tags, op) }) }); },
+      // Sin preguntas (V100; Daniel, 26/12/2026): la partida sale igual que está guardada, letra por letra; con cambios a la vista, entera y con ellos.
+      exportar() { A.exportar({ titulo: 'Compartir la partida', nombre: N.nombreDeArchivo(o.titulo), preparar: async () => ({ hay: {}, generar: () => (!vig.sucia() && o.tal && o.tal()) || pgnDe() }) }); },
       datos() {
         const jg = (c) => [tags[c + 'Title'], tags[c], tags[c + 'Elo'] ? '(' + tags[c + 'Elo'] + ')' : ''].filter((x) => x && x !== '?').join(' ');
         return [['Blancas', jg('White')], ['Negras', jg('Black')], ['Resultado', tags.Result && tags.Result !== '*' ? A.resultadoDicho(tags.Result) : ''], ['Torneo', limpio(tags.Event)], ['Lugar', limpio(tags.Site)],
@@ -1106,15 +1107,17 @@
     const tituloPartida = tituloDe(p), nombreBase = b ? dichoDe(b.nombre) : 'su base';
     // Una partida con jugadas que no se han podido leer se enseña solo hasta ahí. Guardar encima borraría el resto del original: sus cambios van a una partida nueva (V81).
     const original = N.leerPGN(p.pgn), incompleta = original.errores.length > 0;
+    let aparte = false;   // Los cambios que se ven se han guardado en otra partida: lo de la pantalla ya no es lo guardado aquí.
     return abrirVisor({
       ruta, origen: nombreBase, estado: p.resultado, leida: borrador ? N.leerPGN(borrador.pgn) : original, sucia: !!borrador, titulo: tituloPartida, corto: 'Partida ' + (pos + 1) + ' de ' + vecinas.length,
+      tal: () => (aparte ? '' : p.pgn.trim() + '\n'),
       dato: (pgn) => ({ titulo: tituloPartida, pgn }),
       aviso: () => 'Has hecho cambios en ' + tituloPartida + '.',
       opciones: () => [{ texto: 'Guardar los cambios', valor: 'aqui' }, { texto: 'Guardar como partida nueva en otro sitio', valor: 'otra' }],
       async guardar(donde, pgn) {
-        if (donde === 'otra') return !!(await guardarEnBases(pgn, tituloPartida));
-        if (incompleta) { await anadirPartida(p.base, pgn); A.decir('Guardada como partida nueva, al final de ' + nombreBase + '. La original se conserva entera.', { espera: 700 }); return true; }
-        Object.assign(p, fichaDe(pgn, p.base, p.orden)); await ponerPartida(p);
+        if (donde === 'otra') { const ya = !!(await guardarEnBases(pgn, tituloPartida)); if (ya) aparte = true; return ya; }
+        if (incompleta) { await anadirPartida(p.base, pgn); aparte = true; A.decir('Guardada como partida nueva, al final de ' + nombreBase + '. La original se conserva entera.', { espera: 700 }); return true; }
+        Object.assign(p, fichaDe(pgn, p.base, p.orden)); await ponerPartida(p); aparte = false;
         A.decir('Cambios guardados en ' + nombreBase + '.', { espera: 700 }); return true;
       },
       alGuardar: (vig) => [vig.sucia() ? { texto: 'Guardar los cambios', accion: () => vig.guardar('aqui') } : null, { texto: 'Guardar como partida nueva en otro sitio', accion: () => vig.guardar('otra') }].filter(Boolean),

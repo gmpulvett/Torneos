@@ -1,0 +1,22 @@
+// Compartir una partida de una base propia (V100): sin preguntas e idéntica a la guardada. node pruebas/auditoria/compartir.js iphone|android ARCHIVO.pgn [número de partida...]
+const { chromium, devices } = require('playwright'), fs = require('fs'), M = require('./mock.js'); const modo = process.argv[2] || 'iphone', arch = process.argv[3], nums = process.argv.slice(4).map(Number);
+let mal = 0; const ok = (c, t, x) => { console.log((c ? 'BIEN  ' : 'MAL   ') + t + (c ? '' : '  -> ' + JSON.stringify(x).slice(0, 400))); if (!c) mal++; };
+(async () => {
+  const nav = await chromium.launch({ executablePath: '/usr/bin/google-chrome' }), ctx = await nav.newContext({ ...devices[modo === 'iphone' ? 'iPhone 13' : 'Pixel 7'], serviceWorkers: 'block' }), p = await ctx.newPage(), err = []; p.on('pageerror', (e) => err.push(String(e)));
+  await M.instalar(p); await p.addInitScript(M.ESPIA);
+  await p.addInitScript(() => { window.enviado = null; navigator.canShare = () => true; navigator.share = async (d) => { const b = new Uint8Array(await d.files[0].arrayBuffer()); let t; try { t = new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { t = new TextDecoder('windows-1252').decode(b); } window.enviado = { t, claves: Object.keys(d), nombre: d.files[0].name }; }; });
+  const z = (ms) => p.waitForTimeout(ms), pulsa = (t) => p.evaluate((q) => { const c = document.querySelector('dialog[open]') || document.body, b = [...c.querySelectorAll('button')].find((x) => (x.getAttribute('aria-label') || x.textContent).trim().startsWith(q)); if (b) b.click(); return !!b; }, t);
+  await p.goto('http://localhost:8123/#/bases'); await z(1500);
+  const [fc] = await Promise.all([p.waitForEvent('filechooser'), pulsa('Añadir archivos PGN o ZIP')]); await fc.setFiles(arch); await z(800); await pulsa('Guardar aquí'); await z(3000);
+  const N = await p.evaluate(() => new Promise((r) => { const q = indexedDB.open('torneos-bases', 1); q.onsuccess = () => { const a = q.result.transaction('partidas').objectStore('partidas').getAll(); a.onsuccess = () => r(a.result.sort((x, y) => x.orden - y.orden).map((x) => [x.id, x.pgn])); }; }));
+  const partes = (() => { let t; const b = fs.readFileSync(arch); try { t = new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { t = new TextDecoder('windows-1252').decode(b); } return t.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split(/\n(?=\[Event ")/).map((x) => x.trim()); })();
+  const comparte = async () => { await p.evaluate(() => { window.enviado = null; }); await pulsa('Menú de la partida'); await z(500); await pulsa('Compartir'); await z(500); if (!(await p.evaluate(() => window.enviado))) await pulsa('Compartir el PGN de esta partida'); await z(900); return p.evaluate(() => ({ e: window.enviado, abierto: document.querySelector('dialog[open]') ? document.querySelector('dialog[open]').innerText.slice(0, 200) : '' })); };
+  for (const n of nums) {
+    await p.goto('http://localhost:8123/#/juego/' + N[n - 1][0]); await z(1500); const r = await comparte();
+    ok(r.e && !r.abierto, 'Partida ' + n + ': se comparte sin preguntar nada', r); ok(r.e && r.e.t.trim() === partes[n - 1], 'Partida ' + n + ': idéntica al archivo del que vino', r.e && r.e.t); ok(r.e && r.e.claves.join() === 'files', 'Solo el archivo', r.e);
+  }
+  // Con un cambio sin guardar: entera y con el cambio.
+  await p.evaluate(() => { const b = [...document.querySelectorAll('.navPartida button')].find((x) => x.textContent.includes('Siguiente')); b.click(); }); await z(900); await pulsa('Menú de la partida'); await z(500); await pulsa('Anotar'); await z(500); await pulsa('Anotar'); await z(400); await pulsa('Comentario después'); await z(500);
+  if (await p.evaluate(() => { const c = document.querySelector('#campoTexto'); if (c) c.value = 'Nota mía de prueba.'; return !!c; })) { await pulsa('Aceptar') || await pulsa('Guardar'); await z(900); const r = await comparte(); ok(r.e && r.e.t.includes('Nota mía de prueba.') && r.e.t.length > partes[nums[nums.length - 1] - 1].length * 0.9, 'Con un cambio sin guardar, sale entera y con el cambio', r); } else ok(false, 'No se llegó a Anotar', await p.evaluate(() => (document.querySelector('dialog[open]') || document.body).innerText.slice(0, 600)));
+  ok(!err.length, 'Sin errores', err); console.log(mal ? 'FALLOS: ' + mal : 'TODO BIEN'); await nav.close(); process.exit(mal ? 1 : 0);
+})().catch((e) => { console.log('ROTO', e); process.exit(2); });

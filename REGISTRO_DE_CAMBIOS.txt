@@ -1042,3 +1042,8 @@ V99 (26/12/2026; Daniel: libros que repiten la misma jugada para colgar de ella 
   guardar y volver a abrir no pierde nada; mismo tiempo de lectura. Recorrido de 102 pantallas igual que en la V98.
 - pruebas/auditoria/bases.js android necesita LC_ALL=C.UTF-8 (carpeta con eñe); sin eso falla también en la V98.
 - Prueba: pruebas/variantes/repetidas.js. SIN COMPROBAR: VoiceOver y TalkBack reales.
+
+V100 (26/12/2026; Daniel: al compartir una partida de sus bases, que no pregunte y que salga tal cual. Publicada con su sí; copia de la V99: rama copia-v99).
+- bases.js, exportar de abrirVisor: sin «Con mis análisis / Solo la partida original» (en un libro, la segunda quitaba todos los comentarios) ni la pregunta de los tiempos. Sin cambios, sale el texto guardado, letra por letra
+  (tal en R.juego); con cambios a la vista (sin guardar, o guardados en otra partida: aparte), sale entera desde el árbol. Tablero de análisis: siempre entera. Las retransmisiones siguen preguntando como antes.
+- Prueba: pruebas/auditoria/compartir.js. SIN COMPROBAR: WhatsApp real.
