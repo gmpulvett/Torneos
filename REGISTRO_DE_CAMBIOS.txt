@@ -1031,3 +1031,14 @@ V98 (26/12/2026; Daniel: hay partidas que dicen «En juego» y no han empezado; 
 - vistas.js sinMover: sin resultado y sin ninguna jugada, la partida dice «Sin empezar» en la lista de la ronda, en la ficha del jugador y en Datos de la partida. Con la primera jugada pasa a «En juego».
   Solo cambia el texto: se sigue tratando como viva (tableros, actualización, relojes). Si su PGN no se puede leer, sigue diciendo «En juego».
 - Prueba: pruebas/torneo/sin_empezar.js.
+
+V99 (26/12/2026; Daniel: libros que repiten la misma jugada para colgar de ella varios textos o variantes. Publicar directamente, con su sí ya dado, y con copia de la V98: rama copia-v98).
+- Ya se unían las jugadas, pero de los textos de delante de las copias solo quedaba el primero. nucleo.js, juntador (lo usa leerPGN): una sola jugada con todas las continuaciones y todos los textos, en el orden del libro,
+  cada uno en su párrafo («\n» en antes y coment). El de delante y el de detrás de una misma copia van juntos, con la jugada escrita en medio si la frase la necesita (en el estilo del libro: fonético, inglés o español).
+  La frase que se queda a medias viaja con su continuación; tras dos puntos no se repiten las jugadas ya sabidas. El mismo texto, letra por letra, no se repite. Una variante que solo trae texto lo conserva.
+- Las jugadas por las que solo se pasa una vez, o que no tenían texto, se leen como siempre. Los archivos guardados no se tocan: es al leerlos.
+- Al guardar, el salto de párrafo se escribe como espacio, espacio duro y espacio (PARRAFO); al leer vuelve a ser párrafo. partida.js conPunto: punto al final de cada párrafo. estilos.css: white-space pre-line en los comentarios.
+- Medido con 28 archivos de Daniel (9954 partidas, 194.000 comentarios): árbol de jugadas idéntico al de la V98 en todas; no falta ningún comentario (antes, 142), salvo en un capítulo con una jugada ilegal, igual que antes;
+  guardar y volver a abrir no pierde nada; mismo tiempo de lectura. Recorrido de 102 pantallas igual que en la V98.
+- pruebas/auditoria/bases.js android necesita LC_ALL=C.UTF-8 (carpeta con eñe); sin eso falla también en la V98.
+- Prueba: pruebas/variantes/repetidas.js. SIN COMPROBAR: VoiceOver y TalkBack reales.

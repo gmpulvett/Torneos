@@ -288,6 +288,73 @@
     return { fen: dibujable ? texto : FEN_INICIAL, bien: false };
   }
 
+  /**
+   * Jugadas repetidas (V99; Daniel, 26/12/2026). Muchos libros escriben cinco veces la misma jugada para colgar de ella cinco textos o cinco variantes. Aquí sale una sola vez,
+   * con todas las continuaciones y todos los textos, cada uno en su párrafo («\n») y en el orden del libro. El texto de delante y el de detrás de una misma copia van juntos,
+   * con la jugada escrita en medio si la frase la necesita. Una frase que se queda a medias («Toda la premisa de» 1.e4 c6 «se basa en…») no se suelta entre los párrafos:
+   * viaja hasta su continuación. Los nodos por los que solo se pasa una vez no pasan por aquí: se leen como siempre.
+   */
+  const PARRAFO = ' \u00a0 ';   // Cómo se guarda un salto de párrafo dentro de un comentario PGN: ningún programa lo enseña ni lo lee.
+  /** Parte un texto en lo que ya está dicho y la frase que se queda a medias, a la espera de la jugada siguiente. */
+  function frasePendiente(t) {
+    if (!t || /[.!?…)\]][»”"'’)\]]*$/.test(t)) return [t, ''];
+    const re = /(?:[a-záéíóúüñ]{3,}|[a-h][1-8]|[)»”"])[.!?…]+[)»”"]*\s+(?=[¿¡«“"(]*[A-ZÁÉÍÓÚÑ])/g; let m, k = 0;
+    while ((m = re.exec(t))) k = re.lastIndex;
+    return [t.slice(0, k).trim(), t.slice(k).trim()];
+  }
+  const pegar = (a, b) => (!a ? b : !b ? a : a + (/^[,.;:)!?…]/.test(b) ? '' : ' ') + b);
+  /** Junta los textos de las jugadas repetidas mientras se lee una partida. */
+  function juntador(cuerpo) {
+    const ya = new Set(), seguida = new Map();
+    let estilo = null, texto = '', sinJugadas = '', conNumero = true;
+    /** Cómo escribe el libro sus jugadas: en fonético, con letras inglesas o con las españolas. */
+    function comoEscribe() {
+      const t = (cuerpo.match(/\{[^}]*\}/g) || []).join(' '), n = (re) => (t.match(re) || []).length;
+      if (n(/(?:Ana|Bela|César|David|Eva|Félix|Gustavo|Héctor) (?:uno|dos|tres|cuatro|cinco|seis|siete|ocho)/g) > n(/[a-h][1-8]/g)) return 'fonetico';
+      return n(/(?:^|[^A-Za-z])[NQKB]x?[a-h]?[1-8]?x?[a-h][1-8]/g) > n(/(?:^|[^A-Za-z])[CDTA]x?[a-h]?[1-8]?x?[a-h][1-8]/g) ? 'ingles' : 'espanol';
+    }
+    function escrita(h) {
+      if (h.san.startsWith('--')) return '';
+      if (!estilo) estilo = comoEscribe();
+      const num = h.color === 'w' ? h.num + (estilo === 'fonetico' ? ' ' : '.') : !conNumero ? '' : h.num + (estilo === 'fonetico' ? ' ' : '...');
+      conNumero = false;
+      return num + (estilo === 'fonetico' ? decirJugada(h, true) : estilo === 'ingles' ? h.san : sanVisible(h.san));
+    }
+    function dejar(nodo, parrafo) {
+      if (!parrafo) return;
+      // Si el texto que ya tenía acaba a medias y sigue en la jugada que venía pegada a él, esa frase se va delante de esa jugada: si no, los párrafos nuevos la partirían.
+      const sig = seguida.get(nodo);
+      if (!ya.has(nodo) && nodo.coment && sig && !sig.antes) { const [hecho, cola] = frasePendiente(nodo.coment); if (cola) { nodo.coment = hecho; sig.antes = cola; } }
+      ya.add(nodo);
+      if (nodo.antes === parrafo || nodo.coment.split('\n').includes(parrafo)) return;   // El mismo texto, letra por letra, no se dice dos veces.
+      nodo.coment = nodo.coment ? nodo.coment + '\n' + parrafo : parrafo;
+    }
+    return {
+      juntas: (n) => ya.has(n),
+      pegada(n, h) { if (!seguida.has(n)) seguida.set(n, h); },
+      /** Se llega a una jugada que ya estaba. previo: el texto que traía delante. Si la jugada no tenía ningún texto, no hay nada que juntar: se lee como si fuera nueva (false). */
+      llegar(h, previo) {
+        const t = pegar(texto, previo);
+        if (!h.antes && !h.coment) { if (t) h.antes = t === texto ? this.sacar() : t; texto = ''; conNumero = true; return false; }
+        const aMedias = !!frasePendiente(t)[1];
+        if (aMedias && t !== texto) sinJugadas = t;
+        texto = aMedias ? pegar(t, escrita(h)) : t; if (!aMedias) conNumero = true;
+        return true;
+      },
+      comentario(h, t) {
+        if (!texto && /^[a-záéíóúüñ,.;:)]/.test(t) && (h.coment || ya.has(h))) { conNumero = true; texto = escrita(h); }
+        texto = pegar(texto, t); sinJugadas = ''; conNumero = true;
+      },
+      /** Se sigue jugando desde una jugada repetida: lo dicho se queda en ella; la frase a medias viaja con la jugada siguiente. */
+      seguir(nodo) { const [hecho, cola] = frasePendiente(texto); dejar(nodo, hecho); texto = cola; sinJugadas = sinJugadas ? frasePendiente(sinJugadas)[1] : cola; if (!cola) conNumero = true; },
+      /** Se acaba la copia: todo se queda en la jugada en la que está. */
+      soltar(nodo) { dejar(nodo, texto); texto = ''; sinJugadas = ''; conNumero = true; },
+      /** La copia se separa de lo que ya había: la frase a medias presenta la primera jugada nueva (tras «Por ejemplo:» sobran las jugadas ya sabidas). */
+      sacar() { const t = /:$/.test(sinJugadas) ? sinJugadas : texto; texto = ''; sinJugadas = ''; conNumero = true; return t; },
+      suelto: dejar,
+    };
+  }
+
   /** Lee una partida PGN (con variantes y comentarios) y la devuelve como árbol. */
   function leerPGN(texto) {
     const tags = leerEtiquetas(texto);
@@ -298,6 +365,8 @@
     const arbol = nuevoArbol(fen0);
     if (errores.length) return { tags, arbol, errores };
     let actual = arbol.raiz; const pila = []; let saltar = 0, i = 0, inicio = true, previo = '', previoG = ''; const n = cuerpo.length;
+    // repetida: se está en una jugada a la que se ha llegado otra vez. reciente: la jugada cuyo texto se acaba de leer, sin nada en medio.
+    const J = juntador(cuerpo); let repetida = false, reciente = null;
     while (i < n) {
       const c = cuerpo[i];
       if (c === '{') {
@@ -311,16 +380,23 @@
         // no se enseñan, pero se conservan tal cual para que no se pierdan al guardar la partida (V81).
         const graf = (com.match(/\[%(?!clk\b|eval\b)[^\]]*\]/g) || []).join(' ').replace(/[{}]/g, '');
         if (graf) { if (inicio && pila.length) previoG = previoG ? previoG + ' ' + graf : graf; else actual.graf = actual.graf ? actual.graf + ' ' + graf : graf; }
-        const limpio = com.replace(/\[%[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
+        const limpio = com.replace(/\[%[^\]]*\]/g, '').split(PARRAFO).map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
         if (!limpio) continue;
         // Al empezar una variante, el comentario va delante de su primera jugada; al empezar la partida, es la introducción.
         if (inicio && pila.length) previo = previo ? previo + ' ' + limpio : limpio;
-        else actual.coment = actual.coment ? actual.coment + ' ' + limpio : limpio;
+        else if (repetida && actual.padre) J.comentario(actual, limpio);
+        else { actual.coment = actual.coment ? actual.coment + (J.juntas(actual) ? '\n' : ' ') + limpio : limpio; reciente = actual; }
         continue;
       }
       if (c === ';') { const fin = cuerpo.indexOf('\n', i); i = fin < 0 ? n : fin + 1; continue; }
-      if (c === '(') { i++; if (saltar || !actual.padre) { saltar++; continue; } pila.push(actual); actual = actual.padre; inicio = true; previo = ''; previoG = ''; continue; }
-      if (c === ')') { i++; if (saltar) { saltar--; continue; } if (pila.length) actual = pila.pop(); inicio = false; continue; }
+      if (c === '(') { i++; if (saltar || !actual.padre) { saltar++; continue; }
+        if (inicio && previo && pila.length) J.suelto(pila[pila.length - 1][0], previo); else if (repetida) J.soltar(actual);
+        pila.push([actual, repetida]); actual = actual.padre; repetida = false; reciente = null; inicio = true; previo = ''; previoG = ''; continue; }
+      if (c === ')') { i++; if (saltar) { saltar--; continue; }
+        if (repetida) J.soltar(actual);
+        const solo = inicio ? previo : ''; previo = ''; previoG = ''; reciente = null;
+        if (pila.length) { [actual, repetida] = pila.pop(); if (solo) J.suelto(actual, solo); }   // Una variante que solo trae texto, sin jugadas.
+        inicio = false; continue; }
       if (/\s/.test(c)) { i++; continue; }
       let j = i; while (j < n && !/[\s{}()]/.test(cuerpo[j])) j++;
       let tok = cuerpo.slice(i, j); i = j;
@@ -336,19 +412,26 @@
       if (/^(Z0|0000|@@@@)$/.test(tok)) tok = '--';
       if (Object.prototype.hasOwnProperty.call(SIGNO_SUELTO, tok)) { const g = SIGNO_SUELTO[tok]; if (actual.padre && !actual.nags.includes(g)) actual.nags.push(g); continue; }
       if (/^(e\.?p\.?|\+{1,2}|#)$/i.test(tok)) continue;
-      const h = agregar(arbol, actual, tok);
+      if (repetida) J.seguir(actual);
+      const cuantas = arbol.sig, h = agregar(arbol, actual, tok);
       if (!h) {
         // Jugada ilegal: en la línea principal se deja de leer; en una variante se salta lo que queda de ella.
         errores.push(tok);
-        if (!pila.length) break;
-        actual = pila.pop(); saltar = 1; continue;
+        if (repetida) J.soltar(actual); else if (previo && pila.length) J.suelto(pila[pila.length - 1][0], previo);
+        previo = ''; previoG = ''; reciente = null;
+        if (!pila.length) { repetida = false; break; }
+        [actual, repetida] = pila.pop(); saltar = 1; continue;
       }
       if (signo && SIGNO_A_NAG[signo[0]] && !h.nags.includes(SIGNO_A_NAG[signo[0]])) h.nags.push(SIGNO_A_NAG[signo[0]]);
-      if (previo) { if (!h.antes) h.antes = previo; previo = ''; }
-      if (previoG) { if (!h.grafAntes) h.grafAntes = previoG; previoG = ''; }
+      if (reciente === actual) J.pegada(actual, h);
+      if (arbol.sig === cuantas) repetida = J.llegar(h, previo);
+      else { const t = repetida ? J.sacar() : previo; if (t) h.antes = t; repetida = false; }
+      previo = ''; reciente = null;
+      if (previoG) { if (!h.grafAntes) h.grafAntes = previoG; else if (!h.grafAntes.includes(previoG)) h.grafAntes += ' ' + previoG; previoG = ''; }
       inicio = false;
       actual = h;
     }
+    if (repetida) J.soltar(actual);
     return { tags, arbol, errores };
   }
 
@@ -426,7 +509,7 @@
     const hayOficial = arbol.raiz.hijos.some((h) => h.oficial);
     // En una base propia la línea principal es siempre la primera; en una retransmisión, la partida y, si se piden, las jugadas añadidas al final.
     const sig = (x) => x.hijos.find((h) => h.oficial) || (hayOficial ? x.hijos.find(entra) : x.hijos[0]) || null;
-    const limpio = (c) => c.replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
+    const limpio = (c) => c.replace(/[{}]/g, '').split('\n').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean).join(PARRAFO);
     function comentario(nodo) {
       const p = [];
       if (op.lichess && nodo.ev != null) p.push('[%eval ' + nodo.ev + ']');

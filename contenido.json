@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "titulo": "Libros con jugadas repetidas",
+      "fecha": "2026-12-26",
+      "texto": "Algunos libros escriben varias veces la misma jugada, cada vez con un comentario o una variante distinta. Ahora esa jugada sale una sola vez, con todas sus variantes y con todos sus comentarios, en el orden del libro y cada uno en su párrafo. No tienes que volver a añadir tus libros."
+    },
+    {
       "titulo": "Buscar una posición en mis bases",
       "fecha": "2026-12-25",
       "texto": "Ahora puedes saber cuáles de tus libros y bases tienen la posición que estás viendo. Está en el menú de todos los tableros, con el nombre «Buscar en mis bases». Busca en todas o en la que elijas, también dentro de las variantes. Y las partidas que la tienen se pueden compartir juntas, en un solo archivo."

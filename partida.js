@@ -393,7 +393,8 @@
     }
 
     // ----- Textos -----
-    const conPunto = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
+    // Un comentario puede traer varios párrafos (V99): cada uno acaba en su punto, para que el lector pare entre uno y otro.
+    const conPunto = (t) => t.split('\n').filter((x) => x.trim()).map((x) => (/[.!?…]$/.test(x) ? x : x + '.')).join(' ');
     const resultadoFinal = () => { const r = cfg.tags && cfg.tags.Result; return !vivo() && r && r !== '*' ? r : ''; };
     /**
      * En la última jugada de una partida terminada se dice cómo acabó, pegado a la jugada: «alfil Félix cinco. Última jugada, ganan negras.»

@@ -183,7 +183,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .filaEstado { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .estado { font-weight: 700; font-size: 1.06rem; min-height: 1.5em; font-variant-numeric: tabular-nums; outline: none; }
-.comentario { background: var(--capa); border-left: 3px solid var(--acento); padding: 10px 12px; border-radius: 0 10px 10px 0; overflow-wrap: anywhere; }
+.comentario { white-space: pre-line; background: var(--capa); border-left: 3px solid var(--acento); padding: 10px 12px; border-radius: 0 10px 10px 0; overflow-wrap: anywhere; }
 .continuaciones button { min-height: 42px; padding: 6px 12px; }
 .notacion { display: flex; flex-direction: column; gap: 8px; }
 .notacion h2 { font-size: .8rem; color: var(--suave); letter-spacing: .08em; text-transform: uppercase; }
@@ -194,7 +194,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .jugadas button.mia { color: var(--bien); }
 .jugadas button.actual { background: var(--acento); color: var(--sobreAcento); font-weight: 700; }
 .jugadas .var { color: var(--suave); font-size: .95em; }
-.jugadas .com { color: var(--suave); font-style: italic; }
+.jugadas .com { white-space: pre-line; color: var(--suave); font-style: italic; }
 .jugadas .ev { color: var(--suave); font-size: .8em; font-variant-numeric: tabular-nums; }
 .soloEnSolo { display: none; }
 .partida.solo .soloEnSolo { display: block; width: 100%; min-height: 60px; font-size: 1.1rem; }
