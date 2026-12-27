@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "titulo": "Problema anterior y reloj más seguro",
+      "fecha": "2026-12-27",
+      "texto": "En los problemas hay un botón nuevo, Problema anterior, para volver a uno que te hayas saltado. El nivel del centro ahora se llama Medio. En el reloj de ajedrez, Cambiar ritmo ya no está mientras corre el tiempo: solo sale con el reloj parado y, si hay una partida a medias, pregunta antes. Además, tus ajustes se guardan ahora por partida doble, para que no se pierda ninguno."
+    },
+    {
       "titulo": "Compartir una partida, sin preguntas",
       "fecha": "2026-12-26",
       "texto": "Al compartir una partida de tus bases de datos ya no se te pregunta nada: sale entera, tal como la tienes, con sus comentarios y variantes si los tiene."
@@ -271,7 +276,7 @@
         "Elige un tema y después un nivel, de «Los más fáciles» a «Los más difíciles». «Continuar», arriba del todo, te lleva al último problema que dejaste.",
         "Al abrir un problema se dice la última jugada del rival y quién juega. Tu color queda abajo. Mueve tocando la pieza y la casilla.",
         "Si la jugada es buena, el rival responde solo. Si no, la jugada no se hace y puedes probar otra.",
-        "Abajo hay cuatro botones: Pista dice qué pieza mover; Solución dice las jugadas que faltan; Repetir vuelve a decir el problema; Siguiente pasa a otro.",
+        "Abajo hay cinco botones: Pista dice qué pieza mover; Solución dice las jugadas que faltan; Repetir vuelve a decir el problema; Anterior vuelve al problema de antes, por si te saltaste alguno; Siguiente pasa a otro.",
         "Lo que llevas resuelto se guarda solo en este teléfono.",
         "Al acertar suena un aviso suave y el teléfono vibra. Se dice «Correcto» y, unos segundos después, sale el problema siguiente. Si prefieres quedarte en el problema resuelto y pasar tú con Siguiente, desactiva en Ajustes generales, Problemas, «Pasar solo al problema siguiente al resolverlo»."
       ]
@@ -280,7 +285,7 @@
       "titulo": "Reloj y cronómetro",
       "texto": [
         "Están en el menú principal, «Reloj y cronómetro».",
-        "Reloj de ajedrez: para jugar una partida en un tablero de verdad. Elige el ritmo, como 5 más 3 o 90 más 30, o pon uno a tu gusto. El reloj no habla: suena al empezar, al pulsarlo (como un reloj de verdad) y cuando a alguien se le acaba el tiempo. Para saber el tiempo, toca cada reloj.",
+        "Reloj de ajedrez: para jugar una partida en un tablero de verdad. Elige el ritmo, como 5 más 3 o 90 más 30, o pon uno a tu gusto. El reloj no habla: suena al empezar, al pulsarlo (como un reloj de verdad) y cuando a alguien se le acaba el tiempo. Para saber el tiempo, toca cada reloj. Para cambiar el ritmo con la partida empezada, pulsa antes Pausa.",
         "Cronómetro de posiciones: para resolver ejercicios con tiempo. Elige los minutos y pulsa Empezar. Avisa a mitad del tiempo, cuando queda un minuto, 30 segundos y 10 segundos, y suena al terminar. «Decir el tiempo que queda» lo dice cuando tú quieras."
       ]
     },

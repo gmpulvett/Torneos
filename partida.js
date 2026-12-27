@@ -305,7 +305,7 @@
     const bResumen = el('button', { type: 'button', class: 'resumen', 'aria-label': 'Resumen', onclick: resumen });
     bResumen.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>');
     const enDirecto = el('span', { class: 'insignia', 'aria-hidden': 'true', hidden: true, text: 'En directo' });
-    const bNotacion = el('button', { type: 'button', class: 'soloEnSolo destacado', text: 'Mostrar notación', onclick: alternarSolo });
+    const bNotacion = el('button', { type: 'button', class: 'soloEnSolo destacado', 'aria-expanded': 'false', text: 'Notación', onclick: alternarSolo });
     const comentario = el('p', { class: 'comentario', hidden: true });
     const continuaciones = el('div', { class: 'fila continuaciones', hidden: true });
     const jugadas = el('div', { class: 'jugadas' });

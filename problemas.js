@@ -18,16 +18,24 @@
     ['bishopEndgame', 'Final de alfiles'], ['knightEndgame', 'Final de caballos'], ['queenEndgame', 'Final de damas'], ['queenRookEndgame', 'Final de dama y torre'], ['oneMove', 'De una sola jugada'],
     ['short', 'Cortos, de dos jugadas'], ['long', 'Largos, de tres jugadas'], ['veryLong', 'Muy largos, de cuatro jugadas o más'], ['advantage', 'Conseguir ventaja'], ['crushing', 'Conseguir ventaja decisiva'],
     ['equality', 'Igualar una posición inferior'], ['master', 'De partidas de maestros'], ['masterVsMaster', 'De partidas entre maestros'], ['superGM', 'De partidas de supergrandes maestros']];
-  const NIVELES = ['Los más fáciles', 'Fáciles', 'Normales', 'Difíciles', 'Los más difíciles'];
+  const NIVELES = ['Los más fáciles', 'Fáciles', 'Medio', 'Difíciles', 'Los más difíciles'];
   const nombreTema = (t) => (TEMAS.find((x) => x[0] === t) || [])[1] || '';
   const ALMACEN = 'problemas-1';
 
   // ---------- Lo que se lleva hecho: solo en este dispositivo ----------
-  // p['tema/nivel'] = [por cuál se va, resueltos a la primera, resueltos con ayuda o con fallos]. ult: el último tema y nivel.
+  // p['tema/nivel'] = [por cuál se va, resueltos a la primera, resueltos con ayuda o con fallos, cuáles están ya contados (V101)]. ult: el último tema y nivel.
   const hecho = A.leer('dc.problemas', { p: {}, ult: null });
   if (!hecho.p || typeof hecho.p !== 'object') hecho.p = {};
   const marca = (t, n) => hecho.p[t + '/' + n] || [0, 0, 0];
   function apuntar(t, n, cambio) { const m = marca(t, n).slice(); cambio(m); hecho.p[t + '/' + n] = m; hecho.ult = [t, n]; A.guardar('dc.problemas', hecho); }
+  /** Cuenta un problema resuelto una sola vez, aunque se vuelva a él con Anterior. */
+  function contarResuelto(m, i, limpio) {
+    // Lo de antes de la V101 no dice cuáles: si no se saltó ninguno, son todos los anteriores.
+    if (!Array.isArray(m[3])) m[3] = m[1] + m[2] >= m[0] ? Array.from({ length: m[0] }, (x, j) => j) : [];
+    m[0] = Math.max(m[0], i + 1);
+    if (m[3].includes(i)) return;
+    m[3] = m[3].concat(i); m[limpio ? 1 : 2]++;
+  }
   const resueltos = (t, n) => { const m = marca(t, n); return m[1] + m[2]; };
 
   // ---------- Los problemas ----------
@@ -157,6 +165,7 @@
     solucion: 'M2.500 12s3.500-6.500 9.500-6.500 9.500 6.500 9.500 6.500-3.500 6.500-9.500 6.500S2.500 12 2.500 12zM12 9.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5z',
     repetir: 'M4 10v4h3l5 4V6L7 10H4zM16 9a4 4 0 010 6M18.500 6.500a8 8 0 010 11',
     siguiente: 'M6 5l7 7-7 7M17 5v14',
+    anterior: 'M18 5l-7 7 7 7M7 5v14',
   };
   function dibujo(nombre) {
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
@@ -174,9 +183,11 @@
 
   // El problema tal como se dejó al ir a buscar su posición en las bases (V95): al volver sigue en la misma jugada.
   let aparte = null;
+  // Desde la pantalla de nivel terminado se puede volver al último problema: el número en el que hay que abrir, una sola vez.
+  let abrirEn = null;
   async function problema(args, sigue) {
     const seguir = A.volviendo && aparte && aparte.ruta === A.rutaActual() ? aparte : null; aparte = null;
-    const tema = args[0], n = +args[1];
+    const tema = args[0], n = +args[1], desde = abrirEn; abrirEn = null;
     if (!nombreTema(tema) || !(n >= 0 && n <= 4)) { A.reemplazar('problemas'); return; }
     A.arriba = 'problemas/' + tema;
     A.titulo(nombreTema(tema) + ', ' + NIVELES[n].toLowerCase(), NIVELES[n]);
@@ -202,8 +213,9 @@
     const bPista = boton('pista', 'Pista', 'Pista', pista), bSol = boton('solucion', 'Solución', 'Ver la solución', solucion);
     const bRep = boton('repetir', 'Repetir', 'Decir el problema otra vez', () => { if (S) A.decir(resuelto ? 'Problema resuelto. ' + enunciado() : enunciado(), { ya: true }); });
     const bSig = boton('siguiente', 'Siguiente', 'Siguiente problema', () => pasar());
-    bSig.classList.add('paso');
-    const nav = el('nav', { class: 'navPartida cuatro', 'aria-label': 'Problema' }, bPista, bSol, bRep, bSig);
+    const bAnt = boton('anterior', 'Anterior', 'Problema anterior', anterior);
+    bAnt.classList.add('paso'); bSig.classList.add('paso');
+    const nav = el('nav', { class: 'navPartida cinco', 'aria-label': 'Problema' }, bPista, bSol, bRep, bAnt, bSig);
     const raiz = el('section', { class: 'partida problema', 'aria-label': 'Problema' },
       el('div', { class: 'marcador', role: 'group', 'aria-label': 'Bandos' }, J.w.caja, J.b.caja),
       el('div', { class: 'zona' }, el('div', { class: 'filaTablero' }, tab)), nav, el('div', { class: 'panel' }, estado, detalle));
@@ -263,10 +275,12 @@
       A.decir(loDicho, { ya: true, espera: aMano ? 350 : 80 });
     }
 
-    function poner(i, prefijo, aMano) {
+    function poner(i, prefijo, aMano, atras) {
       // Un problema que no se pueda preparar se salta, sin contarlo.
-      let p = null; while (i < lista.length && !(p = preparar(lista[i]))) i++;
-      apuntar(tema, n, (m) => { m[0] = i; });
+      let p = null; while (i >= 0 && i < lista.length && !(p = preparar(lista[i]))) i += atras ? -1 : 1;
+      if (atras && !p) { A.decir('Este es el primer problema.'); return; }
+      // Al volver a uno anterior no se pierde por cuál se iba.
+      apuntar(tema, n, (m) => { m[0] = Math.max(m[0], i); });
       if (!p) { terminado(); return; }
       S = p; S.numero = i; S.rival0 = p.rival; S.rivalUlt = p.rival; sel = null; destinos = []; conAyuda = false; resuelto = false; ocupado = false; ultima = p.rival; vez++;
       if (orient !== S.bando || !tab.firstChild) { orient = S.bando; crearCasillas(); }
@@ -285,12 +299,16 @@
       const titulo = el('p', { tabindex: '-1', text: 'Has terminado los ' + lista.length + ' problemas de este nivel. A la primera, ' + m[1] + '; con ayuda o con algún fallo, ' + m[2] + '.' });
       A.poner(titulo, el('ul', { class: 'lista' },
         mas != null ? fila('Pasar a: ' + NIVELES[mas], rango(mas), 'Pasar a: ' + NIVELES[mas].toLowerCase() + '. ' + rango(mas) + '.', () => A.reemplazar('problema/' + tema + '/' + mas)) : null,
-        fila('Empezar este nivel de nuevo', '', 'Empezar este nivel de nuevo', () => { apuntar(tema, n, (x) => { x[0] = 0; }); A.otraVez(); }),
+        fila('Volver al último problema', '', 'Volver al último problema', () => { abrirEn = lista.length - 1; A.otraVez(); }),
+        fila('Empezar este nivel de nuevo', '', 'Empezar este nivel de nuevo', () => { apuntar(tema, n, (x) => { x[0] = 0; x[3] = []; }); A.otraVez(); }),
         fila('Elegir otro tema', '', 'Elegir otro tema', () => A.reemplazar('problemas'))));
       titulo.focus({ preventScroll: true });
     }
     /** Pasa al problema siguiente. Si el actual no estaba resuelto, se deja sin contar. */
     function pasar(prefijo, aMano) { if (!S) return; poner(S.numero + 1, prefijo == null ? '' : prefijo, aMano); }
+
+    /** Vuelve al problema anterior, resuelto o no, para hacerlo desde el principio. */
+    function anterior() { if (S) poner(S.numero - 1, '', false, true); }
 
     async function tocar(c) {
       if (!S || ocupado) return;
@@ -334,7 +352,7 @@
       if (fin) {
         resuelto = true;
         const limpio = !conAyuda, frase = limpio ? 'Resuelto a la primera.' : 'Resuelto, con ayuda o con algún fallo.';
-        apuntar(tema, n, (x) => { x[0] = S.numero + 1; x[limpio ? 1 : 2]++; });
+        apuntar(tema, n, (x) => contarResuelto(x, S.numero, limpio));
         await Promise.all([espera(300), sonidoFirme()]); if (!vivo || esta !== vez) return;
         // Con VoiceOver no se notaba el acierto: el tablero cambiaba (y a veces se giraba) a la vez que se decía, y el lector se comía el aviso (José Luis, 21/12/2026).
         // Ahora: sonido de acierto y vibración; primero solo «Correcto…» y, dos segundos y medio después, el problema siguiente.
@@ -391,7 +409,7 @@
     if (seguir) {
       S = seguir.S; conAyuda = seguir.conAyuda; resuelto = seguir.resuelto; ultima = seguir.ultima; vez++; orient = S.bando; crearCasillas(); J.w.poner(S.bando === 'w'); J.b.poner(S.bando === 'b');
       visto.textContent = seguir.visto; detalle.textContent = seguir.detalle; dicho.textContent = seguir.dicho; bSig.classList.toggle('activo', resuelto); pintar();
-    } else poner(Math.min(marca(tema, n)[0], lista.length), null);
+    } else poner(desde != null ? desde : Math.min(marca(tema, n)[0], lista.length), null);
     // Al abrir, el lector va a la línea del problema, que dice el nivel, quién juega y la última jugada del rival.
     if (S) A.foco = estado;
     return () => { vivo = false; document.documentElement.classList.remove('enPartida'); };

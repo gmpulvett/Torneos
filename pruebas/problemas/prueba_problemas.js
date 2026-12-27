@@ -43,9 +43,9 @@ const cierto = (que, si, dato) => { if (si) bien++; else mal++; console.log((si 
   // Niveles
   await pulsar('Ataque doble.');
   const niveles = await p.evaluate(() => [...document.querySelectorAll('#vista .lista button')].map((b) => b.getAttribute('aria-label')));
-  cierto('cinco niveles con su franja de puntos', niveles.length === 5 && niveles[0] === 'Los más fáciles. Hasta 1049 puntos de Lichess. 200 problemas.' && niveles[2] === 'Normales. De 1350 a 1649 puntos de Lichess. 200 problemas.' && niveles[4].startsWith('Los más difíciles. De 1950 puntos en adelante'), niveles.join(' / '));
+  cierto('cinco niveles con su franja de puntos', niveles.length === 5 && niveles[0] === 'Los más fáciles. Hasta 1049 puntos de Lichess. 200 problemas.' && niveles[2] === 'Medio. De 1350 a 1649 puntos de Lichess. 200 problemas.' && niveles[4].startsWith('Los más difíciles. De 1950 puntos en adelante'), niveles.join(' / '));
   // Problema
-  await pulsar('Normales.', 1400);
+  await pulsar('Medio.', 1400);
   const lista = problemasDe('fork', 2), P = lista[0], ch = new Chess(P.fen); const rival = ch.move({ from: P.jugadas[0].slice(0, 2), to: P.jugadas[0].slice(2, 4), promotion: P.jugadas[0][4] });
   const bando = ch.turn();
   let f = await foco();
@@ -53,7 +53,7 @@ const cierto = (que, si, dato) => { if (si) bien++; else mal++; console.log((si 
   cierto('al abrir, el lector va a la línea del problema: número, nivel, última jugada del otro bando por su color y «juegan y ganan»', f.startsWith('P «Problema 1, nivel ' + P.nivel + '. Última jugada del ' + otro + ': ') && f.endsWith('. Juegan ' + mio + ' y ganan.»'), f);
   cierto('no se dice nada más por el aviso al abrir', !(await oido()).replace(/\[foco\][^|]*/g, '').replace(/[| ]/g, ''), '');
   cierto('tablero con el bando que resuelve abajo', await p.evaluate((b) => document.querySelector('#tablero button').dataset.c === (b === 'w' ? 'a8' : 'h1'), bando));
-  cierto('64 casillas con nombre y cuatro botones abajo con nombre', await p.evaluate(() => [...document.querySelectorAll('#tablero button')].every((b) => b.getAttribute('aria-label')) && [...document.querySelectorAll('.navPartida button')].map((b) => b.getAttribute('aria-label')).join('|') === 'Pista|Ver la solución|Decir el problema otra vez|Siguiente problema'));
+  cierto('64 casillas con nombre y cinco botones abajo con nombre', await p.evaluate(() => [...document.querySelectorAll('#tablero button')].every((b) => b.getAttribute('aria-label')) && [...document.querySelectorAll('.navPartida button')].map((b) => b.getAttribute('aria-label')).join('|') === 'Pista|Ver la solución|Decir el problema otra vez|Problema anterior|Siguiente problema'));
   cierto('en pantalla, notación normal', /^Problema 1 de 200 · nivel \d+ · juegan (blancas|negras) y ganan$/.test(await p.evaluate(() => document.querySelector('.estado span').textContent)) && (await p.evaluate(() => document.querySelector('.detalleProblema').textContent)).includes(rival.san.replace(/[KQRBN]/g, (l) => ({ K: 'R', Q: 'D', R: 'T', B: 'A', N: 'C' }[l]))), await p.evaluate(() => document.querySelector('.detalleProblema').textContent));
   // Bandos y leer posición
   await pulsar('tu bando', 400); let o = await oido(); cierto('tocar tu bando dice solo tus piezas', /rey/i.test(o) && o.length > 20, o);
@@ -74,7 +74,7 @@ const cierto = (que, si, dato) => { if (si) bien++; else mal++; console.log((si 
     if (i === 1 && i + 2 < P.jugadas.length) { const resp = /El (?:negro|blanco) responde (.+)\. Te toca\./.exec(o); await pulsar('Decir el problema otra vez', 400); const r2 = await oido(); cierto('Repetir, a mitad del problema, dice la última respuesta del rival', !!resp && r2.includes('Última jugada del ' + otro + ': ' + resp[1] + '.'), r2); await p.evaluate(() => document.querySelector('#tablero button').focus()); }
   }
   let g = await guardado();
-  cierto('queda apuntado: va por el segundo, uno resuelto con ayuda', g && JSON.stringify(g.p['fork/2']) === '[1,0,1]' && g.ult.join() === 'fork,2', JSON.stringify(g));
+  cierto('queda apuntado: va por el segundo, uno resuelto con ayuda', g && JSON.stringify(g.p['fork/2']) === '[1,0,1,[0]]' && g.ult.join() === 'fork,2', JSON.stringify(g));
   // Segundo problema, limpio
   const P2 = lista[1]; await p.evaluate(() => document.querySelector('#tablero button').focus());
   for (let i = 1; i < P2.jugadas.length; i += 2) await jugar(P2.jugadas[i], i + 2 < P2.jugadas.length ? 1600 : 4300);
@@ -84,19 +84,19 @@ const cierto = (que, si, dato) => { if (si) bien++; else mal++; console.log((si 
   cierto('sin internet, al volver a entrar se sigue por el tercero', f.startsWith('P «Problema 3, nivel ' + lista[2].nivel), f);
   await p.goto('http://localhost:8123/#/problemas'); await z(1500);
   const arriba = await p.evaluate(() => [...document.querySelectorAll('#vista .lista button')].slice(0, 3).map((b) => b.getAttribute('aria-label')));
-  cierto('la lista empieza por «Continuar» con el tema, el nivel y por dónde se va; y el tema dice lo resuelto', arriba[0] === 'Continuar: Ataque doble, normales. Problema 3 de 200.' && arriba[2] === 'Ataque doble. 2 resueltos de 1000.', arriba.join(' / '));
+  cierto('la lista empieza por «Continuar» con el tema, el nivel y por dónde se va; y el tema dice lo resuelto', arriba[0] === 'Continuar: Ataque doble, medio. Problema 3 de 200.' && arriba[2] === 'Ataque doble. 2 resueltos de 1000.', arriba.join(' / '));
   cierto('el lector cae en Continuar', (await foco()).includes('Continuar: Ataque doble'), await foco());
   await pulsar('Continuar', 1400);
   // Saltar sin resolver
   await oido(); await pulsar('Siguiente problema', 600); o = await oido(); g = await guardado();
-  cierto('Siguiente sin resolver: pasa al cuarto y no cuenta como resuelto', o.startsWith('Problema 4, nivel ') && JSON.stringify(g.p['fork/2']) === '[3,1,1]', o + ' ' + JSON.stringify(g.p));
+  cierto('Siguiente sin resolver: pasa al cuarto y no cuenta como resuelto', o.startsWith('Problema 4, nivel ') && JSON.stringify(g.p['fork/2']) === '[3,1,1,[0,1]]', o + ' ' + JSON.stringify(g.p));
   // Volver lleva a los niveles, con el lector en el nivel usado
   await p.click('#btnAtras'); await z(1200); f = await foco();
-  cierto('Volver regresa a la lista de la que se vino, sobre Continuar', f.includes('Continuar: Ataque doble, normales. Problema 4 de 200.'), f);
+  cierto('Volver regresa a la lista de la que se vino, sobre Continuar', f.includes('Continuar: Ataque doble, medio. Problema 4 de 200.'), f);
   await pulsar('Ataque doble. 2 resueltos'); f = await foco();
-  cierto('en los niveles, el lector cae en el nivel que se está usando', f.includes('Normales. De 1350 a 1649 puntos de Lichess. Vas por el problema 4 de 200.'), f);
-  await pulsar('Normales.', 1400); await p.click('#btnAtras'); await z(1200); f = await foco();
-  cierto('Volver desde el problema lleva a los niveles, sobre el mismo nivel', f.includes('Normales. De 1350 a 1649'), f);
+  cierto('en los niveles, el lector cae en el nivel que se está usando', f.includes('Medio. De 1350 a 1649 puntos de Lichess. Vas por el problema 4 de 200.'), f);
+  await pulsar('Medio.', 1400); await p.click('#btnAtras'); await z(1200); f = await foco();
+  cierto('Volver desde el problema lleva a los niveles, sobre el mismo nivel', f.includes('Medio. De 1350 a 1649'), f);
   await p.click('#btnAtras'); await z(1200); f = await foco();
   cierto('y otro Volver, a los temas, sobre el tema del que se viene', f.includes('Ataque doble. 2 resueltos de 1000.'), f);
   // Sin paso automático
@@ -119,7 +119,7 @@ const cierto = (que, si, dato) => { if (si) bien++; else mal++; console.log((si 
   await p.evaluate(() => { const h = JSON.parse(localStorage.getItem('dc.problemas')); h.p['castling/1'] = [22, 20, 2]; localStorage.setItem('dc.problemas', JSON.stringify(h)); });
   await p.reload(); await z(800); await p.goto('http://localhost:8123/#/problema/castling/1'); await z(1800);
   const fin = await p.evaluate(() => document.querySelector('#vista p').textContent + ' ## ' + [...document.querySelectorAll('#vista .lista button')].map((b) => b.getAttribute('aria-label')).join(' / '));
-  cierto('nivel terminado: se dice y se ofrece pasar a otro nivel, repetir o elegir otro tema', fin.startsWith('Has terminado los 22 problemas de este nivel. A la primera, 20; con ayuda o con algún fallo, 2.') && fin.includes('Pasar a: normales') && fin.includes('Empezar este nivel de nuevo') && fin.includes('Elegir otro tema'), fin);
+  cierto('nivel terminado: se dice y se ofrece pasar a otro nivel, repetir o elegir otro tema', fin.startsWith('Has terminado los 22 problemas de este nivel. A la primera, 20; con ayuda o con algún fallo, 2.') && fin.includes('Pasar a: medio') && fin.includes('Empezar este nivel de nuevo') && fin.includes('Elegir otro tema'), fin);
   // Sin problemas guardados y sin internet
   await p.evaluate(async () => { await caches.delete('problemas-1'); localStorage.removeItem('dc.probBajado'); localStorage.removeItem('dc.probIndice'); });
   await p.goto('http://localhost:8123/#/problemas'); await p.reload(); await z(1800);

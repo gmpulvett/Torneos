@@ -1411,7 +1411,7 @@
           cfg = i === -1 ? { i, min: Math.max(v('rMin'), 0.1), inc: v('rInc'), jug: v('rJug'), mas: v('rMas') } : { i, min: RITMOS[i][1], inc: RITMOS[i][2], jug: RITMOS[i][3] || 0, mas: RITMOS[i][4] || 0 };
           A.guardar('tv.reloj', cfg); jugar();
         } }),
-        el('p', { class: 'nota', text: 'El reloj no habla: suena al empezar, al pulsarlo y cuando a alguien se le acaba el tiempo. Para saber el tiempo, toca cada reloj con el lector de pantalla.' }));
+        el('p', { class: 'nota', text: 'Para oír el tiempo, toca un reloj con el lector de pantalla. Suena al empezar, al pulsarlo y al acabarse el tiempo.' }));
     }
     function jugar() {
       const t = { w: cfg.min * 60000, b: cfg.min * 60000 }, mov = { w: 0, b: 0 };
@@ -1419,9 +1419,18 @@
       const cara = (c) => el('button', { type: 'button', class: 'cara' + (c === 'b' ? ' arriba' : ''), onclick: () => pulsar(c) });
       const cw = cara('w'), cb = cara('b');
       const bPausa = el('button', { type: 'button', text: 'Pausa', disabled: true, onclick: () => { pausa = !pausa; antes = performance.now(); bPausa.textContent = pausa ? 'Reanudar' : 'Pausa'; pintar(); A.decir(pausa ? 'Reloj en pausa.' : 'Reloj en marcha.'); } });
+      // Solo se puede pulsar con el reloj parado: en marcha, un toque sin querer al lado del reloj borraba los tiempos (José Luis, 27/12/2026). Guarda su hueco para que los demás no se muevan.
+      const bRitmo = el('button', { type: 'button', text: 'Cambiar ritmo', onclick: async () => {
+        if (turno && !caido) {
+          if (!pausa) return;
+          if (!(await A.confirmar('Cambiar ritmo', 'La partida está en pausa. Si cambias el ritmo, se pierden los tiempos.', 'Cambiar ritmo'))) return;
+        }
+        configurar();
+      } });
       A.poner(el('div', { class: 'relojes' }, cb, el('div', { class: 'fila' }, bPausa,
-        el('button', { type: 'button', text: 'Reiniciar', onclick: jugar }), el('button', { type: 'button', text: 'Cambiar ritmo', onclick: configurar })), cw));
+        el('button', { type: 'button', text: 'Reiniciar', onclick: jugar }), bRitmo), cw));
       function pintar() {
+        bRitmo.style.visibility = turno && !pausa && !caido ? 'hidden' : '';
         for (const [c, b, nombre] of [['w', cw, 'Blancas'], ['b', cb, 'Negras']]) {
           b.replaceChildren(el('span', null, caraDeReloj(t[c]), el('small', { text: nombre })));
           b.classList.toggle('turno', turno === c && !pausa && !caido); b.classList.toggle('caida', caido === c);

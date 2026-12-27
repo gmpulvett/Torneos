@@ -70,11 +70,14 @@
     probAuto: true,
     // Contador anónimo de uso. Desde la V91 no hay interruptor (Daniel, 24/12/2026); quien lo apagó antes sigue sin contarse.
     contarUso: true,
+    // Cuándo se cambió un ajuste por última vez (milisegundos): dice si la copia de seguridad de los ajustes es más nueva que lo guardado (V101).
+    rev: 0,
   };
   function leer(clave, defecto) { try { const t = localStorage.getItem(clave); return t ? JSON.parse(t) : defecto; } catch (e) { return defecto; } }
   function guardar(clave, valor) { try { localStorage.setItem(clave, JSON.stringify(valor)); return true; } catch (e) { return false; } }
   const TAMANOS = { max: 1, grande: 0.86, mediano: 0.72, pequeno: 0.58 };
-  const aj = Object.assign({}, DEFECTO, leer('tv.ajustes', {}));
+  const guardados = leer('tv.ajustes', null) || {};
+  const aj = Object.assign({}, DEFECTO, guardados);
   // Ajustes de versiones anteriores que ya no existen o han cambiado de valores.
   for (const k of Object.keys(aj)) if (!(k in DEFECTO)) delete aj[k];
   if (!TAMANOS[aj.tamTab]) aj.tamTab = DEFECTO.tamTab;
@@ -131,7 +134,31 @@
     r.style.setProperty('--esc', TAMANOS[aj.tamTab]); r.dataset.tam = aj.tamTab;
     window.Motor.ajustar({ multipv: aj.lineas, hash: aj.hash, hilos: aj.hilos });
   }
-  function ponerAjuste(k, v) { aj[k] = v; guardar('tv.ajustes', aj); aplicarAjustes(); }
+  function ponerAjuste(k, v) { aj[k] = v; aj.rev = Date.now(); guardar('tv.ajustes', aj); copiaAjustes.poner(aj); aplicarAjustes(); }
+  /**
+   * Segunda copia de los ajustes, en otro almacén del teléfono (V101; a Daniel se le quitó solo el país de preferencia, 27/12/2026).
+   * localStorage tiene un tope pequeño: lleno, el ajuste nuevo no se escribe, la aplicación no se entera y al volver a abrirla ha desaparecido. Al abrir se comparan las dos copias y vale la más nueva.
+   */
+  const copiaAjustes = {
+    abrir() { return new Promise((ok, mal) => { const p = indexedDB.open('ajedrez-ajustes', 1); p.onupgradeneeded = () => p.result.createObjectStore('copia'); p.onsuccess = () => ok(p.result); p.onerror = () => mal(p.error); }); },
+    async hacer(modo, f) {
+      const bd = await this.abrir();
+      try { return await new Promise((ok, mal) => { const t = bd.transaction('copia', modo), q = f(t.objectStore('copia')); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => mal(t.error); }); } finally { bd.close(); }
+    },
+    poner(a) { const foto = Object.assign({}, a); return this.hacer('readwrite', (s) => s.put(foto, 'ajustes')).catch(() => {}); },
+    async revisar() {
+      let c; try { c = await this.hacer('readonly', (s) => s.get('ajustes')); } catch (e) { return; }
+      if (c && c.rev > (aj.rev || 0)) {
+        const pais = aj.pais;
+        for (const k of Object.keys(DEFECTO)) if (k in c) aj[k] = c[k];
+        guardar('tv.ajustes', aj); aplicarAjustes();
+        // El país ordena la lista de torneos: si ya está en pantalla y no se ha tocado nada, se vuelve a poner con su orden.
+        if (pais !== aj.pais && !tocadoAlgo && !rutaActual() && !conVentana()) navegar();
+      } else if (!c && !aj.rev && Object.keys(guardados).length > 1) { aj.rev = Date.now(); guardar('tv.ajustes', aj); this.poner(aj); }
+      else if (aj.rev && (!c || c.rev < aj.rev)) this.poner(aj);
+    },
+  };
+  let tocadoAlgo = false; document.addEventListener('click', () => { tocadoAlgo = true; }, { capture: true, once: true });
 
   // ---------- Avisos ----------
   let relojYa = null, relojCalma = null, vuelta = 0;
@@ -795,7 +822,7 @@
   function arrancar() {
     aplicarAjustes(); huecoDeBarras(); medirBarra(); window.addEventListener('resize', () => { huecoDeBarras(); medirBarra(); });
     window.addEventListener('popstate', alMoverse); window.addEventListener('hashchange', alMoverse);
-    navegar().then(libre).then(() => { if (window.quitarPresentacion) window.quitarPresentacion(); if (App.alArrancar) App.alArrancar(); });
+    navegar().then(libre).then(() => { if (window.quitarPresentacion) window.quitarPresentacion(); if (App.alArrancar) App.alArrancar(); copiaAjustes.revisar(); });
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       const sw = navigator.serviceWorker, alAbrir = Date.now();
       // En cuanto se toca algo, ya no se vuelve a cargar sola: se haría a mitad de un menú. Queda para la próxima vez que se abra.

@@ -1047,3 +1047,12 @@ V100 (26/12/2026; Daniel: al compartir una partida de sus bases, que no pregunte
 - bases.js, exportar de abrirVisor: sin «Con mis análisis / Solo la partida original» (en un libro, la segunda quitaba todos los comentarios) ni la pregunta de los tiempos. Sin cambios, sale el texto guardado, letra por letra
   (tal en R.juego); con cambios a la vista (sin guardar, o guardados en otra partida: aparte), sale entera desde el árbol. Tablero de análisis: siempre entera. Las retransmisiones siguen preguntando como antes.
 - Prueba: pruebas/auditoria/compartir.js. SIN COMPROBAR: WhatsApp real.
+
+V101 (27/12/2026; sugerencias de José Luis, alumno ciego con iPhone, aceptadas por Daniel, y fallo de Daniel: se le quitó solo el país de preferencia. Publicar directamente, con su sí ya dado; copia de la V100: rama copia-v100).
+- REGLA de Daniel: ninguna actualización toca los ajustes de cada persona, salvo el que se esté tratando en ella.
+- Ajustes (app.js copiaAjustes): segunda copia en IndexedDB («ajedrez-ajustes»), con la hora del último cambio (aj.rev). Al abrir vale la más nueva. Reproducido en la V100: con localStorage lleno, el país
+  (que ocupa tres letras más) no se escribía, sin avisar, y al volver a abrir no estaba. SIN SABER si fue eso lo que le pasó a él: ninguna versión borra el país. Si el teléfono borra todo lo de la web, se pierden las dos copias (y las bases).
+- Problemas: botón «Problema anterior» (barra .cinco), también desde la pantalla de nivel terminado. No retrocede por cuál se va; dc.problemas lleva un cuarto dato, los ya contados, para no contar dos veces. «Normales» pasa a «Medio».
+- Reloj: «Cambiar ritmo» solo con el reloj parado; en pausa pregunta antes. Nota más corta. «Preparar el reloj» se queda: no lo pone en marcha. «Reiniciar» sigue igual, también con el reloj en marcha (dicho a Daniel).
+- Partida en «solo tablero»: el botón se llama «Notación», con aria-expanded (contraído). Mismo tamaño.
+- Pruebas: pruebas/auditoria/ajustes_v101.js; actualización real de la 100 a la 101 con los ajustes intactos; recorrido de 102 pantallas: solo cambia lo dicho. SIN COMPROBAR: VoiceOver y TalkBack reales.
