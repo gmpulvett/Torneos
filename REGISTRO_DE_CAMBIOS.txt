@@ -1060,3 +1060,8 @@ V101 (27/12/2026; sugerencias de José Luis, alumno ciego con iPhone, aceptadas 
 V102 (27/12/2026; Sergio, casi 80 años: las piezas negras no se distinguían en las casillas oscuras del tablero por defecto. Con el sí de Daniel).
 - Madera: casilla oscura de #66422A a #7A5236. Contraste con la pieza negra de 2,4 a 3,1 (mínimo recomendado, 3); con la casilla clara, de 3,7 a 2,8. Nada más cambia: ni los otros siete tableros ni los ajustes de nadie.
 - Para volver atrás: ese color en estilos.css, vistas.js, partida.js y lienzo.js, con número de versión mayor.
+
+V103 (27/12/2026; Daniel: con el sonido de las piezas apagado, en la reproducción automática de una partida sin comentarios, VoiceOver se come el principio de algunas jugadas; con el sonido, perfecto. Altavoz del iPhone. Con su sí).
+- partida.js irA: en la reproducción sin sonido la jugada se dice a los 250 ms, como con sonido (antes, 80). Nada más: a mano sigue en 80; ritmo, sonido y voz del teléfono, iguales.
+- SIN COMPROBAR con VoiceOver real. Si sigue igual, la causa sería el audio del iPhone, que se duerme entre jugadas: mantenerlo despierto pausaría YouTube, así que no hacerlo sin hablarlo con él.
+- Prueba: pruebas/auditoria/repro_espera.js.

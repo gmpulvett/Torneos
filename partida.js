@@ -553,6 +553,8 @@
       let espera = 80;
       if (!op.callado && P.nodo.padre) {
         if (aj.sonido) { const t0 = performance.now(); if (!op.directo) window.Sonido.despertar(); if (performance.now() - t0 > 5) A.apuntar('sonido en marcha: ' + Math.round(performance.now() - t0) + ' ms'); const tipo = P.nodo.san.startsWith('O-O') ? 'enroque' : P.nodo.captured ? 'captura' : 'jugada'; window.Sonido.pieza(tipo); espera = tipo === 'enroque' ? 400 : 250; }
+        // Reproducción automática sin sonido de piezas (V103): la misma espera que con él. A los 80 ms VoiceOver se comía el principio de algunas jugadas («catorce»; Daniel, 27/12/2026).
+        else if (op.repro) espera = 250;
         A.vibrar();
       }
       pintar();
