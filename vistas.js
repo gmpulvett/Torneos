@@ -1495,7 +1495,7 @@
   // ---------- Ajustes generales ----------
   // Un apartado por pantalla. Dos clases de ajuste: de activar y desactivar (un toque lo cambia)
   // y de elegir una opción entre varias (se entra y se marca una; las demás quedan sin marcar).
-  const TABLEROS = { madera: ['#C9A06A', '#66422A'], azul: ['#8EA4BD', '#274F80'], verde: ['#EEEED2', '#769656'], gris: ['#DADADA', '#6E6E6E'],
+  const TABLEROS = { madera: ['#C9A06A', '#7A5236'], azul: ['#8EA4BD', '#274F80'], verde: ['#EEEED2', '#769656'], gris: ['#DADADA', '#6E6E6E'],
     marron: ['#F0D9B5', '#B58863'], azulclaro: ['#DEE3E6', '#8CA2AD'], verdesuave: ['#FFFFDD', '#86A666'], morado: ['#E9E0F0', '#8E73A8'] };
   const ESTADO_SONIDO = { running: 'en marcha', suspended: 'detenido por el sistema', interrupted: 'interrumpido por el sistema', closed: 'cerrado', sin: 'este navegador no deja sonar' };
   function probarSonido() {

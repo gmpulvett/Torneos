@@ -5,7 +5,7 @@
   --fondo: #0B1020; --capa: #131A2E; --capa2: #1D2742; --capa3: #263255; --linea: #27314F; --texto: #F3F5FB; --suave: #A9B3CF;
   --acento: #F2B84B; --acento2: #E39A2D; --sobreAcento: #1A1203; --vivo: #FF7B6B; --bien: #5FD3A0; --foco: #8CCBFF;
   --sombra: 0 1px 0 rgba(255, 255, 255, .035) inset, 0 6px 18px rgba(0, 0, 0, .24);
-  --clara: #C9A06A; --oscura: #66422A; --pb: #FFFFFF; --pn: #000000; --pd: #ECECEC;
+  --clara: #C9A06A; --oscura: #7A5236; --pb: #FFFFFF; --pn: #000000; --pd: #ECECEC;
   --esc: 1; --radio: 14px; --altoNav: 62px;
   color-scheme: dark;
 }

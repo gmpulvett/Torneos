@@ -12,7 +12,7 @@
   const estilo = (n, alt) => getComputedStyle(R).getPropertyValue(n).trim() || alt;
   const figuras = {}; let listas = false, colores = null;
 
-  function mirarColores() { colores = { clara: estilo('--clara', '#C9A06A'), oscura: estilo('--oscura', '#66422A'), acento: estilo('--acento', '#C9A46C') }; }
+  function mirarColores() { colores = { clara: estilo('--clara', '#C9A06A'), oscura: estilo('--oscura', '#7A5236'), acento: estilo('--acento', '#C9A46C') }; }
   function cargar() {
     const col = { pb: estilo('--pb', '#FFFFFF'), pn: estilo('--pn', '#000000'), pd: estilo('--pd', '#ECECEC') };
     return Promise.all(Object.keys(window.PIEZAS).map((cod) => new Promise((ok, mal) => {

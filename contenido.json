@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "titulo": "El tablero Madera se ve mejor",
+      "fecha": "2026-12-27",
+      "texto": "Las casillas oscuras del tablero Madera son un poco más claras, para que las piezas negras se distingan mejor. Los demás tableros siguen igual."
+    },
+    {
       "titulo": "Problema anterior y reloj más seguro",
       "fecha": "2026-12-27",
       "texto": "En los problemas hay un botón nuevo, Problema anterior, para volver a uno que te hayas saltado. El nivel del centro ahora se llama Medio. En el reloj de ajedrez, Cambiar ritmo ya no está mientras corre el tiempo: solo sale con el reloj parado y, si hay una partida a medias, pregunta antes. Además, tus ajustes se guardan ahora por partida doble, para que no se pierda ninguno."

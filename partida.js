@@ -28,7 +28,7 @@
   /** Devuelve un archivo PNG con la posición, vista desde el bando que está abajo en el tablero. Sin marcas de última jugada ni flechas. */
   function imagenDePosicion(fen, orient) {
     const L = 1080, c = L / 8, lienzo = document.createElement('canvas'); lienzo.width = lienzo.height = L;
-    const g = lienzo.getContext('2d'), clara = colorDe('--clara') || '#C9A06A', oscura = colorDe('--oscura') || '#66422A', mapa = {};
+    const g = lienzo.getContext('2d'), clara = colorDe('--clara') || '#C9A06A', oscura = colorDe('--oscura') || '#7A5236', mapa = {};
     for (const p of N.piezasDe(fen)) mapa[p.casilla] = p.color + p.tipo;
     g.font = '700 ' + Math.round(c * 0.2) + 'px system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
     for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {

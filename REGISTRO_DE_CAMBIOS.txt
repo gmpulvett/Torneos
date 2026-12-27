@@ -1056,3 +1056,7 @@ V101 (27/12/2026; sugerencias de José Luis, alumno ciego con iPhone, aceptadas 
 - Reloj: «Cambiar ritmo» solo con el reloj parado; en pausa pregunta antes. Nota más corta. «Preparar el reloj» se queda: no lo pone en marcha. «Reiniciar» sigue igual, también con el reloj en marcha (dicho a Daniel).
 - Partida en «solo tablero»: el botón se llama «Notación», con aria-expanded (contraído). Mismo tamaño.
 - Pruebas: pruebas/auditoria/ajustes_v101.js; actualización real de la 100 a la 101 con los ajustes intactos; recorrido de 102 pantallas: solo cambia lo dicho. SIN COMPROBAR: VoiceOver y TalkBack reales.
+
+V102 (27/12/2026; Sergio, casi 80 años: las piezas negras no se distinguían en las casillas oscuras del tablero por defecto. Con el sí de Daniel).
+- Madera: casilla oscura de #66422A a #7A5236. Contraste con la pieza negra de 2,4 a 3,1 (mínimo recomendado, 3); con la casilla clara, de 3,7 a 2,8. Nada más cambia: ni los otros siete tableros ni los ajustes de nadie.
+- Para volver atrás: ese color en estilos.css, vistas.js, partida.js y lienzo.js, con número de versión mayor.
