@@ -34,7 +34,8 @@ module.exports = async function (op) {
     return '[Event "' + t.tour.name + '"]\n[Site "Alcorcón"]\n[Date "' + d + '"]\n[Round "' + r.n + '.' + g.mesa + '"]\n[White "' + a.name + '"]\n[Black "' + b.name + '"]\n[Result "' + res + '"]\n[WhiteElo "' + a.rating + '"]\n[WhiteTitle "' + a.title + '"]\n' + (a.fideId ? '[WhiteFideId "' + a.fideId + '"]\n' : '')
       + '[BlackElo "' + b.rating + '"]\n[BlackTitle "' + b.title + '"]\n' + (b.fideId ? '[BlackFideId "' + b.fideId + '"]\n' : '') + '[Variant "Standard"]\n[ECO "C84"]\n[Opening "?"]\n[BroadcastName "' + t.tour.name + '"]\n[BroadcastURL "' + u + '"]\n[GameURL "' + u + '/' + g.id + '"]\n\n' + m + res + '\n\n\n';
   }
-  const tarjeta = (t) => { const r = t.rs[t.rs.length - 1].round; return { tour: t.tour, round: r, group: grupoDe(t) }; };
+  // En las listas, Lichess da del conjunto solo el nombre; qué grupos tiene viene únicamente en las fichas (comprobado con datos reales el 31/12/2026).
+  const tarjeta = (t) => { const r = t.rs[t.rs.length - 1].round; return { tour: t.tour, round: r, group: t.grupo }; };
   const clasif = (t) => ({ hora: Date.now() - 6e5, jugadores: t.js.map((j, i) => Object.assign({}, j, { score: 9 - i * 0.5, played: t.rs.length, rank: i + 1 })) });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lichess-')); execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=lichess.org', '-keyout', dir + '/k', '-out', dir + '/c'], { stdio: 'ignore' });
   const atender = async (q, r) => {

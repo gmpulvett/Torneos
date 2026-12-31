@@ -23,7 +23,8 @@ const completas = (v) => v.notas.some((x) => /^\d+ partidas?\./.test(x)) || v.no
   // sinNada: en un abierto grande, sin copia ni lista, se entra por las primeras rondas y las demás llegan después.
   async function recorrido({ T, p, z, hasta, ver, ir }, tope, sinNada) {
     await ir('torneo/FESTIVA1'); let v = await hasta((x) => x.n === 5, 15000); ok('grupo A', v.n === 5 && !v.err, [v.tardo, v.grupos]);
-    v = await hasta((x) => x.grupos.length === 3, 4000); ok('se ven los tres grupos', v.grupos.length === 3, v.grupos); if (v.grupos.length !== 3) { for (const g of ['FESTIVB1', 'FESTIVC1']) { await ir('torneo/' + g); v = await hasta((x) => x.n || x.err, 15000); ok('directo a ' + g, v.n > 0, v.err); } return; }
+    v = await hasta((x) => x.grupos.length === 3, 4000); if (!sinNada) ok('se ven los tres grupos', v.grupos.length === 3, v.grupos); // sin ficha, copia ni lista, Lichess no dice en ningún sitio qué grupos hay
+    if (v.grupos.length !== 3) { for (const g of ['FESTIVB1', 'FESTIVC1']) { await ir('torneo/' + g); v = await hasta((x) => x.n || x.err, 15000); ok('directo a ' + g, v.n > 0, v.err); } return; }
     await z(600); await grupo(p, 'Cerrado B (IM)'); v = await hasta((x) => (x.n === 5 && x.ruta.includes('RB')) || x.err, tope); ok('grupo B terminado, con sus partidas', v.n === 5 && !v.err && /RB000009/.test(v.ruta), [v.tardo, v.titulo, v.ruta, v.err]);
     if (!v.err) { v = await hasta((x) => x.rondas && x.grupos.length === 3, 8000); ok('en B: rondas y los tres grupos', v.rondas && v.grupos.length === 3, v.grupos);
       await z(600); await p.click('#vista .lista .tarjeta >> nth=2'); await p.waitForSelector('#tablero', { timeout: 15000 }); ok('una partida de B se abre', true); await z(1200); await p.click('#btnAtras'); v = await hasta((x) => x.n === 5, 8000); ok('y Volver, a su ronda', v.n === 5 && /RB000009/.test(v.ruta), v.ruta); }

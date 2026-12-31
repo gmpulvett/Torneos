@@ -46,16 +46,18 @@ const valido = (id) => /^\w{8}$/.test(id || '');
     catch (e) { console.log('páginas de terminados: ' + e.message); if (!viejos.length) viejos.push(...paginas.lista); }
   } else viejos.push(...paginas.lista);
   // Las fichas: la lista general trae de una vez cien torneos con todas sus rondas. Si algo falla aquí, las clasificaciones se copian igual.
-  const grupos = new Map(); for (const t of (top.active || []).concat(past, viejos)) if (t.group && (t.group.tours || []).length > 1) for (const o of t.group.tours) if (!grupos.has(o.id)) grupos.set(o.id, { name: t.group.name, tours: t.group.tours });
+  // En las listas, «group» es solo el nombre del conjunto; qué torneos lo forman lo dice únicamente la ficha. Lo que ya se sabe de un conjunto no se pierde si llega otro más corto.
+  const conjuntoDe = (id) => { const v = leerT(id), g = v && v.dato.group; return g && Array.isArray(g.tours) && g.tours.length > 1 ? g : null; }, hermanosDe = (id) => ((conjuntoDe(id) || {}).tours || []).filter((o) => o.id !== id);
   const guardarFicha = (d, group) => {
-    if (!d || !d.tour || !valido(d.tour.id) || !(d.rounds || []).length) return; const v = leerT(d.tour.id), { description, ...tour } = d.tour;
-    fs.writeFileSync(archivoT(d.tour.id), JSON.stringify({ hora: Date.now(), dato: { tour, rounds: d.rounds, defaultRoundId: d.defaultRoundId, group: group || grupos.get(d.tour.id) || (v && v.dato.group) || undefined } }));
+    if (!d || !d.tour || !valido(d.tour.id) || !(d.rounds || []).length) return; const { description, ...tour } = d.tour, antes = conjuntoDe(d.tour.id);
+    let g = group || antes || undefined; if (g && antes && antes.tours.length > g.tours.length) g = { name: antes.name, tours: antes.tours.map((o) => g.tours.find((n) => n.id === o.id) || o) };
+    fs.writeFileSync(archivoT(d.tour.id), JSON.stringify({ hora: Date.now(), dato: { tour, rounds: d.rounds, defaultRoundId: d.defaultRoundId, group: g } }));
   };
   try {
     const ix = (await pedir('/api/broadcast?nb=100', true)) || [], corto = (n, g) => (n.startsWith(g) ? n.slice(g.length).replace(/^[\s|:,·\-–—]+/, '') : '') || n;
     for (const d of ix) {
       const g = typeof d.group === 'string' ? d.group : '', h = g ? ix.filter((y) => y.group === g) : [];
-      guardarFicha(d, grupos.get(d.tour.id) || (h.length > 1 ? { name: g, tours: h.map((y) => ({ id: y.tour.id, name: corto(y.tour.name, g), active: y.rounds.some((r) => !r.finished), live: y.rounds.some((r) => r.ongoing) })) } : null));
+      guardarFicha(d, h.length > 1 ? { name: g, tours: h.map((y) => ({ id: y.tour.id, name: corto(y.tour.name, g), active: y.rounds.some((r) => !r.finished), live: y.rounds.some((r) => r.ongoing) })) } : null);
     }
   } catch (e) { console.log('lista general: ' + e.message); }
   // Cuándo terminó un torneo: si su clasificación se copió antes, le falta el final y se renueva ya.
@@ -66,12 +68,12 @@ const valido = (id) => /^\w{8}$/.test(id || '');
   for (const t of top.active || []) {
     const vivo = !!(t.round && t.round.ongoing);
     poner(t.tour.id, vivo ? 0 : 45 * MIN, t.tour);
-    for (const o of (t.group && t.group.tours) || []) if (o.id !== t.tour.id) poner(o.id, o.live ? 0 : 60 * MIN);
+    for (const o of hermanosDe(t.tour.id)) poner(o.id, o.live ? 0 : 60 * MIN);
   }
   // De los terminados, también todos sus grupos (V105): antes, solo el que sale en la lista.
   for (const [l, horas] of [[past, 12], [viejos, 24 * 7]]) for (const t of l) {
     const fin = (t.round && t.round.finished && t.round.finishedAt) || 0; poner(t.tour.id, deTerminado(t.tour.id, Math.max(fin, finDe(t.tour.id)), horas), t.tour);
-    for (const o of (t.group && t.group.tours) || []) if (o.id !== t.tour.id) poner(o.id, deTerminado(o.id, finDe(o.id) || fin, horas));
+    for (const o of hermanosDe(t.tour.id)) poner(o.id, deTerminado(o.id, finDe(o.id) || fin, horas));
   }
   // Primero lo que está en vivo y, dentro de cada grupo, lo que lleva más tiempo sin renovarse: así todo llega a su turno aunque haya muchos torneos.
   const lista = [...cola.values()].map((x) => { const v = leer(x.id); return Object.assign(x, { antes: v ? v.hora : 0, conEquipos: x.tour ? !!x.tour.showTeamScores : !!(v && v.equipos) }); })
@@ -87,18 +89,19 @@ const valido = (id) => /^\w{8}$/.test(id || '');
       fs.writeFileSync(archivo(x.id), JSON.stringify(Object.assign({ hora: Date.now(), jugadores }, Array.isArray(equipos) && equipos.length ? { equipos } : {}))); hechos++;
     } catch (e) { console.log(x.id, e.message); if (e instanceof Parar) break; }
   }
-  // Las fichas que no venían en la lista general (grupos y torneos terminados hace más tiempo), unas pocas en cada vuelta. Si Lichess pide esperar, se sigue en la próxima.
-  const faltan = [...new Set([...past, ...viejos].flatMap((t) => [t.tour.id, ...((t.group && t.group.tours) || []).map((o) => o.id)]).concat([...grupos.keys()]))].filter(valido)
-    .filter((id) => { const v = leerT(id); return !v || (!v.dato.rounds.every((r) => r.finished) && Date.now() - v.hora > 60 * MIN); }).slice(0, FICHAS_POR_VUELTA);
-  let fichas = 0, k = 0;
-  for (; k < faltan.length; k++) { const id = faltan[k]; try { const d = await pedir('/api/broadcast/' + id); guardarFicha(d, d && d.group && d.group.tours ? { name: d.group.name, tours: d.group.tours } : null); fichas++; } catch (e) { console.log('ficha ' + id + ': ' + e.message); if (e instanceof Parar) break; } }
-  // Las que Lichess no ha dado, si el torneo ha terminado, por sus partidas: dos minutos en cada vuelta como mucho.
-  const acabados = new Map(); for (const t of [...past, ...viejos]) { if (t.round && t.round.finished) acabados.set(t.tour.id, t.tour); for (const o of (t.group && t.group.tours) || []) if (!acabados.has(o.id) && o.active === false && !o.live) acabados.set(o.id, null); }
-  const t0 = Date.now(); let porPartidas = 0;
-  for (const id of faltan.slice(k).filter((x) => acabados.has(x))) { if (Date.now() - t0 > 60000) break; try { const d = await fichaPorPartidas(id, acabados.get(id)); if (d) { guardarFicha(d); porPartidas++; } } catch (e) { console.log('partidas de ' + id + ': ' + e.message); } }
+  // Las fichas que no venían en la lista general (grupos y torneos terminados hace más tiempo). Lichess da unas pocas en cada vuelta: primero las de los conjuntos, porque solo ellas dicen qué grupos tienen.
+  const tarjetas = [...past, ...viejos].filter((t) => valido(t.tour.id)), vieja = (id) => { const v = leerT(id); return !v || (!v.dato.rounds.every((r) => r.finished) && Date.now() - v.hora > 60 * MIN); };
+  const conocidas = () => fs.readdirSync(carpetaT).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, 8)), hermanos = () => { const m = new Map(); for (const id of conocidas()) for (const o of hermanosDe(id)) if (valido(o.id) && !m.has(o.id)) m.set(o.id, o); return m; };
+  const cola2 = [...new Set([...tarjetas.filter((t) => t.group && !conjuntoDe(t.tour.id)).map((t) => t.tour.id), ...[...hermanos().keys()].filter(vieja), ...tarjetas.map((t) => t.tour.id).filter(vieja)])].slice(0, FICHAS_POR_VUELTA);
+  let fichas = 0;
+  for (const id of cola2) { try { const d = await pedir('/api/broadcast/' + id); guardarFicha(d, d && d.group && d.group.tours ? { name: d.group.name, tours: d.group.tours } : null); fichas++; } catch (e) { console.log('ficha ' + id + ': ' + e.message); if (e instanceof Parar) break; } }
+  // Las que sigan faltando, si el torneo ha terminado, por sus partidas: un par de minutos en cada vuelta como mucho. Primero los otros grupos de un torneo, que la aplicación no puede sacar de ninguna lista.
+  const acabados = new Map(), t0 = Date.now(); for (const [id, o] of hermanos()) if (o.active === false && !o.live) acabados.set(id, null); for (const t of tarjetas) if (t.round && t.round.finished) acabados.set(t.tour.id, t.tour);
+  const faltan = [...acabados.keys()].filter((id) => !leerT(id)); let porPartidas = 0;
+  for (const id of faltan) { if (Date.now() - t0 > 60000) break; try { const d = await fichaPorPartidas(id, acabados.get(id)); if (d) { const h = [...hermanos().keys()].includes(id) ? conocidas().map(conjuntoDe).find((g) => g && g.tours.some((o) => o.id === id)) : null; guardarFicha(d, h); porPartidas++; } } catch (e) { console.log('partidas de ' + id + ': ' + e.message); } }
   const fs2 = fs.readdirSync(carpetaT).filter((f) => f.endsWith('.json')).map((f) => ({ f, hora: (leerT(f.slice(0, -5)) || { hora: 0 }).hora })).sort((a, b) => b.hora - a.hora);
   for (const x of fs2.slice(MAX_FICHAS)) fs.unlinkSync(path.join(carpetaT, x.f));
-  console.log('Fichas guardadas: ' + Math.min(fs2.length, MAX_FICHAS) + '. Pedidas una a una: ' + fichas + ', por sus partidas: ' + porPartidas + ', de ' + faltan.length + '.');
+  console.log('Fichas guardadas: ' + Math.min(fs2.length, MAX_FICHAS) + '. Pedidas una a una: ' + fichas + ', por sus partidas: ' + porPartidas + '. Siguen faltando: ' + (faltan.length - porPartidas) + '.');
   // Solo se guardan los más recientes.
   const todos = fs.readdirSync(carpeta).filter((f) => f.endsWith('.json')).map((f) => ({ f, hora: (leer(f.slice(0, -5)) || { hora: 0 }).hora })).sort((a, b) => b.hora - a.hora);
   for (const x of todos.slice(MAX_ARCHIVOS)) fs.unlinkSync(path.join(carpeta, x.f));

@@ -1086,3 +1086,5 @@ V105 (31/12/2026; Daniel, con capturas: en el V Festival de Navidad Diagonal Alc
 - SIN COMPROBAR: con Lichess de verdad (el ordenador de Daniel no estaba conectado), VoiceOver y TalkBack reales.
 - Primeras partidas al tocar un torneo (pruebas/torneo/primeras.js, 120 ms de red): igual que en la V104, 0,15 a 0,3 s con las fichas abiertas y 0,8 a 1,3 s con ellas cerradas. Publicada con el sí de Daniel (31/12, 16:23); copia de la V104: rama copia-v104.
 - Tras publicar (31/12, 16:50): Lichess corta también a la tarea de GitHub tras unas pocas fichas sueltas. Ahora las de torneos terminados que falten salen de sus partidas (fichaPorPartidas), hasta un par de minutos por vuelta. Solo cambia la tarea, no la aplicación.
+- Comprobado con Lichess de verdad (31/12, 17:30): en /top y en la lista general, «group» es solo el nombre del conjunto; los grupos que lo forman vienen únicamente en la ficha. La tarea gasta ahí las pocas fichas que Lichess le da
+  por vuelta (unas 5 a 10) y saca las rondas de los demás grupos de sus partidas. Los terminados de las páginas 2 a 5 se recuerdan entre vueltas (paginas.txt).
