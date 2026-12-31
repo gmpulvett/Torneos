@@ -17,6 +17,18 @@ async function pedir(ruta, lineas) {
   if (!r.ok) throw new Error(ruta + ': ' + r.status);
   return lineas ? (await r.text()).split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l)) : r.json();
 }
+/** Las rondas de un torneo TERMINADO, sacadas de sus propias partidas: esa descarga no tiene cupo, solo va a diez partidas por segundo. Se usa cuando Lichess no da más fichas. */
+async function fichaPorPartidas(id, tour) {
+  const r = await fetch(BASE + '/api/broadcast/' + id + '.pgn', { headers: { Accept: 'application/x-chess-pgn', 'User-Agent': 'AjedrezEnVivo (github.com/gmpulvett/Torneos)' }, signal: AbortSignal.timeout(120000) });
+  if (!r.ok) { await r.arrayBuffer().catch(() => {}); throw new Error('PGN ' + r.status); }
+  const rs = new Map(); let nombre = '';
+  for (const p of (await r.text()).split(/\n(?=\[Event ")/)) {
+    const de = (k) => (new RegExp('^\\[' + k + ' "(.*)"\\]', 'm').exec(p) || [])[1] || '', m = /\/broadcast\/[^/]+\/([^/]+)\/(\w{8})(?:\/\w{8})?$/.exec(de('BroadcastURL') || de('GameURL')); if (!m || rs.has(m[2])) continue; nombre = nombre || de('BroadcastName');
+    const f = /^(\d{4})\.(\d\d)\.(\d\d)$/.exec(de('UTCDate') || de('Date')), n = de('Round').split('.')[0], t = m[1] !== '-' ? m[1].replace(/-/g, ' ') : 'Round ' + (/^\d+$/.test(n) ? n : rs.size + 1);
+    rs.set(m[2], { id: m[2], name: t.charAt(0).toUpperCase() + t.slice(1), slug: m[1], finished: true, ongoing: false, startsAt: f ? Date.UTC(+f[1], f[2] - 1, +f[3], 12) : undefined });
+  }
+  const rounds = [...rs.values()]; return rounds.length ? { tour: tour || { id, name: nombre, info: {} }, rounds, defaultRoundId: rounds[rounds.length - 1].id } : null;
+}
 const archivo = (id) => path.join(carpeta, id + '.json');
 function leer(id) { try { return JSON.parse(fs.readFileSync(archivo(id), 'utf8')); } catch (e) { return null; } }
 const archivoT = (id) => path.join(carpetaT, id + '.json');
@@ -78,10 +90,15 @@ const valido = (id) => /^\w{8}$/.test(id || '');
   // Las fichas que no venían en la lista general (grupos y torneos terminados hace más tiempo), unas pocas en cada vuelta. Si Lichess pide esperar, se sigue en la próxima.
   const faltan = [...new Set([...past, ...viejos].flatMap((t) => [t.tour.id, ...((t.group && t.group.tours) || []).map((o) => o.id)]).concat([...grupos.keys()]))].filter(valido)
     .filter((id) => { const v = leerT(id); return !v || (!v.dato.rounds.every((r) => r.finished) && Date.now() - v.hora > 60 * MIN); }).slice(0, FICHAS_POR_VUELTA);
-  let fichas = 0; for (const id of faltan) { try { const d = await pedir('/api/broadcast/' + id); guardarFicha(d, d && d.group && d.group.tours ? { name: d.group.name, tours: d.group.tours } : null); fichas++; } catch (e) { console.log('ficha ' + id + ': ' + e.message); if (e instanceof Parar) break; } }
+  let fichas = 0, k = 0;
+  for (; k < faltan.length; k++) { const id = faltan[k]; try { const d = await pedir('/api/broadcast/' + id); guardarFicha(d, d && d.group && d.group.tours ? { name: d.group.name, tours: d.group.tours } : null); fichas++; } catch (e) { console.log('ficha ' + id + ': ' + e.message); if (e instanceof Parar) break; } }
+  // Las que Lichess no ha dado, si el torneo ha terminado, por sus partidas: dos minutos en cada vuelta como mucho.
+  const acabados = new Map(); for (const t of [...past, ...viejos]) { if (t.round && t.round.finished) acabados.set(t.tour.id, t.tour); for (const o of (t.group && t.group.tours) || []) if (!acabados.has(o.id) && o.active === false && !o.live) acabados.set(o.id, null); }
+  const t0 = Date.now(); let porPartidas = 0;
+  for (const id of faltan.slice(k).filter((x) => acabados.has(x))) { if (Date.now() - t0 > 60000) break; try { const d = await fichaPorPartidas(id, acabados.get(id)); if (d) { guardarFicha(d); porPartidas++; } } catch (e) { console.log('partidas de ' + id + ': ' + e.message); } }
   const fs2 = fs.readdirSync(carpetaT).filter((f) => f.endsWith('.json')).map((f) => ({ f, hora: (leerT(f.slice(0, -5)) || { hora: 0 }).hora })).sort((a, b) => b.hora - a.hora);
   for (const x of fs2.slice(MAX_FICHAS)) fs.unlinkSync(path.join(carpetaT, x.f));
-  console.log('Fichas guardadas: ' + Math.min(fs2.length, MAX_FICHAS) + '. Pedidas una a una: ' + fichas + ' de ' + faltan.length + '.');
+  console.log('Fichas guardadas: ' + Math.min(fs2.length, MAX_FICHAS) + '. Pedidas una a una: ' + fichas + ', por sus partidas: ' + porPartidas + ', de ' + faltan.length + '.');
   // Solo se guardan los más recientes.
   const todos = fs.readdirSync(carpeta).filter((f) => f.endsWith('.json')).map((f) => ({ f, hora: (leer(f.slice(0, -5)) || { hora: 0 }).hora })).sort((a, b) => b.hora - a.hora);
   for (const x of todos.slice(MAX_ARCHIVOS)) fs.unlinkSync(path.join(carpeta, x.f));
