@@ -91,14 +91,16 @@ const valido = (id) => /^\w{8}$/.test(id || '');
   }
   // Las fichas que no venían en la lista general (grupos y torneos terminados hace más tiempo). Lichess da unas pocas en cada vuelta: primero las de los conjuntos, porque solo ellas dicen qué grupos tienen.
   const tarjetas = [...past, ...viejos].filter((t) => valido(t.tour.id)), vieja = (id) => { const v = leerT(id); return !v || (!v.dato.rounds.every((r) => r.finished) && Date.now() - v.hora > 60 * MIN); };
-  const conocidas = () => fs.readdirSync(carpetaT).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, 8)), hermanos = () => { const m = new Map(); for (const id of conocidas()) for (const o of hermanosDe(id)) if (valido(o.id) && !m.has(o.id)) m.set(o.id, o); return m; };
+  // Del torneo más reciente al más antiguo.
+  const ultima = (id) => Math.max(0, ...leerT(id).dato.rounds.map((r) => r.startsAt || 0).filter((x) => x < Date.now()));
+  const conocidas = () => fs.readdirSync(carpetaT).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, 8)).filter(leerT).map((id) => [ultima(id), id]).sort((a, b) => b[0] - a[0]).map((x) => x[1]), hermanos = () => { const m = new Map(); for (const id of conocidas()) for (const o of hermanosDe(id)) if (valido(o.id) && !m.has(o.id)) m.set(o.id, o); return m; };
   const cola2 = [...new Set([...tarjetas.filter((t) => t.group && !conjuntoDe(t.tour.id)).map((t) => t.tour.id), ...[...hermanos().keys()].filter(vieja), ...tarjetas.map((t) => t.tour.id).filter(vieja)])].slice(0, FICHAS_POR_VUELTA);
   let fichas = 0;
   for (const id of cola2) { try { const d = await pedir('/api/broadcast/' + id); guardarFicha(d, d && d.group && d.group.tours ? { name: d.group.name, tours: d.group.tours } : null); fichas++; } catch (e) { console.log('ficha ' + id + ': ' + e.message); if (e instanceof Parar) break; } }
   // Las que sigan faltando, si el torneo ha terminado, por sus partidas: un par de minutos en cada vuelta como mucho. Primero los otros grupos de un torneo, que la aplicación no puede sacar de ninguna lista.
   const acabados = new Map(), t0 = Date.now(); for (const [id, o] of hermanos()) if (o.active === false && !o.live) acabados.set(id, null); for (const t of tarjetas) if (t.round && t.round.finished) acabados.set(t.tour.id, t.tour);
   const faltan = [...acabados.keys()].filter((id) => !leerT(id)); let porPartidas = 0;
-  for (const id of faltan) { if (Date.now() - t0 > 60000) break; try { const d = await fichaPorPartidas(id, acabados.get(id)); if (d) { const h = [...hermanos().keys()].includes(id) ? conocidas().map(conjuntoDe).find((g) => g && g.tours.some((o) => o.id === id)) : null; guardarFicha(d, h); porPartidas++; } } catch (e) { console.log('partidas de ' + id + ': ' + e.message); } }
+  for (const id of faltan) { if (Date.now() - t0 > 130000) break; try { const d = await fichaPorPartidas(id, acabados.get(id)); if (d) { const h = [...hermanos().keys()].includes(id) ? conocidas().map(conjuntoDe).find((g) => g && g.tours.some((o) => o.id === id)) : null; guardarFicha(d, h); porPartidas++; } } catch (e) { console.log('partidas de ' + id + ': ' + e.message); } }
   const fs2 = fs.readdirSync(carpetaT).filter((f) => f.endsWith('.json')).map((f) => ({ f, hora: (leerT(f.slice(0, -5)) || { hora: 0 }).hora })).sort((a, b) => b.hora - a.hora);
   for (const x of fs2.slice(MAX_FICHAS)) fs.unlinkSync(path.join(carpetaT, x.f));
   console.log('Fichas guardadas: ' + Math.min(fs2.length, MAX_FICHAS) + '. Pedidas una a una: ' + fichas + ', por sus partidas: ' + porPartidas + '. Siguen faltando: ' + (faltan.length - porPartidas) + '.');
