@@ -15,5 +15,8 @@ let mal = 0; const ok = (t, v, x) => { if (!v) mal++; console.log((v ? 'bien  ' 
   // Una clasificación copiada antes de que acabara el torneo se renueva.
   const v = leer('c', 'FESTIVB1'); v.hora = leer('t', 'FESTIVB1').dato.rounds[8].finishedAt - 36e5; fs.writeFileSync(path.join(D, 'c', 'FESTIVB1.json'), JSON.stringify(v));
   T = await falso({ sinCifrar: true, porSegundo: 100, sirveClasificacion: true, indice: [] }); r = await lanzar(T); T.cerrar(); ok('la clasificación a la que le faltaba el final, renovada', (T.clasif || []).includes('FESTIVB1') && !T.clasif.includes('FESTIVC1'), T.clasif);
+  // El torneo terminado está en la segunda página: se recuerda de una vuelta a otra (31/12: el festival de Alcorcón se quedaba sin sus otros grupos).
+  fs.rmSync(D, { recursive: true }); fs.mkdirSync(D); T = await falso({ sinCifrar: true, porSegundo: 100, sirveClasificacion: true, fichas: 0, enPagina2: true }); await lanzar(T); const uno = hay('t'); for (const x of ['FESTIVB1', 'FESTIVC1']) fs.unlinkSync(path.join(D, 't', x + '.json')); r = await lanzar(T); T.cerrar();
+  ok('segunda página, en las dos vueltas', uno.join() === 'FESTIVA1,FESTIVB1,FESTIVC1' && hay('t').join() === uno.join(), [uno, hay('t'), r.s.trim().split('\n').slice(-2)]);
   console.log(mal ? 'FALLOS: ' + mal : 'TODO BIEN'); process.exit(mal ? 1 : 0);
 })();

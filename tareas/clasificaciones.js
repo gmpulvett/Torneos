@@ -39,12 +39,12 @@ const valido = (id) => /^\w{8}$/.test(id || '');
   fs.mkdirSync(carpeta, { recursive: true }); fs.mkdirSync(carpetaT, { recursive: true });
   const top = await pedir('/api/broadcast/top'), ahora = Date.now();
   const cola = new Map(), past = ((top.past && top.past.currentPageResults) || []).slice(), viejos = [];
-  // Los torneos terminados de las demás páginas de la lista, cada seis horas: cambian poco.
-  const marca = path.join(carpetaT, 'paginas.txt'); let paginas = 0; try { paginas = +fs.readFileSync(marca, 'utf8') || 0; } catch (e) { /* la primera vez */ }
-  if (ahora - paginas > 360 * MIN) {
-    try { for (let n = top.past && top.past.nextPage; n && n <= 5;) { const x = await pedir('/api/broadcast/top?page=' + n); viejos.push(...((x && x.past && x.past.currentPageResults) || [])); n = x && x.past && x.past.nextPage; } fs.writeFileSync(marca, String(ahora)); }
-    catch (e) { console.log('páginas de terminados: ' + e.message); }
-  }
+  // Los torneos terminados de las demás páginas de la lista, cada seis horas: cambian poco. Entre medias valen los de la última vez (guardados en paginas.txt), para ir completándolos vuelta a vuelta.
+  const marca = path.join(carpetaT, 'paginas.txt'); let paginas = { hora: 0, lista: [] }; try { const x = JSON.parse(fs.readFileSync(marca, 'utf8')); if (x && Array.isArray(x.lista)) paginas = x; } catch (e) { /* la primera vez */ }
+  if (ahora - paginas.hora > 360 * MIN) {
+    try { for (let n = top.past && top.past.nextPage; n && n <= 5;) { const x = await pedir('/api/broadcast/top?page=' + n); viejos.push(...((x && x.past && x.past.currentPageResults) || [])); n = x && x.past && x.past.nextPage; } paginas = { hora: ahora, lista: viejos.map(({ tour: { description, ...tour }, round, group }) => ({ tour, round, group })) }; fs.writeFileSync(marca, JSON.stringify(paginas)); }
+    catch (e) { console.log('páginas de terminados: ' + e.message); if (!viejos.length) viejos.push(...paginas.lista); }
+  } else viejos.push(...paginas.lista);
   // Las fichas: la lista general trae de una vez cien torneos con todas sus rondas. Si algo falla aquí, las clasificaciones se copian igual.
   const grupos = new Map(); for (const t of (top.active || []).concat(past, viejos)) if (t.group && (t.group.tours || []).length > 1) for (const o of t.group.tours) if (!grupos.has(o.id)) grupos.set(o.id, { name: t.group.name, tours: t.group.tours });
   const guardarFicha = (d, group) => {

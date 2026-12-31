@@ -52,6 +52,7 @@ module.exports = async function (op) {
       T.bajando++; let fuera = false; r.on('close', () => { fuera = true; });
       try { r.writeHead(200, Object.assign({ 'content-type': 'application/x-chess-pgn' }, H)); for (const x of l) { if (fuera) break; r.write(x); await new Promise((ok) => setTimeout(ok, 1000 / T.porSegundo)); } r.end(); } finally { T.bajando--; }
     };
+    if (T.enPagina2 && /top/.test(u)) { const dos = /page=2/.test(u); return js({ active: dos ? [] : [tarjeta(torneos.get('ENVIVOA1'))], upcoming: [], past: { currentPage: dos ? 2 : 1, currentPageResults: dos ? [tarjeta(torneos.get('FESTIVA1'))] : [], nextPage: dos ? null : 2 } }); }
     if (/^\/api\/broadcast\/top/.test(u)) return js({ active: [tarjeta(torneos.get('ENVIVOA1'))], upcoming: [], past: { currentPage: 1, currentPageResults: [tarjeta(torneos.get('FESTIVA1'))], nextPage: null } });
     if (/^\/api\/broadcast\?/.test(u)) { r.writeHead(200, Object.assign({ 'content-type': 'application/x-ndjson' }, H)); r.end(T.indice.map((x) => { const f = fichaT(torneos.get(x)); f.group = f.group.name; return JSON.stringify(f); }).join('\n') + '\n'); return; }
     if ((m = /^\/api\/broadcast\/round\/(\w{8})\.pgn/.exec(u))) { const x = rondas.get(m[1]); if (T.caida.delete(m[1])) return no(502); return x ? bajar(x.games.map((g) => pgn(x, g))) : no(404); }
