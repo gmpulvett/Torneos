@@ -1065,3 +1065,8 @@ V103 (27/12/2026; Daniel: con el sonido de las piezas apagado, en la reproducci�
 - partida.js irA: en la reproducción sin sonido la jugada se dice a los 250 ms, como con sonido (antes, 80). Nada más: a mano sigue en 80; ritmo, sonido y voz del teléfono, iguales.
 - SIN COMPROBAR con VoiceOver real. Si sigue igual, la causa sería el audio del iPhone, que se duerme entre jugadas: mantenerlo despierto pausaría YouTube, así que no hacerlo sin hablarlo con él.
 - Prueba: pruebas/auditoria/repro_espera.js.
+
+V104 (31/12/2026; Daniel: buscar una posición solo en los archivos de una carpeta. Con su sí para publicar directamente).
+- «Buscar en mis bases» tiene una tercera opción, «Elegir una carpeta»: se recorren las carpetas y, dentro de una, «Buscar en esta carpeta» busca en sus bases y en las de todas sus subcarpetas. Resultados y Volver, como en «En todas».
+- bases.js: carpetaDondeBuscar (OJO: elegirCarpeta ya existe y es la de guardar y mover), hallarEn, y ruta posicion/PIEZAS.TURNO/cCARPETA. busca.js: op.bases. Ayuda y Novedades al día. Nada más cambia.
+- Comprobado en iPhone y Android simulados: pruebas/buscar/carpeta.js, las de siempre, recorrido de pantallas igual que en la V103 salvo Novedades, actualización de la 103 a la 104 y sin internet. SIN COMPROBAR: VoiceOver y TalkBack reales.

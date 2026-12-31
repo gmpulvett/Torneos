@@ -416,6 +416,19 @@
       if (que === 'subir') id = aqui.padre || 0; else if (que.tipo === 'carpeta') id = que.id; else return que;
     }
   }
+  /** Recorre las carpetas para elegir una (V104). Devuelve la carpeta o null. En cada una, lo primero es quedarse con ella; debajo, las que tenga dentro. */
+  async function carpetaDondeBuscar(titulo, boton, nota) {
+    let id = 0;
+    for (;;) {
+      const aqui = id ? await nodo(id) : null, hs = (await hijosDe(id)).filter((n) => n.tipo === 'carpeta').sort(porNombre);
+      const que = await A.elegir(titulo, [aqui ? { texto: boton, valor: 'esta', clase: 'destacado' } : null, ...hs.map((n) => ({ texto: 'Carpeta: ' + n.nombre, dicho: 'Carpeta: ' + dichoDe(n.nombre), valor: n })),
+        aqui ? { texto: 'Volver a la carpeta anterior', valor: 'subir' } : null, { texto: 'Cancelar', valor: 'cancelar' }],
+      'Estás en: ' + (aqui ? dichoDe(aqui.nombre) : 'Mis bases de datos') + '. ' + (aqui ? nota : hs.length ? 'Elige una carpeta.' : 'Aquí no hay ninguna carpeta.'));
+      if (que == null || que === 'cancelar') return null;
+      if (que === 'esta') return aqui;
+      id = que === 'subir' ? aqui.padre || 0 : que.id;
+    }
+  }
 
   // ---------- Respaldo: todas las carpetas y bases en un archivo ZIP, y al revés ----------
   // Dentro van las mismas carpetas, unas dentro de otras, y cada base como un PGN normal. Los nombres de archivo van sin tildes ni eñes (ChessBase 9 no abre los que las llevan);
@@ -872,7 +885,7 @@
   // ---------- Buscar una posición en mis bases (V95; Daniel, 25/12/2026) ----------
   // Desde el menú de cualquier tablero. «En todas»: las bases que la tienen, de la que tiene más partidas con ella a la que menos. Al abrir una base, o al elegirla a mano: solo las partidas
   // que la tienen, en su orden; «Mostrar base completa» enseña todas, con las halladas marcadas. Las bases solo se leen. La búsqueda corre aparte (busca.js), sin parar la pantalla.
-  // La posición va en la ruta («posicion/PIEZAS.TURNO» y «posicion/PIEZAS.TURNO/BASE»): así cada pantalla del historial es de su posición, y aguanta que el teléfono recargue la aplicación.
+  // La posición va en la ruta («posicion/PIEZAS.TURNO», «posicion/PIEZAS.TURNO/BASE» y, de una carpeta con todo lo que tenga dentro, «posicion/PIEZAS.TURNO/cCARPETA»): así cada pantalla del historial es de su posición, y aguanta que el teléfono recargue la aplicación.
   const claveDe = (fen) => { const p = fen.split(' '); return p[0].replace(/\//g, '-') + '.' + p[1]; };
   const fenDeClave = (k) => { const m = /^([1-8pnbrqkPNBRQK]+(?:-[1-8pnbrqkPNBRQK]+){7})\.([wbx])$/.exec(k || ''); return m ? m[1].replace(/-/g, '/') + ' ' + m[2] + ' - - 0 1' : null; };
   /** Por dónde se llegó a cada posición buscada (para su código ECO), y desde qué pantalla se fue a cada una (para Volver, si el teléfono ha recargado la aplicación). */
@@ -889,7 +902,8 @@
     const ir = (base) => { if (o.fens) { caminos.delete(clave); caminos.set(clave, o.fens); if (caminos.size > 30) caminos.delete(caminos.keys().next().value); } if (o.alIr) o.alIr(); irABusqueda('posicion/' + clave + (base ? '/' + base : '')); };
     const opcion = (texto, hacer) => el('button', { type: 'button', text: texto, onclick: () => { dado = true; A.cerrarVentana(); hacer(); } });
     A.ventana('Buscar en mis bases', el('div', { class: 'columna' }, opcion('En todas', () => ir(0)),
-      opcion('Elegir una base', async () => { const b = await elegirBase('Elegir una base', 0, null, 'Elige la base de datos en la que se busca.'); if (b) ir(b.id); else if (o.dejado) o.dejado(); })),
+      opcion('Elegir una base', async () => { const b = await elegirBase('Elegir una base', 0, null, 'Elige la base de datos en la que se busca.'); if (b) ir(b.id); else if (o.dejado) o.dejado(); }),
+      opcion('Elegir una carpeta', async () => { const c = await carpetaDondeBuscar('Elegir una carpeta', 'Buscar en esta carpeta', 'Se busca en todas sus bases de datos, también en las de las carpetas que tenga dentro.'); if (c) ir('c' + c.id); else if (o.dejado) o.dejado(); })),
     (todo) => { if (dado) return; if (!todo && o.volver) setTimeout(() => { if (!A.conVentana()) o.volver(); }, 0); else if (o.dejado) o.dejado(); }, 'hoja', o.volver ? 'Volver al menú' : null);
   }
   /**
@@ -946,6 +960,17 @@
     if (base) { g.sueltas.set(base, m.get(base) || []); return g.sueltas; }
     g.todas = m; return m;
   }
+  /** Lo mismo en unas cuantas bases (las de una carpeta). Solo se buscan las que no se hayan mirado ya. */
+  async function hallarEn(clave, bases, alPaso) {
+    let g = buscadas.get(clave); if (g && g.e === escrituras && g.todas) return g.todas;
+    const e = escrituras, sueltas = g && g.e === e ? g.sueltas : new Map(), faltan = bases.filter((b) => !sueltas.has(b));
+    if (faltan.length) {
+      const res = await conObrero({ fen: fenDeClave(clave), bases: faltan }, alPaso); if (!res) return null;
+      const m = new Map(res.map(([b, ks]) => [b, ks.sort((x, y) => x - y)])); for (const b of faltan) sueltas.set(b, m.get(b) || []);
+      g = buscadas.get(clave); if (!g || g.e !== e) { buscadas.delete(clave); buscadas.set(clave, { e, todas: null, sueltas }); if (buscadas.size > 12) buscadas.delete(buscadas.keys().next().value); }
+    }
+    return sueltas;
+  }
   /** Mientras se busca: a la vista, cuánto lleva; el lector lo dice solo si va para largo, cada diez segundos. */
   function avisador(sigue) {
     let dicho = performance.now();
@@ -969,19 +994,24 @@
     return xs.length > 1 ? xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1] : xs[0];
   }
   R.posicion = async function (args, sigue) {
-    const clave = args[0], fen = fenDeClave(clave), id = +args[1] || 0, ruta = 'posicion/' + clave + (id ? '/' + id : ''), alVolver = A.volviendo;
+    const clave = args[0], fen = fenDeClave(clave), id = +args[1] || 0, carpeta = /^c\d+$/.test(args[1] || '') ? +args[1].slice(1) : 0, ruta = 'posicion/' + clave + (id ? '/' + id : carpeta ? '/c' + carpeta : ''), alVolver = A.volviendo;
     if (!fen) { A.reemplazar('tablero'); return; }
     const origen = origenes()[ruta]; A.arriba = origen != null ? origen : 'bases';
     if (!alVolver) dejadas.delete(ruta);
     A.titulo('Buscando la posición', 'Buscando'); A.cargando('Buscando…');
-    if (id) await unaBase(clave, fen, id, ruta, sigue); else await todasLasBases(clave, fen, ruta, sigue);
+    if (id) await unaBase(clave, fen, id, ruta, sigue); else await todasLasBases(clave, fen, ruta, sigue, carpeta);
   };
-  async function todasLasBases(clave, fen, ruta, sigue) {
-    const m = await hallar(clave, 0, avisador(sigue)); if (!m || !sigue()) return;
-    const donde = new Map((await todoDentro(0)).filter((x) => x.n.tipo === 'base').map((x) => [x.n.id, x])); if (!sigue()) return;
-    const hs = [...m].filter(([b]) => donde.has(b)).map(([b, ks]) => ({ k: ks.length, n: donde.get(b).n, ruta: donde.get(b).ruta })).sort((x, y) => y.k - x.k || porNombre(x.n, y.n));
+  /** Las bases que tienen la posición: en todas, o solo en las de una carpeta y las que tenga dentro (carpeta: su número). */
+  async function todasLasBases(clave, fen, ruta, sigue, carpeta) {
+    const c = carpeta ? await nodo(carpeta) : null; if (!sigue()) return;
+    if (carpeta && (!c || c.tipo !== 'carpeta')) { A.reemplazar('posicion/' + clave); return; }
+    const deLaCarpeta = c ? (await todoDentro(carpeta)).filter((x) => x.n.tipo === 'base').map((x) => x.n.id) : null; if (!sigue()) return;
+    const m = await (c ? hallarEn(clave, deLaCarpeta, avisador(sigue)) : hallar(clave, 0, avisador(sigue))); if (!m || !sigue()) return;
+    const suyas = c ? new Set(deLaCarpeta) : null, donde = new Map((await todoDentro(0)).filter((x) => x.n.tipo === 'base' && (!suyas || suyas.has(x.n.id))).map((x) => [x.n.id, x])); if (!sigue()) return;
+    const hs = [...m].filter(([b, ks]) => ks.length && donde.has(b)).map(([b, ks]) => ({ k: ks.length, n: donde.get(b).n, ruta: donde.get(b).ruta })).sort((x, y) => y.k - x.k || porNombre(x.n, y.n));
     A.titulo('Bases con la posición', 'Resultados');
-    const nota = el('p', { class: 'nota', tabindex: '-1', text: hs.length ? 'La posición está en ' + plural(hs.length, 'base', 'bases') + '.' : donde.size ? 'Ninguna de tus bases tiene esta posición.' : 'Todavía no tienes ninguna base de datos.' });
+    const nota = el('p', { class: 'nota', tabindex: '-1', text: hs.length ? 'La posición está en ' + plural(hs.length, 'base', 'bases') + (c ? ' de la carpeta ' + dichoDe(c.nombre) : '') + '.'
+      : c ? (donde.size ? 'Ninguna base de la carpeta ' + dichoDe(c.nombre) + ' tiene esta posición.' : 'La carpeta ' + dichoDe(c.nombre) + ' no tiene ninguna base de datos.') : donde.size ? 'Ninguna de tus bases tiene esta posición.' : 'Todavía no tienes ninguna base de datos.' });
     // Dos libros con el mismo nombre (la biblioteca adaptada y la normal) se distinguen por su carpeta.
     const veces = new Map(); for (const h of hs) veces.set(llano(h.n.nombre), (veces.get(llano(h.n.nombre)) || 0) + 1);
     const tarjeta = (h) => {

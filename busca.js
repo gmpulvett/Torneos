@@ -238,12 +238,14 @@
   /** Los números de una base en tramos seguidos, para leer de golpe muchas partidas: [[primero, último, cuántas]]. */
   function tramos(ks) { const l = []; for (const k of ks) { const u = l[l.length - 1]; if (u && k - u[1] < 40) { u[1] = k; u[2]++; } else l.push([k, k, 1]); } return l; }
   /**
-   * op: { fen, base (0: todas) }. alPaso(hechas, total) se llama a menudo; vale() dice si la búsqueda sigue interesando. Devuelve [[base, [números de partida]]], o null si se dejó.
+   * op: { fen, base (0: todas), bases (si viene, solo en esas) }. alPaso(hechas, total) se llama a menudo; vale() dice si la búsqueda sigue interesando. Devuelve [[base, [números de partida]]], o null si se dejó.
    * Se lee por tandas de unos pocos megas: una base enorme nunca está entera en la memoria.
    */
   async function buscar(op, alPaso, vale) {
     const O = objetivo(op.fen); if (!O) return [];
-    const ks = op.base ? await pet((await almacen()).index('base').getAllKeys(op.base)) : null, total = ks ? ks.length : await pet((await almacen()).count());
+    let ks = op.base ? await pet((await almacen()).index('base').getAllKeys(op.base)) : null; const solo = op.bases ? new Set(op.bases) : null;
+    if (solo) { ks = []; for (const b of solo) { for (const k of await pet((await almacen()).index('base').getAllKeys(b))) ks.push(k); if (!vale()) return null; } ks.sort((x, y) => x - y); }
+    const total = ks ? ks.length : await pet((await almacen()).count());
     const halladas = new Map(); let hechas = 0, tanda = 200, corte = performance.now();
     for (const [de, a] of ks ? tramos(ks) : [[-Infinity, Infinity]]) {
       let desde = de;
@@ -253,7 +255,7 @@
         if (!lista.length) break;
         let letras = 0;
         for (const p of lista) {
-          if (op.base && p.base !== op.base) continue;
+          if ((op.base && p.base !== op.base) || (solo && !solo.has(p.base))) continue;
           letras += p.pgn.length; hechas++;
           if (enPartida(p.pgn, O)) { const h = halladas.get(p.base); if (h) h.push(p.id); else halladas.set(p.base, [p.id]); }
           // Sin trabajador (teléfonos muy antiguos) esto corre en la propia pantalla: se le deja respirar muy a menudo.
