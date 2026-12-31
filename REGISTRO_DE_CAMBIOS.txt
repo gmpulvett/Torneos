@@ -1070,3 +1070,18 @@ V104 (31/12/2026; Daniel: buscar una posición solo en los archivos de una carpe
 - «Buscar en mis bases» tiene una tercera opción, «Elegir una carpeta»: se recorren las carpetas y, dentro de una, «Buscar en esta carpeta» busca en sus bases y en las de todas sus subcarpetas. Resultados y Volver, como en «En todas».
 - bases.js: carpetaDondeBuscar (OJO: elegirCarpeta ya existe y es la de guardar y mover), hallarEn, y ruta posicion/PIEZAS.TURNO/cCARPETA. busca.js: op.bases. Ayuda y Novedades al día. Nada más cambia.
 - Comprobado en iPhone y Android simulados: pruebas/buscar/carpeta.js, las de siempre, recorrido de pantallas igual que en la V103 salvo Novedades, actualización de la 103 a la 104 y sin internet. SIN COMPROBAR: VoiceOver y TalkBack reales.
+
+V105 (31/12/2026; Daniel, con capturas: en el V Festival de Navidad Diagonal Alcorcón, terminado, el Cerrado B y el Abierto decían «Lichess está ocupado»; y al tocar a un jugador en la clasificación salían a veces una o dos partidas).
+- Causa de las dos cosas, reproducida en la V104 con un Lichess de pega: su iPhone sale por una red de privacidad y Lichess le cierra las fichas tras unas seis. (a) Un grupo que no es el que sale en la lista no estaba
+  en ningún otro sitio: sin ficha no había rondas. (b) En la ficha del jugador, con las fichas cerradas solo se usaban las rondas ya vistas, o una ronda a medio llegar, y a veces solo se conocía una ronda del torneo.
+  Además, en cualquier red: se perdían partidas si al jugador le faltaba el número FIDE en alguna ronda, o si una ronda fallaba una vez.
+- Torneo (vistas.js alterna, torneoComoSea): ficha; si no, la copia de la rama «datos» (carpeta t, nueva), la lista general y, si no está en ninguna, el PGN del torneo entero (torneoPorPgn), que dice de qué ronda es cada partida.
+  En ese último caso un abierto grande se abre a los seis segundos por las primeras rondas y las demás van llegando. Los nombres de los grupos se recuerdan de las listas (gruposVistos).
+- Jugador (partidasDe, resumenDeRonda): de cada ronda, su resumen entero o nada: guardado (caché rondas-1, dos días), ficha o PGN de la ronda. Dos a la vez, tres intentos, y salen según llegan, en su sitio.
+  Si aun así falta alguna, se dice y sale «Buscar las que faltan». Al salir de la pantalla se dejan las descargas (pedirPoco, vale).
+- app.js: el rechazo de una descarga de PGN espera 8 s y no 61 (Lichess limita cuántas a la vez, no cuántas por minuto; Limiters.scala, 31/12); pedirPoco se corta por 20 s sin datos, no por durar un minuto; el otro camino vale también con los fallos de Lichess (5xx).
+  Exportar el torneo completo va por pedirPoco: antes, uno de más de 600 partidas se cortaba.
+- tareas/clasificaciones.js: copia además las fichas (lista general, y hasta 25 una a una por vuelta), las clasificaciones de TODOS los grupos de los terminados y de las cinco páginas, y renueva la que se copió antes de acabar el torneo.
+- Pruebas: pruebas/torneo/grupos_terminados.js y tarea_copias.js, con lichess_falso.js (https de verdad, PGN a diez por segundo, dos descargas a la vez, tope de fichas). Recorrido de 102 pantallas igual que en la V104 salvo Novedades.
+- SIN COMPROBAR: con Lichess de verdad (el ordenador de Daniel no estaba conectado), VoiceOver y TalkBack reales.
+- Primeras partidas al tocar un torneo (pruebas/torneo/primeras.js, 120 ms de red): igual que en la V104, 0,15 a 0,3 s con las fichas abiertas y 0,8 a 1,3 s con ellas cerradas. Publicada con el sí de Daniel (31/12, 16:23); copia de la V104: rama copia-v104.

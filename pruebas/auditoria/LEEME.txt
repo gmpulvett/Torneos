@@ -25,3 +25,4 @@ Servidor en la raíz (python3 -m http.server 8123) y NODE_PATH=/opt/npm-tools/no
   abierta, lecturas largas en iPhone y en Android, y la partida abierta antes de que llegue en la lista de la ronda. PUERTO=8124 para pasarla contra otra copia servida en ese puerto.
 - node pruebas/torneo/mundial.js iphone|android [capturas] y node pruebas/torneo/tamanos.js [capturas]: la pantalla de un torneo con grupos y modalidades, ronda que se abre y barra de exportar (V97).
 - node pruebas/auditoria/ajustes_v101.js iphone|android [capturas]: Problema anterior, Cambiar ritmo, Notación y ajustes que no se pierden (V101).
+- node pruebas/torneo/grupos_terminados.js iphone|android [parte del nombre del caso] y node pruebas/torneo/tarea_copias.js: grupos y rondas de torneos terminados y en juego, partidas de un jugador y tarea de copias (V105).

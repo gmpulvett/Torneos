@@ -380,7 +380,7 @@
   }
 
   // ---------- Lichess ----------
-  class ErrorDeDatos extends Error { constructor(tipo) { super(tipo); this.tipo = tipo; } }
+  class ErrorDeDatos extends Error { constructor(tipo, clase) { super(tipo); this.tipo = tipo; this.clase = clase; } }
   /*
    * Lichess limita cada clase de petición por separado (V87, visto en su código, lila: Limiters.authOrAsnIp y limit.download): las fichas de torneo y de ronda y la búsqueda,
    * muy poco si el teléfono sale por una VPN o una red de privacidad (unas 6 cada 3 minutos entre todos los que usan esa red); las descargas de PGN de ronda, dos a la vez por red.
@@ -393,7 +393,8 @@
   const llegadas = new WeakMap();
   const horaDe = (dato) => (dato && typeof dato === 'object' && (llegadas.get(dato) || dato.hora)) || 0;
   /** Cuánto falta para poder volver a pedir, en milisegundos (con un poco de margen). */
-  const faltaEspera = () => Math.max(0, ...Object.values(esperas).map((h) => h - Date.now())) + 1000;
+  // Si se sabe qué es lo que ha fallado (una descarga), basta con esperar a eso (V105).
+  const faltaEspera = (e) => Math.max(0, ...(e && e.clase && esperas[e.clase] ? [esperas[e.clase]] : Object.values(esperas)).map((h) => h - Date.now())) + 1000;
   /** Si Lichess ha pedido esperar hace menos de diez minutos, se pregunta con más calma. */
   const conCalma = () => Date.now() - ultimo429 < 600000;
   /** Si Lichess tiene cerradas ahora mismo las fichas de torneo y de ronda. */
@@ -409,21 +410,29 @@
   }
   /** Lanza el error que toque si Lichess no ha dado lo pedido; con un 429, apunta la espera de esa clase de petición. */
   function rechazada(r, ruta) {
-    if (r.status === 429) { esperas[clase(ruta)] = Date.now() + 61000; if (clase(ruta) === 'partida') ultimo429 = Date.now(); apuntar('Lichess pide esperar (429): ' + ruta.replace(/\?.*/, '')); throw new ErrorDeDatos('espera'); }
+    if (r.status === 429) {
+      const c = clase(ruta);
+      // Las descargas de PGN no tienen un cupo por tiempo, solo dos a la vez por red (V105): en cuanto acaba otra se puede volver a pedir. Las fichas sí, y su espera es de un minuto.
+      esperas[c] = c === 'ronda' ? Date.now() + 8000 : Date.now() + 61000; if (c === 'partida') ultimo429 = Date.now(); apuntar('Lichess pide esperar (429): ' + ruta.replace(/\?.*/, '')); throw new ErrorDeDatos('espera', c);
+    }
     if (r.status === 404) throw new ErrorDeDatos('noExiste');
     if (!r.ok) throw new ErrorDeDatos('servidor');
   }
-  /** Una descarga larga de PGN que se va entregando según llega: alLlegar(texto hasta ahora). Devuelve el texto entero. */
-  function pedirPoco(ruta, alLlegar) {
+  /**
+   * Una descarga larga de PGN que se va entregando según llega: alLlegar(texto hasta ahora). Devuelve el texto entero.
+   * Se corta si pasan 20 segundos sin llegar nada, no por lo que dure (V105): un torneo abierto entero tarda más de un minuto. vale(): si deja de cumplirse (se ha salido de la pantalla), se deja.
+   */
+  function pedirPoco(ruta, alLlegar, vale) {
     return conTurno(false, async () => {
-      if (Date.now() < (esperas[clase(ruta)] || 0)) throw new ErrorDeDatos('espera');
-      const corte = new AbortController(), tope = setTimeout(() => corte.abort(), 60000);
+      if (vale && !vale()) throw new ErrorDeDatos('dejado');
+      if (Date.now() < (esperas[clase(ruta)] || 0)) throw new ErrorDeDatos('espera', clase(ruta));
+      const corte = new AbortController(); let tope = 0; const vigila = () => { clearTimeout(tope); tope = setTimeout(() => corte.abort(), 20000); }; vigila();
       try {
         let r; try { r = await fetch('https://lichess.org' + ruta, { signal: corte.signal, headers: { Accept: 'application/x-chess-pgn' } }); } catch (e) { throw new ErrorDeDatos('red'); }
         rechazada(r, ruta);
         if (!r.body || !r.body.getReader || !window.TextDecoder) { try { return await r.text(); } catch (e) { throw new ErrorDeDatos('red'); } }
         const lector = r.body.getReader(), dec = new TextDecoder(); let t = '';
-        try { for (;;) { const { value, done } = await lector.read(); if (done) break; t += dec.decode(value, { stream: true }); try { alLlegar(t); } catch (e) { /* quien mira no corta la descarga */ } } } catch (e) { throw new ErrorDeDatos('red'); }
+        try { for (;;) { const { value, done } = await lector.read(); if (done) break; vigila(); if (vale && !vale()) { corte.abort(); throw new ErrorDeDatos('dejado'); } t += dec.decode(value, { stream: true }); try { alLlegar(t); } catch (e) { /* quien mira no corta la descarga */ } } } catch (e) { throw e instanceof ErrorDeDatos ? e : new ErrorDeDatos('red'); }
         return t + dec.decode();
       } finally { clearTimeout(tope); }
     });
@@ -431,7 +440,7 @@
   /** op.fondo: una descarga que puede esperar; si hay otra en marcha, no se hace. */
   function pedir(ruta, tipo, op) { return clase(ruta) === 'ronda' ? conTurno(!!(op && op.fondo), () => pedirYa(ruta, tipo)) : pedirYa(ruta, tipo); }
   async function pedirYa(ruta, tipo) {
-    if (Date.now() < (esperas[clase(ruta)] || 0)) throw new ErrorDeDatos('espera');
+    if (Date.now() < (esperas[clase(ruta)] || 0)) throw new ErrorDeDatos('espera', clase(ruta));
     // Con mala cobertura una petición puede quedarse colgada un minuto: se corta antes, para que la aplicación lo diga o lo vuelva a intentar. Los torneos enteros pesan más.
     const corte = new AbortController(), tope = setTimeout(() => corte.abort(), /\/broadcast\/[^-].*\.pgn$/.test(ruta) ? 60000 : 12000);
     let r;
@@ -481,8 +490,10 @@
     if (r && Date.now() - r.hora < ms) return r.promesa;
     const pedida = pedir(ruta, tipo); if (tipo === 'json') pedida.then((d) => conservar(ruta, d), () => {});
     const promesa = pedida.catch(async (e) => {
-      if (e && e.tipo === 'espera' && App.alterna) { const a = await App.alterna(ruta).catch(() => null); if (a) return a; }
-      const g = tipo === 'json' && e && ['red', 'espera', 'servidor'].includes(e.tipo) ? await conservado(ruta) : null; if (!g) throw e;
+      // El otro camino vale también si Lichess contesta con un fallo suyo (V105). Si es el otro camino el que pide esperar, se vuelve a intentar cuando diga él, no al minuto de las fichas.
+      let otro = null;
+      if (e && (e.tipo === 'espera' || e.tipo === 'servidor') && App.alterna) { const a = await App.alterna(ruta).catch((x) => { otro = x; return null; }); if (a) return a; }
+      const g = tipo === 'json' && e && ['red', 'espera', 'servidor'].includes(e.tipo) ? await conservado(ruta) : null; if (!g) throw otro && otro.tipo === 'espera' && otro.clase === 'ronda' ? otro : e;
       // Lo de antes no cuenta como recién pedido: la próxima vez se vuelve a intentar.
       if (recientes.get(ruta) && recientes.get(ruta).promesa === promesa) recientes.delete(ruta);
       return g;
@@ -689,7 +700,7 @@
       estrenar(); vista.replaceChildren(el('p', { class: 'error', role: 'alert', text: mensajeDeError(e) }),
         el('button', { type: 'button', text: 'Reintentar', onclick: navegar }));
       // Si fue por falta de conexión, en cuanto vuelve se carga solo.
-      if (e && e.tipo === 'espera') setTimeout(() => { if (sigue() && !conVentana()) navegar(); }, faltaEspera());
+      if (e && e.tipo === 'espera') setTimeout(() => { if (sigue() && !conVentana()) navegar(); }, faltaEspera(e));
       // Y al volver a la aplicación desde otra, se intenta otra vez sin tener que pulsar nada (V87).
       const alVolver = () => { if (!sigue()) { document.removeEventListener('visibilitychange', alVolver); return; } if (!document.hidden && !conVentana()) { document.removeEventListener('visibilitychange', alVolver); navegar(); } };
       document.addEventListener('visibilitychange', alVolver);

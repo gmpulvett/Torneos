@@ -22,7 +22,7 @@ jobs:
       - name: Traer lo que ya había
         run: |
           git fetch --depth 1 origin datos && git worktree add --detach datos FETCH_HEAD || mkdir -p datos
-      - name: Copiar las clasificaciones, cada cinco minutos mientras haya partidas en vivo
+      - name: Copiar las clasificaciones y las fichas de los torneos, cada cinco minutos mientras haya partidas en vivo
         env:
           SENAL_VIVO: ${{ runner.temp }}/vivo
         run: |
@@ -31,7 +31,7 @@ jobs:
           while true; do
             vuelta=$(date +%s); rm -f "$SENAL_VIVO"
             node tareas/clasificaciones.js datos || echo 'Esta vuelta ha fallado; se sigue.'
-            rm -rf salida && mkdir salida && cp -r datos/c salida/
+            rm -rf salida && mkdir salida && cp -r datos/c salida/ && if [ -d datos/t ]; then cp -r datos/t salida/; fi
             ( cd salida && git init -q -b datos && git add -A && git commit -q -m 'Clasificaciones de Lichess' \
               && git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" datos ) || echo 'No se pudo guardar esta vuelta.'
             [ -f "$SENAL_VIVO" ] || { echo 'Sin partidas en vivo: termina.'; break; }

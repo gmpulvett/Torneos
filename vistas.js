@@ -84,9 +84,20 @@
   let top = null, topHora = 0, pestana = 'juego';
   // Lo último que se abrió, para caer encima de ello al volver atrás, y los nombres ya vistos, para decirlos sin esperar a la red.
   let ultimoTorneo = null, ultimaPartida = null, ultimoConjunto = ''; const nombresDeTorneo = new Map();
+  const tarjetasDe = (t) => (t ? (t.active || []).concat((t.past && t.past.currentPageResults) || []) : []);
+  // Los grupos de cada torneo y a qué torneo pertenece cada ronda, según se van viendo (V105): si Lichess no da la ficha de otro grupo, con esto se sabe cómo se llama y cuáles son sus hermanos.
+  const gruposVistos = new Map(), rondasSabidas = new Map();
+  function recordarGrupo(g) {
+    if (!g || !Array.isArray(g.tours) || g.tours.length < 2) return;
+    for (const t of g.tours) { const v = gruposVistos.get(t.id); if (v && v.tours.length > g.tours.length) continue; gruposVistos.delete(t.id); gruposVistos.set(t.id, g); if (gruposVistos.size > 800) gruposVistos.delete(gruposVistos.keys().next().value); }
+  }
+  function recordarTorneo(d) {
+    if (!d || !d.tour) return; recordarGrupo(d.group);
+    for (const r of d.rounds || []) { rondasSabidas.delete(r.id); rondasSabidas.set(r.id, { tour: d.tour, round: r }); if (rondasSabidas.size > 2000) rondasSabidas.delete(rondasSabidas.keys().next().value); }
+  }
   async function cargarTop() {
     if (top && Date.now() - topHora < 30000) return top;
-    top = await A.pedirReciente('/api/broadcast/top', 'json', 30000); topHora = A.deAntes(top) ? 0 : Date.now(); return top;
+    top = await A.pedirReciente('/api/broadcast/top', 'json', 30000); topHora = A.deAntes(top) ? 0 : Date.now(); for (const t of tarjetasDe(top)) recordarGrupo(t.group); return top;
   }
   function estadoDeRonda(r) {
     if (!r) return ['', ''];
@@ -150,7 +161,7 @@
   }
   function tarjetaTorneo(t) {
     // Cada torneo que sale en una lista se recuerda: si Lichess no da su ficha, con esto se puede abrir (V87).
-    torneosVistos.delete(t.tour.id); torneosVistos.set(t.tour.id, t); if (torneosVistos.size > 400) torneosVistos.delete(torneosVistos.keys().next().value);
+    recordarGrupo(t.group); torneosVistos.delete(t.tour.id); torneosVistos.set(t.tour.id, t); if (torneosVistos.size > 400) torneosVistos.delete(torneosVistos.keys().next().value);
     const [insignia, frase] = estadoDeRonda(t.round), nombre = nombreTorneo(t.tour.name);
     const info = t.tour.info || {}, detalle = [info.location, info.tc].filter(Boolean).join(' · ');
     return el('li', null, el('button', {
@@ -386,7 +397,7 @@
       preparar: async () => {
         let texto;
         if (que === 'ronda') texto = await A.pedir('/api/broadcast/round/' + rid + '.pgn', 'pgn');
-        else if (que === 'todo') texto = await A.pedir('/api/broadcast/' + tour.id + '.pgn', 'pgn');
+        else if (que === 'todo') texto = await A.pedirPoco('/api/broadcast/' + tour.id + '.pgn', () => {});
         else {
           const partes = [];
           for (const r of rondas.slice(0, i + 1)) { partes.push((await A.pedir('/api/broadcast/round/' + r.id + '.pgn', 'pgn')).trim()); await new Promise((ok) => setTimeout(ok, 500)); }
@@ -405,7 +416,7 @@
     const rutaRonda = (id) => '/api/broadcast/-/-/' + id, pista = args[1] || pistaDeRonda(args[0]);
     const pTorneo = A.pedirReciente('/api/broadcast/' + args[0], 'json', args[1] ? 60000 : 20000), pRonda = pista ? A.pedirReciente(rutaRonda(pista), 'json', 8000) : null;
     if (pRonda) pRonda.catch(() => {});
-    const d = await pTorneo; if (!sigue()) return;
+    const d = await pTorneo; if (!sigue()) return; recordarTorneo(d);
     let rondas = d.rounds || [], rid = args[1] || null, rd = null, vacia = null;
     A.titulo(nombreTorneo(d.tour.name)); nombresDeTorneo.set(d.tour.id, nombreTorneo(d.tour.name));
     const traer1 = (id) => (id === pista && pRonda ? pRonda : A.pedirReciente(rutaRonda(id), 'json', 8000));
@@ -413,7 +424,7 @@
       // Al entrar (V97): la ronda en juego; entre rondas, la última con partidas. La siguiente, solo cuando empieza, aunque Lichess ya la dé como la actual una hora antes.
       let cs = rondasConJuego(rondas);
       // Por el otro camino puede saberse solo de la ronda que viene: se espera a tenerlas todas.
-      if (!cs.length && d.incompleta) { const x = await A.torneoPronto(args[0]).catch(() => null); if (!sigue()) return; if (x && x.rounds.length) { rondas = x.rounds; cs = rondasConJuego(rondas); } }
+      if (!cs.length && d.incompleta) { const x = await A.torneoComoSea(args[0]).catch(() => null); if (!sigue()) return; if (x && x.rounds.length) { rondas = x.rounds; cs = rondasConJuego(rondas); } }
       let primera = null;
       for (const c of cs.slice(0, 3)) {
         const r = await traer1(c.id); if (!sigue()) return;
@@ -509,6 +520,7 @@
     const mirados = new Set();
     /** Lo último que se sabe del torneo: sus rondas y sus grupos. */
     function ponerEntero(x) {
+      recordarTorneo(x);
       if (x.rounds && x.rounds.length >= rondas.length) rondas = x.rounds;
       const ts = x.group && x.group.tours; if (ts && ts.length > 1 && (!grupos || ts.length >= grupos.length)) { grupos = ts; for (const t of ts) if (t.empezado) empezados.add(t.id); }
       apuntarEmpezado(d.tour.id, rondas); pintarRondas(); pintarGrupos();
@@ -516,7 +528,7 @@
     // La última de la fila: queda justo encima de la primera partida, a un deslizamiento de donde se coloca el lector al entrar.
     const bClasif = el('button', { type: 'button', class: 'ambar', text: 'Clasificación', onclick: () => { ultimaPosicion = null; A.ir('clasificacion/' + d.tour.id); } });
     ponerEntero(d);
-    if (d.incompleta) A.torneoEntero(d.tour.id, (x) => { if (sigue()) ponerEntero(x); }).catch(() => {});
+    if (d.incompleta) A.torneoComoSea(d.tour.id, (x) => { if (sigue()) A.libre().then(() => { if (sigue()) ponerEntero(x); }); }).catch(() => {});
     const conjunto = grupos && d.group && d.group.name ? nombreTorneo(d.group.name) : '', cabeza = el('h2', { text: conjunto || nombreTorneo(d.tour.name) });
     if (!rid) { A.poner(cabeza, cajaGrupos, el('p', { class: 'nota', text: 'Este torneo todavía no tiene rondas.' })); return; }
     // Orden (Daniel, 26/12/2026): grupos, ronda con sus botones, partidas y, al final, los datos del torneo. Exportar, en una barra propia abajo: las partidas nunca quedan debajo del botón.
@@ -626,23 +638,102 @@
   }
   const mayus1 = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
   const partidasDichas = (n) => n + (n === 1 ? ' partida' : ' partidas');
-  /** Las rondas empezadas del torneo, con sus partidas: las da Lichess en el momento. */
-  async function partidasDe(tid, j, sigue) {
-    let d = await A.pedirReciente('/api/broadcast/' + tid, 'json', 60000); const salen = [];
-    if (d.incompleta) d = (await A.torneoEntero(tid).catch(() => null)) || d;
-    const es = (p) => p && (j.fideId ? String(p.fideId) === String(j.fideId) : p.name === j.name);
-    // De la primera ronda (arriba) a la última jugada (abajo), aunque Lichess las dé en otro orden (Daniel, 19/12/2026).
-    const numRonda = (r) => { const m = /(\d+)/.exec(r.name || ''); return m ? +m[1] : Infinity; };
-    const rondas = (d.rounds || []).map((r, k) => ({ r, k })).filter(({ r }) => r.ongoing || r.finished)
-      .sort((a, b) => (a.r.startsAt && b.r.startsAt && a.r.startsAt !== b.r.startsAt ? a.r.startsAt - b.r.startsAt : numRonda(a.r) !== numRonda(b.r) ? numRonda(a.r) - numRonda(b.r) : a.k - b.k)).map(({ r }) => r);
-    for (const r of rondas) {
-      if (!sigue()) return salen;
-      // Con las fichas cerradas, bajar el PGN de cada ronda tardaría demasiado: de las rondas ya jugadas se usa solo lo que se tenga; la que está en juego sí se pide.
-      const ruta = '/api/broadcast/-/-/' + r.id, rd = A.fichasCerradas() && !r.ongoing ? await A.conservado(ruta) : await A.pedirReciente(ruta, 'json', r.finished ? 600000 : 15000).catch(() => null);
-      if (!rd) { salen.faltan = (salen.faltan || 0) + 1; continue; }
-      for (const g of rd.games || []) { const i = (g.players || []).findIndex(es); if (i >= 0) salen.push({ r, g, i, rival: g.players[1 - i] || { name: 'rival sin anunciar' } }); }
+  // ---------- Partidas de un jugador (V105) ----------
+  // De cada ronda basta saber quién jugó con quién y cómo quedó. Las terminadas se guardan en el teléfono: no se vuelven a pedir en dos días.
+  const RONDAS = 'rondas-1', resumenes = new Map(), claveResumen = (rid) => 'ronda/' + rid;
+  const terminada = (x) => x.length > 0 && x.every((g) => RESULTADO[g.status]);
+  async function resumenGuardado(rid) {
+    let x = resumenes.get(rid); if (x) return x;
+    if (window.caches) { try { const r = await (await caches.open(RONDAS)).match(claveResumen(rid)); x = r && await r.json(); } catch (e) { x = null; } }
+    if (!x || !Array.isArray(x.games) || Date.now() - x.hora > 2 * 864e5) return null;
+    resumenes.set(rid, x); return x;
+  }
+  /** Se queda con lo justo de cada partida. acabada: la ronda ha terminado; solo entonces se guarda, y solo si todas tienen resultado. */
+  function guardarResumen(rid, games, acabada) {
+    const j = (p) => (p ? { name: p.name, title: p.title, rating: p.rating, fideId: p.fideId } : { name: '' });
+    const x = { hora: Date.now(), games: games.map((g) => ({ id: g.id, status: g.status, fen: g.status === '*' ? g.fen : undefined, lastMove: g.status === '*' ? g.lastMove : undefined, sinLeer: g.sinLeer, players: [j(g.players && g.players[0]), j(g.players && g.players[1])] })) };
+    if (!acabada || !terminada(x.games)) return x;
+    resumenes.set(rid, x); if (resumenes.size > 300) resumenes.delete(resumenes.keys().next().value);
+    if (window.caches) (async () => { try { const c = await caches.open(RONDAS); await c.put(claveResumen(rid), new Response(JSON.stringify(x))); const ks = await c.keys(); for (const k of ks.slice(0, Math.max(0, ks.length - 300))) await c.delete(k); } catch (e) { /* sin sitio: queda en memoria */ } })();
+    return x;
+  }
+  /** Las partidas de una ronda por lo que dicen sus cabeceras, sin leer las jugadas: es inmediato aunque sean cientos. */
+  function juegosDeCabeceras(partes) {
+    const dato = (x) => (x && !/^[?-]*$/.test(x) ? x : undefined), games = [];
+    for (const { pgn, tags: t } of partes) {
+      const id = idDePartida(t); if (!id || games.some((g) => g.id === id)) continue;
+      const j = (c) => ({ name: t[c] || '', title: dato(t[c + 'Title']), rating: +t[c + 'Elo'] || undefined, fideId: +t[c + 'FideId'] || undefined });
+      games.push({ id, status: (t.Result || '*').replace('1/2-1/2', '½-½'), sinLeer: /(^|\n)\s*1\.\s*[a-hKQRBNO]/.test(pgn), players: [j('White'), j('Black')] });
     }
-    return salen;
+    return games;
+  }
+  /**
+   * El resumen de una ronda, entero o nada: lo guardado; la ficha de Lichess; y, si Lichess tiene cerradas las fichas o falla, el PGN de la ronda, que va por otra puerta.
+   * Antes, con las fichas cerradas, se daba por buena una ronda a medio llegar o ni se pedía: por eso salían una o dos partidas de nueve.
+   */
+  async function resumenDeRonda(r, vale) {
+    const acabada = !!r.finished && !r.ongoing, ruta = '/api/broadcast/-/-/' + r.id;
+    if (acabada) { const x = await resumenGuardado(r.id); if (x) return x; }
+    if (A.tieneReciente(ruta, acabada ? 600000 : 15000)) {
+      let rd = await A.pedirReciente(ruta, 'json', acabada ? 600000 : 15000).catch(() => null); if (rd && rd.parcial) rd = rd.entera ? await rd.entera.catch(() => null) : null;
+      if (rd && rd.games && !rd.parcial && !A.deAntes(rd)) return guardarResumen(r.id, rd.games, acabada);
+    }
+    let fallo = null;
+    if (!A.fichasCerradas()) { try { const rd = await A.pedir(ruta, 'json'); A.anotarReciente(ruta, rd); return guardarResumen(r.id, rd.games || [], acabada); } catch (e) { fallo = e; if (e && e.tipo === 'noExiste') return { games: [] }; } }
+    if (!vale()) throw new A.ErrorDeDatos('dejado');
+    if (!fallo || fallo.tipo !== 'red') {
+      let partes = acabada ? partesAcabadas(r.id) : null;
+      if (!partes) { partes = partesDe(await A.pedirPoco('/api/broadcast/round/' + r.id + '.pgn', () => {}, vale)); if (partes.length) apuntarPartes(r.id, partes); }
+      return guardarResumen(r.id, juegosDeCabeceras(partes), acabada);
+    }
+    // Sin internet: lo último que se vio de esa ronda, si ya estaba terminada.
+    const v = await A.conservado(ruta); if (v && acabada && terminada(v.games || [])) return guardarResumen(r.id, v.games, false);
+    throw fallo;
+  }
+  const llano = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  /**
+   * Todas las partidas de un jugador en un torneo, de la primera ronda a la última (Daniel, 19/12/2026). alLlegar(lista) se llama según aparecen.
+   * La lista lleva .faltan: de cuántas rondas no se ha podido saber nada después de intentarlo tres veces.
+   */
+  async function partidasDe(tid, j, sigue, alLlegar) {
+    let d = await A.pedirReciente('/api/broadcast/' + tid, 'json', 60000);
+    if (d.incompleta) d = (await A.torneoComoSea(tid).catch(() => null)) || d;
+    if (!sigue()) return []; recordarTorneo(d);
+    // El número FIDE manda si está en los dos sitios. En algunas rondas falta: entonces vale el nombre, sin mirar tildes, comas ni mayúsculas.
+    const suNombre = llano(j.name), es = (p) => !!p && (j.fideId && p.fideId ? String(p.fideId) === String(j.fideId) : !!suNombre && llano(p.name) === suNombre);
+    const numRonda = (r) => { const m = /(\d+)/.exec(r.name || ''); return m ? +m[1] : Infinity; };
+    const ordenar = (rs) => (rs || []).map((r, k) => ({ r, k })).filter(({ r }) => r.ongoing || r.finished)
+      .sort((a, b) => (a.r.startsAt && b.r.startsAt && a.r.startsAt !== b.r.startsAt ? a.r.startsAt - b.r.startsAt : numRonda(a.r) !== numRonda(b.r) ? numRonda(a.r) - numRonda(b.r) : a.k - b.k)).map(({ r }) => r);
+    let rondas = ordenar(d.rounds); const suyas = new Map();
+    const lista = () => { const l = []; for (const r of rondas) for (const x of suyas.get(r.id) || []) l.push(x); return l; };
+    const contar = () => { if (alLlegar && sigue()) alLlegar(lista()); };
+    async function mirar(rs) {
+      const cola = rs.slice(); let fallo = null;
+      const uno = async () => {
+        while (cola.length && sigue()) {
+          const r = cola.shift();
+          try {
+            const x = await resumenDeRonda(r, sigue), l = [];
+            for (const g of x.games) { const i = g.players.findIndex(es); if (i >= 0) l.push({ r, g, i, rival: g.players[1 - i] && g.players[1 - i].name ? g.players[1 - i] : { name: 'rival sin anunciar' } }); }
+            suyas.set(r.id, l); if (l.length) contar();
+          } catch (e) { if (e && e.tipo === 'dejado') return; fallo = e; }
+        }
+      };
+      await Promise.all([uno(), uno()]); return fallo;
+    }
+    async function todas() {
+      for (const pausa of [0, 2500, 9000]) {
+        const faltan = rondas.filter((r) => !suyas.has(r.id)); if (!faltan.length || !sigue()) return;
+        if (pausa) { if (navigator.onLine === false) return; await new Promise((ok) => setTimeout(ok, pausa)); if (!sigue()) return; }
+        await mirar(faltan);
+      }
+    }
+    await todas();
+    // Lichess dice cuántas ha jugado. Si salen menos y las rondas no venían de su ficha, puede faltar alguna ronda: se saca la lista de sus propias partidas.
+    if (sigue() && lista().length < (j.played || 0) && rondas.every((r) => suyas.has(r.id)) && (d.incompleta || d.deCopia || A.deAntes(d))) {
+      const x = await torneoPorPgn(tid).catch(() => null); if (x && sigue() && x.rounds.length > rondas.length) { rondas = ordenar(x.rounds); await todas(); }
+    }
+    const salen = lista(); salen.faltan = rondas.filter((r) => !suyas.has(r.id)).length; return salen;
   }
   function estadoPara(g, i) { if (g.status === '*') return estadoDePartida(g); const r = RESULTADO[g.status]; return !r ? 'sin empezar' : r === 'tablas' ? r : (g.status === '1-0') === (i === 0) ? 'ganada' : 'perdida'; }
 
@@ -677,16 +768,23 @@
         conPuntos ? (j.tiebreaks || []).map((d) => fila(desempate(d), num(d.points))) : null),
       el('h2', { text: 'Sus partidas' }), nota, lista);
       A.foco = resumen;
-      // Las partidas se añaden después, sin avisar ni mover el sitio del lector.
-      partidasDe(tid, j, sigue).then(async (ps) => {
-        await A.libre(); if (!sigue()) return;
-        nota.textContent = (ps.length ? partidasDichas(ps.length) + '.' : ps.faltan ? '' : 'Todavía no ha jugado ninguna partida.') + (ps.faltan ? ' No se han podido traer las partidas de ' + (ps.faltan === 1 ? 'una ronda' : ps.faltan + ' rondas') + '.' : '');
-        lista.replaceChildren(...ps.map(({ r, g, i, rival }) => {
-          const ronda = A.nombreRonda(r.name), est = estadoPara(g, i), color = i === 0 ? 'con blancas' : 'con negras';
-          return el('li', null, el('button', { type: 'button', class: 'tarjeta' + (g.status === '*' ? ' viva' : ''), 'aria-label': ronda + ', ' + color + ' contra ' + A.nombreDicho(rival.name) + (rival.rating ? ', ' + rival.rating : '') + '. ' + mayus1(est) + '.', onclick: () => { despertarSonido(); A.ir('partida/' + r.id + '/' + g.id); } },
-            el('strong', { text: nombreCorto(rival) }), el('span', { class: 'sub', text: ronda + ' · ' + color + ' · ' + est })));
-        }));
-      }, (e) => { if (sigue()) nota.textContent = A.mensajeDeError(e); });
+      // Las partidas se añaden según llegan, cada una en su sitio, sin avisar ni mover el sitio del lector.
+      const bOtra = el('button', { type: 'button', text: 'Buscar las que faltan', hidden: true, onclick: () => { nota.textContent = 'Buscando sus partidas…'; resumen.focus({ preventScroll: true }); bOtra.hidden = true; buscar(); } });
+      lista.after(bOtra);
+      const pintarSuyas = (ps) => ps.forEach(({ r, g, i, rival }, k) => {
+        const clave = r.id + '/' + g.id; if ([...lista.children].some((x) => x.dataset.k === clave)) return;
+        const ronda = A.nombreRonda(r.name), est = estadoPara(g, i), color = i === 0 ? 'con blancas' : 'con negras';
+        lista.insertBefore(el('li', { 'data-k': clave }, el('button', { type: 'button', class: 'tarjeta' + (g.status === '*' ? ' viva' : ''), 'aria-label': ronda + ', ' + color + ' contra ' + A.nombreDicho(rival.name) + (rival.rating ? ', ' + rival.rating : '') + '. ' + mayus1(est) + '.', onclick: () => { despertarSonido(); A.ir('partida/' + r.id + '/' + g.id); } },
+          el('strong', { text: nombreCorto(rival) }), el('span', { class: 'sub', text: ronda + ' · ' + color + ' · ' + est }))), lista.children[k] || null);
+      });
+      function buscar() {
+        partidasDe(tid, j, sigue, pintarSuyas).then(async (ps) => {
+          await A.libre(); if (!sigue()) return;
+          pintarSuyas(ps); bOtra.hidden = !ps.faltan;
+          nota.textContent = ((ps.length ? partidasDichas(ps.length) + '.' : ps.faltan ? '' : 'Todavía no ha jugado ninguna partida.') + (ps.faltan ? ' No se han podido traer las partidas de ' + (ps.faltan === 1 ? 'una ronda' : ps.faltan + ' rondas') + '.' : '')).trim();
+        }, (e) => { if (sigue()) { nota.textContent = A.mensajeDeError(e); bOtra.hidden = false; } });
+      }
+      buscar();
       return;
     }
 
@@ -756,6 +854,7 @@
     } catch (e) { return null; }
   }
   // ---------- La ficha de la ronda y del torneo, por otro camino (V87) ----------
+  const idDePartida = (t) => [t.GameURL, t.ChapterURL, t.Site].map((u) => (/\/(\w{8})$/.exec(u || '') || [])[1]).find(Boolean);
   // Cuando Lichess no da la ficha de la ronda (espera), se arma con el PGN de la ronda, que va por otra puerta: mismas partidas, jugadores, resultados, posiciones y relojes.
   const posiciones = new Map(), vistas = new Map();
   /**
@@ -789,7 +888,7 @@
     const antes = await A.conservado('/api/broadcast/-/-/' + rid); if (antes && antes.tour && antes.round) return { tour: antes.tour, round: antes.round, games: antes.games || [] };
     const t = await cargarTop().catch(() => null), l = t ? (t.active || []).concat((t.past && t.past.currentPageResults) || []) : [];
     for (const x of l) for (const r of [x.round, x.roundToLink]) if (r && r.id === rid) return { tour: x.tour, round: r, games: [] };
-    return null;
+    const s = rondasSabidas.get(rid); return s ? { tour: s.tour, round: s.round, games: [] } : null;
   }
   // La última ronda armada así, por ronda: volver a la lista o abrir una partida no espera a otra descarga (el PGN de una ronda tarda); se enseña esa y se pone al día en seguida.
   const ultimasPorPgn = new Map();
@@ -798,7 +897,7 @@
     const s = await sabidoDeRonda(rid), dato = (x) => (x && !/^[?-]*$/.test(x) ? x : undefined), games = [];
     let t0 = performance.now();
     for (const { pgn, tags: t } of partes) {
-      const id = [t.GameURL, t.ChapterURL, t.Site].map((u) => (/\/(\w{8})$/.exec(u || '') || [])[1]).find(Boolean); if (!id || games.some((g) => g.id === id)) continue;
+      const id = idDePartida(t); if (!id || games.some((g) => g.id === id)) continue;
       const p = await posicionDe(id, pgn), vieja = s && s.games.find((g) => g.id === id);
       const jug = (c, i) => Object.assign({}, vieja && vieja.players && vieja.players[i] && vieja.players[i].name === t[c] ? vieja.players[i] : {}, { name: t[c] || '?', title: dato(t[c + 'Title']), rating: +t[c + 'Elo'] || undefined, fideId: +t[c + 'FideId'] || undefined, clock: undefined },
         dato(t[c + 'Team']) ? { team: t[c + 'Team'] } : {}, p.clk && p.clk[c === 'White' ? 'w' : 'b'] != null ? { clock: Math.round(p.clk[c === 'White' ? 'w' : 'b'] * 100) } : {});
@@ -814,6 +913,65 @@
       games, porPgn: true, hora: Date.now(), parcial: !!parcial };
   }
   const partesDe = (texto) => N.partirPGN(texto).map((x) => ({ pgn: x, tags: N.leerEtiquetas(x) }));
+  function apuntarPartes(rid, partes) { rondasTraidas.delete(rid); rondasTraidas.set(rid, { hora: Date.now(), partes }); if (rondasTraidas.size > 6) rondasTraidas.delete(rondasTraidas.keys().next().value); }
+  // Las rondas sacadas del PGN de un torneo entero (V105): están completas y no hace falta volver a bajarlas.
+  const partesDelTorneo = new Map();
+  /** Las partidas de una ronda ya terminada, si se han bajado hace poco y todas tienen resultado. */
+  function partesAcabadas(rid) {
+    const t = rondasTraidas.get(rid), l = partesDelTorneo.get(rid) || (t && t.partes && Date.now() - t.hora < 600000 ? t.partes : null);
+    return l && l.length && l.every((x) => RESULTADO[x.tags.Result]) ? l : null;
+  }
+  /** La copia de la ficha del torneo (sus rondas y sus grupos) que guarda la tarea automática del repositorio, con lo que diga la lista de torneos puesto al día. null si no la hay (V105). */
+  async function copiaDe(id) {
+    const c = await traer(COPIAS.replace(/c\/$/, 't/') + id + '.json', 5000).catch(() => null), x = c && c.dato; if (!x || !x.tour || !(x.rounds || []).length) return null;
+    const v = tarjetasDe(await cargarTop().catch(() => null)).find((y) => y.tour.id === id), nuevas = v ? [v.round, v.roundToLink].filter((r, i, s) => r && s.findIndex((k) => k && k.id === r.id) === i) : [];
+    const d = Object.assign({}, x, { rounds: rondasAlDia(x.rounds, nuevas), group: x.group && x.group.tours && x.group.tours.length > 1 ? x.group : gruposVistos.get(id), hora: c.hora, deCopia: true }); recordarTorneo(d); return d;
+  }
+  const porPgn = new Map();
+  /**
+   * El torneo sacado de sus propias partidas (V105): el PGN del torneo entero dice de qué ronda es cada una. Es el último recurso, cuando Lichess no da la ficha y el torneo no está
+   * ni en la copia ni en la lista general: siempre está, pero en un abierto grande tarda (diez partidas por segundo). pronto: si tarda más de seis segundos, se da con las rondas que haya («incompleta»).
+   */
+  function torneoPorPgn(id, pronto) {
+    let e = porPgn.get(id);
+    if (!e) {
+      const rs = new Map(); let hechas = 0, nombre = '', armado = 0;
+      e = { alTener: [], hecho: null };
+      const armar = (texto, todo) => {
+        const l = N.partirPGN(texto); if (!todo) l.pop();
+        for (; hechas < l.length; hechas++) {
+          const t = N.leerEtiquetas(l[hechas]), m = /\/broadcast\/[^/]+\/([^/]+)\/(\w{8})(?:\/\w{8})?$/.exec(t.BroadcastURL || t.GameURL || ''); if (!m) continue; nombre = t.BroadcastName || nombre;
+          if (!rs.has(m[2])) rs.set(m[2], { slug: m[1], partes: [] }); rs.get(m[2]).partes.push({ pgn: l[hechas], tags: t });
+        }
+        const ids = [...rs.keys()], ficha = (rid, i) => {
+          const { slug, partes } = rs.get(rid), t = partes[0].tags, f = /^(\d{4})\.(\d\d)\.(\d\d)$/.exec(t.UTCDate || t.Date || ''), quedan = partes.some((x) => !RESULTADO[x.tags.Result]), n = String(t.Round || '').split('.')[0];
+          // Una partida sin resultado en una ronda que no es la última es una que nadie cerró, no una en juego.
+          const viva = todo && quedan && i === ids.length - 1 && !(f && Date.now() - Date.UTC(+f[1], f[2] - 1, +f[3]) > 2 * 864e5), nom = slug && slug !== '-' ? slug.replace(/-/g, ' ') : /^\d+$/.test(n) ? 'Ronda ' + n : 'Ronda ' + (i + 1);
+          return { id: rid, name: nom.charAt(0).toUpperCase() + nom.slice(1), slug, startsAt: f ? Date.UTC(+f[1], f[2] - 1, +f[3], 12) : undefined, ongoing: viva, finished: !viva };
+        };
+        // La última puede estar a medias mientras se baja.
+        const rounds = ids.map(ficha).slice(0, todo ? undefined : -1); if (!rounds.length) return null;
+        for (const r of rounds) { const p = rs.get(r.id).partes; if (r.finished && !partesDelTorneo.has(r.id)) { partesDelTorneo.set(r.id, p); guardarResumen(r.id, juegosDeCabeceras(p), true); } }
+        while (partesDelTorneo.size > 60) partesDelTorneo.delete(partesDelTorneo.keys().next().value);
+        const v = [...torneosVistos.values()].find((x) => x.tour.id === id);
+        const d = { tour: v ? v.tour : { id, name: nombre || nombresDeTorneo.get(id) || 'Torneo', info: {} }, rounds, defaultRoundId: rounds[rounds.length - 1].id, group: gruposVistos.get(id), hora: Date.now(), porPgn: true }; recordarTorneo(d); return d;
+      };
+      e.fin = A.pedirPoco('/api/broadcast/' + id + '.pgn', (t) => { const h = performance.now(); if (h - armado < 1500 || !e.alTener.length) return; armado = h; const d = armar(t, false); if (d) e.alTener.splice(0).forEach((f) => f(Object.assign(d, { incompleta: true }))); })
+        .then((t) => { const d = armar(t, true); if (d) A.anotarReciente('/api/broadcast/' + id, d); return d; });
+      porPgn.set(id, e); const quitar = () => { if (porPgn.get(id) === e) porPgn.delete(id); }; e.fin.then(quitar, quitar);
+    }
+    return pronto ? Promise.race([e.fin, new Promise((ok) => setTimeout(() => e.alTener.push(ok), 6000))]) : e.fin;
+  }
+  /**
+   * El torneo con todas sus rondas, venga de donde venga (V105): la copia, la lista general de Lichess y, si no está en ninguna, sus propias partidas. aplicar(d): cada vez que se sabe más.
+   * null solo si no hay manera.
+   */
+  A.torneoComoSea = async function (id, aplicar) {
+    const c = await copiaDe(id); if (c) { if (aplicar) aplicar(c); if (c.rounds.every((r) => r.finished)) { A.anotarReciente('/api/broadcast/' + id, c); return c; } }
+    const x = await A.torneoEntero(id, aplicar).catch(() => null); if (x && x.rounds.length) return x;
+    if (c) return c;
+    const p = await torneoPorPgn(id).catch(() => null); if (p && aplicar) aplicar(p); return p;
+  };
   /**
    * La ronda, por su PGN. Lichess lo manda poco a poco (unas diez partidas por segundo, medido el 23/12/2026): la promesa se cumple con las primeras partidas (res.parcial)
    * en cuanto hay ocho o pasa un segundo, y res.entera se cumple con todas. Entonces el mismo objeto queda completo, para quien ya lo tenga en la pantalla.
@@ -822,6 +980,13 @@
     return new Promise((ok, mal) => {
       let dado = null, armando = false, t0 = 0, ultimo = 0;
       const entera = (async () => {
+        // Una ronda terminada que se acaba de bajar (con el torneo entero, o al buscar las partidas de un jugador) no se vuelve a pedir: primero salen ocho partidas y después todas (V105).
+        const ya = partesAcabadas(rid);
+        if (ya) {
+          const dar = async () => { const res = await armarRonda(rid, ya, false); if (!res) return null; ultimasPorPgn.delete(rid); ultimasPorPgn.set(rid, dado ? Object.assign(dado, res) : res); const fin = ultimasPorPgn.get(rid); delete fin.entera; delete fin.alCrecer; return fin; };
+          if (ya.length > 16) { const p = await armarRonda(rid, ya.slice(0, 8), true); if (p) { dado = p; p.entera = entera; ok(p); } }
+          return dar();
+        }
         const texto = await A.pedirPoco('/api/broadcast/round/' + rid + '.pgn', (t) => {
           const ahora = performance.now(); if (!t0) t0 = ahora;
           // Después de las primeras, la lista crece cada segundo y medio (res.alCrecer avisa a la pantalla).
@@ -909,10 +1074,12 @@
     // El torneo: lo que se vio de él en una lista (su ronda actual) y, si se abrió antes, sus rondas de entonces. Sale al instante; «incompleta» pide completarlo con la lista general.
     const id = t[1], top = await cargarTop().catch(() => null), l = top ? (top.active || []).concat((top.past && top.past.currentPageResults) || []) : [];
     const x = l.find((y) => y.tour.id === id) || torneosVistos.get(id), nuevas = x ? [x.round, x.roundToLink].filter((r, i, s) => r && s.findIndex((k) => k && k.id === r.id) === i) : [];
-    const antes = await A.conservado(ruta);
-    if (antes && (antes.rounds || []).length) return Object.assign({}, antes, x ? { tour: x.tour } : {}, { rounds: rondasAlDia(antes.rounds, nuevas), incompleta: Date.now() - (A.deAntes(antes) || 0) > 600000 });
-    if (x && nuevas.length) return { tour: x.tour, rounds: nuevas.slice().sort((a, b) => (a.startsAt || 0) - (b.startsAt || 0)), defaultRoundId: (x.roundToLink || x.round).id, incompleta: true };
-    return A.torneoPronto(id);
+    const antes = await A.conservado(ruta), group = (antes && antes.group) || gruposVistos.get(id);
+    if (antes && (antes.rounds || []).length) return Object.assign({}, antes, x ? { tour: x.tour } : {}, { group, rounds: rondasAlDia(antes.rounds, nuevas), incompleta: Date.now() - (A.deAntes(antes) || 0) > 600000 });
+    if (x && nuevas.length) return { tour: x.tour, rounds: nuevas.slice().sort((a, b) => (a.startsAt || 0) - (b.startsAt || 0)), defaultRoundId: (x.roundToLink || x.round).id, group, incompleta: true };
+    // Un grupo que no sale en la lista (Lichess solo enseña uno de cada torneo; V105): la copia, la lista general o, si no está en ninguna, sus propias partidas.
+    const c = await copiaDe(id); if (c) return c.rounds.every((r) => r.finished) ? c : Object.assign({}, c, { incompleta: true });
+    return (await A.torneoPronto(id)) || torneoPorPgn(id, true);
   };
   /** El torneo, en cuanto llega su línea de la lista general, sin esperar al resto («incompleta»: pueden faltar grupos). null si no está en la lista. */
   A.torneoPronto = function (id) {
@@ -1094,7 +1261,7 @@
         } });
       },
       exportarMas: sinRed || !rd || !rd.tour || !rd.tour.id ? null : async () => {
-        if (!rondas) { try { rondas = (await A.pedir('/api/broadcast/' + rd.tour.id, 'json')).rounds || []; } catch (e) { A.decir(A.mensajeDeError(e)); return; } if (!sigue()) return; }
+        if (!rondas) { try { let d = await A.pedirReciente('/api/broadcast/' + rd.tour.id, 'json', 60000); if (d.incompleta) d = (await A.torneoComoSea(rd.tour.id).catch(() => null)) || d; rondas = d.rounds || []; } catch (e) { A.decir(A.mensajeDeError(e)); return; } if (!sigue()) return; }
         const i = rondas.findIndex((r) => r.id === rid);
         const que = await A.elegir('Exportar PGN', [{ texto: 'Toda la ronda', valor: 'ronda' },
           i > 0 ? { texto: 'El torneo hasta esta ronda', valor: 'hasta' } : null, torneoTerminado(rondas) ? { texto: 'El torneo completo', valor: 'todo' } : null]);

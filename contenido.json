@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "titulo": "Todos los grupos y todas las partidas",
+      "fecha": "2026-12-31",
+      "texto": "En los torneos con varios grupos se abren todos, también cuando el torneo ya ha terminado. Y al tocar a un jugador en la clasificación salen todas sus partidas, de la primera ronda a la última."
+    },
+    {
       "titulo": "Buscar una posición en una carpeta",
       "fecha": "2026-12-31",
       "texto": "En «Buscar en mis bases» hay una opción nueva, «Elegir una carpeta»: busca la posición solo en las bases de esa carpeta y de las que tenga dentro."
