@@ -1,6 +1,11 @@
 {
   "novedades": [
     {
+      "titulo": "Exportar las partidas de un jugador",
+      "fecha": "2027-01-01",
+      "texto": "En la ficha de un jugador, encima de su primera partida, hay un botón nuevo, Exportar sus partidas: las reúne todas en un solo archivo PGN, por orden de ronda, empezando por la primera."
+    },
+    {
       "titulo": "Todos los grupos y todas las partidas",
       "fecha": "2026-12-31",
       "texto": "En los torneos con varios grupos se abren todos, también cuando el torneo ya ha terminado. Y al tocar a un jugador en la clasificación salen todas sus partidas, de la primera ronda a la última."
@@ -114,7 +119,7 @@
       "texto": [
         "Dentro del torneo, el botón Clasificación está encima de la primera partida. También está en el menú de la partida.",
         "De cada jugador se dice el puesto, el título, el nombre, el Elo, el país y los puntos.",
-        "Toca dos veces a un jugador para ver su ficha: los desempates, el Elo que gana o pierde en el torneo y todas sus partidas.",
+        "Toca dos veces a un jugador para ver su ficha: los desempates, el Elo que gana o pierde en el torneo y todas sus partidas. El botón «Exportar sus partidas» las reúne en un solo archivo, por orden de ronda.",
         "La clasificación la da Lichess y se pone al día cada pocos minutos. Arriba dice de qué hora son los datos."
       ]
     },

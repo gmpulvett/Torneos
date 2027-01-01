@@ -349,6 +349,8 @@
     try { f = await cfg.preparar(); } catch (e) { clearTimeout(lento); ventana(cfg.titulo, [el('p', { class: 'error', role: 'alert', text: mensajeDeError(e) })]); return; }
     clearTimeout(lento); cerrarVentana();
     const hay = f.hay || {}, op = { mios: false, lichess: false, tiempos: false };
+    // Si no se han podido traer todas las partidas, se dice antes de dar un archivo incompleto (V106).
+    if (f.falta) { const r = await elegir(f.falta, [{ texto: 'Compartir las que hay', valor: 1 }, { texto: 'Cancelar', valor: 0 }]); if (!r) return; }
     if (hay.mios) {
       const r = await elegir(cfg.titulo, [{ texto: 'Con mis análisis', valor: 1 }, { texto: cfg.varias ? 'Solo las partidas originales' : 'Solo la partida original', valor: 0 }]);
       if (r == null) return; op.mios = !!r;

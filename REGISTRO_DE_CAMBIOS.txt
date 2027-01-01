@@ -1088,3 +1088,10 @@ V105 (31/12/2026; Daniel, con capturas: en el V Festival de Navidad Diagonal Alc
 - Tras publicar (31/12, 16:50): Lichess corta también a la tarea de GitHub tras unas pocas fichas sueltas. Ahora las de torneos terminados que falten salen de sus partidas (fichaPorPartidas), hasta un par de minutos por vuelta. Solo cambia la tarea, no la aplicación.
 - Comprobado con Lichess de verdad (31/12, 17:30): en /top y en la lista general, «group» es solo el nombre del conjunto; los grupos que lo forman vienen únicamente en la ficha. La tarea gasta ahí las pocas fichas que Lichess le da
   por vuelta (unas 5 a 10) y saca las rondas de los demás grupos de sus partidas. Los terminados de las páginas 2 a 5 se recuerdan entre vueltas (paginas.txt).
+
+V106 (1/1/2027; Daniel: poder descargar en un archivo solo las partidas de un jugador. Con su sí para hacerlo y publicar; copia de la V105: rama copia-v105).
+- Ficha del jugador (vistas.js exportarDeJugador): botón «Exportar sus partidas», justo encima de la primera partida y puesto desde el principio, para que nada se mueva. Un solo PGN con todas, por orden de ronda, la 1 arriba
+  (lo pidió así; no de la más reciente a la más antigua). Nombre: jugador y torneo. Si aún se están buscando, espera. Las terminadas que ya se tienen no se vuelven a pedir; las demás, una a una (sin cupo) o, si falla, del PGN de la ronda.
+  La que está en juego va hasta la última jugada. Si falta alguna tras reintentar, se dice y se elige «Compartir las que hay» o «Cancelar» (app.js exportar, f.falta).
+- partidasDe, ordenar: con rondas «Ronda N», la lista y el archivo van por número, aunque una se jugara otro día; con otros nombres, por la hora, como antes.
+- Prueba: pruebas/torneo/exportar_jugador.js. SIN COMPROBAR: Lichess de verdad, WhatsApp, VoiceOver y TalkBack reales.

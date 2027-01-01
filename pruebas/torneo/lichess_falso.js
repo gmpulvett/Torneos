@@ -56,11 +56,11 @@ module.exports = async function (op) {
     if (T.enPagina2 && /top/.test(u)) { const dos = /page=2/.test(u); return js({ active: dos ? [] : [tarjeta(torneos.get('ENVIVOA1'))], upcoming: [], past: { currentPage: dos ? 2 : 1, currentPageResults: dos ? [tarjeta(torneos.get('FESTIVA1'))] : [], nextPage: dos ? null : 2 } }); }
     if (/^\/api\/broadcast\/top/.test(u)) return js({ active: [tarjeta(torneos.get('ENVIVOA1'))], upcoming: [], past: { currentPage: 1, currentPageResults: [tarjeta(torneos.get('FESTIVA1'))], nextPage: null } });
     if (/^\/api\/broadcast\?/.test(u)) { r.writeHead(200, Object.assign({ 'content-type': 'application/x-ndjson' }, H)); r.end(T.indice.map((x) => { const f = fichaT(torneos.get(x)); f.group = f.group.name; return JSON.stringify(f); }).join('\n') + '\n'); return; }
-    if ((m = /^\/api\/broadcast\/round\/(\w{8})\.pgn/.exec(u))) { const x = rondas.get(m[1]); if (T.caida.delete(m[1])) return no(502); return x ? bajar(x.games.map((g) => pgn(x, g))) : no(404); }
+    if ((m = /^\/api\/broadcast\/round\/(\w{8})\.pgn/.exec(u))) { const x = rondas.get(m[1]); if (T.rota === m[1] || T.caida.delete(m[1])) return no(502); return x ? bajar(x.games.map((g) => pgn(x, g))) : no(404); }
     if ((m = /^\/api\/broadcast\/(\w{8})\.pgn/.exec(u))) { const t = torneos.get(m[1]); T.pedidas.entero = (T.pedidas.entero || 0) + 1; return t ? bajar(t.rs.flatMap((x) => x.games.map((g) => pgn(x, g)))) : no(404); }
-    if ((m = /^\/api\/broadcast\/-\/-\/(\w{8})/.exec(u))) { const x = rondas.get(m[1]); if (T.caida.delete(m[1])) return no(502); return x ? ficha(() => fichaR(x)) : no(404); }
+    if ((m = /^\/api\/broadcast\/-\/-\/(\w{8})/.exec(u))) { const x = rondas.get(m[1]); if (T.rota === m[1] || T.caida.delete(m[1])) return no(502); return x ? ficha(() => fichaR(x)) : no(404); }
     if ((m = /^\/api\/broadcast\/(\w{8})$/.exec(u))) { const t = torneos.get(m[1]); return t ? ficha(() => fichaT(t)) : no(404); }
-    if ((m = /^\/api\/study\/(\w{8})\/(\w{8})\.pgn/.exec(u))) { const x = rondas.get(m[1]), g = x && x.games.find((y) => y.id === m[2]); if (!g) return no(404); r.writeHead(200, Object.assign({ 'content-type': 'application/x-chess-pgn' }, H)); return r.end(pgn(x, g)); }
+    if ((m = /^\/api\/study\/(\w{8})\/(\w{8})\.pgn/.exec(u))) { const x = rondas.get(m[1]), g = x && x.games.find((y) => y.id === m[2]); T.sueltas = (T.sueltas || 0) + 1; if (!g) return no(404); if (T.sueltasFallan) return no(502); r.writeHead(200, Object.assign({ 'content-type': 'application/x-chess-pgn' }, H)); return r.end(pgn(x, g)); }
     if ((m = /^\/broadcast\/(\w{8})\/players$/.exec(u))) { const t = torneos.get(m[1]); if (!T.sirveClasificacion) return no(403); (T.clasif = T.clasif || []).push(m[1]); return t ? js(clasif(t).jugadores) : no(404); }
     return no(404);
   };

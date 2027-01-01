@@ -702,8 +702,12 @@
     // El número FIDE manda si está en los dos sitios. En algunas rondas falta: entonces vale el nombre, sin mirar tildes, comas ni mayúsculas.
     const suNombre = llano(j.name), es = (p) => !!p && (j.fideId && p.fideId ? String(p.fideId) === String(j.fideId) : !!suNombre && llano(p.name) === suNombre);
     const numRonda = (r) => { const m = /(\d+)/.exec(r.name || ''); return m ? +m[1] : Infinity; };
-    const ordenar = (rs) => (rs || []).map((r, k) => ({ r, k })).filter(({ r }) => r.ongoing || r.finished)
-      .sort((a, b) => (a.r.startsAt && b.r.startsAt && a.r.startsAt !== b.r.startsAt ? a.r.startsAt - b.r.startsAt : numRonda(a.r) !== numRonda(b.r) ? numRonda(a.r) - numRonda(b.r) : a.k - b.k)).map(({ r }) => r);
+    const ordenar = (rs) => {
+      const l = (rs || []).map((r, k) => ({ r, k })).filter(({ r }) => r.ongoing || r.finished);
+      // «Ronda 1», «Ronda 2»… van por su número, aunque una se jugara otro día (V106; Daniel, 1/1/2027: por orden de ronda, no por fecha). Con otros nombres (desempates, semifinales), por la hora.
+      const ns = l.map(({ r }) => (/^(?:round|ronda)\s*\d+$/i.test(String(r.name || '').trim()) ? numRonda(r) : 0)); if (ns.every(Boolean) && new Set(ns).size === ns.length) return l.sort((a, b) => numRonda(a.r) - numRonda(b.r)).map(({ r }) => r);
+      return l.sort((a, b) => (a.r.startsAt && b.r.startsAt && a.r.startsAt !== b.r.startsAt ? a.r.startsAt - b.r.startsAt : numRonda(a.r) !== numRonda(b.r) ? numRonda(a.r) - numRonda(b.r) : a.k - b.k)).map(({ r }) => r);
+    };
     let rondas = ordenar(d.rounds); const suyas = new Map();
     const lista = () => { const l = []; for (const r of rondas) for (const x of suyas.get(r.id) || []) l.push(x); return l; };
     const contar = () => { if (alLlegar && sigue()) alLlegar(lista()); };
@@ -735,6 +739,31 @@
     }
     const salen = lista(); salen.faltan = rondas.filter((r) => !suyas.has(r.id)).length; return salen;
   }
+  /** El PGN de una partida: el que ya se tenga, si ha terminado; si no, el de Lichess en este momento. Si Lichess no da la partida suelta, se saca del PGN de su ronda. */
+  async function pgnDePartida(r, g) {
+    const de = (l) => (l || []).find((x) => idDePartida(x.tags) === g.id), ya = RESULTADO[g.status] && de(partesAcabadas(r.id)); if (ya) return ya.pgn;
+    for (const pausa of [0, 1500]) {
+      if (pausa) await new Promise((ok) => setTimeout(ok, pausa));
+      try { const t = await A.pedir('/api/study/' + r.id + '/' + g.id + '.pgn', 'pgn'); if (/\[White /.test(t)) return t; } catch (e) { if (e && e.tipo === 'noExiste') break; }
+    }
+    const l = partesDe(await A.pedirPoco('/api/broadcast/round/' + r.id + '.pgn', () => {})); if (l.length) apuntarPartes(r.id, l);
+    const x = de(l); if (!x) throw new A.ErrorDeDatos('servidor'); return x.pgn;
+  }
+  /** Todas las partidas de un jugador en un solo PGN, de la primera ronda a la última (V106). buscadas(): la búsqueda de sus partidas, que puede estar todavía en marcha; otraVez(): la repite. */
+  function exportarDeJugador(j, torneo, buscadas, otraVez) {
+    const cfg = { titulo: 'Exportar sus partidas', varias: true, nombre: '', preparar: async () => {
+      let ps = await buscadas(); if (ps.faltan) ps = await otraVez();
+      const textos = new Array(ps.length); let k = 0, fallidas = 0;
+      const uno = async () => { while (k < ps.length) { const i = k++; try { textos[i] = (await pgnDePartida(ps[i].r, ps[i].g)).trim(); } catch (e) { fallidas++; } } };
+      await Promise.all([uno(), uno(), uno()]);
+      const hechas = textos.filter(Boolean); if (!hechas.length) throw new A.ErrorDeDatos('servidor');
+      const texto = hechas.join('\n\n') + '\n', hay = N.filtrarPGN(texto, {}).hay, t = torneo || nombreTorneo(N.leerEtiquetas(hechas[0]).BroadcastName || N.leerEtiquetas(hechas[0]).Event || '');
+      cfg.nombre = N.nombreDeArchivo(j.name + ' ' + t);
+      const falta = [fallidas ? partidasDichas(fallidas) : '', ps.faltan ? 'las partidas de ' + (ps.faltan === 1 ? 'una ronda' : ps.faltan + ' rondas') : ''].filter(Boolean).join(' y ');
+      return { falta: falta ? 'No se han podido traer ' + falta : '', hay: { lichess: hay.analisis, tiempos: hay.tiempos }, generar: (op) => N.filtrarPGN(texto, { analisis: op.lichess, tiempos: op.tiempos }).texto };
+    } };
+    A.exportar(cfg);
+  }
   function estadoPara(g, i) { if (g.status === '*') return estadoDePartida(g); const r = RESULTADO[g.status]; return !r ? 'sin empezar' : r === 'tablas' ? r : (g.status === '1-0') === (i === 0) ? 'ganada' : 'perdida'; }
 
   R.clasificacion = async function (args, sigue) {
@@ -761,12 +790,15 @@
       const frase = mayus1([x.puesto ? 'puesto ' + x.puesto + ' de ' + t.jugadores.length : '', x.puntos ? x.puntos + ' en ' + x.jugadas : x.jugadas, x.elo].filter(Boolean).join('. ').replace(/\. (\S)/g, (q, c) => '. ' + c.toUpperCase())) + '.';
       const resumen = el('p', { class: 'estado', tabindex: '-1', text: A.nombreDicho(j.name) + '. ' + frase });
       const fila = (k, v) => (v ? el('p', null, el('span', { class: 'nota', text: k + ': ' }), String(v)) : null);
-      const lista = el('ul', { class: 'lista' }), nota = el('p', { class: 'nota', role: 'status', text: 'Buscando sus partidas…' });
+      const lista = el('ul', { class: 'lista' }), nota = el('p', { class: 'nota', role: 'status', text: 'Buscando sus partidas…' }); let busqueda = null;
+      const bExportar = el('button', { type: 'button', class: 'ambar', text: 'Exportar sus partidas', onclick: () => exportarDeJugador(j, nombresDeTorneo.get(tid) || '', () => busqueda, () => { bOtra.hidden = true; buscar(); return busqueda; }) });
       A.poner(resumen, el('section', { class: 'bloque datosJugador' },
         fila('Título', j.title ? mayus1(A.tituloDicho(j.title)) : ''), fila('Elo', j.rating), fila('País', j.fed ? A.paisDicho(j.fed) : ''), fila('Equipo', j.team),
         rend.map(([k, n]) => fila('Rendimiento' + (rend.length > 1 ? ' en ' + n : ''), j.performances[k].rating + (j.performances[k].isUncertain ? ' (provisional)' : ''))),
         conPuntos ? (j.tiebreaks || []).map((d) => fila(desempate(d), num(d.points))) : null),
-      el('h2', { text: 'Sus partidas' }), nota, lista);
+      el('h2', { text: 'Sus partidas' }), nota,
+      // Justo encima de la primera partida y desde el principio, para que nada se mueva cuando llegan (Daniel, 1/1/2027).
+      el('div', { class: 'fila' }, bExportar), lista);
       A.foco = resumen;
       // Las partidas se añaden según llegan, cada una en su sitio, sin avisar ni mover el sitio del lector.
       const bOtra = el('button', { type: 'button', text: 'Buscar las que faltan', hidden: true, onclick: () => { nota.textContent = 'Buscando sus partidas…'; resumen.focus({ preventScroll: true }); bOtra.hidden = true; buscar(); } });
@@ -778,9 +810,12 @@
           el('strong', { text: nombreCorto(rival) }), el('span', { class: 'sub', text: ronda + ' · ' + color + ' · ' + est }))), lista.children[k] || null);
       });
       function buscar() {
-        partidasDe(tid, j, sigue, pintarSuyas).then(async (ps) => {
+        busqueda = partidasDe(tid, j, sigue, pintarSuyas);
+        busqueda.then(async (ps) => {
           await A.libre(); if (!sigue()) return;
           pintarSuyas(ps); bOtra.hidden = !ps.faltan;
+          // Sin ninguna partida no hay nada que exportar.
+          if (!ps.length) { if (document.activeElement === bExportar) resumen.focus({ preventScroll: true }); bExportar.parentNode.hidden = true; } else bExportar.parentNode.hidden = false;
           nota.textContent = ((ps.length ? partidasDichas(ps.length) + '.' : ps.faltan ? '' : 'Todavía no ha jugado ninguna partida.') + (ps.faltan ? ' No se han podido traer las partidas de ' + (ps.faltan === 1 ? 'una ronda' : ps.faltan + ' rondas') + '.' : '')).trim();
         }, (e) => { if (sigue()) { nota.textContent = A.mensajeDeError(e); bOtra.hidden = false; } });
       }
